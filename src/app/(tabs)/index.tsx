@@ -29,7 +29,7 @@ import { dayKey, prettyDate, yesterdayKey } from '../../lib/date';
 import { bonusPhotoPrefix, saveTaskPhoto, usePhotos } from '../../lib/photos';
 import { BonusDoneSheet } from '../../components/BonusDoneSheet';
 import { useSession, type Profile } from '../../lib/session';
-import { categoryLabel, taskById, taskTitle, type Task } from '../../lib/tasks';
+import { taskById, taskTitle, type Task } from '../../lib/tasks';
 import { BONUS_POINTS, toggleFavorite } from '../../lib/archive';
 import { finishOpenBonus } from '../../lib/daily';
 import { notifyPartner } from '../../lib/push';
@@ -354,10 +354,7 @@ function TaskTitle({ task, label }: { task: Task; label: string }) {
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <Pill>{label}</Pill>
-        {/* Görevin türü: düğme değil, bilgi. "Tür:" öneki dokunulacak bir şey sanılmasın diye. */}
-        <Muted style={{ fontSize: 12, flex: 1 }}>
-          {l('Tür', 'Type')}: {tx(t, categoryLabel(task.category, t.lang))}
-        </Muted>
+        <View style={{ flex: 1 }} />
         {couple && (
           <Pressable
             onPress={() => toggleFavorite(couple.id, task.id, !fav).catch(() => {})}
