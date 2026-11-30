@@ -7,14 +7,15 @@ import { prettyDate } from '../lib/date';
 import {
   clock,
   coupleAge,
-  costLabel,
   DATE_DURS,
   DATE_TYPES,
   makePlan,
   minsLabel,
   planQuestions,
+  planName,
   planSummary,
   planTitle,
+  stepEmoji,
   stepTimes,
   swapStep,
   type DateDur,
@@ -34,7 +35,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 // Son gösterilen planların adımları (ekrandan çıkıp dönünce de hatırlanır): yeni plan bunları tekrar getirmez.
 const seen: { current: string[][] } = { current: [] };
 
-// Date planlayıcı: tür ve süre seçilir (bütçe sorulmaz; planın yaklaşık tutarı gösterilir); adım adım bir program çıkar. Program bir güne eklenince
+// Date planlayıcı: tür ve süre seçilir (bütçe ve tutar gösterilmez); adım adım bir program çıkar. Program bir güne eklenince
 // mevcut date önerisine dönüşür (partner onaylar) ve date günü adımlar işaretlenir.
 export function DatePlanner() {
   const t = useTheme();
@@ -55,13 +56,23 @@ export function DatePlanner() {
   const age = coupleAge([profile?.birthDate, partnerProfile?.birthDate]);
   if (!user || !couple) return null;
 
-  const create = () => {
+  const create = (ty: DateType = type, du: DateDur = dur) => {
     setError('');
     setAdded('');
     setPicking(false);
-    const next = makePlan(type, dur, 0, Date.now() % 2147483647, Date.now(), { avoid: seen.current.flat(), age });
+    const next = makePlan(ty, du, 0, Date.now() % 2147483647, Date.now(), { avoid: seen.current.flat(), age });
     seen.current = [...seen.current, next.steps.map((s) => s.id)].slice(-4);
     setPlan(next);
+  };
+  // Şansıma bırak: tür ve süre rastgele seçilir, plan hemen çıkar.
+  const lucky = () => {
+    const types = Object.keys(DATE_TYPES) as DateType[];
+    const durs = Object.keys(DATE_DURS) as DateDur[];
+    const ty = types[Math.floor(Math.random() * types.length)];
+    const du = durs[Math.floor(Math.random() * durs.length)];
+    setType(ty);
+    setDur(du);
+    create(ty, du);
   };
   const chip = (key: string, label: string, on: boolean, onPress: () => void, icon?: IconName) => (
     <Pressable
@@ -108,13 +119,23 @@ export function DatePlanner() {
         {(Object.keys(DATE_DURS) as DateDur[]).map((k) => chip(k, DATE_DURS[k].label, dur === k, () => setDur(k)))}
       </View>
       <ErrorText>{error}</ErrorText>
-      <Button label={plan ? 'Başka plan oluştur' : 'Plan oluştur'} variant={plan ? 'secondary' : 'primary'} onPress={create} />
+      <Button label={plan ? 'Başka plan oluştur' : 'Plan oluştur'} variant={plan ? 'secondary' : 'primary'} onPress={() => create()} />
+      {/* Kararsızlar için: tür ve süreyi de uygulama seçer. */}
+      <Pressable onPress={lucky} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 10 }}>
+        <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 14, fontWeight: '700', color: t.colors.primary }}>
+          🎲 Şansıma bırak
+        </Text>
+      </Pressable>
 
       {plan && (
         <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: t.colors.border, paddingTop: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-            <T style={{ flex: 1, fontWeight: '700', fontSize: 16 }}>{planTitle(plan.type, plan.dur)}</T>
-            <Muted style={{ fontSize: 12 }}>{plan.total ? `yaklaşık ${costLabel(plan.total)}` : 'ücretsiz'}</Muted>
+          <View style={{ gap: 2 }}>
+            <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: t.fonts.display, fontSize: 26, lineHeight: 30, color: t.colors.text }}>
+              {planName(plan.type, plan.seed)}
+            </Text>
+            <Muted style={{ fontSize: 12 }}>
+              {planTitle(plan.type, plan.dur)} · {plan.steps.length} adım
+            </Muted>
           </View>
           <StepList
             steps={plan.steps}
@@ -123,7 +144,7 @@ export function DatePlanner() {
             partners={partners}
             onSwap={(i) => setPlan(swapStep(plan, i, Date.now() % 2147483647, age))}
           />
-          <Muted style={{ fontSize: 12 }}>Tutarlar iki kişi için yaklaşık değerdir; saatler öneridir.</Muted>
+          <Muted style={{ fontSize: 12 }}>Saatler öneridir; beğenmediğin adımı yanındaki okla değiştirebilirsin.</Muted>
           {added ? (
             <Text maxFontSizeMultiplier={1.2} style={{ color: t.colors.success, fontWeight: '700', fontSize: 14 }}>
               {added}
@@ -197,7 +218,7 @@ export function DatePlanner() {
 export const sameCity = (list: Partner[], city?: string | null) =>
   city ? list.filter((p) => p.city.trim().toLocaleLowerCase('tr-TR') === city.trim().toLocaleLowerCase('tr-TR')) : list;
 
-// Programın adımları: saat, ad, süre ve tutar. onSwap varsa adım değiştirilebilir; onToggle varsa işaretlenebilir.
+// Programın adımları: saat, simge, ad ve süre. onSwap varsa adım değiştirilebilir; onToggle varsa işaretlenebilir.
 export function StepList({
   steps,
   start,
@@ -247,11 +268,11 @@ export function StepList({
                 maxFontSizeMultiplier={1.2}
                 style={{ fontSize: 15, fontWeight: '700', color: t.colors.text, opacity: isDone ? 0.55 : 1 }}
               >
-                {s.n}
+                {stepEmoji(s)} {s.n}
               </Text>
               <Muted style={{ fontSize: 12 }}>
                 {onToggle ? `${clock(times[i])} · ` : ''}
-                {minsLabel(s.m)} · {costLabel(s.c)}
+                {minsLabel(s.m)}
               </Muted>
               {s.k === 'question' && seed !== undefined && (
                 <>
@@ -310,7 +331,7 @@ export function DateProgram({ plan, coupleId, checkable }: { plan: DatePlan; cou
       {!checkable && (
         <Pressable onPress={() => setOpen(!open)}>
           <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, fontWeight: '700', color: t.colors.primary }}>
-            {open ? 'Programı gizle' : `Programı gör (${plan.steps.length} adım${plan.total ? `, yaklaşık ${costLabel(plan.total)}` : ''})`}
+            {open ? 'Programı gizle' : `Programı gör (${plan.steps.length} adım)`}
           </Text>
         </Pressable>
       )}

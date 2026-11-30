@@ -149,7 +149,7 @@ const POOL: Act[] = [
   // --- orta: eğlenceli ---
   { id: 'pazar', name: 'Semt pazarını gezip meyve almak', mins: 45, cost: 150, types: [E, S], slot: ['mid'] },
   { id: 'vitrin', name: 'Çarşıda birbirinize en komik kıyafeti seçmek', mins: 40, cost: 0, types: [E], slot: ['mid'] },
-  { id: 'hediye', name: 'Birbirinize 100 TL’lik sürpriz hediye almak', mins: 40, cost: 200, types: [E, R], slot: ['mid'] },
+  { id: 'hediye', name: 'Birbirinize küçük bir sürpriz hediye almak', mins: 40, cost: 200, types: [E, R], slot: ['mid'] },
   { id: 'oyun', name: 'Kutu oyunu ya da tavla oynamak', mins: 45, cost: 0, types: [E, S], slot: ['mid'] },
   { id: 'sinema', name: 'Sinemada film izlemek', mins: 130, cost: 600, types: [E, S, R], slot: ['mid', 'end'], cat: 'sinema', long: true },
   { id: 'bowling', name: 'Bowling oynamak', mins: 60, cost: 700, types: [E], slot: ['mid'], cat: 'eglence' },
@@ -217,7 +217,7 @@ const POOL: Act[] = [
   { id: 'dart', name: 'Dart ya da masa tenisi kapışması', mins: 45, cost: 250, types: [E], slot: ['mid'], cat: 'eglence' },
   { id: 'vr', name: 'Sanal gerçeklik salonunu denemek', mins: 45, cost: 800, types: [E, M], slot: ['mid'], cat: 'eglence' },
   { id: 'lunapark', name: 'Lunaparkta üç oyuncağa binmek', mins: 90, cost: 900, types: [E], slot: ['mid'], cat: 'eglence' },
-  { id: 'hediyeyarisi', name: '50 TL ile en iyi hediyeyi bulma yarışı', mins: 40, cost: 100, types: [E], slot: ['mid'] },
+  { id: 'hediyeyarisi', name: 'Küçük bütçeyle en iyi hediyeyi bulma yarışı', mins: 40, cost: 100, types: [E], slot: ['mid'] },
   { id: 'tadim', name: 'Gözü kapalı tadım oyunu', mins: 30, cost: 200, types: [E], slot: ['mid'] },
   { id: 'karikatur', name: 'Birbirinizin karikatürünü çizmek', mins: 25, cost: 0, types: [E, S], slot: ['mid'] },
   { id: 'bilgiyarisi', name: 'Kafede bilgi yarışması kapışması', mins: 45, cost: 300, types: [E], slot: ['mid'], cat: 'kafe' },
@@ -237,7 +237,7 @@ const POOL: Act[] = [
   { id: 'yerellezzet', name: 'Yerel bir lezzeti ilk kez denemek', mins: 40, cost: 300, types: [M, E], slot: ['mid'] },
   {
     id: 'ikincie',
-    name: 'İkinci el dükkânında birbirinize 100 TL’lik hazine bulmak',
+    name: 'İkinci el dükkânında birbirinize hazine bulmak',
     mins: 45,
     cost: 200,
     types: [M, E, S],
@@ -401,6 +401,144 @@ const POOL: Act[] = [
   { id: 'ruzgar', name: 'Sahilde ya da tepede sessizce oturmak', mins: 30, cost: 0, types: [S, M, R], slot: ['end'] },
   { id: 'gunozeti', name: 'Günü üç kelimeyle özetleyip not almak', mins: 15, cost: 0, types: [S, R, E, M], slot: ['end'] },
   { id: 'geceferi', name: 'Gece vapuruyla ya da otobüsle manzaralı dönüş', mins: 45, cost: 100, types: [M, R], slot: ['end'], eve: true },
+  {
+    id: 'gundogumu',
+    name: 'Gün doğumunu izleyip sıcak bir şeyler içmek',
+    mins: 60,
+    cost: 150,
+    types: [R, M],
+    slot: ['start'],
+    long: true,
+    morn: true,
+  },
+  {
+    id: 'pazarkahvalti',
+    name: 'Pazardan alışveriş yapıp birlikte kahvaltı hazırlamak',
+    mins: 100,
+    cost: 400,
+    types: [S, R],
+    slot: ['start'],
+    long: true,
+    morn: true,
+  },
+  {
+    id: 'ucuncunesil',
+    name: 'Hiç gitmediğiniz bir kahvecide kahve tadımı',
+    mins: 45,
+    cost: 400,
+    types: [S, R, M],
+    slot: ['start', 'mid'],
+    cat: 'kafe',
+  },
+  { id: 'donut', name: 'Fırından sıcak çörek alıp yürüyerek yemek', mins: 25, cost: 150, types: [E, R], slot: ['start'] },
+  { id: 'rota', name: 'Kağıda üç durak yazıp sırayı zarla belirlemek', mins: 15, cost: 0, types: [M, E], slot: ['start'] },
+  { id: 'kiyafet', name: 'Birbirinizin o günkü kıyafetini seçmek', mins: 20, cost: 0, types: [E, R], slot: ['start'] },
+  { id: 'playlistyol', name: 'Yola çıkmadan üçer şarkılık yol listesi yapmak', mins: 15, cost: 0, types: [R, S, E, M], slot: ['start'] },
+  { id: 'mektupkutu', name: 'Birbirinize mektup yazıp bir yere saklamak', mins: 30, cost: 0, types: [R], slot: ['mid'] },
+  { id: 'ilkmesaj', name: 'İlk mesajlaşmalarınızı baştan okumak', mins: 30, cost: 0, types: [R, S], slot: ['mid'] },
+  { id: 'dansev', name: 'Evde ışıkları kısıp bir şarkıda dans etmek', mins: 15, cost: 0, types: [R], slot: ['mid', 'end'] },
+  { id: 'fotoalbum', name: 'Eski fotoğraflarınıza bakıp en sevdiğinizi seçmek', mins: 30, cost: 0, types: [R, S], slot: ['mid'] },
+  { id: 'ciftfoto', name: 'Bir fotoğrafçıda ya da kabinde çift fotoğrafı çektirmek', mins: 40, cost: 500, types: [R, E], slot: ['mid'] },
+  { id: 'yuzuk', name: 'Birbirinize küçük bir bileklik ya da yüzük seçmek', mins: 40, cost: 400, types: [R], slot: ['mid'] },
+  { id: 'siir', name: 'Birbirinize bir şiir ya da şarkı sözü okumak', mins: 15, cost: 0, types: [R, S], slot: ['mid'] },
+  { id: 'gelecekev', name: 'Hayalinizdeki evi birlikte çizmek', mins: 30, cost: 0, types: [R, S], slot: ['mid'] },
+  { id: 'ortakhobi', name: 'Birlikte yeni bir hobi seçip ilk adımı atmak', mins: 60, cost: 300, types: [R, M, S], slot: ['mid'] },
+  { id: 'kandil', name: 'Gün batımında sahilde ya da tepede oturmak', mins: 45, cost: 0, types: [R, S, M], slot: ['mid', 'end'] },
+  {
+    id: 'surprizdurak',
+    name: 'Biriniz planlar, diğeri gözü kapalı gelir: sürpriz durak',
+    mins: 60,
+    cost: 300,
+    types: [R, M, E],
+    slot: ['mid'],
+  },
+  { id: 'yemekyarisi', name: 'Aynı malzemeyle ayrı tabak: evde yemek yarışması', mins: 90, cost: 400, types: [E, R], slot: ['mid', 'end'] },
+  { id: 'taklit', name: 'Birbirinizi taklit etme oyunu', mins: 15, cost: 0, types: [E], slot: ['mid'] },
+  { id: 'sessizsinema', name: 'İkiniz arasında sessiz sinema turnuvası', mins: 30, cost: 0, types: [E, S], slot: ['mid'] },
+  { id: 'tiktok', name: 'Birlikte komik bir video çekmek', mins: 30, cost: 0, types: [E], slot: ['mid'] },
+  { id: 'oyuncak', name: 'Oyuncakçıda çocukluğunuzun oyuncağını aramak', mins: 30, cost: 0, types: [E, S], slot: ['mid'] },
+  { id: 'kartoyunu', name: 'Kafede iskambil ya da UNO turnuvası', mins: 45, cost: 300, types: [E, S], slot: ['mid'], cat: 'kafe' },
+  { id: 'bilmece', name: 'Birbirinize üç bilmece sorup kaybedene ceza vermek', mins: 20, cost: 0, types: [E], slot: ['mid'] },
+  { id: 'kostum', name: 'İkinci elden komik bir aksesuar alıp gün boyu takmak', mins: 30, cost: 150, types: [E], slot: ['mid'] },
+  { id: 'marketkapisma', name: 'Markette beş dakikada en iyi piknik sepeti yarışı', mins: 30, cost: 300, types: [E, M], slot: ['mid'] },
+  { id: 'pinpon', name: 'Masa tenisi ya da langırt maçı', mins: 45, cost: 200, types: [E], slot: ['mid'], cat: 'eglence' },
+  { id: 'sokakoyunu', name: 'Çocukluk oyunları: seksek, ip atlama, yakar top', mins: 30, cost: 0, types: [E, M], slot: ['mid'] },
+  { id: 'resimtahmin', name: 'Çiz ve tahmin et: on tur', mins: 25, cost: 0, types: [E, S], slot: ['mid'] },
+  {
+    id: 'cilginmenu',
+    name: 'Menüden birbirinizin yerine sipariş vermek',
+    mins: 60,
+    cost: 800,
+    types: [E, R],
+    slot: ['mid', 'end'],
+    cat: 'restoran',
+  },
+  { id: 'yenispor', name: 'Hiç denemediğiniz bir sporu denemek', mins: 75, cost: 600, types: [M, E], slot: ['mid'] },
+  { id: 'sup', name: 'Kürek sörfü ya da kano denemek', mins: 75, cost: 700, types: [M], slot: ['mid'], warm: true },
+  { id: 'bisikletrota', name: 'Bisikletle sahil ya da orman rotası', mins: 100, cost: 300, types: [M], slot: ['mid'], long: true },
+  { id: 'gundogusu', name: 'Şehrin en yüksek noktasını bulmak', mins: 60, cost: 0, types: [M], slot: ['mid'] },
+  {
+    id: 'yabancimutfak',
+    name: 'Adını okuyamadığınız bir yemeği sipariş etmek',
+    mins: 60,
+    cost: 700,
+    types: [M, E],
+    slot: ['mid', 'end'],
+    cat: 'restoran',
+  },
+  { id: 'trenyolu', name: 'Trenle ya da otobüsle bir sonraki ilçeye gitmek', mins: 150, cost: 300, types: [M], slot: ['mid'], long: true },
+  {
+    id: 'gizlikoy',
+    name: 'Haritada adını bilmediğiniz bir koy ya da köy seçmek',
+    mins: 150,
+    cost: 300,
+    types: [M],
+    slot: ['mid'],
+    long: true,
+  },
+  { id: 'fotomisyon', name: 'Beş renk, beş fotoğraf: renk avı', mins: 40, cost: 0, types: [M, E, S], slot: ['mid'] },
+  { id: 'eskiharita', name: 'Eski bir semti kâğıt haritayla gezmek', mins: 75, cost: 0, types: [M, S], slot: ['mid'] },
+  { id: 'kampcay', name: 'Doğada kamp ocağında çay demlemek', mins: 75, cost: 100, types: [M, S], slot: ['mid'], long: true },
+  { id: 'gecepazar', name: 'Gece pazarını ya da çarşıyı gezmek', mins: 60, cost: 200, types: [M, E], slot: ['end'], eve: true },
+  { id: 'cayseremoni', name: 'Evde özenli bir çay ya da kahve sofrası kurmak', mins: 40, cost: 100, types: [S, R], slot: ['mid'] },
+  { id: 'boyama', name: 'Yetişkin boyama kitabı ya da sulu boya yapmak', mins: 60, cost: 200, types: [S], slot: ['mid'] },
+  { id: 'podcast', name: 'Yürürken aynı kulaklıkla bir bölüm dinlemek', mins: 45, cost: 0, types: [S, M], slot: ['mid'] },
+  { id: 'muzikgecmis', name: 'Lise yıllarınızın şarkılarını birbirinize dinletmek', mins: 40, cost: 0, types: [S, R, E], slot: ['mid'] },
+  { id: 'bahce', name: 'Bir fidan ya da çiçek dikmek', mins: 45, cost: 250, types: [S, R], slot: ['mid'] },
+  { id: 'yildizharita', name: 'Gökyüzü uygulamasıyla yıldız adı öğrenmek', mins: 30, cost: 0, types: [S, R, M], slot: ['end'], eve: true },
+  { id: 'masaj', name: 'Birbirinize omuz ve el masajı yapmak', mins: 30, cost: 0, types: [S, R], slot: ['mid', 'end'] },
+  { id: 'kitapkafe', name: 'Kitap kafede yan yana okumak', mins: 75, cost: 300, types: [S], slot: ['mid'], cat: 'kafe' },
+  { id: 'gunluk', name: 'Ortak bir deftere bugünü yazmak', mins: 20, cost: 0, types: [S, R], slot: ['end'] },
+  { id: 'tarif', name: 'Büyükannenizin bir tarifini birlikte denemek', mins: 90, cost: 300, types: [S, R], slot: ['mid', 'end'] },
+  { id: 'gecesimit', name: 'Gece yarısı simit ve çayla kapanış', mins: 30, cost: 150, types: [E, M, R], slot: ['end'], eve: true },
+  { id: 'tatlicatal', name: 'Tek tatlı, iki çatal', mins: 35, cost: 350, types: [R, S], slot: ['end'], cat: 'tatli' },
+  { id: 'dondurmakis', name: 'Sıcak tatlı: sufle, künefe ya da helva', mins: 40, cost: 400, types: [R, E, S], slot: ['end'], cat: 'tatli' },
+  { id: 'enguzelan', name: 'Günün en güzel anını birbirinize anlatmak', mins: 15, cost: 0, types: [R, S, E, M], slot: ['end'] },
+  { id: 'sonrakiplan', name: 'Bir sonraki date için birer fikir yazmak', mins: 15, cost: 0, types: [R, S, E, M], slot: ['end'] },
+  { id: 'evsinema', name: 'Evde yastık kalesi kurup film izlemek', mins: 130, cost: 150, types: [E, S, R], slot: ['end'], eve: true },
+  {
+    id: 'gecesahil',
+    name: 'Gece sahilde ayaklarınızı suya sokmak',
+    mins: 30,
+    cost: 0,
+    types: [M, R],
+    slot: ['end'],
+    eve: true,
+    warm: true,
+  },
+  { id: 'balkon', name: 'Balkonda battaniyeyle oturup sohbet etmek', mins: 40, cost: 0, types: [S, R], slot: ['end'] },
+  { id: 'ikidogru', name: 'İki doğru bir yanlış: beş tur', mins: 20, cost: 0, types: [E, M, R], slot: ['mid'], kind: 'question' },
+  { id: 'hayalsoru', name: 'Hayal turu: beş "keşke" sorusu', mins: 25, cost: 0, types: [R, S], slot: ['mid'], kind: 'question' },
+  {
+    id: 'ayniyer',
+    name: 'Aynı yerde her date bir fotoğraf: bugün ilki',
+    mins: 10,
+    cost: 0,
+    types: [R, S, E, M],
+    slot: ['mid'],
+    kind: 'photo',
+  },
+  { id: 'aynaselfie', name: 'Günün ilk ve son selfiesi', mins: 10, cost: 0, types: [E, R, S, M], slot: ['mid'], kind: 'photo' },
   { id: 'soru', name: 'Birbirinize 5 soru sorun', mins: 30, cost: 0, types: [R, S], slot: ['mid'], kind: 'question' },
   { id: 'cesaret', name: 'Doğruluk mu cesaret mi: 5 tur', mins: 30, cost: 0, types: [M, E], slot: ['mid'], kind: 'question' },
   { id: 'foto', name: 'Birlikte fotoğraf çekmek', mins: 20, cost: 0, types: [R, S], slot: ['mid'], kind: 'photo' },
@@ -441,6 +579,26 @@ const QUESTIONS = [
   'Bende en çok hangi huyumu seviyorsun?',
   'Birlikte başlatmak istediğin küçük bir gelenek var mı?',
   'İlk buluşmamızı yeniden yaşasak neyi aynı bırakırdın?',
+  'Beni ilk gördüğünde aklından ne geçti?',
+  'Birlikte yaşadığımız en komik an hangisiydi?',
+  'Bir günlüğüne yer değiştirsek ilk ne yapardın?',
+  'Bana söylemeye çekindiğin güzel bir şey var mı?',
+  'Bizi en iyi anlatan film ya da şarkı hangisi?',
+  'Yaşlandığımızda hangi huyumuz hiç değişmesin?',
+  'Sence ben en çok ne zaman mutlu oluyorum?',
+  'Birlikte asla vazgeçmeyeceğimiz bir alışkanlık ne olsun?',
+  'Son bir ayda sana kendini özel hissettiren ne oldu?',
+  'Bir süper gücümüz olsa ne olurdu?',
+  'Hangi anımızı bir daha yaşamak isterdin?',
+  'Bende ilk fark ettiğin detay neydi?',
+  'Birlikte çıkacağımız hayalindeki yolculuk nasıl?',
+  'Kavga ettiğimizde seni en çabuk ne yumuşatır?',
+  'Bana bir lakap daha taksan ne olurdu?',
+  'Gelecek yıl bu zamanlar neyi başarmış olalım?',
+  'Çocukluğundan bana göstermek istediğin bir yer var mı?',
+  'Sence birbirimizi en çok hangi konuda tamamlıyoruz?',
+  'Bugün için bana bir teşekkürün var mı?',
+  'Birlikte izlediğimiz en güzel gün batımı hangisiydi?',
 ];
 
 export type Step = { id: string; n: string; m: number; c: number; cat?: PartnerCat; k?: 'question' | 'photo' };
@@ -579,6 +737,119 @@ export const minsLabel = (m: number) =>
   m < 60 ? `${m} dk` : m % 60 === 0 ? `${m / 60} saat` : `${(m / 60).toFixed(1).replace('.', ',')} saat`;
 export const costLabel = (c: number) => (c ? `${c.toLocaleString('tr-TR')} TL` : 'ücretsiz');
 export const planTitle = (type: DateType, dur: DateDur) => `${DATE_TYPES[type].label} ${DATE_DURS[dur].label.toLocaleLowerCase('tr-TR')}`;
+// Plana akılda kalan bir ad: tür başına birkaç seçenek, tohumla seçilir (aynı plan hep aynı adı taşır).
+const PLAN_NAMES: Record<DateType, string[]> = {
+  romantik: [
+    'Gün batımı kaçamağı',
+    'İkimize ayrılmış bir gün',
+    'İlk buluşma tadında',
+    'Yavaş ve tatlı',
+    'El ele bir gün',
+    'Kalpten bir mola',
+  ],
+  eglenceli: ['Kapışma günü', 'Kahkaha garantili', 'Çocuk gibi bir gün', 'Kim kazanacak?', 'Şakası bol bir gün', 'Oyun bizde'],
+  macera: ['Haritasız gün', 'Bilinmeyene doğru', 'Yeni bir şey deneme günü', 'Rotası belirsiz', 'Küçük bir kaçış', 'Cesaret turu'],
+  sakin: ['Telefonsuz saatler', 'Yavaş bir gün', 'Kafa dinleme molası', 'Battaniye günü', 'Sessiz ve bizim', 'Çay demleme günü'],
+};
+export const planName = (type: DateType, seed: number) => {
+  const list = PLAN_NAMES[type];
+  return list[Math.abs(seed) % list.length];
+};
+
+// Adımın yanındaki küçük simge: adına bakılarak seçilir (yeme içme, yürüyüş, oyun, sahne, ev, hediye…).
+export function stepEmoji(s: Pick<Step, 'n' | 'k'>): string {
+  if (s.k === 'question') return '💬';
+  if (s.k === 'photo') return '📸';
+  const n = s.n.toLocaleLowerCase('tr-TR');
+  const has = (...w: string[]) => w.some((x) => n.includes(x));
+  if (has('masaj', 'hamam')) return '💆';
+  if (has('kahve', 'çay', 'salep', 'çikolata iç', 'milkshake', 'meyve suyu')) return '☕';
+  if (has('tatlı', 'dondurma', 'waffle', 'lokma', 'çörek', 'kurabiye', 'kruvasan', 'sufle')) return '🍰';
+  if (
+    has(
+      'yemek',
+      'kahvaltı',
+      'pizza',
+      'burger',
+      'ramen',
+      'meze',
+      'dürüm',
+      'balık',
+      'çorba',
+      'börek',
+      'simit',
+      'kumpir',
+      'lezzet',
+      'mangal',
+      'makarna',
+      'tarif',
+      'menü',
+      'sipariş',
+      'tadım',
+      'patates',
+      'poğaça',
+    )
+  )
+    return '🍽️';
+  if (has('film', 'sinema', 'tiyatro', 'stand-up', 'dizi')) return '🎬';
+  if (has('müzik', 'şarkı', 'konser', 'plak', 'karaoke', 'dans', 'çalma liste', 'podcast')) return '🎵';
+  if (has('hediye', 'çiçek', 'bileklik', 'parfüm', 'sürpriz')) return '🎁';
+  if (has('mektup', 'not yaz', 'liste', 'dilek', 'şiir', 'defter', 'çiz', 'boya', 'resim', 'seramik', 'el işi', 'kitap')) return '✍️';
+  if (
+    has(
+      'bisiklet',
+      'scooter',
+      'kano',
+      'kürek',
+      'paten',
+      'tırman',
+      'okçuluk',
+      'go-kart',
+      'atv',
+      'zipline',
+      'yüzme',
+      'yoga',
+      'spor',
+      'koşu',
+      'basket',
+      'badminton',
+      'at bin',
+      'trambolin',
+    )
+  )
+    return '🚴';
+  if (
+    has(
+      'oyun',
+      'bowling',
+      'bilardo',
+      'dart',
+      'tavla',
+      'okey',
+      'turnuva',
+      'yarış',
+      'kapış',
+      'kaçış odası',
+      'lazer',
+      'golf',
+      'bilmece',
+      'tahmin',
+      'taklit',
+      'zar',
+      'maç',
+      'lunapark',
+      'gerçeklik',
+    )
+  )
+    return '🎯';
+  if (has('yıldız', 'gün batımı', 'gün doğumu', 'manzara', 'tepe', 'teras', 'fener', 'gökyüzü')) return '🌅';
+  if (has('vapur', 'tekne', 'otobüs', 'tren', 'metro', 'yolculuk', 'kasaba', 'köy', 'koy', 'karşı')) return '🚌';
+  if (has('müze', 'sergi', 'galeri', 'akvaryum', 'planetaryum', 'hayvanat', 'botanik', 'sahaf', 'antika', 'tarihi')) return '🏛️';
+  if (has('evde', 'battaniye', 'balkon', 'yastık')) return '🏠';
+  if (has('yürü', 'sahil', 'park', 'orman', 'doğa', 'sokak', 'semt', 'keşf', 'kaybol', 'gez', 'pazar', 'çarşı')) return '🚶';
+  return '✨';
+}
+
 export const planSummary = (plan: Plan) => `${planTitle(plan.type, plan.dur)}: ${plan.steps.map((s) => s.n).join(', ')}`.slice(0, 140);
 export function planQuestions(seed: number): string[] {
   return shuffle(QUESTIONS, rng(seed + 17)).slice(0, 5);
