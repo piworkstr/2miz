@@ -354,7 +354,10 @@ function TaskTitle({ task, label }: { task: Task; label: string }) {
     <View style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <Pill>{label}</Pill>
-        <Muted style={{ fontSize: 12, flex: 1 }}>{tx(t, categoryLabel(task.category, t.lang))}</Muted>
+        {/* Görevin türü: düğme değil, bilgi. "Tür:" öneki dokunulacak bir şey sanılmasın diye. */}
+        <Muted style={{ fontSize: 12, flex: 1 }}>
+          {l('Tür', 'Type')}: {tx(t, categoryLabel(task.category, t.lang))}
+        </Muted>
         {couple && (
           <Pressable
             onPress={() => toggleFavorite(couple.id, task.id, !fav).catch(() => {})}
