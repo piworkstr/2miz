@@ -51,6 +51,7 @@ export default function Profile() {
   const [saving, setSaving] = useState<string | null>(null);
   const [themesOpen, setThemesOpen] = useState(false);
   const appearance = useAppearance();
+  const [fold, setFold] = useState<string | null>(null);
 
   if (!user || !couple) return null;
   const myName = profile?.name ?? l('Sen', 'You');
@@ -71,50 +72,6 @@ export default function Profile() {
       <Title>{t.copy.tabs.us}</Title>
 
       <StoryCard couple={couple} myName={myName} partnerName={partnerName} me={profile} partner={partnerProfile} />
-      <ProfileEditCard />
-      <CoupleInfoCard />
-      <Card style={{ gap: 8, zIndex: 5 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T style={{ flex: 1, fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>
-            {tx(t, l('Nasıl yaşıyorsunuz?', 'How do you live?'))}
-          </T>
-          <Hint id="living">
-            {l(
-              'Günlük görevler buna göre seçilir: ayrı yaşıyorsanız "kahvaltı hazırla" gibi ev içi görevler çıkmaz, uzak mesafedeyseniz yalnız uzaktan yapılabilenler gelir. İkiniz de değiştirebilirsiniz.',
-              'Daily tasks are picked based on this: if you live apart, at-home tasks like "make breakfast" won\'t come up; if you\'re long distance, you only get tasks you can do apart. Either of you can change it.',
-            )}
-          </Hint>
-        </View>
-        <LivingChips compact />
-      </Card>
-      <PersonaCard />
-      <LanguageCard />
-      <GuideCard />
-      <NotifCard />
-      <AccountCard />
-      <FeedbackCard />
-      <PlusCard />
-
-      <Section title={l('Birbirinizi tanıyın', 'Get to know each other')}>
-        <AboutUs myName={myName} partnerName={partnerName} me={profile} partner={partnerProfile} />
-        {partnerProfile?.loveLanguage && (
-          <Card
-            style={{
-              flexDirection: 'row',
-              gap: 10,
-              alignItems: 'flex-start',
-              backgroundColor: t.colors.primarySoft,
-              borderColor: t.colors.primarySoft,
-            }}
-          >
-            <Ionicons name="bulb-outline" size={20} color={t.colors.primary} />
-            <T style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
-              {(t.lang === 'en' ? LOVE_TIPS_EN : LOVE_TIPS)[partnerProfile.loveLanguage as LoveLanguage]?.(partnerName)}
-            </T>
-          </Card>
-        )}
-        <PetNames />
-      </Section>
 
       <Section title={l('Hikayeniz rakamlarla', 'Your story in numbers')}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -141,74 +98,135 @@ export default function Profile() {
         </Card>
       )}
 
-      <Section title={l('Görünüm', 'Appearance')}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Ionicons name="moon-outline" size={20} color={t.colors.primary} />
-          <T style={{ flex: 1 }}>{l('Koyu görünüm', 'Dark mode')}</T>
-        </View>
-        {t.id === 'agir' ? (
-          <Muted>{l('Ağır teması her zaman koyudur.', 'The Heavy theme is always dark.')}</Muted>
-        ) : (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {(
-              [
-                ['auto', l('Telefona uy', 'Follow phone')],
-                ['light', l('Açık', 'Light')],
-                ['dark', l('Koyu', 'Dark')],
-              ] as const
-            ).map(([id, label]) => {
-              const on = appearance === id;
-              return (
-                <Pressable
-                  key={id}
-                  onPress={() => setAppearance(id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  style={{
-                    flex: 1,
-                    alignItems: 'center',
-                    paddingVertical: 10,
-                    borderRadius: 12,
-                    borderWidth: 1.5,
-                    borderColor: on ? t.colors.primary : t.colors.border,
-                    backgroundColor: on ? t.colors.primarySoft : t.colors.card,
-                  }}
-                >
-                  <T style={{ fontWeight: '600', color: on ? t.colors.onPrimarySoft : t.colors.text }}>{label}</T>
-                </Pressable>
-              );
-            })}
-          </View>
+      <Section title={l('Birbirinizi tanıyın', 'Get to know each other')}>
+        <AboutUs myName={myName} partnerName={partnerName} me={profile} partner={partnerProfile} />
+        {partnerProfile?.loveLanguage && (
+          <Card
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'flex-start',
+              backgroundColor: t.colors.primarySoft,
+              borderColor: t.colors.primarySoft,
+            }}
+          >
+            <Ionicons name="bulb-outline" size={20} color={t.colors.primary} />
+            <T style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
+              {(t.lang === 'en' ? LOVE_TIPS_EN : LOVE_TIPS)[partnerProfile.loveLanguage as LoveLanguage]?.(partnerName)}
+            </T>
+          </Card>
         )}
-        <Pressable
-          onPress={() => setThemesOpen(!themesOpen)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}
-        >
-          <Ionicons name="color-palette-outline" size={20} color={t.colors.primary} />
-          <T style={{ flex: 1 }}>
-            {l('Tema', 'Theme')}: {t.name}
-          </T>
-          <Ionicons name={themesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.muted} />
-        </Pressable>
-        {themesOpen && (
-          <>
-            <Muted>
-              {l(
-                `Tema sadece senin telefonunu değiştirir, ${partnerName} kendi temasını seçer.`,
-                `The theme only changes your phone; ${partnerName} picks their own.`,
-              )}
-            </Muted>
-            {themeList(t.lang).map((theme) => (
-              <ThemeOption
-                key={theme.id}
-                theme={theme}
-                selected={theme.id === t.id}
-                saving={saving === theme.id}
-                onPress={() => choose(theme)}
-              />
-            ))}
-          </>
-        )}
+        <PetNames />
+      </Section>
+
+      {/* Ayarlar: her başlık kapalı gelir, dokununca açılır; aynı anda yalnız biri açık durur. */}
+      <Section title={l('Ayarlar', 'Settings')}>
+        <Fold id="profile" icon="person-outline" title={l('Profilim', 'My profile')} open={fold} onToggle={setFold}>
+          <ProfileEditCard />
+        </Fold>
+        <Fold id="couple" icon="heart-outline" title={l('İlişki bilgileri', 'Relationship')} open={fold} onToggle={setFold}>
+          <CoupleInfoCard />
+          <Card style={{ gap: 8, zIndex: 5 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <T style={{ flex: 1, fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>
+                {tx(t, l('Nasıl yaşıyorsunuz?', 'How do you live?'))}
+              </T>
+              <Hint id="living">
+                {l(
+                  'Günlük görevler buna göre seçilir: ayrı yaşıyorsanız "kahvaltı hazırla" gibi ev içi görevler çıkmaz, uzak mesafedeyseniz yalnız uzaktan yapılabilenler gelir. İkiniz de değiştirebilirsiniz.',
+                  'Daily tasks are picked based on this: if you live apart, at-home tasks like "make breakfast" won\'t come up; if you\'re long distance, you only get tasks you can do apart. Either of you can change it.',
+                )}
+              </Hint>
+            </View>
+            <LivingChips compact />
+          </Card>
+        </Fold>
+        <Fold id="notif" icon="notifications-outline" title={l('Bildirimler', 'Notifications')} open={fold} onToggle={setFold}>
+          <NotifCard />
+        </Fold>
+        <Fold id="look" icon="color-palette-outline" title={l('Görünüm', 'Appearance')} open={fold} onToggle={setFold}>
+          <Card style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Ionicons name="moon-outline" size={20} color={t.colors.primary} />
+              <T style={{ flex: 1 }}>{l('Koyu görünüm', 'Dark mode')}</T>
+            </View>
+            {t.id === 'agir' ? (
+              <Muted>{l('Ağır teması her zaman koyudur.', 'The Heavy theme is always dark.')}</Muted>
+            ) : (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {(
+                  [
+                    ['auto', l('Telefona uy', 'Follow phone')],
+                    ['light', l('Açık', 'Light')],
+                    ['dark', l('Koyu', 'Dark')],
+                  ] as const
+                ).map(([id, label]) => {
+                  const on = appearance === id;
+                  return (
+                    <Pressable
+                      key={id}
+                      onPress={() => setAppearance(id)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      style={{
+                        flex: 1,
+                        alignItems: 'center',
+                        paddingVertical: 10,
+                        borderRadius: 12,
+                        borderWidth: 1.5,
+                        borderColor: on ? t.colors.primary : t.colors.border,
+                        backgroundColor: on ? t.colors.primarySoft : t.colors.card,
+                      }}
+                    >
+                      <T style={{ fontWeight: '600', color: on ? t.colors.onPrimarySoft : t.colors.text }}>{label}</T>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            <Pressable
+              onPress={() => setThemesOpen(!themesOpen)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}
+            >
+              <Ionicons name="color-palette-outline" size={20} color={t.colors.primary} />
+              <T style={{ flex: 1 }}>
+                {l('Tema', 'Theme')}: {t.name}
+              </T>
+              <Ionicons name={themesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.muted} />
+            </Pressable>
+            {themesOpen && (
+              <>
+                <Muted>
+                  {l(
+                    `Tema sadece senin telefonunu değiştirir, ${partnerName} kendi temasını seçer.`,
+                    `The theme only changes your phone; ${partnerName} picks their own.`,
+                  )}
+                </Muted>
+                {themeList(t.lang).map((theme) => (
+                  <ThemeOption
+                    key={theme.id}
+                    theme={theme}
+                    selected={theme.id === t.id}
+                    saving={saving === theme.id}
+                    onPress={() => choose(theme)}
+                  />
+                ))}
+              </>
+            )}
+          </Card>
+          <LanguageCard />
+        </Fold>
+        <Fold id="account" icon="key-outline" title={l('Hesap', 'Account')} open={fold} onToggle={setFold}>
+          <AccountCard />
+          <PersonaCard />
+        </Fold>
+        <Fold id="plus" icon="star-outline" title="bir iz Plus" open={fold} onToggle={setFold}>
+          <PlusCard />
+        </Fold>
+        <Fold id="help" icon="help-buoy-outline" title={l('Rehber ve geri bildirim', 'Guide and feedback')} open={fold} onToggle={setFold}>
+          <GuideCard />
+          <FeedbackCard />
+        </Fold>
       </Section>
 
       <Button label={l('Çıkış yap', 'Sign out')} variant="secondary" onPress={() => signOut(auth).then(() => router.replace('/welcome'))} />
@@ -262,6 +280,63 @@ function PlusCard() {
       </View>
       <Ionicons name="chevron-forward" size={20} color={t.colors.onPrimarySoft} />
     </Pressable>
+  );
+}
+
+// Ayarlar listesindeki katlanır başlık: kapalıyken tek satır, açılınca içindeki kartlar görünür.
+function Fold({
+  id,
+  icon,
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string;
+  icon: IconName;
+  title: string;
+  open: string | null;
+  onToggle: (id: string | null) => void;
+  children: ReactNode;
+}) {
+  const t = useTheme();
+  const on = open === id;
+  return (
+    <View style={{ gap: 10, zIndex: on ? 5 : 0 }}>
+      <Pressable
+        onPress={() => onToggle(on ? null : id)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: on }}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 14,
+          paddingHorizontal: 14,
+          borderRadius: t.radius.card,
+          borderWidth: 1,
+          borderColor: on ? t.colors.primary : t.colors.border,
+          backgroundColor: t.colors.card,
+          opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        <View
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: t.colors.primarySoft,
+          }}
+        >
+          <Ionicons name={icon} size={18} color={t.colors.primary} />
+        </View>
+        <T style={{ flex: 1, fontSize: 16, fontWeight: on ? '700' : '500', fontFamily: t.fonts.button }}>{title}</T>
+        <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.muted} />
+      </Pressable>
+      {on && children}
+    </View>
   );
 }
 
