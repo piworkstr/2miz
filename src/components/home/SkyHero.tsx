@@ -99,7 +99,7 @@ export function Bust({ p, name, size }: { p: Profile | null; name: string; size:
 function Bubble({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={{ alignSelf: 'center' }}>
-      <Glass radius={14} strong style={{ paddingHorizontal: 10, paddingVertical: 4 }}>
+      <Glass light radius={14} strong style={{ paddingHorizontal: 10, paddingVertical: 4 }}>
         <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 12, fontWeight: '700', color: '#2B1D22' }}>
           {children}
         </Text>
@@ -181,13 +181,21 @@ export function SkyHero({
           </Text>
         </View>
         <View style={{ gap: 6, alignItems: 'flex-end' }}>
-          <Glass radius={999} style={{ paddingHorizontal: 11, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Glass
+            light
+            radius={999}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 }}
+          >
             <Ionicons name="flame" size={14} color="#E07A45" />
             <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 13, fontWeight: '800', color: '#2B1D22' }}>
               {l(`${streak} gün`, streak === 1 ? '1 day' : `${streak} days`)}
             </Text>
           </Glass>
-          <Glass radius={999} style={{ paddingHorizontal: 11, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Glass
+            light
+            radius={999}
+            style={{ paddingHorizontal: 11, paddingVertical: 5, flexDirection: 'row', alignItems: 'center', gap: 5 }}
+          >
             <Ionicons name="star" size={13} color={t.colors.primary} />
             <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 13, fontWeight: '800', color: '#2B1D22' }}>
               {points} {pointsLabel}
@@ -217,10 +225,10 @@ export function SkyHero({
             <Bust p={profile} name={profile?.name ?? ''} size={118} />
           </Pressable>
           <View style={{ alignItems: 'center', gap: 4, marginBottom: 46 }}>
-            <Glass radius={30} style={{ width: 60, height: 60, alignItems: 'center', justifyContent: 'center' }}>
+            <Glass light radius={30} style={{ width: 60, height: 60, alignItems: 'center', justifyContent: 'center' }}>
               <BondHeart box={56} max={40} showLabel={false} />
             </Glass>
-            <Glass radius={999} strong style={{ paddingHorizontal: 9, paddingVertical: 3 }}>
+            <Glass light radius={999} strong style={{ paddingHorizontal: 9, paddingVertical: 3 }}>
               <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 11, fontWeight: '700', color: '#2B1D22' }}>
                 {bondLabel(bond.level, lang)}
               </Text>

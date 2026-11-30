@@ -74,20 +74,15 @@ export default function Profile() {
 
       <StoryCard couple={couple} myName={myName} partnerName={partnerName} me={profile} partner={partnerProfile} />
 
-      <Section title={l('Hikayeniz rakamlarla', 'Your story in numbers')}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          <Stat icon="checkmark-done-outline" value={stats?.days} label={l('birlikte tamamlanan gün', 'days completed together')} />
-          <Stat icon="flame-outline" value={couple.bestStreak ?? couple.streak ?? 0} label={l('en uzun seri', 'longest streak')} />
-          <Stat icon="images-outline" value={stats?.photos} label={l('anı (selfie)', 'memories (selfies)')} />
-          <Stat icon="game-controller-outline" value={stats?.games} label={l('oynanan oyun', 'games played')} />
-          <Stat icon="gift-outline" value={stats?.coupons} label={l('kullanılan kupon', 'coupons used')} />
-          <Stat
-            icon={t.id === 'asko' ? 'heart' : 'star-outline'}
-            value={couple.points ?? 0}
-            label={l(`toplam ${t.copy.points}`, `total ${t.copy.points}`)}
-          />
-        </View>
-      </Section>
+      {/* Rakamlar: tek kartta altı küçük hücre (üçer üçer). */}
+      <Card style={{ flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 6, paddingHorizontal: 4, gap: 0 }}>
+        <Stat icon="checkmark-done-outline" value={stats?.days} label={l('ortak gün', 'days together')} />
+        <Stat icon="flame-outline" value={couple.bestStreak ?? couple.streak ?? 0} label={l('en uzun seri', 'best streak')} />
+        <Stat icon="images-outline" value={stats?.photos} label={l('anı', 'memories')} />
+        <Stat icon="game-controller-outline" value={stats?.games} label={l('oyun', 'games')} />
+        <Stat icon="gift-outline" value={stats?.coupons} label={l('kupon', 'coupons')} />
+        <Stat icon={t.id === 'asko' ? 'heart' : 'star-outline'} value={couple.points ?? 0} label={t.copy.points} />
+      </Card>
 
       {nextDate && (
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -99,7 +94,7 @@ export default function Profile() {
         </Card>
       )}
 
-      <Section title={l('Birbirinizi tanıyın', 'Get to know each other')}>
+      <Fold id="know" icon="people-outline" title={l('Birbirinizi tanıyın', 'Get to know each other')} open={fold} onToggle={setFold}>
         <AboutUs myName={myName} partnerName={partnerName} me={profile} partner={partnerProfile} />
         {partnerProfile?.loveLanguage && (
           <Card
@@ -118,7 +113,7 @@ export default function Profile() {
           </Card>
         )}
         <PetNames />
-      </Section>
+      </Fold>
 
       {/* Ayarlar: her başlık kapalı gelir, dokununca açılır; aynı anda yalnız biri açık durur. */}
       <Section title={l('Ayarlar', 'Settings')}>
@@ -386,54 +381,64 @@ function StoryCard({
       : null;
 
   return (
-    <View style={{ backgroundColor: t.colors.primary, borderRadius: Math.max(t.radius.card, 6), padding: 20, gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ borderRadius: 32, borderWidth: 3, borderColor: on, backgroundColor: on }}>
-          <Avatar p={me} name={myName} size={56} showMood={false} />
+    <View style={{ backgroundColor: t.colors.primary, borderRadius: Math.max(t.radius.card, 6), padding: 16, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ borderRadius: 28, borderWidth: 2.5, borderColor: on, backgroundColor: on }}>
+            <Avatar p={me} name={myName} size={46} showMood={false} />
+          </View>
+          <View style={{ marginLeft: -12, borderRadius: 28, borderWidth: 2.5, borderColor: on, backgroundColor: on }}>
+            <Avatar p={partner} name={partnerName} size={46} showMood={false} />
+          </View>
         </View>
-        <View style={{ marginLeft: -12, borderRadius: 32, borderWidth: 3, borderColor: on, backgroundColor: on }}>
-          <Avatar p={partner} name={partnerName} size={56} showMood={false} />
+        <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={{ fontFamily: t.fonts.title, fontSize: t.titleSize * 0.72, lineHeight: t.titleSize * 0.9, color: on }}
+          >
+            {tx(t, `${myName} & ${partnerName}`)}
+          </Text>
+          {couple.status && (
+            <Text
+              maxFontSizeMultiplier={1.2}
+              style={{
+                alignSelf: 'flex-start',
+                color: t.colors.primary,
+                backgroundColor: on,
+                fontSize: 11.5,
+                fontWeight: '700',
+                paddingHorizontal: 9,
+                paddingVertical: 2,
+                borderRadius: 9,
+                overflow: 'hidden',
+              }}
+            >
+              {tx(t, STATUS[couple.status][t.lang])}
+            </Text>
+          )}
         </View>
-      </View>
-      <Text
-        maxFontSizeMultiplier={1.25}
-        style={{ fontFamily: t.fonts.title, fontSize: t.titleSize * 0.95, lineHeight: t.titleSize * 1.15, color: on }}
-      >
-        {tx(t, `${myName} & ${partnerName}`)}
-      </Text>
-      {couple.status && (
-        <Text
-          maxFontSizeMultiplier={1.25}
-          style={{
-            alignSelf: 'flex-start',
-            color: t.colors.primary,
-            backgroundColor: on,
-            fontSize: 12,
-            fontWeight: '700',
-            paddingHorizontal: 10,
-            paddingVertical: 3,
-            borderRadius: 10,
-            overflow: 'hidden',
-          }}
-        >
-          {tx(t, STATUS[couple.status][t.lang])}
-        </Text>
-      )}
-      {count ? (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
-            <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 44, fontWeight: '800', color: on, fontVariant: ['tabular-nums'] }}>
+        {!!count && (
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text
+              maxFontSizeMultiplier={1.2}
+              style={{ fontSize: 30, lineHeight: 34, fontWeight: '800', color: on, fontVariant: ['tabular-nums'] }}
+            >
               {count}
             </Text>
-            <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 16, color: on, fontFamily: t.fonts.body }}>
+            <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 12, color: on, opacity: 0.9, fontFamily: t.fonts.body }}>
               {l('gündür birlikte', count === 1 ? 'day together' : 'days together')}
             </Text>
           </View>
-          <Text maxFontSizeMultiplier={1.25} style={{ color: on, opacity: 0.9, fontSize: 14, fontFamily: t.fonts.body }}>
-            {l('Başlangıç', 'Since')}: {prettyDate(couple.startDate!, t.lang)}
-            {upcoming ? `\n${upcoming}` : ''}
-          </Text>
-        </>
+        )}
+      </View>
+      {count ? (
+        <Text maxFontSizeMultiplier={1.2} style={{ color: on, opacity: 0.92, fontSize: 13, lineHeight: 18, fontFamily: t.fonts.body }}>
+          {upcoming ? `${upcoming} · ` : ''}
+          {l('Başlangıç', 'Since')}: {prettyDate(couple.startDate!, t.lang)}
+        </Text>
       ) : (
         <Text maxFontSizeMultiplier={1.25} style={{ color: on, fontSize: 14, fontFamily: t.fonts.body }}>
           {l(
@@ -569,23 +574,14 @@ function AboutUs({
 function Stat({ icon, value, label }: { icon: IconName; value: number | undefined; label: string }) {
   const t = useTheme();
   return (
-    <View
-      style={{
-        width: '48%',
-        flexGrow: 1,
-        backgroundColor: t.colors.card,
-        borderWidth: 1,
-        borderColor: t.colors.border,
-        borderRadius: Math.min(t.radius.card, 14),
-        padding: 14,
-        gap: 4,
-      }}
-    >
-      <Ionicons name={icon} size={20} color={t.colors.primary} />
-      <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 26, fontWeight: '700', color: t.colors.text, fontVariant: ['tabular-nums'] }}>
-        {value === undefined ? '–' : value}
-      </Text>
-      <Muted style={{ fontSize: 12 }}>{tx(t, label)}</Muted>
+    <View style={{ width: '33.33%', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 4, gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <Ionicons name={icon} size={16} color={t.colors.primary} />
+        <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 20, fontWeight: '700', color: t.colors.text, fontVariant: ['tabular-nums'] }}>
+          {value === undefined ? '–' : value}
+        </Text>
+      </View>
+      <Muted style={{ fontSize: 11.5, textAlign: 'center' }}>{tx(t, label)}</Muted>
     </View>
   );
 }

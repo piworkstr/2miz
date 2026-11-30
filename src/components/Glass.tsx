@@ -1,6 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
+import { useTheme } from '../lib/useTheme';
 import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 // "Liquid glass": arkası bulanık, yarı saydam, üstte ince ışık çizgisi, yumuşak gölge.
@@ -13,6 +14,7 @@ export function Glass({
   tint,
   intensity = 45,
   strong,
+  light,
 }: {
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -20,7 +22,9 @@ export function Glass({
   tint?: string; // renk tonu (ör. '#8C6BC2'); verilirse cam o renge çalar
   intensity?: number;
   strong?: boolean; // daha opak (yazı okunacak yüzeyler)
+  light?: boolean; // gök sahnesi gibi her zaman aydınlık zeminde: koyu görünümde de açık kalır
 }) {
+  const dark = !!useTheme().dark && !light; // koyu görünümde cam da koyulaşır: beyaz parlama gözü almasın
   return (
     <View
       style={[
@@ -28,7 +32,7 @@ export function Glass({
           borderRadius: radius,
           overflow: 'hidden',
           borderWidth: 1,
-          borderColor: 'rgba(255,255,255,0.75)',
+          borderColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.75)',
           shadowColor: tint ?? '#2B1D22',
           shadowOpacity: tint ? 0.35 : 0.14,
           shadowRadius: 14,
@@ -40,19 +44,29 @@ export function Glass({
     >
       <BlurView
         intensity={intensity}
-        tint="light"
+        tint={dark ? 'dark' : 'light'}
         experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
         style={StyleSheet.absoluteFill}
       />
       <View
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: tint ? hexA(tint, strong ? 0.55 : 0.32) : `rgba(255,255,255,${strong ? 0.62 : 0.38})` },
+          {
+            backgroundColor: tint
+              ? hexA(tint, strong ? 0.55 : 0.32)
+              : dark
+                ? `rgba(46,36,40,${strong ? 0.82 : 0.66})`
+                : `rgba(255,255,255,${strong ? 0.62 : 0.38})`,
+          },
         ]}
       />
       {/* üst ışık: camın parlak kenarı */}
       <LinearGradient
-        colors={['rgba(255,255,255,0.85)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0)']}
+        colors={
+          dark
+            ? ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0)']
+            : ['rgba(255,255,255,0.85)', 'rgba(255,255,255,0.15)', 'rgba(255,255,255,0)']
+        }
         locations={[0, 0.45, 1]}
         start={{ x: 0.3, y: 0 }}
         end={{ x: 0.6, y: 1 }}
