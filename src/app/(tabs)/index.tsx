@@ -365,7 +365,9 @@ function TaskTitle({ task, label }: { task: Task; label: string }) {
           </Pressable>
         )}
       </View>
-      <Display>{taskTitle(task, t.lang)}</Display>
+      <Display style={{ fontSize: t.displaySize * 0.8, lineHeight: t.displaySize * 0.8 * (t.upper ? 1.4 : 1.15) }}>
+        {taskTitle(task, t.lang)}
+      </Display>
     </View>
   );
 }
@@ -387,15 +389,33 @@ function PendingCard({ day, uid, partnerName, coupleId, dayId }: PendingProps) {
   }
 
   return (
-    <Card accent>
+    <Card accent style={{ padding: 14, gap: 9 }}>
       <TaskTitle task={taskById(day.sharedTaskId)} label={t.copy.sharedLabel} />
       {mine === 'accept' ? (
         <Muted>{t.copy.waiting(partnerName)}</Muted>
       ) : (
         <>
-          <Muted>{t.copy.sharedHint}</Muted>
-          <Button label={t.copy.accept} onPress={() => answer('accept')} busy={busy === 'accept'} />
-          <Button label={t.copy.decline} variant="secondary" onPress={() => answer('decline')} busy={busy === 'decline'} />
+          <Muted style={{ fontSize: 13, lineHeight: 18 }}>{t.copy.sharedHint}</Muted>
+          <Button label={t.copy.accept} onPress={() => answer('accept')} busy={busy === 'accept'} style={{ minHeight: 46 }} />
+          {/* İkinci seçenek büyük düğme değil, küçük bir bağlantı: kart kısalır, asıl seçenek öne çıkar. */}
+          <Pressable
+            onPress={busy ? undefined : () => answer('decline')}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={({ pressed }) => ({
+              alignSelf: 'center',
+              paddingVertical: 4,
+              paddingHorizontal: 10,
+              opacity: pressed || busy === 'decline' ? 0.6 : 1,
+            })}
+          >
+            <Text
+              maxFontSizeMultiplier={1.25}
+              style={{ fontSize: 14, fontWeight: '600', color: t.colors.onPrimarySoft, fontFamily: t.fonts.button }}
+            >
+              {tx(t, t.copy.decline)}
+            </Text>
+          </Pressable>
         </>
       )}
     </Card>
