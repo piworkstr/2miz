@@ -152,7 +152,6 @@ export default function Profile() {
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {(
                   [
-                    ['auto', l('Telefona uy', 'Follow phone')],
                     ['light', l('Açık', 'Light')],
                     ['dark', l('Koyu', 'Dark')],
                   ] as const

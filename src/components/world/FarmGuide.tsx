@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ART } from '../../lib/farmArt';
 import { FONT_BODY, FONT_BOLD, RoundButton, SOFT_INK, SOFT_LINE, SOFT_MUTED, SoftButton, SoftClose, SoftPanel } from './FarmUI';
 
@@ -78,6 +78,8 @@ const TOPICS: { art: keyof typeof ART; title: string; lines: string[] }[] = [
 
 export function FarmGuide({ top }: { top: number }) {
   const [open, setOpen] = useState(false);
+  // Pencere ekrandan taşmasın: yüksekliği sayıyla sınırlanır, liste içeride kayar, "Anladım" hep görünür.
+  const maxH = Math.round(useWindowDimensions().height * 0.8);
   return (
     <>
       <RoundButton size={40} label="Nasıl oynanır" onPress={() => setOpen(true)} style={{ position: 'absolute', left: 10, top }}>
@@ -88,8 +90,8 @@ export function FarmGuide({ top }: { top: number }) {
           onPress={() => setOpen(false)}
           style={{ flex: 1, backgroundColor: 'rgba(20,12,6,0.6)', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
-          <Pressable style={{ width: '100%', maxWidth: 460, maxHeight: '86%' }}>
-            <SoftPanel style={{ gap: 10, padding: 16 }}>
+          <Pressable style={{ width: '100%', maxWidth: 460 }}>
+            <SoftPanel style={{ gap: 10, padding: 16, maxHeight: maxH }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text maxFontSizeMultiplier={1.1} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 22, color: SOFT_INK }}>
                   Nasıl oynanır?
@@ -97,7 +99,7 @@ export function FarmGuide({ top }: { top: number }) {
                 <SoftClose onPress={() => setOpen(false)} />
               </View>
               <ScrollView
-                style={{ flexGrow: 0 }}
+                style={{ flexGrow: 0, flexShrink: 1 }}
                 contentContainerStyle={{ gap: 12, paddingBottom: 4 }}
                 showsVerticalScrollIndicator={false}
               >
