@@ -84,7 +84,7 @@ export default function Today() {
           height: 260,
           borderRadius: 130,
           backgroundColor: '#FFD1B8',
-          opacity: 0.35,
+          opacity: t.dark ? 0 : 0.35, // koyu görünümde renk lekeleri gri leke gibi duruyor
         }}
       />
       <View
@@ -97,7 +97,7 @@ export default function Today() {
           height: 240,
           borderRadius: 120,
           backgroundColor: '#F7C6D0',
-          opacity: 0.35,
+          opacity: t.dark ? 0 : 0.35, // koyu görünümde renk lekeleri gri leke gibi duruyor
         }}
       />
       <View
@@ -110,7 +110,7 @@ export default function Today() {
           height: 220,
           borderRadius: 110,
           backgroundColor: '#DCD3F5',
-          opacity: 0.35,
+          opacity: t.dark ? 0 : 0.35, // koyu görünümde renk lekeleri gri leke gibi duruyor
         }}
       />
 
@@ -308,7 +308,7 @@ function MemoryCorner() {
         {!!caption && (
           <Text
             maxFontSizeMultiplier={1.25}
-            style={{ fontFamily: 'Caveat_500Medium', fontSize: 22, color: t.colors.text, textAlign: 'center' }}
+            style={{ fontFamily: 'Caveat_500Medium', fontSize: 22, color: '#2B1D22', textAlign: 'center' }}
           >
             {caption}
           </Text>
