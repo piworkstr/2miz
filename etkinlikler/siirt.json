@@ -1,6 +1,7 @@
 {
   "city": "Siirt",
   "items": [
+    {"title":"Dönüşüm - Franz Kafka","day":"2026-12-11","time":"20:00","cat":"tiyatro","venue":"Siirt Milli Eğitim Konferans Salonu","url":"https://biletsirasi.com/tiyatro/donusum-franz-kafka","price":"500 TL'den başlar"},
     {"title":"Çelik","day":"2026-12-17","time":"20:30","cat":"konser","venue":"Siirt Milli Eğitim Konferans Salonu","url":"https://biletsirasi.com/konser/celik","price":"1450 TL'den başlar"}
   ]
 }

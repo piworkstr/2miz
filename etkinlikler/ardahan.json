@@ -1,4 +1,7 @@
 {
   "city": "Ardahan",
-  "items": []
+  "items": [
+    {"title":"Frida Kahlo Esmer Tebessüm","day":"2026-12-19","time":"19:30","cat":"tiyatro","venue":"Dursun Akçam Kültür Evi","url":"https://www.etkinlinkler.com/etkinlik/frida-kahlo-esmer-tebessum-ardahan/546022","price":"540 TL'den başlar"},
+    {"title":"Sefiller","day":"2027-01-10","time":"20:00","cat":"tiyatro","venue":"Ardahan Dursun Akçam Kültür Sanat Merkezi","url":"https://www.etkinlinkler.com/etkinlik/sefiller-ardahan/562484","price":"600 TL'den başlar"}
+  ]
 }

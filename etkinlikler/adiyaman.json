@@ -1,6 +1,9 @@
 {
   "city": "Adıyaman",
   "items": [
-    {"title":"Candles and Echoes","day":"2026-12-19","time":"20:15","cat":"konser","venue":"Kahtalı Mıçe Kültür Merkezi","url":"https://biletsirasi.com/konser/candles-and-echoes-adiyaman","price":"699 TL'den başlar"}
+    {"title":"Hamit Karadeniz","day":"2026-12-13","time":"20:00","cat":"konser","venue":"Abdülhamit Han Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/hamit-karadeniz","price":"784 TL'den başlar"},
+    {"title":"Candles and Echoes","day":"2026-12-19","time":"20:15","cat":"konser","venue":"Kahtalı Mıçe Kültür Merkezi","url":"https://biletsirasi.com/konser/candles-and-echoes-adiyaman","price":"699 TL'den başlar"},
+    {"title":"Pinhani","day":"2027-01-08","time":"20:30","cat":"konser","venue":"Adıyaman TPAO Kültür Merkezi","url":"https://www.biletix.com/etkinlik/6SO00/TURKIYE/tr/pinhani-08-01-2027-adiyaman","price":"700 TL'den başlar"},
+    {"title":"Hijyenik Aşklar","day":"2027-01-14","time":"20:00","cat":"tiyatro","venue":"Adıyaman TPAO Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/hijyenik-asklar","price":"820 TL'den başlar"}
   ]
 }
