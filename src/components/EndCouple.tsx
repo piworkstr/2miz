@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { endCouple } from '../lib/account';
+import { isAppleUser } from '../lib/appleAuth';
 import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
@@ -13,6 +14,7 @@ export function EndCouple() {
   const { couple, partnerName } = useSession();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const apple = isAppleUser(); // Apple ile açılan hesapta şifre yoktur
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -21,16 +23,18 @@ export function EndCouple() {
   async function confirm() {
     if (!couple) return;
     setError('');
-    if (!password) return setError(l('Devam etmek için şifreni gir.', 'Enter your password to continue.'));
+    if (!apple && !password) return setError(l('Devam etmek için şifreni gir.', 'Enter your password to continue.'));
     setBusy(true);
     try {
       await endCouple(password, couple.id);
     } catch (e: unknown) {
       const code = (e as { code?: string }).code ?? '';
       setError(
-        code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-          ? l('Şifre hatalı.', 'Wrong password.')
-          : l('İşlem tamamlanamadı, tekrar dene.', "Couldn't finish, please try again."),
+        code === 'apple/cancelled'
+          ? l('Apple onayı tamamlanmadı.', 'Apple confirmation was not completed.')
+          : code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+            ? l('Şifre hatalı.', 'Wrong password.')
+            : l('İşlem tamamlanamadı, tekrar dene.', "Couldn't finish, please try again."),
       );
       setBusy(false);
     }
@@ -55,7 +59,11 @@ export function EndCouple() {
           `Your shared album, messages, task history, dates, coupons and games are permanently deleted for both of you. ${partnerName} can't message you again and can't pair with you unless you share a new invite code. Your account stays open.`,
         )}
       </Muted>
-      <Input placeholder={l('Şifren', 'Your password')} secureTextEntry value={password} onChangeText={setPassword} />
+      {apple ? (
+        <Muted>{l('Onaylamak için Apple penceresi açılacak.', 'An Apple window will open to confirm.')}</Muted>
+      ) : (
+        <Input placeholder={l('Şifren', 'Your password')} secureTextEntry value={password} onChangeText={setPassword} />
+      )}
       <ErrorText>{error}</ErrorText>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} label={l('Vazgeç', 'Cancel')} variant="secondary" onPress={() => setOpen(false)} />

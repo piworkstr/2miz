@@ -5,6 +5,7 @@ import {
   deleteField,
   doc,
   getDoc,
+  getDocs,
   increment,
   limit,
   onSnapshot,
@@ -12,6 +13,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
 } from 'firebase/firestore';
 import * as FS from 'expo-file-system/legacy';
@@ -36,7 +38,15 @@ export type Message = {
   inAlbum?: boolean;
   reactions?: Record<string, string>; // kişi başı bir emoji
   pending?: boolean; // henüz sunucuya ulaşmadı (sadece gönderenin ekranında)
+  re?: Quote; // yanıtlanan mesajın küçük kopyası (asıl mesaj silinse de alıntı okunur)
 };
+export type Quote = { id: string; from: string; text: string; kind?: 'photo' | 'voice' };
+export const quoteOf = (m: Message): Quote => ({
+  id: m.id,
+  from: m.from,
+  text: m.text.slice(0, 120),
+  ...(m.hasPhoto ? { kind: 'photo' as const } : m.audioMs ? { kind: 'voice' as const } : {}),
+});
 
 function messagesCol(coupleId: string) {
   return collection(db, 'couples', coupleId, 'messages');
@@ -72,6 +82,7 @@ export async function sendMessage(
   text: string,
   photo: string | null,
   notify?: { to: string | null; fromName: string },
+  opts: { re?: Quote; live?: boolean } = {},
 ) {
   // Önce fotoğraf yüklenir, mesaj sonra yazılır: karşı taraf mesajı gördüğünde fotoğraf hazırdır.
   const ref = doc(messagesCol(coupleId));
@@ -80,12 +91,49 @@ export async function sendMessage(
     from,
     text: text.trim(),
     hasPhoto: !!photo,
+    ...(opts.re ? { re: opts.re } : {}),
     createdAtMs: Date.now(),
     createdAt: serverTimestamp(),
   });
   logActivity(coupleId, from, photo ? 'photo' : 'message');
   if (notify?.to)
-    notifyPartner(notify.to, notify.fromName, photo ? '📷 Anlık fotoğraf gönderdi' : text.trim(), { type: 'message', url: '/chat' });
+    notifyPartner(
+      notify.to,
+      notify.fromName,
+      photo ? (opts.live === false ? '📷 Fotoğraf gönderdi' : '📷 Anlık fotoğraf gönderdi') : text.trim(),
+      { type: 'message', url: '/chat' },
+    );
+}
+
+// Sohbette arama: Firestore'da metin araması olmadığı için mesajlar 400'lük sayfalar halinde bir kez okunur ve
+// telefonda süzülür. Okunan sayfalar bellekte tutulur; aynı oturumda ikinci arama yeniden okuma harcamaz.
+const SEARCH_PAGE = 400;
+const searchCache = new Map<string, { list: Message[]; more: boolean; atMs: number }>();
+export async function loadForSearch(coupleId: string, older = false): Promise<{ list: Message[]; more: boolean }> {
+  let cur = searchCache.get(coupleId);
+  if (cur && !older && Date.now() - cur.atMs < 5 * 60_000) return cur;
+  if (!cur || !older) cur = { list: [], more: true, atMs: Date.now() };
+  const last = cur.list[cur.list.length - 1];
+  const snap = await getDocs(
+    last
+      ? query(messagesCol(coupleId), orderBy('createdAtMs', 'desc'), startAfter(last.createdAtMs), limit(SEARCH_PAGE))
+      : query(messagesCol(coupleId), orderBy('createdAtMs', 'desc'), limit(SEARCH_PAGE)),
+  );
+  const page = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Message, 'id'>) }));
+  cur = { list: [...cur.list, ...page], more: page.length === SEARCH_PAGE, atMs: Date.now() };
+  searchCache.set(coupleId, cur);
+  return cur;
+}
+const fold = (v: string) =>
+  v
+    .toLocaleLowerCase('tr')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i');
+export function searchMessages(list: Message[], q: string, uid: string): Message[] {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return list.filter((m) => !m.hiddenFor?.[uid] && !!m.text && words.every((w) => fold(m.text).includes(w)));
 }
 
 export async function deleteMessage(coupleId: string, m: Pick<Message, 'id' | 'hasPhoto' | 'audioMs'>) {

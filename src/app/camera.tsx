@@ -52,7 +52,7 @@ export default function CameraScreen() {
     setBusy(true);
     setError('');
     try {
-      await sendMessage(couple.id, user.uid, '', shot, { to: partnerId, fromName: profile?.name ?? 'Partnerin' });
+      await sendMessage(couple.id, user.uid, '', shot, { to: partnerId, fromName: profile?.name ?? 'Partnerin' }, { live: true });
       close();
     } catch {
       setError(l('Gönderilemedi, tekrar dene.', "Couldn't send, try again."));

@@ -5,13 +5,15 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { ageFrom, DateInput, toDateKey, type DateParts } from '../components/DateInput';
 import { Button, ErrorText, Input, Muted, Screen } from '../components/ui';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { appleAvailable, signInWithApple } from '../lib/appleAuth';
 import { auth, db } from '../lib/firebase';
 import { LAST_EMAIL_KEY } from '../lib/session';
 import { useL, useLang } from '../lib/i18n';
@@ -51,6 +53,37 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  // Apple ile giriş: yalnızca bunu destekleyen uygulama sürümünde ve iPhone'da görünür.
+  const [apple, setApple] = useState(false);
+  const [appleBusy, setAppleBusy] = useState(false);
+  useEffect(() => {
+    appleAvailable().then(setApple);
+  }, []);
+
+  // Apple hesabıyla giriş ya da kayıt. İlk girişte profil açılır; ad ve doğum tarihi eksikse sonraki ekran sorar.
+  async function withApple() {
+    if (appleBusy || busy) return;
+    setError('');
+    setAppleBusy(true);
+    try {
+      const res = await signInWithApple();
+      if (!res) return;
+      const ref = doc(db, 'users', res.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists())
+        await setDoc(ref, {
+          name: res.name || name.trim(),
+          theme: theme ?? 'standart',
+          ...(loveLanguage ? { loveLanguage } : {}),
+          lang,
+          onboarded: false,
+        });
+    } catch (e: unknown) {
+      setError(friendlyError((e as { code?: string }).code ?? '', l));
+    } finally {
+      setAppleBusy(false);
+    }
+  }
   // Daha önce giriş yapılmış e-posta hazır gelir; yalnızca şifre yazılır.
   useEffect(() => {
     AsyncStorage.getItem(LAST_EMAIL_KEY)
@@ -141,6 +174,35 @@ export default function Login() {
         <ErrorText>{error}</ErrorText>
 
         <Button label={mode === 'signup' ? l('Hesap oluştur', 'Create account') : l('Giriş yap', 'Sign in')} onPress={submit} busy={busy} />
+        {apple && (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flex: 1, height: 1, backgroundColor: t.colors.border }} />
+              <Muted style={{ fontSize: 13 }}>{l('ya da', 'or')}</Muted>
+              <View style={{ flex: 1, height: 1, backgroundColor: t.colors.border }} />
+            </View>
+            <Pressable
+              onPress={withApple}
+              accessibilityRole="button"
+              accessibilityLabel={l('Apple ile devam et', 'Continue with Apple')}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                height: 52,
+                borderRadius: t.radius.button,
+                backgroundColor: t.dark ? '#FFFFFF' : '#000000',
+                opacity: appleBusy ? 0.6 : 1,
+              }}
+            >
+              <Ionicons name="logo-apple" size={20} color={t.dark ? '#000000' : '#FFFFFF'} />
+              <Text maxFontSizeMultiplier={1.25} style={{ color: t.dark ? '#000000' : '#FFFFFF', fontSize: 17, fontWeight: '600' }}>
+                {l('Apple ile devam et', 'Continue with Apple')}
+              </Text>
+            </Pressable>
+          </>
+        )}
         {mode === 'signin' &&
           (resetSent ? (
             <Muted style={{ textAlign: 'center' }}>

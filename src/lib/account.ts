@@ -7,6 +7,7 @@ import {
   verifyBeforeUpdateEmail,
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDocs, writeBatch } from 'firebase/firestore';
+import { isAppleUser, reauthWithApple } from './appleAuth';
 import { auth, db } from './firebase';
 
 // Bir koleksiyondaki tüm belgeleri 400'lük gruplar halinde siler.
@@ -46,10 +47,22 @@ async function wipeCouple(coupleId: string) {
 }
 
 // Eşleşmeyi bitir: iki hesap da açık kalır, ikisi de eşleşme ekranına döner.
-export async function endCouple(password: string, coupleId: string) {
+// Hassas işlemden önce yeniden doğrulama: e-posta hesabında şifre, Apple hesabında Apple penceresi.
+async function confirmIdentity(password: string, revokeApple = false) {
   const user = auth.currentUser;
-  if (!user || !user.email) throw new Error('Oturum bulunamadı.');
+  if (!user) throw new Error('Oturum bulunamadı.');
+  if (isAppleUser(user)) {
+    const ok = await reauthWithApple(user, revokeApple);
+    if (!ok) throw Object.assign(new Error('cancelled'), { code: 'apple/cancelled' });
+    return user;
+  }
+  if (!user.email) throw new Error('Oturum bulunamadı.');
   await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  return user;
+}
+
+export async function endCouple(password: string, coupleId: string) {
+  await confirmIdentity(password);
   await wipeCouple(coupleId);
 }
 
@@ -57,11 +70,8 @@ export async function endCouple(password: string, coupleId: string) {
 // Çiftin ortak verileri (görev günleri, date'ler, albüm fotoğrafları ve kuponlar) da silinir;
 // partnerin hesabı açık kalır ve yeniden eşleşme ekranına döner.
 export async function deleteAccount(password: string, coupleId: string | null) {
-  const user = auth.currentUser;
-  if (!user || !user.email) throw new Error('Oturum bulunamadı.');
-
-  // Firebase, hesap silmeden önce yakın zamanda giriş yapılmasını ister.
-  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  // Firebase, hesap silmeden önce yakın zamanda giriş yapılmasını ister. Apple hesabında Apple'daki izin de kaldırılır.
+  const user = await confirmIdentity(password, true);
 
   if (coupleId) await wipeCouple(coupleId);
   await deleteDoc(doc(db, 'users', user.uid));

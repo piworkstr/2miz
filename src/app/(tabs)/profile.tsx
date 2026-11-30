@@ -30,6 +30,7 @@ import { PersonaCard } from '../../components/PersonaCard';
 import { LanguageCard } from '../../components/LanguageCard';
 import { birthdayLabel, daysUntilYearly, LOVE_TIPS, LOVE_TIPS_EN, nextMilestone, useCoupleStats } from '../../lib/stats';
 import { themeList, tx, type Theme } from '../../lib/theme';
+import { setAppearance, useAppearance } from '../../lib/appearance';
 import { saveTheme, useTheme } from '../../lib/useTheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -49,6 +50,7 @@ export default function Profile() {
   const dates = useUpcomingDates(couple?.id);
   const [saving, setSaving] = useState<string | null>(null);
   const [themesOpen, setThemesOpen] = useState(false);
+  const appearance = useAppearance();
 
   if (!user || !couple) return null;
   const myName = profile?.name ?? l('Sen', 'You');
@@ -140,6 +142,44 @@ export default function Profile() {
       )}
 
       <Section title={l('Görünüm', 'Appearance')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Ionicons name="moon-outline" size={20} color={t.colors.primary} />
+          <T style={{ flex: 1 }}>{l('Koyu görünüm', 'Dark mode')}</T>
+        </View>
+        {t.id === 'agir' ? (
+          <Muted>{l('Ağır teması her zaman koyudur.', 'The Heavy theme is always dark.')}</Muted>
+        ) : (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(
+              [
+                ['auto', l('Telefona uy', 'Follow phone')],
+                ['light', l('Açık', 'Light')],
+                ['dark', l('Koyu', 'Dark')],
+              ] as const
+            ).map(([id, label]) => {
+              const on = appearance === id;
+              return (
+                <Pressable
+                  key={id}
+                  onPress={() => setAppearance(id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    paddingVertical: 10,
+                    borderRadius: 12,
+                    borderWidth: 1.5,
+                    borderColor: on ? t.colors.primary : t.colors.border,
+                    backgroundColor: on ? t.colors.primarySoft : t.colors.card,
+                  }}
+                >
+                  <T style={{ fontWeight: '600', color: on ? t.colors.onPrimarySoft : t.colors.text }}>{label}</T>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
         <Pressable
           onPress={() => setThemesOpen(!themesOpen)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { deleteAccount } from '../lib/account';
+import { isAppleUser } from '../lib/appleAuth';
 import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
@@ -12,12 +13,13 @@ export function DeleteAccount() {
   const { couple, partnerName } = useSession();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
+  const apple = isAppleUser(); // Apple ile açılan hesapta şifre yoktur
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function confirm() {
     setError('');
-    if (!password) return setError(l('Devam etmek için şifreni gir.', 'Enter your password to continue.'));
+    if (!apple && !password) return setError(l('Devam etmek için şifreni gir.', 'Enter your password to continue.'));
     setBusy(true);
     try {
       await deleteAccount(password, couple?.id ?? null);
@@ -25,11 +27,13 @@ export function DeleteAccount() {
     } catch (e: unknown) {
       const code = (e as { code?: string }).code ?? '';
       setError(
-        code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-          ? l('Şifre hatalı.', 'Wrong password.')
-          : code === 'auth/network-request-failed'
-            ? l('İnternet bağlantını kontrol et.', 'Check your internet connection.')
-            : l('Hesap silinemedi, tekrar dene.', "Couldn't delete the account, please try again."),
+        code === 'apple/cancelled'
+          ? l('Apple onayı tamamlanmadı.', 'Apple confirmation was not completed.')
+          : code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+            ? l('Şifre hatalı.', 'Wrong password.')
+            : code === 'auth/network-request-failed'
+              ? l('İnternet bağlantını kontrol et.', 'Check your internet connection.')
+              : l('Hesap silinemedi, tekrar dene.', "Couldn't delete the account, please try again."),
       );
       setBusy(false);
     }
@@ -60,7 +64,11 @@ export function DeleteAccount() {
           "If you have a subscription, billing continues through Apple or Google; cancel it first in your phone's subscription settings.",
         )}
       </Muted>
-      <Input placeholder={l('Şifren', 'Your password')} secureTextEntry value={password} onChangeText={setPassword} />
+      {apple ? (
+        <Muted>{l('Onaylamak için Apple penceresi açılacak.', 'An Apple window will open to confirm.')}</Muted>
+      ) : (
+        <Input placeholder={l('Şifren', 'Your password')} secureTextEntry value={password} onChangeText={setPassword} />
+      )}
       <ErrorText>{error}</ErrorText>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} label={l('Vazgeç', 'Cancel')} variant="secondary" onPress={() => setOpen(false)} />

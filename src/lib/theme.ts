@@ -62,6 +62,7 @@ type Copy = {
 
 export type Theme = {
   id: ThemeId;
+  dark?: boolean; // koyu zemin (Ağır her zaman koyu; diğerleri Görünüm ayarına göre)
   lang: Lang; // metinlerin dili (copy, name, tagline)
   name: string;
   tagline: string;
@@ -155,6 +156,7 @@ const standart: Theme = {
 
 const agir: Theme = {
   id: 'agir',
+  dark: true,
   lang: 'tr',
   name: 'Ağır Abi',
   tagline: 'Koyu, net, lafı dolandırmaz',
@@ -457,8 +459,42 @@ export function themeList(lang: Lang): Theme[] {
   return THEME_LIST.map((th) => localize(th, lang));
 }
 
-export function getTheme(id: string | undefined | null, lang: Lang = 'tr'): Theme {
-  return localize(THEMES[(id as ThemeId) ?? 'standart'] ?? standart, lang);
+// Koyu görünüm: Standart ve Aşko'nun koyu zeminli renkleri (Ağır zaten koyu). Font, biçim ve metinler aynı kalır.
+const DARK: Partial<Record<ThemeId, Colors>> = {
+  standart: {
+    bg: '#1B1416',
+    card: '#271D20',
+    text: '#F5E9EC',
+    muted: '#A8959A',
+    border: '#3A2B30',
+    primary: '#F0617A',
+    primarySoft: '#3B2229',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#FF8FA2',
+    success: '#5CC29B',
+    successSoft: '#1D2E27',
+    tabBar: '#211719',
+  },
+  asko: {
+    bg: '#22101B',
+    card: '#301827',
+    text: '#FFE3F0',
+    muted: '#C58AAB',
+    border: '#4A2740',
+    primary: '#FF5FA4',
+    primarySoft: '#45203A',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#FF8FC0',
+    success: '#FF7DAF',
+    successSoft: '#3A1D30',
+    tabBar: '#2A1421',
+  },
+};
+
+export function getTheme(id: string | undefined | null, lang: Lang = 'tr', dark = false): Theme {
+  const th = localize(THEMES[(id as ThemeId) ?? 'standart'] ?? standart, lang);
+  const colors = dark ? DARK[th.id] : undefined;
+  return colors ? { ...th, dark: true, colors } : th;
 }
 
 // Yazıyı temaya göre büyük harfe çevirir (Türkçede İ/ı kurallarıyla).

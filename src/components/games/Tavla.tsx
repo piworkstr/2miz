@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAppWidth } from '../../lib/layout';
 import { Animated, Easing, Image, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
@@ -306,7 +307,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
   const turnKey = `${tv.turn}|${tv.rolled.join(',')}|${tv.pts.join(',')}`;
 
   // Yatay tam ekran: uygulama dikey kilitli olduğundan tahta 90° döndürülür; telefon yan çevrilerek oynanır.
-  const win = useWindowDimensions();
+  const win = { width: useAppWidth(), height: useWindowDimensions().height }; // iPad'de ortadaki sütunun genişliği
   const insets = useSafeAreaInsets();
   const PANEL = 148;
   const Lw = win.height - insets.top - Math.max(insets.bottom, 10) - 12; // yatay genişlik

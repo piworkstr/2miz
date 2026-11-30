@@ -1,8 +1,10 @@
-import { doc, updateDoc } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, ErrorText, Muted, Screen, Title } from '../components/ui';
-import { db } from '../lib/firebase';
+import { ageFrom, DateInput, toDateKey, type DateParts } from '../components/DateInput';
+import { Button, ErrorText, Input, Muted, Screen, Title } from '../components/ui';
+import { auth, db } from '../lib/firebase';
 import { GENDER_OPTIONS, type Gender } from '../lib/gender';
 import { useL } from '../lib/i18n';
 import { INTERESTS, interestLabel } from '../lib/interests';
@@ -18,7 +20,7 @@ const TIMES: { id: NonNullable<Profile['notifyTime']>; label: string; en: string
 export default function Setup() {
   const t = useTheme();
   const l = useL();
-  const { user } = useSession();
+  const { user, profile } = useSession();
   const [interests, setInterests] = useState<string[]>([]);
   const [gender, setGender] = useState<Gender | ''>('');
   const [time, setTime] = useState<Profile['notifyTime']>('aksam');
@@ -43,6 +45,9 @@ export default function Setup() {
       setBusy(null);
     }
   }
+
+  // Apple ile gelen hesapta ad ya da doğum tarihi eksik olabilir: önce onlar sorulur (18 yaş sınırı burada da geçerli).
+  if (user && (!profile?.name?.trim() || !profile?.birthDate)) return <Basics uid={user.uid} name={profile?.name ?? ''} />;
 
   const chip = (selected: boolean) => ({
     paddingVertical: 10,
@@ -129,6 +134,50 @@ export default function Setup() {
         <Button label={l('Devam et', 'Continue')} onPress={() => finish(false)} busy={busy === 'save'} />
         <Button label={l('Sonra', 'Later')} variant="secondary" onPress={() => finish(true)} busy={busy === 'skip'} />
       </View>
+    </Screen>
+  );
+}
+
+function Basics({ uid, name: initial }: { uid: string; name: string }) {
+  const t = useTheme();
+  const l = useL();
+  const [name, setName] = useState(initial);
+  const [birth, setBirth] = useState<DateParts>({ d: '', m: '', y: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function save() {
+    setError('');
+    if (!name.trim()) return setError(l('Partnerinin göreceği adını yaz.', 'Enter the name your partner will see.'));
+    const birthDate = toDateKey(birth);
+    if (!birthDate) return setError(l('Doğum tarihini gün / ay / yıl olarak gir.', 'Enter your date of birth as day / month / year.'));
+    if (ageFrom(birthDate) < 18) return setError(l('bir iz, 18 yaş ve üzeri içindir.', 'bir iz is for ages 18 and up.'));
+    setBusy(true);
+    try {
+      await setDoc(doc(db, 'users', uid), { name: name.trim(), birthDate, onboarded: false }, { merge: true });
+    } catch {
+      setError(l('Kaydedilemedi, tekrar dene.', "Couldn't save, please try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <Title>{l('Seni tanıyalım', "Let's meet you")}</Title>
+      <Muted>{l('Partnerin seni bu adla görecek.', 'Your partner will see you by this name.')}</Muted>
+      <Input placeholder={l('Adın', 'Your name')} value={name} onChangeText={setName} autoCapitalize="words" />
+      <View style={{ gap: 6 }}>
+        <Muted style={{ fontSize: 13 }}>{l('Doğum tarihin', 'Date of birth')}</Muted>
+        <DateInput value={birth} onChange={setBirth} />
+      </View>
+      <ErrorText>{error}</ErrorText>
+      <Button label={l('Devam et', 'Continue')} onPress={save} busy={busy} />
+      <Pressable onPress={() => signOut(auth)} style={{ alignItems: 'center', padding: 8 }}>
+        <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontSize: 14 }}>
+          {l('Çıkış yap', 'Sign out')}
+        </Text>
+      </Pressable>
     </Screen>
   );
 }

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -29,11 +30,14 @@ import {
   addToAlbum,
   addToTrip,
   deleteMessage,
+  loadForSearch,
   markRead,
+  quoteOf,
   REACTIONS,
   reactToMessage,
   removeFromAlbum,
   reportMessage,
+  searchMessages,
   sendMessage,
   sendVoice,
   setTyping,
@@ -42,7 +46,9 @@ import {
   useMessages,
   useVoiceFile,
   type Message,
+  type Quote,
 } from '../../lib/chat';
+import { shrink } from '../../lib/photos';
 import { setChatOpen } from '../../lib/push';
 import { useTrips } from '../../lib/trips';
 import { useL } from '../../lib/i18n';
@@ -60,6 +66,16 @@ export default function Chat() {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [menu, setMenu] = useState<Message | null>(null);
+  // Yanıtlanan mesaj (yazı alanının üstünde küçük bir şerit olarak durur).
+  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  // Arama: açılınca son mesajlar bir kez okunur, yazdıkça telefonda süzülür.
+  const [search, setSearch] = useState(false);
+  const [q, setQ] = useState('');
+  const [pool, setPool] = useState<{ list: Message[]; more: boolean } | null>(null);
+  const [poolBusy, setPoolBusy] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const listRef = useRef<FlatList<Message>>(null);
+  const pendingJump = useRef<string | null>(null);
   const startY = useRef(0);
   const partnerTyping = usePartnerTyping(couple?.id, partnerId);
   const lastTyping = useRef(0);
@@ -109,9 +125,90 @@ export default function Chat() {
     return () => clearInterval(i);
   }, [voice.recording]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Aramadan ya da alıntıdan gidilen mesaj henüz yüklü değilse liste büyütülür; yüklenince oraya kaydırılır.
+  useEffect(() => {
+    const id = pendingJump.current;
+    if (!id || !messages || !user) return;
+    const i = messages.filter((m) => !m.hiddenFor?.[user.uid]).findIndex((m) => m.id === id);
+    if (i < 0) return;
+    pendingJump.current = null;
+    setTimeout(() => {
+      listRef.current?.scrollToIndex({ index: i, viewPosition: 0.5, animated: true });
+      setFlash(id);
+      setTimeout(() => setFlash((f) => (f === id ? null : f)), 2200);
+    }, 250);
+  }, [messages, user?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!user || !couple || messages === null) return <Loading />;
   const uid = user.uid;
   const visible = messages.filter((m) => !m.hiddenFor?.[uid]);
+
+  // Bir mesaja git: yüklüyse kaydır, değilse (kaç mesaj geride olduğu biliniyorsa) listeyi oraya kadar büyüt.
+  function jump(id: string, depth?: number) {
+    const i = visible.findIndex((m) => m.id === id);
+    if (i >= 0) {
+      listRef.current?.scrollToIndex({ index: i, viewPosition: 0.5, animated: true });
+      setFlash(id);
+      setTimeout(() => setFlash((f) => (f === id ? null : f)), 2200);
+      return true;
+    }
+    if (depth === undefined || depth + 30 > 1500) return false;
+    pendingJump.current = id;
+    setMsgMax(Math.max(msgMax, depth + 30));
+    return true;
+  }
+  async function openSearch(older = false) {
+    if (!couple || poolBusy) return;
+    setSearch(true);
+    setPoolBusy(true);
+    try {
+      setPool(await loadForSearch(couple.id, older));
+    } catch {
+      setPool((cur) => cur ?? { list: [], more: false });
+    } finally {
+      setPoolBusy(false);
+    }
+  }
+  function closeSearch() {
+    setSearch(false);
+    setQ('');
+  }
+  const found = search && pool ? searchMessages(pool.list, q, uid) : [];
+  const nameOf = (from: string) => (from === uid ? l('Sen', 'You') : partnerName);
+  const quoteText = (r: Quote) =>
+    r.kind === 'photo' ? l('📷 Fotoğraf', '📷 Photo') : r.kind === 'voice' ? l('🎤 Sesli mesaj', '🎤 Voice message') : r.text;
+  const stamp = (ms: number) => {
+    const d = new Date(ms);
+    const p2 = (n: number) => String(n).padStart(2, '0');
+    return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  };
+
+  // Galeriden fotoğraf: seçilen fotoğraf küçültülür ve hemen gönderilir.
+  async function pickPhoto() {
+    if (!couple || sending) return;
+    try {
+      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, exif: true });
+      const a = res.canceled ? null : res.assets?.[0];
+      if (!a?.uri) return;
+      setSending(true);
+      voice.setHint(l('Fotoğraf gönderiliyor…', 'Sending photo…'));
+      const data = await shrink(a.uri, { width: a.width, height: a.height, orientation: a.exif?.Orientation as number | undefined });
+      await sendMessage(
+        couple.id,
+        uid,
+        '',
+        data,
+        { to: partnerId, fromName: profile?.name ?? 'Partnerin' },
+        { live: false, ...(replyTo ? { re: quoteOf(replyTo) } : {}) },
+      );
+      setReplyTo(null);
+      voice.setHint('');
+    } catch {
+      voice.setHint(l('Fotoğraf gönderilemedi, tekrar dene.', "Couldn't send the photo, try again."));
+    } finally {
+      setSending(false);
+    }
+  }
   // Kendi mesajlarının durumu: gönderiliyor → gönderildi (tik) → ulaştı (boş kalp) → okundu (dolu kalp).
   const readAt = (partnerId && couple.lastRead?.[partnerId]) || 0;
   const deliveredAt = Math.max((partnerId && couple.lastDelivered?.[partnerId]) || 0, readAt);
@@ -144,8 +241,16 @@ export default function Chat() {
     try {
       lastTyping.current = 0;
       setTyping(couple.id, uid, null);
-      await sendMessage(couple.id, uid, text, null, { to: partnerId, fromName: profile?.name ?? 'Partnerin' });
+      await sendMessage(
+        couple.id,
+        uid,
+        text,
+        null,
+        { to: partnerId, fromName: profile?.name ?? 'Partnerin' },
+        replyTo ? { re: quoteOf(replyTo) } : {},
+      );
       setText('');
+      setReplyTo(null);
     } finally {
       setSending(false);
     }
@@ -154,55 +259,163 @@ export default function Chat() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top']}>
       <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.colors.border }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar p={partnerProfile} name={partnerName} size={40} />
-          <Text
-            maxFontSizeMultiplier={1.25}
-            style={{ flex: 1, fontFamily: t.fonts.title, fontSize: t.titleSize * 0.8, lineHeight: t.titleSize, color: t.colors.text }}
-          >
-            {tx(t, partnerName)}
-          </Text>
-          <CallButton where="sohbet" color={t.colors.primary} />
-          {kbOpen ? (
-            <Pressable
-              onPress={() => Keyboard.dismiss()}
-              hitSlop={10}
-              accessibilityLabel={l('Klavyeyi kapat', 'Hide keyboard')}
+        {search ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="search" size={20} color={t.colors.muted} />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              autoFocus
+              placeholder={l('Sohbette ara…', 'Search the chat…')}
+              placeholderTextColor={t.colors.muted}
+              returnKeyType="search"
               style={{
-                width: 40,
+                flex: 1,
                 height: 40,
+                backgroundColor: t.colors.card,
                 borderRadius: 20,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: t.colors.primarySoft,
+                paddingHorizontal: 14,
+                fontSize: 16,
+                color: t.colors.text,
+                fontFamily: t.fonts.body,
               }}
-            >
-              <Ionicons name="chevron-down" size={22} color={t.colors.primary} />
+            />
+            <Pressable onPress={closeSearch} hitSlop={10} accessibilityLabel={l('Aramayı kapat', 'Close search')} style={{ padding: 6 }}>
+              <Ionicons name="close" size={24} color={t.colors.primary} />
             </Pressable>
-          ) : (
-            <>
-              <BondStreak compact />
-              <BondHeart box={40} max={30} showLabel={false} />
-            </>
-          )}
-        </View>
-        {partnerTyping ? (
+          </View>
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar p={partnerProfile} name={partnerName} size={40} />
+            <Text
+              maxFontSizeMultiplier={1.25}
+              style={{ flex: 1, fontFamily: t.fonts.title, fontSize: t.titleSize * 0.8, lineHeight: t.titleSize, color: t.colors.text }}
+            >
+              {tx(t, partnerName)}
+            </Text>
+            <Pressable
+              onPress={() => openSearch()}
+              hitSlop={8}
+              accessibilityLabel={l('Sohbette ara', 'Search the chat')}
+              style={{ padding: 4 }}
+            >
+              <Ionicons name="search" size={22} color={t.colors.primary} />
+            </Pressable>
+            <CallButton where="sohbet" color={t.colors.primary} />
+            {kbOpen ? (
+              <Pressable
+                onPress={() => Keyboard.dismiss()}
+                hitSlop={10}
+                accessibilityLabel={l('Klavyeyi kapat', 'Hide keyboard')}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: t.colors.primarySoft,
+                }}
+              >
+                <Ionicons name="chevron-down" size={22} color={t.colors.primary} />
+              </Pressable>
+            ) : (
+              <>
+                <BondStreak compact />
+                <BondHeart box={40} max={30} showLabel={false} />
+              </>
+            )}
+          </View>
+        )}
+        {search ? (
+          <Muted style={{ fontSize: 12, marginTop: 4 }}>
+            {poolBusy
+              ? l('Mesajlar okunuyor…', 'Reading messages…')
+              : !q.trim()
+                ? l(`Son ${pool?.list.length ?? 0} mesajda aranır.`, `Searches the last ${pool?.list.length ?? 0} messages.`)
+                : l(`${found.length} sonuç`, `${found.length} results`)}
+          </Muted>
+        ) : partnerTyping ? (
           <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: t.colors.primary, fontWeight: '600' }}>
             {partnerTyping === 'voice' ? l('🎤 ses kaydediyor…', '🎤 recording audio…') : l('yazıyor…', 'typing…')}
           </Text>
         ) : (
-          <Muted style={{ fontSize: 12 }}>
-            {l('Sadece ikiniz görürsünüz. Fotoğraflar anlık çekilir.', 'Only the two of you can see this. Photos are taken live.')}
-          </Muted>
+          <Muted style={{ fontSize: 12 }}>{l('Sadece ikiniz görürsünüz.', 'Only the two of you can see this.')}</Muted>
         )}
       </View>
 
       <View style={{ flex: 1 }}>
+        {search && (
+          <FlatList
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 5, backgroundColor: t.colors.bg }}
+            data={found}
+            keyExtractor={(m) => m.id}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={{ padding: 14, gap: 8, paddingBottom: 340 }}
+            ListEmptyComponent={
+              q.trim() && !poolBusy ? (
+                <Muted style={{ textAlign: 'center', padding: 24 }}>
+                  {l('Bu sözcük son mesajlarda geçmiyor.', 'No recent message contains this.')}
+                </Muted>
+              ) : undefined
+            }
+            ListFooterComponent={
+              pool?.more && !poolBusy ? (
+                <Pressable onPress={() => openSearch(true)} style={{ alignItems: 'center', padding: 14 }}>
+                  <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontSize: 15, fontWeight: '600' }}>
+                    {l('Daha eski mesajlarda da ara', 'Search older messages too')}
+                  </Text>
+                </Pressable>
+              ) : poolBusy ? (
+                <ActivityIndicator style={{ padding: 14 }} color={t.colors.primary} />
+              ) : undefined
+            }
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() => {
+                  const ok = jump(
+                    item.id,
+                    pool?.list.findIndex((m) => m.id === item.id),
+                  );
+                  if (ok) closeSearch();
+                }}
+                style={{
+                  backgroundColor: t.colors.card,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: t.colors.border,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  gap: 2,
+                }}
+              >
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 13, fontWeight: '600', color: t.colors.primary }}>
+                    {nameOf(item.from)}
+                  </Text>
+                  <Muted style={{ fontSize: 12 }}>{stamp(item.createdAtMs)}</Muted>
+                </View>
+                <Text
+                  maxFontSizeMultiplier={1.25}
+                  numberOfLines={3}
+                  style={{ fontSize: 15, lineHeight: 21, color: t.colors.text, fontFamily: t.fonts.body }}
+                >
+                  {item.text}
+                </Text>
+              </Pressable>
+            )}
+          />
+        )}
         <FlatList
+          ref={listRef}
+          onScrollToIndexFailed={(info) => {
+            listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+            setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true }), 350);
+          }}
           inverted
           onEndReachedThreshold={0.3}
           onEndReached={() => {
-            if (messages && messages.length >= msgMax && msgMax < 600) setMsgMax(msgMax + 50);
+            if (messages && messages.length >= msgMax && msgMax < 600) setMsgMax(Math.min(600, msgMax + 50));
           }}
           data={visible}
           keyExtractor={(m) => m.id}
@@ -229,17 +442,53 @@ export default function Chat() {
               status={item.from === uid ? statusOf(item) : null}
               onLong={() => setMenu(item)}
               onDoubleTap={() => react(item, '❤️')}
+              flash={flash === item.id}
+              quote={item.re ? { name: nameOf(item.re.from), text: quoteText(item.re) } : null}
+              onQuote={() => item.re && jump(item.re.id)}
             />
           )}
         />
 
+        {replyTo && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderTopWidth: 1,
+              borderTopColor: t.colors.border,
+              backgroundColor: t.colors.card,
+            }}
+          >
+            <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: t.colors.primary }} />
+            <View style={{ flex: 1 }}>
+              <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, fontWeight: '600', color: t.colors.primary }}>
+                {replyTo.from === uid
+                  ? l('Kendi mesajına yanıt', 'Replying to yourself')
+                  : l(`${partnerName} adlı kişiye yanıt`, `Replying to ${partnerName}`)}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.25}
+                numberOfLines={1}
+                style={{ fontSize: 14, color: t.colors.muted, fontFamily: t.fonts.body }}
+              >
+                {quoteText(quoteOf(replyTo))}
+              </Text>
+            </View>
+            <Pressable onPress={() => setReplyTo(null)} hitSlop={10} accessibilityLabel={l('Yanıtı iptal et', 'Cancel reply')}>
+              <Ionicons name="close" size={22} color={t.colors.muted} />
+            </Pressable>
+          </View>
+        )}
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'flex-end',
             gap: 8,
             padding: 10,
-            borderTopWidth: 1,
+            borderTopWidth: replyTo ? 0 : 1,
             borderTopColor: t.colors.border,
             backgroundColor: t.colors.card,
           }}
@@ -266,6 +515,14 @@ export default function Chat() {
                 style={{ padding: 8 }}
               >
                 <Ionicons name="camera" size={26} color={t.colors.primary} />
+              </Pressable>
+              <Pressable
+                onPress={pickPhoto}
+                hitSlop={8}
+                accessibilityLabel={l('Galeriden fotoğraf gönder', 'Send a photo from your library')}
+                style={{ paddingVertical: 8, paddingRight: 4 }}
+              >
+                <Ionicons name="image" size={25} color={t.colors.primary} />
               </Pressable>
               <TextInput
                 value={text}
@@ -335,7 +592,7 @@ export default function Chat() {
         <KeyboardSpace />
       </View>
 
-      <MessageMenu m={menu} uid={uid} coupleId={couple.id} partnerName={partnerName} onClose={() => setMenu(null)} />
+      <MessageMenu m={menu} uid={uid} coupleId={couple.id} partnerName={partnerName} onClose={() => setMenu(null)} onReply={setReplyTo} />
     </SafeAreaView>
   );
 }
@@ -413,6 +670,9 @@ function Bubble({
   status,
   onLong,
   onDoubleTap,
+  flash,
+  quote,
+  onQuote,
 }: {
   m: Message;
   mine: boolean;
@@ -421,9 +681,51 @@ function Bubble({
   status: MsgState | null;
   onLong: () => void;
   onDoubleTap: () => void;
+  flash?: boolean; // aramadan ya da alıntıdan gelindi: kısa süre vurgulanır
+  quote?: { name: string; text: string } | null;
+  onQuote?: () => void;
 }) {
   const t = useTheme();
   const lastTap = useRef(0);
+  const flashStyle = flash ? { backgroundColor: t.colors.primarySoft, borderRadius: 14 } : null;
+  // Yanıtlanan mesajın küçük kopyası; dokununca asıl mesaja gider.
+  const quoteBox = (onDark: boolean, wide?: boolean) =>
+    quote ? (
+      <Pressable
+        onPress={onQuote}
+        style={{
+          margin: 6,
+          marginBottom: wide ? 6 : 0,
+          paddingHorizontal: 9,
+          paddingVertical: 6,
+          borderRadius: 10,
+          borderLeftWidth: 3,
+          borderLeftColor: onDark ? t.colors.onPrimary : t.colors.primary,
+          backgroundColor: onDark ? 'rgba(255,255,255,0.2)' : t.colors.primarySoft,
+          ...(wide ? { alignSelf: 'stretch' as const, margin: 0 } : {}),
+        }}
+      >
+        <Text
+          maxFontSizeMultiplier={1.25}
+          style={{ fontSize: 12, fontWeight: '700', color: onDark ? t.colors.onPrimary : t.colors.primary }}
+        >
+          {quote.name}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={1.25}
+          numberOfLines={2}
+          style={{
+            fontSize: 13,
+            lineHeight: 18,
+            color: onDark ? t.colors.onPrimary : t.colors.text,
+            opacity: 0.85,
+            fontFamily: t.fonts.body,
+          }}
+        >
+          {quote.text}
+        </Text>
+      </Pressable>
+    ) : null;
   const tap = () => {
     const now = Date.now();
     if (now - lastTap.current < 300) {
@@ -462,7 +764,8 @@ function Bubble({
   // Fotoğraflar sohbette de polaroid olarak görünür; albüme eklenenlerde küçük bir kalp olur.
   if (m.hasPhoto) {
     return (
-      <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', paddingVertical: 6, paddingHorizontal: 6 }}>
+      <View style={[{ alignItems: mine ? 'flex-end' : 'flex-start', paddingVertical: 6, paddingHorizontal: 6 }, flashStyle]}>
+        {quote && <View style={{ width: 216, marginBottom: 6 }}>{quoteBox(false, true)}</View>}
         <Pressable
           onPress={tap}
           onLongPress={onLong}
@@ -511,7 +814,7 @@ function Bubble({
   }
 
   return (
-    <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 2 }}>
+    <View style={[{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 2 }, flashStyle]}>
       <Pressable
         onPress={tap}
         onLongPress={onLong}
@@ -527,6 +830,7 @@ function Bubble({
           overflow: 'hidden',
         }}
       >
+        {quoteBox(mine)}
         {m.audioMs ? (
           <VoicePlayer coupleId={coupleId} m={m} mine={mine} />
         ) : (
@@ -575,12 +879,14 @@ function MessageMenu({
   coupleId,
   partnerName,
   onClose,
+  onReply,
 }: {
   m: Message | null;
   uid: string;
   coupleId: string;
   partnerName: string;
   onClose: () => void;
+  onReply: (m: Message) => void;
 }) {
   const t = useTheme();
   const l = useL();
@@ -649,6 +955,12 @@ function MessageMenu({
     </View>
   );
 
+  const replyRow = m
+    ? row(l('Yanıtla', 'Reply'), () => {
+        onReply(m);
+        close();
+      })
+    : null;
   const albumRow = m?.hasPhoto
     ? m.inAlbum
       ? row(l('Albümden çıkar', 'Remove from album'), async () => {
@@ -748,7 +1060,7 @@ function MessageMenu({
                     paddingHorizontal: 14,
                     paddingVertical: 12,
                     fontSize: 22,
-                    color: inkColor,
+                    color: t.dark ? t.colors.text : inkColor,
                     fontFamily: handFont,
                   }}
                 />
@@ -799,6 +1111,7 @@ function MessageMenu({
             ) : m?.from === uid ? (
               <>
                 {emojiRow}
+                {replyRow}
                 {albumRow}
                 {row(
                   l('Mesajı sil', 'Delete message'),
@@ -813,6 +1126,7 @@ function MessageMenu({
             ) : (
               <>
                 {emojiRow}
+                {replyRow}
                 {albumRow}
                 {row(l(`${partnerName}'in mesajını şikayet et`, `Report ${partnerName}'s message`), () => setReporting(true), true)}
                 {row(l('Vazgeç', 'Cancel'), close)}

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { doc, updateDoc } from 'firebase/firestore';
+import { isAppleUser } from '../lib/appleAuth';
 import { authError, changeEmail, changePassword, refreshVerified, sendVerify, setAuthLang } from '../lib/account';
 import { auth, db } from '../lib/firebase';
 import { setFarmRemind, useFarmRemind } from '../lib/farmRemind';
@@ -28,6 +29,21 @@ export function AccountCard() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   if (!user) return null;
+  // Apple ile açılan hesapta şifre ve değiştirilecek e-posta yoktur.
+  if (isAppleUser(user)) {
+    return (
+      <Card style={{ gap: 8 }}>
+        <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{l('Hesap', 'Account')}</T>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Ionicons name="logo-apple" size={20} color={t.colors.text} />
+          <View style={{ flex: 1 }}>
+            <T>{l('Apple ile giriş yapıyorsun', 'You sign in with Apple')}</T>
+            {!!user.email && !user.email.endsWith('privaterelay.appleid.com') && <Muted style={{ fontSize: 12 }}>{user.email}</Muted>}
+          </View>
+        </View>
+      </Card>
+    );
+  }
 
   const run = async (key: string, fn: () => Promise<string | void>) => {
     if (busy) return;

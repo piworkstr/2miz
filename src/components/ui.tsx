@@ -182,10 +182,11 @@ export function Input(props: TextInputProps) {
   return (
     <TextInput
       placeholderTextColor={t.colors.muted}
+      keyboardAppearance={t.dark ? 'dark' : 'light'}
       {...props}
       style={[
         {
-          backgroundColor: t.id === 'agir' ? t.colors.bg : t.colors.card,
+          backgroundColor: t.dark ? t.colors.bg : t.colors.card,
           borderWidth: 1,
           borderColor: t.colors.border,
           borderRadius: Math.min(t.radius.card, 14),

@@ -290,7 +290,7 @@ function MemoryCorner() {
         {!!caption && (
           <Text
             maxFontSizeMultiplier={1.25}
-            style={{ fontFamily: 'Caveat_500Medium', fontSize: 22, color: '#2B1D22', textAlign: 'center' }}
+            style={{ fontFamily: 'Caveat_500Medium', fontSize: 22, color: t.colors.text, textAlign: 'center' }}
           >
             {caption}
           </Text>
