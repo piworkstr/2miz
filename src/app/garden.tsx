@@ -179,6 +179,8 @@ import {
   FONT_BOLD,
   SOFT_LINE,
 } from '../components/world/FarmUI';
+import { dayKey } from '../lib/date';
+import { openPlus, usePlus } from '../lib/plus';
 import { FarmGuide } from '../components/world/FarmGuide';
 import { UI } from '../lib/farmUiArt';
 import { usePublishFarm, useVisitors, type PublicChar } from '../lib/farmVisit';
@@ -1049,6 +1051,7 @@ export default function GardenScreen() {
   const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
   // Yönetimden gelen, açılmayı bekleyen hediye paketleri.
   const bonuses = useFarmBonuses(couple?.id);
+  const plusState = usePlus();
   // Gösterilen paket açılınca listeden düşer; kutlama ekranı kapanana kadar elde tutulur. Kapatılan paket bu girişte yeniden çıkmaz.
   const [gift, setGift] = useState<FarmBonus | null>(null);
   const seenGifts = useRef(new Set<string>());
@@ -1632,7 +1635,7 @@ export default function GardenScreen() {
         while (paceQ.current.length) {
           const next = paceQ.current.shift()!;
           const far =
-            !['skipOrder', 'bigGive', 'rename', 'nameDog', 'depotUp', 'colClaim', 'visitOpen'].includes(next.a) &&
+            !['skipOrder', 'bigGive', 'rename', 'nameDog', 'depotUp', 'colClaim', 'visitOpen', 'plusBox'].includes(next.a) &&
             next.i >= 0 &&
             next.i < N * N &&
             next.i !== myTileRef.current;
@@ -1652,6 +1655,7 @@ export default function GardenScreen() {
     const sim = applyAction(base, job, uid, (by) => (by === uid ? 'kendi' : `${partnerName}’in`), myName, srvNow(), null);
     if (typeof sim === 'string') return flash(sim);
     simFarm.current = sim.farm;
+    if (job.a === 'plusBox') flash(`Plus sandığı: ${sim.text.split(': ')[1] ?? ''}`);
     // Toplama işleri: depoya ne girdiği hemen gösterilir.
     if (['collect', 'gather', 'harvest', 'pick', 'collectProd'].includes(job.a)) {
       const got = Object.entries(sim.farm.stock)
@@ -2737,6 +2741,17 @@ export default function GardenScreen() {
         </View>
       )}
       <FarmGuide top={insets.top + 54} />
+      {/* Günlük Plus sandığı: açılınca yarına kadar kaybolur. Plus yoksa teklif ekranını açar. */}
+      {farm.plusBox !== dayKey() && (
+        <RoundButton
+          size={40}
+          label="Plus sandığı"
+          onPress={() => (plusState.active ? work({ a: 'plusBox', i: 0, day: dayKey() }) : openPlus('chest'))}
+          style={{ position: 'absolute', left: 10, top: insets.top + 102 }}
+        >
+          <Text style={{ fontSize: 20 }}>🎁</Text>
+        </RoundButton>
+      )}
       {zoom !== 1 && (
         <RoundButton
           size={40}

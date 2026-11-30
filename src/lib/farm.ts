@@ -1055,6 +1055,7 @@ export type Farm = {
   xm?: number; // seviye eğrisi değişmeden önce kazanılmış tecrübe (bkz. xpOf)
   name?: string; // çiftçi pazarında görünen çiftlik adı (çiftin gerçek adı görünmez)
   trader?: { day: string; got: string[] }; // gezgin tüccardan bugün alınan teklifler
+  plusBox?: string; // Plus sandığının son açıldığı gün (günde bir kez)
   // Kurma tecrübesi yalnız ilk kez verilir: her tür için bugüne dek aynı anda en çok kaç tane durduğu (al-kaldır döngüsü tecrübe basmasın).
   dx?: Record<string, number>;
   tools?: Partial<Record<ToolId, number>>; // balta ve kazma (yabani araziyi temizlemek için)
@@ -1526,6 +1527,7 @@ export type Action =
   | { a: 'mkPaid'; i: number; key: string; n: number; coins: number } // satılan ilanın bedeli
   | { a: 'trader'; i: number; key: string; n: number; cost: number; offer: string; day: string } // gezgin tüccardan alım
   | { a: 'stall'; i: number; key: string; n: number } // pazar tezgâhından alım
+  | { a: 'plusBox'; i: number; day: string } // günlük Plus sandığı (Plus açık mı, ekran denetler)
   | { a: 'rename'; i: number; name: string } // çiftlik adı
   | { a: 'nameDog'; i: number; name: string } // köpeğin adı
   | { a: 'chop'; i: number } // yabani ağaç/çalı/kayayı aletle temizle
@@ -1570,6 +1572,29 @@ export type Action =
   | { a: 'moveBarn'; i: number; what?: 'house' } // what: 'house' ise ev taşınır
   // Öpücük: i, partnerin yanındaki kare; avatar oraya yürür ve iki ekranda da kalpler uçar.
   | { a: 'kiss'; i: number };
+
+// Günlük Plus sandığı: seviyeye göre altın ve tecrübe, açılmış ekinlerden iki çeşit ürün. Gün ve seviye aynıysa içerik aynıdır.
+export type PlusBox = { coins: number; xp: number; items: [string, number][] };
+export function plusBoxOf(level: number, day: string): PlusBox {
+  const open = (Object.keys(CROPS) as CropId[]).filter((k) => CROPS[k].lvl <= level && !CROPS[k].big);
+  const h = hashOf(`plusBox:${day}`);
+  const a = open[h % open.length];
+  const b = open[(h + 1 + ((h >> 5) % Math.max(1, open.length - 1))) % open.length];
+  const items: [string, number][] =
+    a === b
+      ? [[a, 6]]
+      : [
+          [a, 4],
+          [b, 3],
+        ];
+  return { coins: 150 + 50 * level, xp: 20 + 4 * level, items };
+}
+export const plusBoxText = (b: PlusBox) =>
+  [
+    `+${b.coins} altın`,
+    `+${b.xp} tecrübe`,
+    ...b.items.map(([k, n]) => `${n} ${(PRODUCT_NAME[k] ?? 'ürün').toLocaleLowerCase('tr-TR')}`),
+  ].join(', ');
 
 export type Result = { farm: Farm; text: string; gained: number; ready?: number; points?: number; drop?: { art: string; text: string } };
 // Hasatta arada bir sürpriz çıkar: alet ya da altın kesesi. Zar kareden ve ekim zamanından türetilir; yerel deneme ile kayıt aynı sonucu verir.
@@ -1786,6 +1811,17 @@ export function applyAction(
       put(act.key, act.n);
       f.trader = { day: act.day, got: [...got, act.offer] };
       text = `${name} gezgin tüccardan ${act.n} ${(PRODUCT_NAME[act.key] ?? 'ürün').toLocaleLowerCase('tr-TR')} aldı (${act.cost} altın)`;
+      break;
+    }
+    case 'plusBox': {
+      if (f.plusBox === act.day) return 'Bugünkü sandığı açtınız; yenisi yarın gelir.';
+      const box = plusBoxOf(levelOf(xpOf(f)).level, act.day);
+      f.coins += box.coins;
+      f.xp += box.xp;
+      for (const [k, n] of box.items) put(k, n);
+      f.plusBox = act.day;
+      gained = box.coins;
+      text = `${name} Plus sandığını açtı: ${plusBoxText(box)}`;
       break;
     }
     case 'stall': {

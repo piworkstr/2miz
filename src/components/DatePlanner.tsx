@@ -27,6 +27,7 @@ import { nextDays, planDateWith, toggleDateStep, useUpcomingDates, type DatePlan
 import { usePartners, type Partner } from '../lib/perks';
 import { notifyPartner } from '../lib/push';
 import { useSession } from '../lib/session';
+import { countDate, datesToday, FREE, openPlus, usePlus } from '../lib/plus';
 import { useTheme } from '../lib/useTheme';
 import { Button, Card, ErrorText, Muted, T } from './ui';
 
@@ -53,10 +54,16 @@ export function DatePlanner() {
   const [added, setAdded] = useState('');
   const days = useMemo(() => nextDays(14), []);
   // Son gösterilen planların adımları: "Başka plan oluştur" aynı adımları yeniden getirmesin.
+  const plus = usePlus();
   const age = coupleAge([profile?.birthDate, partnerProfile?.birthDate]);
   if (!user || !couple) return null;
 
   const create = (ty: DateType = type, du: DateDur = dur) => {
+    // Ücretsizde günde bir plan; Plus'ta sınırsız (beta boyunca herkese açık).
+    if (!plus.active) {
+      if (datesToday(couple) >= FREE.datePlansPerDay) return openPlus('date');
+      countDate(couple.id, couple).catch(() => {});
+    }
     setError('');
     setAdded('');
     setPicking(false);

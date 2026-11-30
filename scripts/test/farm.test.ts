@@ -211,4 +211,16 @@ test('seviye eğrisi: eski tecrübe seviyesini korur, yeni tecrübe yavaş eğri
   if (typeof r !== 'string') assert.equal(r.farm.xm, 56730);
 });
 
+test('Plus sandığı günde bir kez açılır; altın, tecrübe ve ürün verir', () => {
+  const f = { ...newFarm(), coins: 0 };
+  const r = applyAction(f, { a: 'plusBox', i: 0, day: '2026-12-01' }, 'u1', () => '', 'A', Date.now(), null);
+  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') return;
+  assert.equal(r.farm.coins, 200);
+  assert.ok(r.farm.xp > f.xp);
+  assert.ok(Object.values(r.farm.stock).reduce((x, n) => x + n, 0) >= 6);
+  assert.equal(typeof applyAction(r.farm, { a: 'plusBox', i: 0, day: '2026-12-01' }, 'u1', () => '', 'A', Date.now(), null), 'string');
+  assert.ok(typeof applyAction(r.farm, { a: 'plusBox', i: 0, day: '2026-12-02' }, 'u1', () => '', 'A', Date.now(), null) !== 'string');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

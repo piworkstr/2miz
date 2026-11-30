@@ -47,6 +47,7 @@ const TOPICS: { art: keyof typeof ART; title: string; lines: string[] }[] = [
       'Topladığın her şey depoda birikir. Depo dolunca "Büyüt" ile genişlet.',
       'Depoda bir ürüne dokunup adedini seçerek sat ya da "Hepsini sat" de. Üstteki kutudan ürün adıyla arayabilirsin.',
       'İlk kez elde ettiğin her ürün koleksiyona girer; her beş yeni üründe altın ödülü alırsın.',
+      'Soldaki hediye kutusu günlük Plus sandığıdır: günde bir kez altın, tecrübe ve ürün verir.',
     ],
   },
   {

@@ -16,7 +16,7 @@ export const PRICES = {
 };
 
 // Ücretsiz sınırlar. Plus'ta oyun ve çark sınırsız.
-export const FREE = { spinsPerDay: 1, gamesPerDay: 1, trips: 1, tripPhotos: 20 };
+export const FREE = { spinsPerDay: 1, gamesPerDay: 1, datePlansPerDay: 1, trips: 1, tripPhotos: 20 };
 export const PLUS = { tripPhotos: 100 };
 
 export type PlusInfo = { until: number; by: string; product?: 'monthly' | 'yearly' };
@@ -49,7 +49,7 @@ export function usePlus() {
 export const tripPhotoLimit = (plus: PlusState) => (plus.active ? PLUS.tripPhotos : FREE.tripPhotos);
 
 // Sınıra gelince açılan teklif ekranı; `from` başlığı değiştirir.
-export type PlusReason = 'wheel' | 'game' | 'trip' | 'tripPhotos' | 'card';
+export type PlusReason = 'wheel' | 'game' | 'date' | 'chest' | 'trip' | 'tripPhotos' | 'card';
 export function openPlus(from: PlusReason = 'card') {
   router.push({ pathname: '/plus', params: { from } });
 }
@@ -65,4 +65,17 @@ export async function countGame(coupleId: string, couple: Couple) {
   const ref = doc(db, 'couples', coupleId);
   if (couple.gameUse?.day === today) await updateDoc(ref, { 'gameUse.n': increment(1) });
   else await updateDoc(ref, { gameUse: { day: today, n: 1 } });
+}
+
+// Günün date planı hakkı: oyunla aynı düzen (çift belgesinde gün + sayı).
+export function datesToday(couple: Couple | null | undefined) {
+  const g = couple?.dateUse;
+  return g && g.day === dayKey() ? g.n : 0;
+}
+
+export async function countDate(coupleId: string, couple: Couple) {
+  const today = dayKey();
+  const ref = doc(db, 'couples', coupleId);
+  if (couple.dateUse?.day === today) await updateDoc(ref, { 'dateUse.n': increment(1) });
+  else await updateDoc(ref, { dateUse: { day: today, n: 1 } });
 }

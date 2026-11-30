@@ -66,6 +66,7 @@ export type Couple = {
   plus?: { until: number; by: string; product?: 'monthly' | 'yearly' }; // bir iz Plus; yalnızca ödeme sunucusu ya da yönetim paneli yazar (by: 'hediye')
   printOrder?: string; // açık baskı siparişi; doluyken yönetim paneli albüm fotoğraflarını görebilir
   gameUse?: { day: string; n: number }; // ücretsizde günlük oyun hakkı
+  dateUse?: { day: string; n: number }; // bugün oluşturulan date planı sayısı (ücretsiz sınır)
   delReq?: Record<string, import('./delreq').DelReq>; // ortak albümlerde bekleyen silme istekleri
   farm5?: unknown; // çiftlik (28x28)
   farm4?: unknown; // çiftlik (22x22); eski sürümler farm/farmKeep alanlarını kullanır
