@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';

@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
@@ -48,6 +49,7 @@ import {
   type Message,
   type Quote,
 } from '../../lib/chat';
+import { useWide } from '../../lib/layout';
 import { shrink } from '../../lib/photos';
 import { setChatOpen } from '../../lib/push';
 import { useTrips } from '../../lib/trips';
@@ -686,6 +688,8 @@ function Bubble({
   onQuote?: () => void;
 }) {
   const t = useTheme();
+  const wide = useWide(); // iPad: balon ekranın yarısını geçmez, polaroid büyür
+  const PW = wide ? 300 : 216;
   const lastTap = useRef(0);
   const flashStyle = flash ? { backgroundColor: t.colors.primarySoft, borderRadius: 14 } : null;
   // Yanıtlanan mesajın küçük kopyası; dokununca asıl mesaja gider.
@@ -765,13 +769,13 @@ function Bubble({
   if (m.hasPhoto) {
     return (
       <View style={[{ alignItems: mine ? 'flex-end' : 'flex-start', paddingVertical: 6, paddingHorizontal: 6 }, flashStyle]}>
-        {quote && <View style={{ width: 216, marginBottom: 6 }}>{quoteBox(false, true)}</View>}
+        {quote && <View style={{ width: PW, marginBottom: 6 }}>{quoteBox(false, true)}</View>}
         <Pressable
           onPress={tap}
           onLongPress={onLong}
           delayLongPress={350}
           style={{
-            width: 216,
+            width: PW,
             backgroundColor: '#FFFFFF',
             padding: 8,
             paddingBottom: 6,
@@ -820,7 +824,7 @@ function Bubble({
         onLongPress={onLong}
         delayLongPress={350}
         style={{
-          maxWidth: '78%',
+          maxWidth: wide ? '55%' : '78%',
           backgroundColor: mine ? t.colors.primary : t.colors.card,
           borderWidth: mine ? 0 : 1,
           borderColor: t.colors.border,

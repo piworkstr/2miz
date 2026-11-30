@@ -1,8 +1,9 @@
+/** @jsxImportSource ../../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, type ComponentProps } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoupleDock, DOCK_GAP, DOCK_H, dockOn } from '../../components/CoupleDock';
 import { Glass, hexA } from '../../components/Glass';
@@ -16,6 +17,7 @@ import { clearCouponDraft, loadCouponDraft, saveCouponDraft } from '../../lib/in
 import { usePushSetup } from '../../lib/push';
 import { useSession } from '../../lib/session';
 import { tx, type ThemeId } from '../../lib/theme';
+import { WIDE_FROM } from '../../lib/layout';
 import { useTheme } from '../../lib/useTheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -40,8 +42,11 @@ function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBa
   const { couple } = useSession();
   // Çift şeridi sohbet sekmesinde gizlenir: yazı alanına yer kalsın.
   const dock = dockOn(couple) && state.routes[state.index]?.name !== 'chat';
+  // iPad: çubuk bütün genişliğe yayılmaz, ortada durur.
+  const { width } = useWindowDimensions();
+  const side = width >= WIDE_FROM ? Math.max(16, (width - 600) / 2) : 16;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 8, gap: DOCK_GAP }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: side, right: side, bottom: insets.bottom + 8, gap: DOCK_GAP }}>
       {dock && <CoupleDock />}
       <Glass
         radius={TAB_BAR_H / 2}

@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState, type ComponentProps } from 'react';

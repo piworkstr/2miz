@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { trDate } from '../lib/date';
 import { router, useLocalSearchParams } from 'expo-router';

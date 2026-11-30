@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { View } from 'react-native';
 import { useL } from '../lib/i18n';
 import { Input } from './ui';

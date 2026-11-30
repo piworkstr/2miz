@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Animated, Dimensions, Keyboard, Platform, View, type KeyboardEvent } from 'react-native';
 

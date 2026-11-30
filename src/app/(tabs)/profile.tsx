@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import { AccountCard, NotifCard } from '../../components/AccountCard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';

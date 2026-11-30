@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -17,6 +18,7 @@ import { router } from 'expo-router';
 import { useSession } from '../../lib/session';
 import { taskById, taskTitle } from '../../lib/tasks';
 import { useL, type Lang } from '../../lib/i18n';
+import { HOME_MAX, useWide } from '../../lib/layout';
 import { useTheme } from '../../lib/useTheme';
 
 type Page =
@@ -36,6 +38,8 @@ const ORDER = { trip: -1, date: 0, task: 1, moment: 2 };
 
 export default function Album() {
   const t = useTheme();
+  const wide = useWide(); // iPad: sayfalar iki sütun (dört polaroid yan yana)
+  const cell = wide ? ({ width: '48.8%' } as const) : null;
   const l = useL();
   const { user, couple, partnerName, profile } = useSession();
   const photos = usePhotos(couple?.id);
@@ -86,7 +90,7 @@ export default function Album() {
   const nameOf = (uid?: string) => (uid === user?.uid ? myName : partnerName);
 
   return (
-    <Screen>
+    <Screen max={HOME_MAX}>
       <Title>{t.copy.tabs.album}</Title>
       <Muted>
         {pages.length > 0
@@ -220,97 +224,101 @@ export default function Album() {
         </Muted>
       )}
 
-      {shown.map((page) =>
-        page.kind === 'trip' ? (
-          <TripCover key={`trip-${page.trip.id}`} trip={page.trip} coupleId={couple!.id} />
-        ) : (
-          <Pressable
-            key={page.kind === 'task' ? `task-${page.day}` : page.photo.id}
-            onLongPress={page.kind === 'moment' ? () => setRemoving(page.photo.id) : undefined}
-            delayLongPress={400}
-            style={{ backgroundColor: '#FBF7F2', borderRadius: 6, paddingVertical: 22, paddingHorizontal: 16, gap: 16 }}
-          >
-            {page.kind === 'moment' ? (
-              <>
-                <View style={{ alignItems: 'center' }}>
-                  <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 18, color: '#5E8C7A' }}>
-                    {page.photo.taskId ? l('Bonus görev', 'Bonus task') : l('Anı', 'Moment')}
-                  </Text>
-                  {!!page.photo.taskId && (
-                    <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#8A7F78', textAlign: 'center' }}>
-                      {taskTitle(taskById(page.photo.taskId), t.lang)}
+      <View style={wide ? { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } : { gap: 16 }}>
+        {shown.map((page) =>
+          page.kind === 'trip' ? (
+            <View key={`trip-${page.trip.id}`} style={cell}>
+              <TripCover trip={page.trip} coupleId={couple!.id} />
+            </View>
+          ) : (
+            <Pressable
+              key={page.kind === 'task' ? `task-${page.day}` : page.photo.id}
+              onLongPress={page.kind === 'moment' ? () => setRemoving(page.photo.id) : undefined}
+              delayLongPress={400}
+              style={[{ backgroundColor: '#FBF7F2', borderRadius: 6, paddingVertical: 22, paddingHorizontal: 16, gap: 16 }, cell]}
+            >
+              {page.kind === 'moment' ? (
+                <>
+                  <View style={{ alignItems: 'center' }}>
+                    <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 18, color: '#5E8C7A' }}>
+                      {page.photo.taskId ? l('Bonus görev', 'Bonus task') : l('Anı', 'Moment')}
                     </Text>
-                  )}
-                </View>
-                <Polaroid
-                  photo={page.photo}
-                  name={l(`${nameOf(page.photo.from)} çekti`, `Taken by ${nameOf(page.photo.from)}`)}
-                  aspect={3 / 4}
-                  tilt={1.5}
-                  style={{ alignSelf: 'center', width: '74%' }}
-                />
-                <DeleteRequest
-                  kind="moment"
-                  id={page.photo.messageId ?? page.photo.id.replace(/^moment_/, '')}
-                  label="Albümdeki bir anı"
-                  url="/album"
-                  open={removing === page.photo.id}
-                  onClose={() => setRemoving(null)}
-                  doDelete={() => removeFromAlbum(couple!.id, page.photo.messageId ?? page.photo.id.replace(/^moment_/, ''))}
-                />
-              </>
-            ) : page.kind === 'date' ? (
-              <>
-                <View style={{ alignItems: 'center', gap: 2 }}>
-                  <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 18, color: '#E8516A' }}>
-                    {l('Date günü', 'Date day')}
+                    {!!page.photo.taskId && (
+                      <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#8A7F78', textAlign: 'center' }}>
+                        {taskTitle(taskById(page.photo.taskId), t.lang)}
+                      </Text>
+                    )}
+                  </View>
+                  <Polaroid
+                    photo={page.photo}
+                    name={l(`${nameOf(page.photo.from)} çekti`, `Taken by ${nameOf(page.photo.from)}`)}
+                    aspect={3 / 4}
+                    tilt={1.5}
+                    style={{ alignSelf: 'center', width: '74%' }}
+                  />
+                  <DeleteRequest
+                    kind="moment"
+                    id={page.photo.messageId ?? page.photo.id.replace(/^moment_/, '')}
+                    label="Albümdeki bir anı"
+                    url="/album"
+                    open={removing === page.photo.id}
+                    onClose={() => setRemoving(null)}
+                    doDelete={() => removeFromAlbum(couple!.id, page.photo.messageId ?? page.photo.id.replace(/^moment_/, ''))}
+                  />
+                </>
+              ) : page.kind === 'date' ? (
+                <>
+                  <View style={{ alignItems: 'center', gap: 2 }}>
+                    <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 18, color: '#E8516A' }}>
+                      {l('Date günü', 'Date day')}
+                    </Text>
+                  </View>
+                  <Polaroid photo={page.photo} name={`${myName} & ${partnerName}`} aspect={4 / 3} tilt={-1} />
+                </>
+              ) : (
+                <>
+                  <View style={{ flexDirection: 'row', gap: 12 }}>
+                    {page.mine ? (
+                      <Pressable
+                        style={{ flex: 1 }}
+                        delayLongPress={350}
+                        onLongPress={() => setEditing(page.mine!)}
+                        accessibilityLabel={l('Notu düzenlemek için basılı tut', 'Hold to edit the note')}
+                      >
+                        <Polaroid photo={page.mine} name={myName} tilt={-3} noteHint={l('basılı tut, not ekle', 'hold to add a note')} />
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        style={{ flex: 1 }}
+                        delayLongPress={350}
+                        onLongPress={() => setAdding({ day: page.day, taskId: (page.theirs?.taskId ?? '') as string })}
+                        accessibilityLabel={l('Fotoğrafını eklemek için basılı tut', 'Hold to add your photo')}
+                      >
+                        <Polaroid
+                          photo={undefined}
+                          name={myName}
+                          tilt={-3}
+                          empty={l('basılı tut,\nfotoğrafını ekle', 'hold to\nadd your photo')}
+                        />
+                      </Pressable>
+                    )}
+                    <Polaroid style={{ flex: 1, marginTop: 12 }} photo={page.theirs} name={partnerName} tilt={2.5} />
+                  </View>
+                  <Text
+                    maxFontSizeMultiplier={1.25}
+                    style={{ fontFamily: handFont, fontSize: 25, lineHeight: 28, color: inkColor, textAlign: 'center' }}
+                  >
+                    {pageTaskTitle(page, t.lang)}
                   </Text>
-                </View>
-                <Polaroid photo={page.photo} name={`${myName} & ${partnerName}`} aspect={4 / 3} tilt={-1} />
-              </>
-            ) : (
-              <>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
-                  {page.mine ? (
-                    <Pressable
-                      style={{ flex: 1 }}
-                      delayLongPress={350}
-                      onLongPress={() => setEditing(page.mine!)}
-                      accessibilityLabel={l('Notu düzenlemek için basılı tut', 'Hold to edit the note')}
-                    >
-                      <Polaroid photo={page.mine} name={myName} tilt={-3} noteHint={l('basılı tut, not ekle', 'hold to add a note')} />
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      style={{ flex: 1 }}
-                      delayLongPress={350}
-                      onLongPress={() => setAdding({ day: page.day, taskId: (page.theirs?.taskId ?? '') as string })}
-                      accessibilityLabel={l('Fotoğrafını eklemek için basılı tut', 'Hold to add your photo')}
-                    >
-                      <Polaroid
-                        photo={undefined}
-                        name={myName}
-                        tilt={-3}
-                        empty={l('basılı tut,\nfotoğrafını ekle', 'hold to\nadd your photo')}
-                      />
-                    </Pressable>
-                  )}
-                  <Polaroid style={{ flex: 1, marginTop: 12 }} photo={page.theirs} name={partnerName} tilt={2.5} />
-                </View>
-                <Text
-                  maxFontSizeMultiplier={1.25}
-                  style={{ fontFamily: handFont, fontSize: 25, lineHeight: 28, color: inkColor, textAlign: 'center' }}
-                >
-                  {pageTaskTitle(page, t.lang)}
-                </Text>
-              </>
-            )}
-            <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#9C8C87', textAlign: 'center', marginTop: -10 }}>
-              {prettyDate(page.day, t.lang)}
-            </Text>
-          </Pressable>
-        ),
-      )}
+                </>
+              )}
+              <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#9C8C87', textAlign: 'center', marginTop: -10 }}>
+                {prettyDate(page.day, t.lang)}
+              </Text>
+            </Pressable>
+          ),
+        )}
+      </View>
       {editing && couple && <EditPhotoNote photo={editing} coupleId={couple.id} name={myName} onClose={() => setEditing(null)} />}
       {adding && couple && user && (
         <AddTaskPhoto

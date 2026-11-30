@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -11,17 +12,21 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { PAGE_MAX, useWide } from '../lib/layout';
 import { tx } from '../lib/theme';
 import { useTheme } from '../lib/useTheme';
 
 // scroll=false: sürüklemeyle oynanan oyunlar (blok, tavla) kaydırma listesine girmez; yoksa parmak hareketi sayfayı kaydırır.
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+// max: geniş ekranda (iPad) içeriğin en fazla genişliği; sayfa ortalanır.
+export function Screen({ children, scroll = true, max = PAGE_MAX }: { children: ReactNode; scroll?: boolean; max?: number }) {
   const t = useTheme();
+  const wide = useWide();
+  const box = wide ? ({ width: '100%', maxWidth: max, alignSelf: 'center', padding: 28 } as const) : null;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top']}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={{ padding: 20, gap: 16, flexGrow: 1 }}
+          contentContainerStyle={[{ padding: 20, gap: 16, flexGrow: 1 }, box]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           automaticallyAdjustKeyboardInsets
@@ -29,7 +34,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
           {children}
         </ScrollView>
       ) : (
-        <View style={{ flex: 1, padding: 20, gap: 16 }}>{children}</View>
+        <View style={[{ flex: 1, padding: 20, gap: 16 }, box]}>{children}</View>
       )}
     </SafeAreaView>
   );

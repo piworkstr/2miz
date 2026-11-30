@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import type { ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';

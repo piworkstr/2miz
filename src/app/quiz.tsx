@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

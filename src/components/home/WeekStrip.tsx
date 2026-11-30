@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import { DATE_ICON, EVENT_CATS } from '../../lib/events';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';

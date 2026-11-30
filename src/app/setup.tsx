@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { signOut } from 'firebase/auth';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { useState } from 'react';

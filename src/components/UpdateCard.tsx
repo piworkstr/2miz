@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';

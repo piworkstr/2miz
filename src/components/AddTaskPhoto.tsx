@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import * as ImagePicker from 'expo-image-picker';
 import { doc, getDoc } from 'firebase/firestore';
 import { useState } from 'react';

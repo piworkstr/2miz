@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,

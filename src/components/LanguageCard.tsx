@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DEMO_COUPLE } from '../lib/demoPersona';

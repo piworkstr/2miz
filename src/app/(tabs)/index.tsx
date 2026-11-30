@@ -1,3 +1,4 @@
+/** @jsxImportSource ../../lib/jsx */
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -34,6 +35,7 @@ import { BONUS_POINTS, toggleFavorite } from '../../lib/archive';
 import { finishOpenBonus } from '../../lib/daily';
 import { notifyPartner } from '../../lib/push';
 import { useL, useLang } from '../../lib/i18n';
+import { HOME_MAX, useWide } from '../../lib/layout';
 import { tx } from '../../lib/theme';
 import { useTheme } from '../../lib/useTheme';
 
@@ -47,6 +49,7 @@ export default function Today() {
   const { lang } = useLang();
   const [panel, setPanel] = useState<Panel>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const wide = useWide();
 
   // Seri varken bugün henüz bir şey yapmadıysan akşam 21:00'de hatırlatma kurulur.
   const bond = bondOf(couple, user?.uid, partnerId);
@@ -133,7 +136,12 @@ export default function Today() {
         <Shortcut icon="heart" color={t.colors.primary} label="Date" active={panel === 'date'} onPress={() => toggle('date')} />
       </View>
 
-      <View style={{ paddingHorizontal: 18, paddingTop: 22, gap: 14 }}>
+      <View
+        style={[
+          { paddingHorizontal: 18, paddingTop: 22, gap: 14 },
+          wide && { width: '100%', maxWidth: HOME_MAX, alignSelf: 'center', paddingHorizontal: 28 },
+        ]}
+      >
         {panel === 'play' && <BoredCard />}
         {panel === 'date' && (
           <>
@@ -167,40 +175,47 @@ export default function Today() {
           </Pressable>
         )}
 
-        {mode === 'pending' ? (
-          <PendingCard day={day} uid={uid} partnerName={partnerName} coupleId={couple.id} dayId={key} />
-        ) : (
-          <TaskCard
-            day={day}
-            uid={uid}
-            partnerId={partnerId}
-            partnerName={partnerName}
-            shared={mode === 'shared'}
-            coupleId={couple.id}
-            members={couple.members}
-            dayId={key}
-          />
-        )}
+        {/* Telefonda tek sütun; iPad'de solda bugünün işleri, sağda anılar ve Keşfet. */}
+        <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 18 } : { gap: 14 }}>
+          <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>
+            {mode === 'pending' ? (
+              <PendingCard day={day} uid={uid} partnerName={partnerName} coupleId={couple.id} dayId={key} />
+            ) : (
+              <TaskCard
+                day={day}
+                uid={uid}
+                partnerId={partnerId}
+                partnerName={partnerName}
+                shared={mode === 'shared'}
+                coupleId={couple.id}
+                members={couple.members}
+                dayId={key}
+              />
+            )}
 
-        <OpenBonusCard />
-        <BonusPhotoCard today={day} todayKey={key} />
-        <DateCard mode="banner" />
-        <SpecialDays
-          onPlanDate={() => {
-            setPanel('date');
-            scrollRef.current?.scrollTo({ y: 0, animated: true });
-          }}
-        />
-        <WeekStrip />
-        <MemoryCorner />
+            <OpenBonusCard />
+            <BonusPhotoCard today={day} todayKey={key} />
+            <DateCard mode="banner" />
+            <SpecialDays
+              onPlanDate={() => {
+                setPanel('date');
+                scrollRef.current?.scrollTo({ y: 0, animated: true });
+              }}
+            />
+            <WeekStrip />
+          </View>
+          <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>
+            <MemoryCorner />
 
-        {/* Keşfet: dört bölüm küçük kutu olarak; her biri kendi ekranını açar. */}
-        <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, marginTop: 2 }}>{tx(t, l('Keşfet', 'Explore'))}</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          <GardenCard compact />
-          <DreamBoardCard compact />
-          <PerksCard compact />
-          <EventsCard compact />
+            {/* Keşfet: dört bölüm küçük kutu olarak; her biri kendi ekranını açar. */}
+            <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, marginTop: 2 }}>{tx(t, l('Keşfet', 'Explore'))}</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              <GardenCard compact />
+              <DreamBoardCard compact />
+              <PerksCard compact />
+              <EventsCard compact />
+            </View>
+          </View>
         </View>
 
         <Pressable

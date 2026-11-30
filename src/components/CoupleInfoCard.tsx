@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { doc, updateDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

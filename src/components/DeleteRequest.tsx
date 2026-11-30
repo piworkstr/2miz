@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { approveDelete, cancelDelete, delKey, requestDelete, type DelKind } from '../lib/delreq';

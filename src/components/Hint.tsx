@@ -1,3 +1,4 @@
+/** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useState, type ReactNode } from 'react';
