@@ -16,7 +16,7 @@ import { GardenCard } from '../../components/GardenCard';
 import { SkyHero } from '../../components/home/SkyHero';
 import { WeekStrip } from '../../components/home/WeekStrip';
 import { bondOf, scheduleRiskReminder } from '../../lib/bond';
-import { CoupleInfoCard, daysTogether } from '../../components/CoupleInfoCard';
+import { daysTogether } from '../../components/CoupleInfoCard';
 import { DateCard } from '../../components/DateCard';
 import { DatePlanner } from '../../components/DatePlanner';
 import { Polaroid } from '../../components/Polaroid';
@@ -192,10 +192,16 @@ export default function Today() {
           }}
         />
         <WeekStrip />
-        <GardenCard />
-        <DreamBoardCard />
-        <PerksCard />
-        <EventsCard />
+        <MemoryCorner />
+
+        {/* Keşfet: dört bölüm küçük kutu olarak; her biri kendi ekranını açar. */}
+        <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, marginTop: 2 }}>{tx(t, l('Keşfet', 'Explore'))}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <GardenCard compact />
+          <DreamBoardCard compact />
+          <PerksCard compact />
+          <EventsCard compact />
+        </View>
 
         <Pressable
           onPress={() => router.push('/archive')}
@@ -206,9 +212,6 @@ export default function Today() {
             {tx(t, l('Görev arşivi ve favoriler', 'Task archive and favorites'))}
           </Text>
         </Pressable>
-
-        <MemoryCorner />
-        <CoupleInfoCard />
       </View>
     </ScrollView>
   );

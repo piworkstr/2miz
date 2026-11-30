@@ -3,18 +3,18 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, ImageBackground, Pressable, Text, View } from 'react-native';
-import { farmOf, farmSummary, levelOf,
-  xpOf, stockCount } from '../lib/farm';
+import { farmOf, farmSummary, levelOf, xpOf, stockCount } from '../lib/farm';
 import { ART } from '../lib/farmArt';
 import { useOpenScene } from '../lib/scenes';
 import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
 import { useTheme } from '../lib/useTheme';
+import { Tile } from './home/Tile';
 import { Card, T } from './ui';
 
 // Ana ekranda Çiftliğimiz: manzara, ahır, seviye ve sizi bekleyen ilk iş. Dokununca çiftliğe gider.
-export function GardenCard() {
+export function GardenCard({ compact }: { compact?: boolean } = {}) {
   const t = useTheme();
   const l = useL();
   const { user, couple, partnerName } = useSession();
@@ -58,7 +58,28 @@ export function GardenCard() {
                     `${stockCount(farm)} items in the barn · market is at the weekend`,
                   )
                 : l('Bir şey ekin; birbirinizin ektiğini sulayın.', "Plant something; water each other's crops.");
-  const hot = !!(call || big || bank || ready || canWater);
+  const hot = !!(gift || call || big || bank || ready || canWater);
+
+  // Ana sayfadaki küçük kutu: aynı durumun kısa hali.
+  if (compact) {
+    const n = stockCount(farm);
+    const short = gift
+      ? l('Hediye sepeti geldi 🎁', 'A gift basket arrived 🎁')
+      : call
+        ? l(`${partnerName} seni çağırıyor 💛`, `${partnerName} is calling you 💛`)
+        : big
+          ? l(`${big} büyük ürün hazır`, `${big} big crops ready`)
+          : bank
+            ? l(`${bank} altın kumbarada`, `${bank} gold in the piggy bank`)
+            : ready
+              ? l(`${ready} ürün hazır`, `${ready} crops ready`)
+              : canWater
+                ? l(`${canWater} ürün susuz 💧`, `${canWater} crops need water 💧`)
+                : n
+                  ? l(`Depoda ${n} ürün`, `${n} items in the barn`)
+                  : l('Bir şey ekin', 'Plant something');
+    return <Tile icon="leaf" color="#5E9E3A" title={l('Çiftlik', 'Farm')} line={short} hot={hot} onPress={() => router.push('/garden')} />;
+  }
 
   return (
     <Pressable onPress={() => router.push('/garden')}>

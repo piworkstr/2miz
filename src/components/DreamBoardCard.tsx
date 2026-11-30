@@ -5,10 +5,11 @@ import { dateLabel, dreamUri, useDreams } from '../lib/board';
 import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
+import { Tile } from './home/Tile';
 import { Card, Muted } from './ui';
 
 // Ana ekranda Hayal panomuz: kaç hayal var, sıradaki hangisi. Dokununca pano açılır.
-export function DreamBoardCard() {
+export function DreamBoardCard({ compact }: { compact?: boolean } = {}) {
   const t = useTheme();
   const l = useL();
   const { user, couple } = useSession();
@@ -27,6 +28,22 @@ export function DreamBoardCard() {
       : hasNote
         ? l('Hayaliniz panoya taşındı; dokunup yenilerini ekleyin.', 'Your dream moved to the board; tap to add more.')
         : l('Birlikte gerçekleştirmek istediklerinizi ekleyin.', 'Add the things you want to make happen together.');
+  if (compact)
+    return (
+      <Tile
+        icon="sparkles"
+        color="#8C6BC2"
+        title={l('Hayal panosu', 'Dream board')}
+        line={
+          next
+            ? `${l('Sıradaki', 'Next')}: ${next.title}`
+            : all.length
+              ? l('Yeni bir hayal ekleyin', 'Add a new dream')
+              : l('Hayallerinizi ekleyin', 'Add your dreams')
+        }
+        onPress={() => router.push('/dreams')}
+      />
+    );
   const pics = all.filter((d) => d.photo || d.donePhoto).slice(0, 3);
   return (
     <Pressable onPress={() => router.push('/dreams')} accessibilityLabel={l('Hayal panomuz', 'Our dream board')}>

@@ -8,10 +8,11 @@ import { citySlug, loadCityEvents, loadIndex, type EventIndex } from '../lib/eve
 import { db } from '../lib/firebase';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
+import { Tile } from './home/Tile';
 import { Card, Muted, T } from './ui';
 
 // Ana ekranda "Şehrinizde bu ay": herhangi bir ilde etkinlik varsa görünür. Tek okuma (dizin), canlı dinleme yok.
-export function EventsCard() {
+export function EventsCard({ compact }: { compact?: boolean } = {}) {
   const t = useTheme();
   const { couple } = useSession();
   const [index, setIndex] = useState<EventIndex | null>(null);
@@ -54,6 +55,25 @@ export function EventsCard() {
       : films
         ? `Vizyonda ${films} film · birini seçip sinema date'i planlayın`
         : `${couple.city} için liste hazırlanıyor · başka bir ile de bakabilirsiniz`;
+
+  if (compact)
+    return (
+      <Tile
+        icon="ticket"
+        color={t.colors.primary}
+        title="Etkinlikler"
+        line={
+          !couple.city
+            ? 'Şehrinizi seçin'
+            : mine
+              ? `${couple.city}: ${mine} etkinlik`
+              : films
+                ? `Vizyonda ${films} film`
+                : 'Liste hazırlanıyor'
+        }
+        onPress={() => router.push('/events')}
+      />
+    );
 
   return (
     <Pressable onPress={() => router.push('/events')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>

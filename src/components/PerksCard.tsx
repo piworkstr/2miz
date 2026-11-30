@@ -4,10 +4,11 @@ import { Pressable, View } from 'react-native';
 import { cardOf, usePartners, usePerks } from '../lib/perks';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
+import { Tile } from './home/Tile';
 import { Card, Muted, T } from './ui';
 
 // Ana ekranda Avantajlar: anlaşmalı mekan varsa görünür. Mekanlar web panelinden yönetilir.
-export function PerksCard() {
+export function PerksCard({ compact }: { compact?: boolean } = {}) {
   const t = useTheme();
   const { couple } = useSession();
   const partners = usePartners();
@@ -27,6 +28,24 @@ export function PerksCard() {
       ? `${top.p.name}: ödülünüz hazır 🎁`
       : `${top.p.name}: ${top.c.goal - top.c.filled} damga kaldı`
     : `${active.length} mekanda ikinize özel hediye ve indirim`;
+
+  if (compact)
+    return (
+      <Tile
+        icon="pricetags"
+        color="#E07A45"
+        title="Fırsatlar"
+        line={
+          top
+            ? top.c.reward
+              ? 'Ödülünüz hazır 🎁'
+              : `${top.p.name}: ${top.c.goal - top.c.filled} damga kaldı`
+            : `${active.length} mekanda size özel`
+        }
+        hot={!!top?.c.reward}
+        onPress={() => router.push('/perks')}
+      />
+    );
 
   return (
     <Pressable onPress={() => router.push('/perks')} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
