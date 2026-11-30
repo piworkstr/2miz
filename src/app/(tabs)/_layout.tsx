@@ -16,14 +16,14 @@ import { useFarmReminder } from '../../lib/farmRemind';
 import { clearCouponDraft, loadCouponDraft, saveCouponDraft } from '../../lib/invite';
 import { usePushSetup } from '../../lib/push';
 import { useSession } from '../../lib/session';
-import { tx, type ThemeId } from '../../lib/theme';
+import { tx, voiceOf, type VoiceId } from '../../lib/theme';
 import { WIDE_FROM } from '../../lib/layout';
 import { useTheme } from '../../lib/useTheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 // Her temanın kendi sekme simgeleri var (dolu simgeler: yazı yok, simge konuşur).
-const ICONS: Record<ThemeId, [IconName, IconName, IconName, IconName, IconName]> = {
+const ICONS: Record<VoiceId, [IconName, IconName, IconName, IconName, IconName]> = {
   standart: ['heart', 'chatbubbles', 'images', 'gift', 'people'],
   agir: ['flash', 'radio', 'archive', 'ticket', 'shield'],
   asko: ['heart', 'chatbubble-ellipses', 'images', 'gift', 'happy'],
@@ -38,7 +38,7 @@ function GlassTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBa
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const unread = useUnreadCount();
-  const icons = ICONS[t.id];
+  const icons = ICONS[voiceOf(t.id)];
   const { couple } = useSession();
   // Çift şeridi sohbet sekmesinde gizlenir: yazı alanına yer kalsın.
   const dock = dockOn(couple) && state.routes[state.index]?.name !== 'chat';

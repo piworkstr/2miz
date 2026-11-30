@@ -1,12 +1,12 @@
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
-import type { ThemeId } from './theme';
+import { voiceOf, type ThemeId, type VoiceId } from './theme';
 
 // Ana sayfadaki selamlama: günün saatine ve temaya göre, her gün farklı bir cümle.
 // {x} yerine partnerinin sana taktığı hitaplardan biri gelir; yoksa temanın varsayılanı.
 type Part = 'sabah' | 'gun' | 'aksam' | 'gece';
 
-const PHRASES: Record<ThemeId, Record<Part, string[]>> = {
+const PHRASES: Record<VoiceId, Record<Part, string[]>> = {
   standart: {
     sabah: ['Günaydın {x}', 'Güne güzel başla {x}', 'Günaydın {x}, bugün güzel geçecek'],
     gun: ['İyi günler {x}', 'Merhaba {x}', 'Nasıl gidiyor {x}?'],
@@ -28,7 +28,7 @@ const PHRASES: Record<ThemeId, Record<Part, string[]>> = {
 };
 
 // İngilizcede her tema kendi karakteriyle (birebir çeviri değil).
-const PHRASES_EN: Record<ThemeId, Record<Part, string[]>> = {
+const PHRASES_EN: Record<VoiceId, Record<Part, string[]>> = {
   standart: {
     sabah: ['Good morning {x}', 'Morning, {x}', 'Good morning {x}, today will be good'],
     gun: ['Good afternoon {x}', 'Hi {x}', "How's it going, {x}?"],
@@ -49,13 +49,13 @@ const PHRASES_EN: Record<ThemeId, Record<Part, string[]>> = {
   },
 };
 
-const DEFAULT_PET_EN: Record<ThemeId, string[] | null> = {
+const DEFAULT_PET_EN: Record<VoiceId, string[] | null> = {
   standart: null,
   agir: ['boss', 'champ', 'chief'],
   asko: ['honey bun', 'sweetie', 'sugar'],
 };
 
-const DEFAULT_PET: Record<ThemeId, string[] | null> = {
+const DEFAULT_PET: Record<VoiceId, string[] | null> = {
   standart: null, // adın
   agir: ['reis', 'kral', 'usta'],
   asko: ['bal böceğim', 'tatlım', 'şekerim'],
@@ -81,11 +81,12 @@ export function greeting(
   now = new Date(),
   lang: 'tr' | 'en' = 'tr',
 ): string {
+  const voice = voiceOf(theme);
   const part = partOfDay(now.getHours());
   const seed = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${part}`;
-  const list = (lang === 'en' ? PHRASES_EN : PHRASES)[theme][part];
+  const list = (lang === 'en' ? PHRASES_EN : PHRASES)[voice][part];
   const pets = petNames?.filter((p) => p.trim()) ?? [];
-  const pool = pets.length ? pets : ((lang === 'en' ? DEFAULT_PET_EN : DEFAULT_PET)[theme] ?? [myName]);
+  const pool = pets.length ? pets : ((lang === 'en' ? DEFAULT_PET_EN : DEFAULT_PET)[voice] ?? [myName]);
   const x = pool[hash(seed + 'x') % pool.length] || myName;
   return list[hash(seed) % list.length].replace('{x}', x).trim();
 }

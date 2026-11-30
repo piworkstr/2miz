@@ -1,6 +1,9 @@
 import { localeOf, type Lang } from './i18n';
 
-export type ThemeId = 'standart' | 'agir' | 'asko';
+export type ThemeId = 'standart' | 'agir' | 'asko' | 'lavanta' | 'okyanus' | 'orman' | 'gunbatimi';
+// Ses: yazıların karakteri. Renk temaları Standart'ın sesini kullanır.
+export type VoiceId = 'standart' | 'agir' | 'asko';
+export const voiceOf = (id: ThemeId): VoiceId => (id === 'agir' || id === 'asko' ? id : 'standart');
 
 type Colors = {
   bg: string;
@@ -304,7 +307,7 @@ const asko: Theme = {
   },
 };
 
-const EN: Record<ThemeId, ThemeText> = {
+const EN = {
   standart: {
     name: 'Classic',
     tagline: 'Simple, warm, with a handwritten touch',
@@ -443,10 +446,99 @@ const EN: Record<ThemeId, ThemeText> = {
       },
     },
   },
-};
+} as Partial<Record<ThemeId, ThemeText>> as Record<ThemeId, ThemeText>;
 
-export const THEMES: Record<ThemeId, Theme> = { standart, agir, asko };
-export const THEME_LIST: Theme[] = [standart, agir, asko];
+// Renk temaları: Standart'ın yazıları, fontu ve biçimi; yalnız renkler değişir.
+const lavanta: Theme = {
+  ...standart,
+  id: 'lavanta',
+  name: 'Lavanta',
+  tagline: 'Mor, sakin, yumuşak',
+  colors: {
+    bg: '#F8F5FF',
+    card: '#FFFFFF',
+    text: '#2A2140',
+    muted: '#7D7396',
+    border: '#E6DEF7',
+    primary: '#7C5CD6',
+    primarySoft: '#EDE6FB',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#6A49C8',
+    success: '#2E8B6A',
+    successSoft: '#E3F4EC',
+    tabBar: '#FFFFFF',
+  },
+};
+const okyanus: Theme = {
+  ...standart,
+  id: 'okyanus',
+  name: 'Okyanus',
+  tagline: 'Mavi, ferah, dingin',
+  colors: {
+    bg: '#F2F8FC',
+    card: '#FFFFFF',
+    text: '#16283A',
+    muted: '#6A7F92',
+    border: '#D9E7F1',
+    primary: '#2F80C2',
+    primarySoft: '#E1EFF9',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#236CA8',
+    success: '#2E8B6A',
+    successSoft: '#E3F4EC',
+    tabBar: '#FFFFFF',
+  },
+};
+const orman: Theme = {
+  ...standart,
+  id: 'orman',
+  name: 'Orman',
+  tagline: 'Yeşil, doğal, huzurlu',
+  colors: {
+    bg: '#F4F8F1',
+    card: '#FFFFFF',
+    text: '#1F2E22',
+    muted: '#6F8172',
+    border: '#DCE8D6',
+    primary: '#3F8F5A',
+    primarySoft: '#E2F1E3',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#2F7A49',
+    success: '#C77A2B',
+    successSoft: '#FBEEDD',
+    tabBar: '#FFFFFF',
+  },
+};
+const gunbatimi: Theme = {
+  ...standart,
+  id: 'gunbatimi',
+  name: 'Gün batımı',
+  tagline: 'Turuncu, sıcak, enerjik',
+  colors: {
+    bg: '#FFF6EE',
+    card: '#FFFFFF',
+    text: '#33221A',
+    muted: '#8E7466',
+    border: '#F4DFD0',
+    primary: '#E8703A',
+    primarySoft: '#FDE8DC',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#CF5A26',
+    success: '#2E8B6A',
+    successSoft: '#E3F4EC',
+    tabBar: '#FFFFFF',
+  },
+};
+for (const [id, name, tagline] of [
+  ['lavanta', 'Lavender', 'Purple, calm, soft'],
+  ['okyanus', 'Ocean', 'Blue, fresh, serene'],
+  ['orman', 'Forest', 'Green, natural, peaceful'],
+  ['gunbatimi', 'Sunset', 'Orange, warm, lively'],
+] as const)
+  EN[id] = { ...EN.standart, name, tagline };
+
+export const THEMES: Record<ThemeId, Theme> = { standart, agir, asko, lavanta, okyanus, orman, gunbatimi };
+export const THEME_LIST: Theme[] = [standart, asko, lavanta, okyanus, orman, gunbatimi, agir];
 
 // Temayı istenen dile çevirir (renk, font, biçim aynı kalır; yalnız metinler değişir).
 export function localize(theme: Theme, lang: Lang): Theme {
@@ -461,6 +553,62 @@ export function themeList(lang: Lang): Theme[] {
 
 // Koyu görünüm: Standart ve Aşko'nun koyu zeminli renkleri (Ağır zaten koyu). Font, biçim ve metinler aynı kalır.
 const DARK: Partial<Record<ThemeId, Colors>> = {
+  lavanta: {
+    bg: '#17131F',
+    card: '#211B2D',
+    text: '#EEE8FA',
+    muted: '#9E94B5',
+    border: '#352C47',
+    primary: '#9F85EE',
+    primarySoft: '#2E2543',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#BBA6FF',
+    success: '#5CC29B',
+    successSoft: '#1D2E27',
+    tabBar: '#1C1726',
+  },
+  okyanus: {
+    bg: '#0F171F',
+    card: '#17222D',
+    text: '#E6F0F8',
+    muted: '#8DA2B5',
+    border: '#283848',
+    primary: '#4FA3E6',
+    primarySoft: '#1C3145',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#8CC6F5',
+    success: '#5CC29B',
+    successSoft: '#1D2E27',
+    tabBar: '#131C25',
+  },
+  orman: {
+    bg: '#111813',
+    card: '#19231C',
+    text: '#E7F1E6',
+    muted: '#8FA392',
+    border: '#2A3A2E',
+    primary: '#5DB57B',
+    primarySoft: '#1E3325',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#8FD6A6',
+    success: '#E0A35A',
+    successSoft: '#33291B',
+    tabBar: '#151D17',
+  },
+  gunbatimi: {
+    bg: '#1C1410',
+    card: '#281D17',
+    text: '#F8EAE0',
+    muted: '#B09687',
+    border: '#3F2E25',
+    primary: '#F5894F',
+    primarySoft: '#40271A',
+    onPrimary: '#FFFFFF',
+    onPrimarySoft: '#FFAE80',
+    success: '#5CC29B',
+    successSoft: '#1D2E27',
+    tabBar: '#221813',
+  },
   standart: {
     bg: '#1B1416',
     card: '#271D20',

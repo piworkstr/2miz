@@ -50,7 +50,6 @@ export default function Profile() {
   const stats = useCoupleStats(couple?.id);
   const dates = useUpcomingDates(couple?.id);
   const [saving, setSaving] = useState<string | null>(null);
-  const [themesOpen, setThemesOpen] = useState(false);
   const appearance = useAppearance();
   const [fold, setFold] = useState<string | null>(null);
 
@@ -140,7 +139,7 @@ export default function Profile() {
         <Fold id="notif" icon="notifications-outline" title={l('Bildirimler', 'Notifications')} open={fold} onToggle={setFold}>
           <NotifCard />
         </Fold>
-        <Fold id="look" icon="color-palette-outline" title={l('Görünüm', 'Appearance')} open={fold} onToggle={setFold}>
+        <Fold id="look" icon="color-palette-outline" title={l('Tema ve görünüm', 'Theme and appearance')} open={fold} onToggle={setFold}>
           <Card style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Ionicons name="moon-outline" size={20} color={t.colors.primary} />
@@ -179,17 +178,13 @@ export default function Profile() {
                 })}
               </View>
             )}
-            <Pressable
-              onPress={() => setThemesOpen(!themesOpen)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}
-            >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4 }}>
               <Ionicons name="color-palette-outline" size={20} color={t.colors.primary} />
               <T style={{ flex: 1 }}>
                 {l('Tema', 'Theme')}: {t.name}
               </T>
-              <Ionicons name={themesOpen ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.muted} />
-            </Pressable>
-            {themesOpen && (
+            </View>
+            {
               <>
                 <Muted>
                   {l(
@@ -207,7 +202,7 @@ export default function Profile() {
                   />
                 ))}
               </>
-            )}
+            }
           </Card>
           <LanguageCard />
         </Fold>

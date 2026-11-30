@@ -122,7 +122,7 @@ export default function AvatarScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 6 }}
-            style={{ flexGrow: 0 }}
+            style={{ flexGrow: 0, flexShrink: 0 }}
           >
             {CATS.map((c) => (
               <Pressable key={c.key} onPress={() => setCat(c.key)} style={chip(cat === c.key)}>
