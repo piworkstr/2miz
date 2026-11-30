@@ -1,6 +1,17 @@
 {
   "city": "Nevşehir",
   "items": [
-    { "title": "Simyacı", "day": "2026-12-06", "time": "19:00", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://iticket.com.tr/en/events/theatre/nevsehir/simyaci-tiyatrosu-6-aralik-nevsehir-bilet", "price": "752,50 TL'den başlar" }
+    { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-05", "time": "20:00", "cat": "konser", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/konser/javadoff-we-dont-say-i-love-you#city=nevsehir", "price": "1.000 TL'den başlar" },
+    { "title": "Simyacı", "day": "2026-12-06", "time": "19:00", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://iticket.com.tr/en/events/theatre/nevsehir/simyaci-tiyatrosu-6-aralik-nevsehir-bilet", "price": "752,50 TL'den başlar" },
+    { "title": "Hamlet", "day": "2026-12-07", "time": "20:00", "cat": "tiyatro", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/hamlet#city=nevsehir", "price": "889 TL'den başlar" },
+    { "title": "Zafer Algöz - Loading", "day": "2026-12-09", "time": "20:00", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/zafer-algoz-loading#city=nevsehir", "price": "1.750 TL'den başlar" },
+    { "title": "Doğan Tunçel - Yeni Gösteri", "day": "2026-12-11", "time": "20:00", "cat": "standup", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/dogan-tuncel-yeni-gosteri#city=nevsehir", "price": "350 TL'den başlar" },
+    { "title": "Doğu Demirkol", "day": "2026-12-12", "time": "20:30", "cat": "standup", "venue": "Nevşehir Hacı Bektaş Veli Üniversitesi - Damat İbrahim Paşa Salonu", "url": "https://biletsirasi.com/stand-up/dogu-demirkol#city=nevsehir", "price": "1.500 TL'den başlar" },
+    { "title": "Romeo & Juliet", "day": "2026-12-14", "time": "20:00", "cat": "tiyatro", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/romeo-juliet#city=nevsehir", "price": "700 TL'den başlar" },
+    { "title": "Adil Yıldırım - Toksik İlişki (Yeni Gösteri)", "day": "2026-12-15", "time": "20:00", "cat": "standup", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/adil-yildirim-toksik-iliski-yeni-gosteri#city=nevsehir", "price": "900 TL'den başlar" },
+    { "title": "Bir 80'ler Hikayesi - Müfit Can Saçıntı", "day": "2026-12-16", "time": "20:00", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bir-80ler-hikayesi-mufit-can-sacinti#city=nevsehir", "price": "1.441 TL'den başlar" },
+    { "title": "Kürk Mantolu Madonna", "day": "2026-12-18", "time": "20:30", "cat": "tiyatro", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna#city=nevsehir", "price": "700 TL'den başlar" },
+    { "title": "Aşk Listesi", "day": "2026-12-20", "time": "20:00", "cat": "tiyatro", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/ask-listesi#city=nevsehir", "price": "1.414 TL'den başlar" },
+    { "title": "Candles and Echoes - Kapadokya - Yeni Yıl", "day": "2026-12-23", "time": "20:15", "cat": "konser", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/konser/candles-and-echoes-kapadokya-yeni-yil#city=nevsehir", "price": "890 TL'den başlar" }
   ]
 }
