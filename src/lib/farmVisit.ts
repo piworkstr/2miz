@@ -1,5 +1,6 @@
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { db } from './firebase';
 import { levelOf, xpOf, newFarm, type Farm } from './farm';
 import type { Profile } from './session';
@@ -23,7 +24,8 @@ export type PublicChar = Pick<Profile, 'gender' | 'avatar'>;
 export type Visit = { id: string; name: string; at: number };
 
 const pubRef = (coupleId: string) => doc(db, 'farmPublic', coupleId);
-const MIN_GAP = 10 * 60_000; // en çok 10 dakikada bir yazılır (yazma kotası)
+const MIN_GAP = 3 * 60_000; // oynarken en çok 3 dakikada bir yazılır (yazma kotası)
+const CHECK_MS = 30_000; // bu aralıkla "görünüm değişti mi" diye bakılır
 
 // Görünümün parmak izi: görünen bir şey değişmediyse yeniden yazılmaz (ekinlerin büyümesi sayılmaz).
 const sig = (f: Farm) => {
@@ -74,11 +76,21 @@ export function usePublishFarm(coupleId: string | undefined, farm: Farm | null, 
     }).catch(() => {});
   };
   const key = farm ? `${farm.closed}|${farm.name}` : '';
+  // Kopya eskiden yalnızca çiftliğe girerken ve çıkarken yazılıyordu: arada ekilenler görünmüyor, uygulama çiftlikteyken
+  // kapatılırsa son hâl hiç yazılmıyordu (ziyaretçi boş tarla görüyordu). Artık oynarken düzenli aralıkla bakılır ve
+  // uygulama arka plana geçerken de son hâl yazılır.
+  const writeRef = useRef(write);
+  writeRef.current = write;
   useEffect(() => {
-    const id = setTimeout(() => void write(false), 4000);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [farm]);
+    const id = setInterval(() => void writeRef.current(false), CHECK_MS);
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') void writeRef.current(true);
+    });
+    return () => {
+      clearInterval(id);
+      sub.remove();
+    };
+  }, []);
   // Ad ya da açık/kapalı ayarı değişince beklemeden yaz.
   useEffect(() => {
     if (key) void write(true);
@@ -86,7 +98,7 @@ export function usePublishFarm(coupleId: string | undefined, farm: Farm | null, 
   }, [key]);
   useEffect(
     () => () => {
-      void write(true);
+      void writeRef.current(true);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

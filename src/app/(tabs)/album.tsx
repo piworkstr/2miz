@@ -40,6 +40,27 @@ export default function Album() {
   const t = useTheme();
   const wide = useWide(); // iPad: sayfalar iki sütun (dört polaroid yan yana)
   const cell = wide ? ({ width: '48.8%' } as const) : null;
+  // Polaroidin köşesindeki küçük yuvarlak simge: dokunulabildiğini gösterir (not düzenle / fotoğraf ekle).
+  const corner = (icon: 'pencil' | 'add') => (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        right: 2,
+        top: -6,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#E8516A',
+        borderWidth: 2,
+        borderColor: '#FBF7F2',
+      }}
+    >
+      <Ionicons name={icon} size={15} color="#fff" />
+    </View>
+  );
   const l = useL();
   const { user, couple, partnerName, profile } = useSession();
   const photos = usePhotos(couple?.id);
@@ -256,6 +277,18 @@ export default function Album() {
                     tilt={1.5}
                     style={{ alignSelf: 'center', width: '74%' }}
                   />
+                  {/* Görünür düğme: eskiden yalnızca sayfaya basılı tutunca açılıyordu. */}
+                  <Pressable
+                    onPress={() => setRemoving(page.photo.id)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 2 }}
+                  >
+                    <Ionicons name="trash-outline" size={14} color="#8A7F78" />
+                    <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 13, color: '#8A7F78' }}>
+                      {l('Albümden çıkar', 'Remove from album')}
+                    </Text>
+                  </Pressable>
                   <DeleteRequest
                     kind="moment"
                     id={page.photo.messageId ?? page.photo.id.replace(/^moment_/, '')}
@@ -282,24 +315,30 @@ export default function Album() {
                       <Pressable
                         style={{ flex: 1 }}
                         delayLongPress={350}
+                        onPress={() => setEditing(page.mine!)}
                         onLongPress={() => setEditing(page.mine!)}
-                        accessibilityLabel={l('Notu düzenlemek için basılı tut', 'Hold to edit the note')}
+                        accessibilityRole="button"
+                        accessibilityLabel={l('Notu düzenle', 'Edit the note')}
                       >
-                        <Polaroid photo={page.mine} name={myName} tilt={-3} noteHint={l('basılı tut, not ekle', 'hold to add a note')} />
+                        <Polaroid photo={page.mine} name={myName} tilt={-3} noteHint={l('dokun, not ekle', 'tap to add a note')} />
+                        {corner('pencil')}
                       </Pressable>
                     ) : (
                       <Pressable
                         style={{ flex: 1 }}
                         delayLongPress={350}
+                        onPress={() => setAdding({ day: page.day, taskId: (page.theirs?.taskId ?? '') as string })}
                         onLongPress={() => setAdding({ day: page.day, taskId: (page.theirs?.taskId ?? '') as string })}
-                        accessibilityLabel={l('Fotoğrafını eklemek için basılı tut', 'Hold to add your photo')}
+                        accessibilityRole="button"
+                        accessibilityLabel={l('Fotoğrafını ekle', 'Add your photo')}
                       >
                         <Polaroid
                           photo={undefined}
                           name={myName}
                           tilt={-3}
-                          empty={l('basılı tut,\nfotoğrafını ekle', 'hold to\nadd your photo')}
+                          empty={l('dokun,\nfotoğrafını ekle', 'tap to\nadd your photo')}
                         />
+                        {corner('add')}
                       </Pressable>
                     )}
                     <Polaroid style={{ flex: 1, marginTop: 12 }} photo={page.theirs} name={partnerName} tilt={2.5} />

@@ -177,7 +177,9 @@ import {
   SOFT_MUTED,
   FONT_BODY,
   FONT_BOLD,
+  SOFT_LINE,
 } from '../components/world/FarmUI';
+import { FarmGuide } from '../components/world/FarmGuide';
 import { UI } from '../lib/farmUiArt';
 import { usePublishFarm, useVisitors, type PublicChar } from '../lib/farmVisit';
 import { setSfxMuted, sfx, sfxMuted } from '../lib/sfx';
@@ -2734,6 +2736,7 @@ export default function GardenScreen() {
           </Pressable>
         </View>
       )}
+      <FarmGuide top={insets.top + 54} />
       {zoom !== 1 && (
         <RoundButton
           size={40}
@@ -4237,11 +4240,60 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
       <Ionicons name={icon} size={18} color={SOFT_INK} />
     </Pressable>
   );
+  // Arama: ürün çoğalınca aranan şey adıyla bulunur (büyük/küçük harf ve Türkçe harf farkı gözetilmez).
+  const [q, setQ] = useState('');
+  const fold = (v: string) =>
+    v
+      .toLocaleLowerCase('tr')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ı/g, 'i');
+  const shown = q.trim() ? items.filter(([k]) => fold(PRODUCT_NAME[k] ?? k).includes(fold(q.trim()))) : items;
   return (
     <>
+      {items.length > 8 && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            height: 36,
+            borderRadius: 18,
+            paddingHorizontal: 12,
+            backgroundColor: '#FFFFFF',
+            borderWidth: 1,
+            borderColor: SOFT_LINE,
+          }}
+        >
+          <Ionicons name="search" size={16} color={SOFT_MUTED} />
+          <TextInput
+            value={q}
+            onChangeText={setQ}
+            placeholder="Depoda ara"
+            placeholderTextColor={SOFT_MUTED}
+            autoCorrect={false}
+            returnKeyType="search"
+            style={{ flex: 1, paddingVertical: 0, fontFamily: FONT_BODY, fontSize: 14, color: SOFT_INK }}
+          />
+          {!!q && (
+            <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Aramayı temizle">
+              <Ionicons name="close-circle" size={18} color={SOFT_MUTED} />
+            </Pressable>
+          )}
+        </View>
+      )}
       {/* Depo ızgarası: dört sütun, beyaz yumuşak kutuda ürün ve altında adedi. Üç satır tam görünür; fazlası aşağı kayar. */}
-      <ScrollView style={{ maxHeight: 3 * (TILE + 8) - 4 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {items.map(([k, v]) => {
+      <ScrollView
+        style={{ maxHeight: 3 * (TILE + 8) - 4 }}
+        contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {shown.length === 0 && (
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 13, color: SOFT_MUTED, paddingVertical: 14 }}>
+            Depoda bu adla bir ürün yok.
+          </Text>
+        )}
+        {shown.map(([k, v]) => {
           const on = pick?.key === k;
           return (
             <Pressable

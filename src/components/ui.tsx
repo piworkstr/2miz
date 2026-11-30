@@ -26,6 +26,7 @@ export function Screen({ children, scroll = true, max = PAGE_MAX }: { children: 
     <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top']}>
       {scroll ? (
         <ScrollView
+          style={{ backgroundColor: t.colors.bg }}
           contentContainerStyle={[{ padding: 20, gap: 16, flexGrow: 1 }, box]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
