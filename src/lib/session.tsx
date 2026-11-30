@@ -9,6 +9,7 @@ export const LAST_EMAIL_KEY = '2miz.lastEmail';
 export type Profile = {
   name: string;
   theme?: string;
+  homeCards?: { order?: string[]; hidden?: string[] }; // ana sayfa bölümlerinin sırası ve gizlenenler
   loveLanguage?: string;
   birthDate?: string; // YYYY-MM-DD
   phone?: string; // partnerin arayabilmesi için (isteğe bağlı); yalnızca partner görür
