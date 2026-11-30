@@ -1,9 +1,6 @@
 {
   "city": "Amasya",
   "items": [
-    { "title": "Fani But Funny", "day": "2026-11-25", "time": "20:00", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://biletsirasi.com/tiyatro/fani-but-funny" },
-    { "title": "Cevdet Bağca", "day": "2026-11-28", "time": "20:00", "cat": "konser", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://konserbilet.com/etkinlikler/cevdet-bagca-konseri-amasya-belediyesi-kultur-merkezi-sehzade-salonu-2026-11-28-bubilet" },
-    { "title": "Destanların Dansı", "day": "2026-11-29", "cat": "gosteri", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://konserbilet.com/etkinlikler/destanlarin-dansi-amasya-belediyesi-kultur-merkezi-sehzade-salonu-2026-11-29-biletinial" },
     { "title": "Eser Yenenler ile İtiraf Et", "day": "2026-11-30", "time": "20:00", "cat": "standup", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et?cinemaBranchId=16158" },
     { "title": "Karanlıkta Kumpas", "day": "2026-12-01", "time": "20:00", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/karanlikta-kumpas?cinemaBranchId=16158", "price": "1008 TL'den başlar" },
     { "title": "Candles and Echoes - Amasya", "day": "2026-12-02", "time": "20:15", "cat": "konser", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://konserbilet.com/sehirler/amasya" },
@@ -19,6 +16,9 @@
     { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-22", "time": "20:00", "cat": "konser", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://konserbilet.com/etkinlikler/javadoff-we-dont-say-i-love-you-amasya-belediyesi-kultur-merkezi-sehzade-salonu-2026-12-22-bubilet" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-25", "time": "20:00", "cat": "konser", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://konserbilet.com/etkinlikler/lumera-trio-sezen-aksu-sarkilari-amasya-belediyesi-kultur-merkezi-sehzade-salonu-2026-12-25-bubilet", "price": "800 TL'den başlar" },
     { "title": "7 Kocalı Hürmüz", "day": "2026-12-27", "time": "19:00", "cat": "tiyatro", "venue": "Merzifon Akif Gülle Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/yedikocali-hurmuz-atf?cinemaBranchId=17057", "price": "672 TL'den başlar" },
-    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-27", "time": "20:00", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb?cinemaBranchId=16158", "price": "820 TL'den başlar" }
+    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-27", "time": "20:00", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb?cinemaBranchId=16158", "price": "820 TL'den başlar" },
+    { "title": "Kürk Mantolu Madonna", "day": "2027-01-05", "time": "20:30", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna#city=amasya" },
+    { "title": "Sabotaj", "day": "2027-01-06", "time": "20:00", "cat": "tiyatro", "venue": "Amasya Belediyesi Kültür Merkezi Şehzade Salonu", "url": "https://biletsirasi.com/tiyatro/sabotaj#city=amasya", "price": "1090 TL'den başlar" },
+    { "title": "Jurnal", "day": "2027-01-07", "time": "20:00", "cat": "tiyatro", "venue": "Merzifon Akif Gülle Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal#city=amasya", "price": "1090 TL'den başlar" }
   ]
 }

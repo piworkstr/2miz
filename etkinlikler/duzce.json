@@ -1,9 +1,20 @@
 {
   "city": "Düzce",
   "items": [
+    { "title": "Kutup Gazinosu", "day": "2026-12-04", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/kutup-gazinosu", "price": "1000 TL'den başlar" },
+    { "title": "Kanaviçe", "day": "2026-12-06", "cat": "tiyatro", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletinial.com/tr-tr/tiyatro/kanavice-tiyatro-oyunu-", "price": "400 TL'den başlar" },
+    { "title": "Bir Halk Düşmanı", "day": "2026-12-08", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/bir-halk-dusmani-tiyatro-oyunu", "price": "480 TL'den başlar" },
     { "title": "Miray Akovalıgil - Ya Bende Bir Şey Yoksa?", "day": "2026-12-09", "time": "20:00", "cat": "standup", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/stand-up/miray-akovaligil-ya-bende-bir-sey-yoksa", "price": "800 TL'den başlar" },
+    { "title": "Alfred", "day": "2026-12-11", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/alfred", "price": "480 TL'den başlar" },
     { "title": "Anlatanadam", "day": "2026-12-13", "time": "19:00", "cat": "tiyatro", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/tiyatro/anlatanadam", "price": "950 TL'den başlar" },
+    { "title": "Ali Rıza Tanyeli - Kendime Düşünceler", "day": "2026-12-13", "cat": "standup", "venue": "Editör Pub", "url": "https://biletinial.com/tr-tr/tiyatro/ali-riza-tanyeli-kendime-dusunceler-stand-up", "price": "1000 TL'den başlar" },
+    { "title": "Sanal Gerçekler", "day": "2026-12-15", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/sanal-gercekler", "price": "480 TL'den başlar" },
+    { "title": "Bir Halk Düşmanı", "day": "2026-12-18", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/bir-halk-dusmani-tiyatro-oyunu", "price": "480 TL'den başlar" },
+    { "title": "Ayı (Anton Çehov)", "day": "2026-12-21", "cat": "tiyatro", "venue": "Serim Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/ayi-anton-cehov", "price": "550 TL'den başlar" },
+    { "title": "Kutup Gazinosu", "day": "2026-12-22", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/kutup-gazinosu", "price": "1000 TL'den başlar" },
     { "title": "Özgür Turhan - Yepyenisi", "day": "2026-12-23", "time": "20:30", "cat": "standup", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/stand-up/ozgur-turhan-yepyenisi", "price": "1100 TL'den başlar" },
-    { "title": "Boşanma Teklifi", "day": "2026-12-26", "time": "20:00", "cat": "tiyatro", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/tiyatro/bosanma-teklifi", "price": "650 TL'den başlar" }
+    { "title": "Sanal Gerçekler", "day": "2026-12-25", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/sanal-gercekler", "price": "480 TL'den başlar" },
+    { "title": "Boşanma Teklifi", "day": "2026-12-26", "time": "20:00", "cat": "tiyatro", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/tiyatro/bosanma-teklifi", "price": "650 TL'den başlar" },
+    { "title": "Yusuf Bilal Altıntaş - Entel Maganda", "day": "2027-01-03", "cat": "standup", "venue": "Editör Pub", "url": "https://biletinial.com/tr-tr/tiyatro/yusuf-bilal-altintas-stand-up", "price": "500 TL'den başlar" }
   ]
 }
