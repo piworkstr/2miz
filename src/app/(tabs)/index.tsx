@@ -1,7 +1,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import type React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -13,7 +13,6 @@ import { EventsCard } from '../../components/EventsCard';
 import { PerksCard } from '../../components/PerksCard';
 import { DreamBoardCard } from '../../components/DreamBoardCard';
 import { GardenCard } from '../../components/GardenCard';
-import { HomeEdit, homeHidden, homeOrder, type HomeCardId } from '../../components/home/HomeEdit';
 import { SkyHero } from '../../components/home/SkyHero';
 import { WeekStrip } from '../../components/home/WeekStrip';
 import { bondOf, scheduleRiskReminder } from '../../lib/bond';
@@ -61,36 +60,6 @@ export default function Today() {
   const mode = modeOf(day, couple.members);
   const streakAlive = couple.lastCompleteDay === dayKey() || couple.lastCompleteDay === yesterdayKey();
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
-
-  // Sırası değiştirilebilen ve gizlenebilen bölümler (bkz. HomeEdit).
-  const homeCard: Record<HomeCardId, () => React.ReactNode> = {
-    special: () => (
-      <SpecialDays
-        onPlanDate={() => {
-          setPanel('date');
-          scrollRef.current?.scrollTo({ y: 0, animated: true });
-        }}
-      />
-    ),
-    week: () => <WeekStrip />,
-    garden: () => <GardenCard />,
-    dream: () => <DreamBoardCard />,
-    perks: () => <PerksCard />,
-    events: () => <EventsCard />,
-    archive: () => (
-      <Pressable
-        onPress={() => router.push('/archive')}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 }}
-      >
-        <Ionicons name="time-outline" size={16} color={t.colors.primary} />
-        <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600', fontFamily: t.fonts.button }}>
-          {tx(t, l('Görev arşivi ve favoriler', 'Task archive and favorites'))}
-        </Text>
-      </Pressable>
-    ),
-    memory: () => <MemoryCorner />,
-    info: () => <CoupleInfoCard />,
-  };
 
   return (
     <ScrollView
@@ -216,12 +185,30 @@ export default function Today() {
         <OpenBonusCard />
         <BonusPhotoCard today={day} todayKey={key} />
         <DateCard mode="banner" />
-        {homeOrder(profile?.homeCards)
-          .filter((id) => !homeHidden(profile?.homeCards).has(id))
-          .map((id) => (
-            <Fragment key={id}>{homeCard[id]()}</Fragment>
-          ))}
-        <HomeEdit uid={uid} prefs={profile?.homeCards} />
+        <SpecialDays
+          onPlanDate={() => {
+            setPanel('date');
+            scrollRef.current?.scrollTo({ y: 0, animated: true });
+          }}
+        />
+        <WeekStrip />
+        <GardenCard />
+        <DreamBoardCard />
+        <PerksCard />
+        <EventsCard />
+
+        <Pressable
+          onPress={() => router.push('/archive')}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 4 }}
+        >
+          <Ionicons name="time-outline" size={16} color={t.colors.primary} />
+          <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600', fontFamily: t.fonts.button }}>
+            {tx(t, l('Görev arşivi ve favoriler', 'Task archive and favorites'))}
+          </Text>
+        </Pressable>
+
+        <MemoryCorner />
+        <CoupleInfoCard />
       </View>
     </ScrollView>
   );
