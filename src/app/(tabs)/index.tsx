@@ -24,7 +24,6 @@ import { Polaroid } from '../../components/Polaroid';
 import { SelfieCamera } from '../../components/SelfieCamera';
 import { SpecialDays } from '../../components/SpecialDays';
 import { Button, Card, Display, ErrorText, Input, Loading, Muted, Pill, T } from '../../components/ui';
-import { GlassCircle } from '../../components/Glass';
 import { completeTask, modeOf, POINTS, respond, useToday, type DayDoc } from '../../lib/daily';
 import { dayKey, prettyDate, yesterdayKey } from '../../lib/date';
 import { bonusPhotoPrefix, saveTaskPhoto, usePhotos } from '../../lib/photos';
@@ -123,12 +122,12 @@ export default function Today() {
         compact={dockOn(couple)}
       />
 
-      {/* kısayollar: gök bölümünün alt kenarına oturur */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 26, marginTop: -30, zIndex: 5 }}>
+      {/* kısayollar: gök bölümünün altında, adları yazılı üç düğme */}
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, paddingHorizontal: 18 }}>
         <Shortcut
           icon="game-controller"
           color="#8C6BC2"
-          label={l('Birlikte oyna', 'Play together')}
+          label={l('Oyunlar', 'Games')}
           active={panel === 'play'}
           onPress={() => toggle('play')}
         />
@@ -138,7 +137,7 @@ export default function Today() {
 
       <View
         style={[
-          { paddingHorizontal: 18, paddingTop: 22, gap: 14 },
+          { paddingHorizontal: 18, paddingTop: 14, gap: 14 },
           wide && { width: '100%', maxWidth: HOME_MAX, alignSelf: 'center', paddingHorizontal: 28 },
         ]}
       >
@@ -207,10 +206,10 @@ export default function Today() {
           <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>
             <MemoryCorner />
 
-            {/* Keşfet: dört bölüm küçük kutu olarak; her biri kendi ekranını açar. */}
+            {/* Keşfet: çiftlik oyun olduğu belli olsun diye resimli şerit; diğerleri küçük kutu. */}
             <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, marginTop: 2 }}>{tx(t, l('Keşfet', 'Explore'))}</T>
+            <GardenCard compact />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              <GardenCard compact />
               <DreamBoardCard compact />
               <PerksCard compact />
               <EventsCard compact />
@@ -232,7 +231,7 @@ export default function Today() {
   );
 }
 
-// Cam kısayol: yazı yok, simge renkli; açıkken cam o renge çalar.
+// Kısayol düğmesi: renkli simge ve adı. Açıkken kendi rengine boyanır.
 function Shortcut({
   icon,
   color,
@@ -248,9 +247,37 @@ function Shortcut({
 }) {
   const t = useTheme();
   return (
-    <GlassCircle size={54} tint={color} active={active} onPress={onPress} accessibilityLabel={tx(t, label)}>
-      <Ionicons name={icon} size={26} color={active ? '#fff' : color} />
-    </GlassCircle>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={({ pressed }) => ({
+        flex: 1,
+        minWidth: 0,
+        height: 46,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        paddingHorizontal: 8,
+        borderRadius: 23,
+        borderWidth: 1.5,
+        borderColor: active ? color : t.colors.border,
+        backgroundColor: active ? color : t.colors.card,
+        opacity: pressed ? 0.85 : 1,
+      })}
+    >
+      <Ionicons name={icon} size={19} color={active ? '#fff' : color} />
+      <Text
+        maxFontSizeMultiplier={1.15}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={{ flexShrink: 1, fontSize: 14, fontWeight: '700', color: active ? '#fff' : t.colors.text, fontFamily: t.fonts.button }}
+      >
+        {tx(t, label)}
+      </Text>
+    </Pressable>
   );
 }
 

@@ -11,7 +11,6 @@ import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
 import { useTheme } from '../lib/useTheme';
-import { Tile } from './home/Tile';
 import { Card, T } from './ui';
 
 // Ana ekranda Çiftliğimiz: manzara, ahır, seviye ve sizi bekleyen ilk iş. Dokununca çiftliğe gider.
@@ -79,7 +78,94 @@ export function GardenCard({ compact }: { compact?: boolean } = {}) {
                 : n
                   ? l(`Depoda ${n} ürün`, `${n} items in the barn`)
                   : l('Bir şey ekin', 'Plant something');
-    return <Tile icon="leaf" color="#5E9E3A" title={l('Çiftlik', 'Farm')} line={short} hot={hot} onPress={() => router.push('/garden')} />;
+    const level = levelOf(xpOf(farm)).level;
+    return (
+      <Pressable
+        onPress={() => router.push('/garden')}
+        accessibilityRole="button"
+        accessibilityLabel={l(`Çiftlik oyunu. ${short}. Oyna`, `Farm game. ${short}. Play`)}
+        style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
+      >
+        <ImageBackground
+          source={ART.manzara.src}
+          imageStyle={{ borderRadius: t.radius.card }}
+          style={{ height: 96, borderRadius: t.radius.card, overflow: 'hidden', justifyContent: 'center' }}
+          resizeMode="cover"
+        >
+          <LinearGradient
+            colors={['rgba(30,22,26,0.72)', 'rgba(30,22,26,0.25)', 'rgba(30,22,26,0)']}
+            locations={[0, 0.6, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+          />
+          <Image source={ART.barn.src} style={{ position: 'absolute', right: 96, bottom: 2, width: 84, height: 78 }} resizeMode="contain" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3, paddingRight: 64 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: '#76BA48',
+                    borderRadius: 9,
+                    paddingHorizontal: 7,
+                    paddingVertical: 2,
+                  }}
+                >
+                  <Ionicons name="game-controller" size={12} color="#fff" />
+                  <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>
+                    {l('OYUN', 'GAME')}
+                  </Text>
+                </View>
+                <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontSize: 12, fontWeight: '700', opacity: 0.95 }}>
+                  {l(`Seviye ${level}`, `Level ${level}`)}
+                </Text>
+              </View>
+              <Text
+                maxFontSizeMultiplier={1.15}
+                numberOfLines={1}
+                style={{ color: '#fff', fontSize: 18, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 4 }}
+              >
+                {l('Çiftliğiniz', 'Your farm')}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.15}
+                numberOfLines={1}
+                style={{
+                  color: '#fff',
+                  fontSize: 12.5,
+                  fontWeight: hot ? '700' : '500',
+                  textShadowColor: 'rgba(0,0,0,0.45)',
+                  textShadowRadius: 4,
+                }}
+              >
+                {short}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                backgroundColor: '#76BA48',
+                borderRadius: 20,
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderWidth: 2,
+                borderColor: 'rgba(255,255,255,0.85)',
+              }}
+            >
+              <Ionicons name="play" size={14} color="#fff" />
+              <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontSize: 15, fontWeight: '800' }}>
+                {l('Oyna', 'Play')}
+              </Text>
+            </View>
+          </View>
+        </ImageBackground>
+      </Pressable>
+    );
   }
 
   return (
