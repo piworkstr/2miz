@@ -1,18 +1,27 @@
 {
   "city": "Balıkesir",
   "items": [
-    {"title":"Kanlı Nigar","day":"2026-11-24","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kongre ve Kültür Merkezi Fatih Salonu","url":"https://www.politikam.com/balikesir-kasim-2026-tiyatro-takvimi-oyunlar-tarihler"},
-    {"title":"İlk Bakışta Prima Facie (Nilüfer Kent Tiyatrosu)","day":"2026-11-26","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kongre ve Kültür Merkezi Fatih Salonu","url":"https://www.politikam.com/balikesir-kasim-2026-tiyatro-takvimi-oyunlar-tarihler"},
-    {"title":"Başar Keklik","day":"2026-11-26","time":"21:45","cat":"konser","venue":"Hayal Kahvesi Bandırma","url":"https://mekanrehber.com/etkinlik/basar-keklik-balikesir-2026-11-26/"},
     {"title":"80'ler 90'lar Gülümseten Hatıralar","day":"2026-11-30","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/80ler-90lar-gulumseten-hatiralar","price":"700 TL'den başlar"},
     {"title":"İlker Ayrık'la Gerçekler Acıdır","day":"2026-12-03","time":"20:30","cat":"standup","venue":"Balıkesir Avlu Kongre ve Kültür Merkezi Fatih Salonu","url":"https://biletinial.com/tr-tr/tiyatro/ilker-ayrikla-gercekler-acidir","price":"1500 TL'den başlar"},
+    {"title":"Tek Kişilik Şehir","day":"2026-12-05","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kongre ve Kültür Merkezi Fatih Salonu","url":"https://www.politikam.com/balikesir-aralik-2026-tiyatro-takvimi-oyunlar-tarihler-saatler"},
     {"title":"Morkomedyen Stand Up","day":"2026-12-08","cat":"standup","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1299 TL'den başlar"},
     {"title":"Hadi Öldürsene Canikom","day":"2026-12-11","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/hadi-oldursene-canikom-tiyatro-etkinligi","price":"1045 TL'den başlar"},
+    {"title":"Hayatım Yalan - Mehmet Ali Erbil","day":"2026-12-12","time":"19:00","cat":"gosteri","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/hayatim-yalan-mehmet-ali-erbil","price":"2000 TL'den başlar"},
     {"title":"Plastik Aşklar / Oya Başar & Begüm Birgören","day":"2026-12-13","cat":"tiyatro","venue":"Edremit Şükrü Tunar Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/plastik-asklar","price":"1100 TL'den başlar"},
     {"title":"Neşe-i Muhabbet (Nurseli İdiz)","day":"2026-12-14","cat":"gosteri","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/nese-i-muhabbet","price":"1250 TL'den başlar"},
+    {"title":"Teklif","day":"2026-12-15","time":"20:30","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/teklif","price":"1100 TL'den başlar"},
     {"title":"Destanların Dansı","day":"2026-12-16","cat":"gosteri","venue":"Balıkesir Avlu Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/destanlarin-dansi?cinemaBranchId=15124","price":"900 TL'den başlar"},
+    {"title":"Sabotaj","day":"2026-12-17","time":"20:00","cat":"gosteri","venue":"Susurluk Kongre ve Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/sabotaj-tiyatro-oyunu","price":"1120 TL'den başlar"},
+    {"title":"Hiç Kimsenin Öyküsü","day":"2026-12-19","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kongre ve Kültür Merkezi Ertuğrul Salonu","url":"https://www.politikam.com/balikesir-aralik-2026-tiyatro-takvimi-oyunlar-tarihler-saatler"},
+    {"title":"İki Şehrin Hikayesi","day":"2026-12-21","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/iki-sehrin-hikayesi","price":"1315 TL'den başlar"},
     {"title":"O.M.G","day":"2026-12-23","cat":"tiyatro","venue":"Balıkesir Altıeylül Hasan Can Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/omg","price":"1250 TL'den başlar"},
+    {"title":"Ali Rıza Tanyeli - Kendime Düşünceler Stand Up","day":"2026-12-23","time":"20:30","cat":"standup","venue":"Deli Lounge, Balıkesir","url":"https://biletinial.com/tr-tr/tiyatro/ali-riza-tanyeli-kendime-dusunceler-stand-up","price":"1000 TL'den başlar"},
+    {"title":"Uykusuz Bir Rüya, Salim","day":"2026-12-25","time":"20:30","cat":"tiyatro","venue":"Fabrika Ayvalık","url":"https://biletinial.com/tr-tr/tiyatro/uykusuz-bir-ruya-salim","price":"1072 TL'den başlar"},
     {"title":"Cambazın Cenazesi","day":"2026-12-26","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/cambazin-cenazesi-bati","price":"1000 TL'den başlar"},
-    {"title":"Okan Çabalar Stand Up","day":"2026-12-29","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/okan-cabalar","price":"1000 TL'den başlar"}
+    {"title":"Seninle Evlenir Miyim?","day":"2026-12-28","time":"20:30","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/seninle-evlenir-miyim-tiyatro-oyunu","price":"784 TL'den başlar"},
+    {"title":"Okan Çabalar Stand Up","day":"2026-12-29","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/okan-cabalar","price":"1000 TL'den başlar"},
+    {"title":"Bu Hikaye Senden Uzun Osman","day":"2027-01-06","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/balikesir"},
+    {"title":"Yusuf Bilal Altıntaş - Entel Maganda Stand Up","day":"2027-01-06","cat":"standup","venue":"Deli Lounge, Balıkesir","url":"https://biletinial.com/tr-tr/tiyatro/balikesir","price":"500 TL'den başlar"},
+    {"title":"Baba (Haluk Bilginer)","day":"2027-01-11","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kongre Merkezi Ertuğrul Salonu","url":"https://www.politikam.com/haluk-bilginer-baba-tiyatro-oyunu-balikesir-avlu-kongre-merkezi-bilet","price":"3300 TL'den başlar"}
   ]
 }
