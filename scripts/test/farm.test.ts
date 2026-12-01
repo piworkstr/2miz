@@ -259,4 +259,29 @@ test('Çitleri toplu kaldır: yalnız çit ve duvarlar çimene döner, yarı fiy
   assert.equal(typeof applyAction(r.farm, { a: 'clearWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null), 'string');
 });
 
+test('Düzenleme: süs döndürülür, depoya kaldırılır ve parasız geri konur', () => {
+  const f = { ...newFarm(), coins: 100 };
+  const grass = f.tiles.map((t, i) => (t.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const tiles = [...f.tiles];
+  tiles[grass[0]] = { k: 'decor', item: 'bank' } as never;
+  const run = (g: typeof f, a: Parameters<typeof applyAction>[1]) => applyAction(g, a, 'u1', () => '', 'A', Date.now(), null);
+  const a = run({ ...f, tiles }, { a: 'flip', i: grass[0] });
+  assert.ok(typeof a !== 'string');
+  if (typeof a === 'string') return;
+  assert.equal((a.farm.tiles[grass[0]] as { fl?: number }).fl, 1);
+  const b = run(a.farm as typeof f, { a: 'store', i: grass[0] });
+  assert.ok(typeof b !== 'string');
+  if (typeof b === 'string') return;
+  assert.equal(b.farm.tiles[grass[0]].k, 'grass');
+  assert.equal(b.farm.kept?.bank, 1);
+  assert.equal(b.farm.coins, 100);
+  const c = run(b.farm as typeof f, { a: 'unstore', i: grass[1], key: 'bank' });
+  assert.ok(typeof c !== 'string');
+  if (typeof c === 'string') return;
+  assert.equal(c.farm.tiles[grass[1]].k, 'decor');
+  assert.equal(c.farm.kept?.bank, undefined);
+  assert.equal(c.farm.coins, 100);
+  assert.equal(typeof run(c.farm as typeof f, { a: 'unstore', i: grass[2], key: 'bank' }), 'string');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

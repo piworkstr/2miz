@@ -503,6 +503,7 @@ type Placing =
   | { a: 'tree'; item: TreeId }
   | { a: 'decor'; item: DecorId }
   | { a: 'move'; from: number } // yerleştirilmiş bir şeyi taşı
+  | { a: 'unstore'; key: DecorId } // depoya kaldırılmış süsü yere koy
   | { a: 'pave' } // patika döşe: kapatılana kadar her dokunuş bir kare döşer
   | { a: 'moveBarn'; what?: 'house' }; // depoyu ya da evi (2x2) taşı
 // Arayüzdeki ekin simgesi: tarla karesi değil, hasat edilmiş ürünün kendisi (başak demeti, havuç…). Diğerleri kendi çizimi.
@@ -615,12 +616,13 @@ function sprites(f: Farm, now: number): Spr[] {
         sh: 0.7,
       });
     }
-    if (t.k === 'tree') out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w, sh: 0.6, sway: true });
+    if (t.k === 'tree')
+      out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w, sh: 0.6, sway: true, flip: !!t.fl });
     if (t.k === 'building') {
       // Binalar kendi karesinden az taşar: yan yana kurulanlar üst üste binmez.
       const bw = TW * Math.min(BUILDINGS[t.item].w, 1.3);
       const by = up.y + TH * 0.25;
-      out.push({ key: `s${i}`, art: t.item, ...up, y: by, w: bw, sh: 0.95, glow: 0.3 });
+      out.push({ key: `s${i}`, art: t.item, ...up, y: by, w: bw, sh: 0.95, glow: 0.3, flip: !!t.fl });
       const pen = PENS[t.item];
       if (pen) {
         // Hayvanlar binanın içinde durur: çizimdeki yerlerine konur, ön çit üstlerine yeniden çizilir.
@@ -657,6 +659,7 @@ function sprites(f: Farm, now: number): Spr[] {
           w: TW * Math.min(DECOR[t.item].w, DECOR[t.item].station ? 1.22 : 1.4),
           sh: 0.85,
           sway: t.item === 'agac' || t.item === 'cam' || t.item === 'sogut',
+          flip: !!t.fl,
           glow: DECOR[t.item].station
             ? 0.32
             : t.item === 'lamba'
@@ -1835,7 +1838,8 @@ export default function GardenScreen() {
           // Aradaki öpücük balonu: dokununca avatar partnerin yanına yürür.
           if (kissRef.current(wx, wy)) return;
           setPop(null);
-          if (quickRef.current(wx, wy)) {
+          // Düzenleme modunda dokunuş iş yapmaz (toplama, yemleme…); yalnız seçer.
+          if (!editRef.current && quickRef.current(wx, wy)) {
             setSel(null);
             setShowLog(false);
             setShowOrders(false);
@@ -2567,7 +2571,9 @@ export default function GardenScreen() {
   };
   // Atölye seçiliyse pencere açılmaz: ürünler makinenin çevresinde, çiftliğin içinde açılır (StationPop).
   const selTile = sel !== null ? farm.tiles[sel] : undefined;
-  const stSel = sel !== null && !scene && !showLog && !showOrders && !showShop && selTile?.k === 'decor' && !!DECOR[selTile.item].station;
+  // Düzenleme modunda atölyeye dokununca üretim ekranı değil düzenleme paneli açılır.
+  const stSel =
+    sel !== null && !editMode && !scene && !showLog && !showOrders && !showShop && selTile?.k === 'decor' && !!DECOR[selTile.item].station;
   const panelOn = !!(scene || (sel !== null && !stSel) || showLog || showOrders) && !showShop;
   // Boş çimen ve patika küçük, bağlamsal bir seçimdir: pencere açılmaz, altta ince bir panelle kalır (çiftlik görünür).
   const lightSel = !scene && !showLog && !showOrders && (selTile?.k === 'grass' || selTile?.k === 'path');
@@ -5094,6 +5100,13 @@ function Sheet(p: SheetProps) {
                   ],
                 );
               })}
+            {(Object.entries(farm.kept ?? {}) as [DecorId, number][])
+              .filter(([k, n]) => n > 0 && DECOR[k])
+              .map(([k, n]) => (
+                <View key={k}>
+                  {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
+                </View>
+              ))}
             {chip('Bitti', 'checkmark-circle', '#5E9A4A', 1, p.onEdit)}
           </View>
         ) : (
@@ -5171,6 +5184,21 @@ function Sheet(p: SheetProps) {
 
   const i = sel;
   const t: Tile = farm.tiles[i];
+  // Düzenleme modunda bir eşyaya dokununca: döndür, depoya kaldır, taşı. (Basılı tutmadan sürükleyerek de taşınır.)
+  if (p.editMode && (t.k === 'decor' || t.k === 'tree' || t.k === 'building')) {
+    const nm = t.k === 'decor' ? DECOR[t.item].name : t.k === 'tree' ? TREES[t.item].name : BUILDINGS[t.item].name;
+    const wall = t.k === 'decor' && !!DECOR[t.item].wall;
+    return (
+      <>
+        <Head title={nm} onClose={p.onClose} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {!wall && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
+          <Btn flex kind="soft" label="Taşı" onPress={() => p.onPlace({ a: 'move', from: i })} />
+        </View>
+        {t.k === 'decor' && <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />}
+      </>
+    );
+  }
   if (t.k === 'wild') {
     const w = WILD[t.item];
     const tl = TOOLS[w.tool];

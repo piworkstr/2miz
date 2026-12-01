@@ -985,9 +985,9 @@ export type Tile =
   | { k: 'fixed'; item: 'house' | 'barn' }
   | { k: 'crop'; crop: CropId; by: string; at: number; ready: number; watered?: string }
   | { k: 'animal'; item: AnimalId; last: number }
-  | { k: 'tree'; item: TreeId; at: number; last: number } // at: dikim; last: son hasat (ilk hasat at + first)
-  | { k: 'building'; item: BuildingId; res: Resident[] }
-  | { k: 'decor'; item: DecorId };
+  | { k: 'tree'; item: TreeId; at: number; last: number; fl?: 1 } // at: dikim; last: son hasat (ilk hasat at + first)
+  | { k: 'building'; item: BuildingId; res: Resident[]; fl?: 1 }
+  | { k: 'decor'; item: DecorId; fl?: 1 }; // fl: yatay çevrilmiş (düzenleme modunda döndürülür)
 
 // ---------- Yabani arazi ----------
 // Çiftliğin çevresindeki satılık arazi boş değil, yabanidir: üstünde ağaç, çalı, kütük ve kaya durur.
@@ -1079,6 +1079,7 @@ export type Farm = {
   colClaim?: number; // koleksiyonda alınan ödül basamağı sayısı
   depotUp?: number; // depo büyütme sayısı
   big?: BigOrder; // haftalık büyük sipariş (ilk katkıda kaydedilir)
+  kept?: Partial<Record<DecorId, number>>; // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
 };
@@ -1541,6 +1542,9 @@ export type Action =
   | { a: 'mkPaid'; i: number; key: string; n: number; coins: number } // satılan ilanın bedeli
   | { a: 'trader'; i: number; key: string; n: number; cost: number; offer: string; day: string } // gezgin tüccardan alım
   | { a: 'stall'; i: number; key: string; n: number } // pazar tezgâhından alım
+  | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
+  | { a: 'store'; i: number } // süsü depoya kaldır
+  | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
   | { a: 'clearWalls'; i: number } // bütün çit ve duvarları kaldır (yarı fiyatı geri gelir)
   | { a: 'rush'; i: number; job: string } // üretimdeki işi elmasla hemen bitir
   | { a: 'plusBox'; i: number; day: string } // günlük Plus sandığı (Plus açık mı, ekran denetler)
@@ -1934,6 +1938,39 @@ export function applyAction(
       ids.forEach((j) => (f.tiles[j] = { k: 'soil' }));
       f.xp += 5;
       text = `${name} yeni araziyi açtı: ${ids.length} tarla daha 🌱`;
+      break;
+    }
+    case 'flip': {
+      if (t.k !== 'decor' && t.k !== 'tree' && t.k !== 'building') return 'Bu döndürülemez.';
+      if (t.k === 'decor' && DECOR[t.item].wall) return 'Çit ve duvarlar komşularına göre kendiliğinden döner.';
+      const { fl, ...rest } = t;
+      f.tiles[act.i] = (fl ? rest : { ...rest, fl: 1 }) as Tile;
+      text = `${name} bir şeyi döndürdü`;
+      break;
+    }
+    case 'store': {
+      if (t.k !== 'decor') return 'Yalnız süsler depoya kaldırılır.';
+      if (act.i === noteTile(f)) return 'Not Ağacı kalkmaz; notlarınız orada.';
+      const d = DECOR[t.item];
+      if (d.station && stationJobs(f, t.item as Station).length) return 'Önce atölyedeki üretimi topla.';
+      f.kept = { ...(f.kept ?? {}), [t.item]: (f.kept?.[t.item] ?? 0) + 1 };
+      f.tiles[act.i] = { k: 'grass' };
+      text = `${name} ${d.name.toLocaleLowerCase('tr-TR')} depoya kaldırdı`;
+      break;
+    }
+    case 'unstore': {
+      const d = DECOR[act.key];
+      const have = f.kept?.[act.key] ?? 0;
+      if (!d || have <= 0) return 'Depoda böyle bir süs yok.';
+      if (!emptyOk(t)) return 'Süsler çimene konur; boş bir çimen seç.';
+      if (d.station && f.tiles.some((x) => x.k === 'decor' && x.item === act.key))
+        return `Çiftlikte zaten bir ${d.name.toLocaleLowerCase('tr-TR')} var.`;
+      const kept = { ...(f.kept ?? {}) };
+      if (have <= 1) delete kept[act.key];
+      else kept[act.key] = have - 1;
+      f.kept = kept;
+      f.tiles[act.i] = { k: 'decor', item: act.key };
+      text = `${name} depodan ${d.name.toLocaleLowerCase('tr-TR')} çıkardı`;
       break;
     }
     case 'clearWalls': {
