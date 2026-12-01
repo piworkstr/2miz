@@ -5,7 +5,7 @@ import { KNOW_ME } from '../../lib/gameData';
 import { answerKnowMe, type GameProps } from '../../lib/games';
 import { useTheme } from '../../lib/useTheme';
 import { Card, Muted } from '../ui';
-import { Done, Option, Progress, ResultHeader, useFinishOnce } from './shared';
+import { Done, OptionGrid, Progress, QuestionPaper, ResultHeader, useFinishOnce } from './shared';
 
 // Her soruda önce kendin için cevap verirsin, sonra partnerinin ne diyeceğini tahmin edersin.
 export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: GameProps) {
@@ -41,25 +41,15 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
           total={total}
           label={`Soru ${mySelf.length + 1}/${total} · ${partnerName} ${Math.min(theirSelf.length, total)}/${total}`}
         />
-        <Text
-          maxFontSizeMultiplier={1.25}
-          style={{ fontFamily: t.fonts.display, fontSize: t.displaySize, lineHeight: t.displaySize * 1.3, color: t.colors.text }}
-        >
-          {q.q}
-        </Text>
+        <QuestionPaper hint={self === null ? 'Önce sen cevapla' : `Sence ${partnerName} ne dedi?`} text={q.q} />
         {self === null ? (
           <>
-            <Muted>Önce sen: senin cevabın ne?</Muted>
-            {q.options.map((o, i) => (
-              <Option key={o} label={o} onPress={() => setSelf(i)} />
-            ))}
+            <OptionGrid options={q.options} onPick={(i) => setSelf(i)} />
+            <Muted style={{ textAlign: 'center', fontSize: 13 }}>Sonra {partnerName}'in cevabını tahmin edeceksin.</Muted>
           </>
         ) : (
           <>
-            <Muted>Peki sence {partnerName} ne dedi?</Muted>
-            {q.options.map((o, i) => (
-              <Option key={o} label={o} onPress={() => guess(i)} />
-            ))}
+            <OptionGrid options={q.options} onPick={(i) => guess(i)} />
             <Text
               maxFontSizeMultiplier={1.25}
               onPress={() => setSelf(null)}

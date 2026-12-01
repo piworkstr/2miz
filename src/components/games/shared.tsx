@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { finishGame, GAME_POINTS, type Game } from '../../lib/games';
 import { useTheme } from '../../lib/useTheme';
+import { PAPER, PAPER_INK, WOOD } from '../SceneScreen';
 import { Button, Card, Muted } from '../ui';
 
 // Oyun bittiğinde bir kez "bitirdim" işaretler (ikisi de bitirince puan verilir).
@@ -67,6 +68,80 @@ export function Option({ label, selected, onPress }: { label: string; selected?:
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+// Soru kâğıdı: krem kartta el yazısıyla soru; üstünde küçük yönerge.
+export function QuestionPaper({ hint, text }: { hint: string; text: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ backgroundColor: PAPER, borderRadius: 22, paddingVertical: 18, paddingHorizontal: 16, alignItems: 'center', gap: 6 }}>
+      <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11, fontWeight: '800', letterSpacing: 0.6, color: WOOD }}>
+        {hint.toLocaleUpperCase('tr-TR')}
+      </Text>
+      <Text
+        maxFontSizeMultiplier={1.15}
+        style={{ fontFamily: t.fonts.display, fontSize: 34, lineHeight: 40, color: PAPER_INK, textAlign: 'center', paddingHorizontal: 6 }}
+      >
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+// Dört seçenek iki sütunda; her kutunun köşesinde harfi.
+export function OptionGrid({ options, onPick }: { options: string[]; onPick: (i: number) => void }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {options.map((o, i) => (
+        <Pressable
+          key={o}
+          onPress={() => onPick(i)}
+          style={({ pressed }) => ({
+            width: '48.5%',
+            minHeight: 92,
+            borderRadius: 18,
+            borderWidth: 1.5,
+            borderColor: pressed ? t.colors.primary : t.colors.border,
+            backgroundColor: pressed ? t.colors.primarySoft : t.colors.card,
+            padding: 12,
+            justifyContent: 'center',
+          })}
+        >
+          <View
+            style={{
+              position: 'absolute',
+              left: 10,
+              top: 10,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: t.colors.primarySoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 12, fontWeight: '800', color: t.colors.primary }}>
+              {'ABCD'[i] ?? ''}
+            </Text>
+          </View>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={{
+              color: t.colors.text,
+              fontSize: 16,
+              fontWeight: '700',
+              textAlign: 'center',
+              paddingHorizontal: 18,
+              fontFamily: t.fonts.body,
+            }}
+          >
+            {o}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 

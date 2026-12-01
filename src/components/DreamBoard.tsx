@@ -162,6 +162,9 @@ export function DreamBoard({ couple, uid }: { couple: Couple; uid: string }) {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const EMPTY_IMG = require('../../assets/home/hayal_bos.webp');
+
 function DreamTile({ d, tint, onPress }: { d: Dream; tint: string; onPress: () => void }) {
   const t = useTheme();
   const pic = d.done ? (d.donePhoto ?? d.photo) : d.photo;
@@ -183,7 +186,8 @@ function DreamTile({ d, tint, onPress }: { d: Dream; tint: string; onPress: () =
         {pic ? (
           <Image source={{ uri: dreamUri(pic) }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : (
-          <Ionicons name="sparkles-outline" size={26} color="#B98A93" />
+          // fotoğrafı olmayan hayal: boş kutu yerine suluboya ev
+          <Image source={EMPTY_IMG} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         )}
         {!!d.done && (
           <View

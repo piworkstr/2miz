@@ -70,19 +70,40 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
       <>
         <Progress value={reveal === null ? mine.length : both} total={total} label={`Soru ${index + 1}/${total}`} />
 
-        <Half title="Senin cevabın" highlight={!revealed && myPick === undefined}>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {[a, b].map((label, i) => (
-              <Choice
-                key={label}
-                label={label}
-                state={myPick === undefined ? 'open' : myPick === i ? 'picked' : 'dim'}
-                onPress={() => choose(i)}
-                disabled={busy || myPick !== undefined}
-              />
-            ))}
+        {/* Senin seçimin: iki büyük renkli kutu alt alta, ortada "ya da" */}
+        <View style={{ gap: 10 }}>
+          {[a, b].map((label, i) => (
+            <Choice
+              key={label}
+              label={label}
+              tone={TONES[i]}
+              state={myPick === undefined ? 'open' : myPick === i ? 'picked' : 'dim'}
+              onPress={() => choose(i)}
+              disabled={busy || myPick !== undefined}
+            />
+          ))}
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <View
+              style={{
+                width: 54,
+                height: 54,
+                borderRadius: 27,
+                backgroundColor: t.colors.bg,
+                borderWidth: 1,
+                borderColor: t.colors.border,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text maxFontSizeMultiplier={1.0} style={{ color: t.colors.text, fontWeight: '700', fontSize: 13 }}>
+                ya da
+              </Text>
+            </View>
           </View>
-        </Half>
+        </View>
 
         {revealed && (
           <View style={{ alignItems: 'center', marginVertical: -4 }}>
@@ -164,6 +185,9 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
   );
 }
 
+// İki seçeneğin renkleri: mavi ve kiremit (çarktaki iletişim ve sürpriz tonları).
+const TONES = ['#3F78A8', '#C2693A'];
+
 function Half({ title, partner, highlight, children }: { title: string; partner?: boolean; highlight?: boolean; children: ReactNode }) {
   const t = useTheme();
   return (
@@ -194,15 +218,43 @@ function Choice({
   onPress,
   disabled,
   partner,
+  tone,
 }: {
   label: string;
   state: 'open' | 'picked' | 'dim';
   onPress?: () => void;
   disabled?: boolean;
   partner?: boolean;
+  tone?: string; // kendi seçimin: büyük, renkli kutu
 }) {
   const t = useTheme();
   const picked = state === 'picked';
+  if (tone)
+    return (
+      <Pressable
+        onPress={onPress}
+        disabled={disabled || !onPress}
+        style={({ pressed }) => ({
+          minHeight: 128,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 16,
+          borderRadius: 24,
+          backgroundColor: tone,
+          borderWidth: 3,
+          borderColor: picked ? '#fff' : tone,
+          opacity: state === 'dim' ? 0.35 : pressed ? 0.85 : 1,
+        })}
+      >
+        <Text
+          maxFontSizeMultiplier={1.15}
+          style={{ fontFamily: t.fonts.display, fontSize: 34, lineHeight: 40, color: '#fff', textAlign: 'center', paddingHorizontal: 10 }}
+        >
+          {label}
+        </Text>
+        {picked && <Ionicons name="checkmark-circle" size={24} color="#fff" style={{ position: 'absolute', right: 12, top: 12 }} />}
+      </Pressable>
+    );
   return (
     <Pressable
       onPress={onPress}

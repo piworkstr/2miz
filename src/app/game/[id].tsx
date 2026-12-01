@@ -8,6 +8,8 @@ import { KnowMe } from '../../components/games/KnowMe';
 import { Memory } from '../../components/games/Memory';
 import { ThisThat } from '../../components/games/ThisThat';
 import { CallButton } from '../../components/CallButton';
+import { Avatar } from '../../components/Avatar';
+import { SceneScreen } from '../../components/SceneScreen';
 import { Button, Card, Loading, Muted, Screen } from '../../components/ui';
 import {
   abandonGame,
@@ -27,7 +29,7 @@ import { useTheme } from '../../lib/useTheme';
 export default function GameScreen() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user, couple, partnerId, partnerName, profile } = useSession();
+  const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
   const game = useGame(couple?.id, id);
   const [asking, setAsking] = useState(false);
 
@@ -169,6 +171,66 @@ export default function GameScreen() {
         {exitModal}
       </View>
     );
+  // Soru ve kart oyunları: suluboya şerit, altında iki oyuncu ve durumları.
+  if (!drag) {
+    const their = gameOver(game)
+      ? 'bitti'
+      : game.declined?.[partnerId]
+        ? 'şimdi müsait değil'
+        : solo
+          ? 'haber gitti, bekleniyor'
+          : 'oyunda';
+    return (
+      <>
+        <SceneScreen
+          scene={game.type === 'memory' ? 'ani' : 'oyun'}
+          title={GAMES[game.type].name}
+          left="close"
+          onLeft={exit}
+          right={<CallButton where={game.type} color="#fff" />}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              backgroundColor: t.colors.card,
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: t.colors.border,
+              paddingVertical: 6,
+              paddingHorizontal: 8,
+            }}
+          >
+            <Avatar p={profile} name={profile?.name ?? ''} size={40} showMood={false} />
+            <View style={{ flex: 1 }}>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.text, fontWeight: '700', fontSize: 14 }}>
+                Sen
+              </Text>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.primary, fontSize: 12 }}>
+                {gameOver(game) ? 'bitti' : 'oyundasın'}
+              </Text>
+            </View>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.text, fontWeight: '700', fontSize: 14 }}>
+                {partnerName}
+              </Text>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.muted, fontSize: 12 }}>
+                {their}
+              </Text>
+            </View>
+            <View style={{ opacity: solo ? 0.55 : 1 }}>
+              <Avatar p={partnerProfile} name={partnerName} size={40} showMood={false} />
+            </View>
+          </View>
+          {game.type === 'thisthat' && <ThisThat {...props} />}
+          {game.type === 'knowme' && <KnowMe {...props} />}
+          {game.type === 'memory' && <Memory {...props} />}
+        </SceneScreen>
+        {exitModal}
+      </>
+    );
+  }
   return (
     <Screen scroll={!drag}>
       {game.type !== 'blocks' && header}

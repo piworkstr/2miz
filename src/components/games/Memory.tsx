@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { endTurn, flipCard, type GameProps } from '../../lib/games';
 import { photoUri, usePhotos } from '../../lib/photos';
+import { PAPER, WOOD } from '../SceneScreen';
 import { useTheme } from '../../lib/useTheme';
 import { Card, Muted } from '../ui';
 import { Done, ResultHeader, useFinishOnce } from './shared';
@@ -75,11 +76,11 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
               // yüzde genişlik + oran bazı açılışlarda satırları farklı boyda çiziyordu; ölçü hesapla verilir
               width: cardW,
               height: cardW / 0.8,
-              borderRadius: Math.min(t.radius.card, 10),
+              borderRadius: 14,
               overflow: 'hidden',
               borderWidth: matched ? 2 : 1,
               borderColor: matched ? t.colors.primary : t.colors.border,
-              backgroundColor: open ? '#fff' : t.colors.primary,
+              backgroundColor: open ? PAPER : WOOD,
               alignItems: 'center',
               justifyContent: 'center',
               opacity: matched && finished ? 0.95 : 1,
@@ -87,7 +88,7 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
           >
             {open ? (
               photo ? (
-                <Image source={{ uri: photoUri(photo) }} style={{ width: '100%', height: '100%' }} />
+                <Image source={{ uri: photoUri(photo) }} style={{ width: cardW - 8, height: cardW / 0.8 - 8, borderRadius: 10 }} />
               ) : (
                 <Ionicons
                   name={(face.startsWith('icon:') ? face.slice(5) : 'image-outline') as IconName}
@@ -96,7 +97,24 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
                 />
               )
             ) : (
-              <Ionicons name={t.id === 'agir' ? 'flash' : 'heart'} size={26} color={t.colors.onPrimary} />
+              // kart arkası: ahşap çerçeve içinde açık ahşap, krem kalp
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 6,
+                  right: 6,
+                  top: 6,
+                  bottom: 6,
+                  borderRadius: 8,
+                  backgroundColor: '#D6966A',
+                  borderWidth: 1.5,
+                  borderColor: PAPER,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name={t.id === 'agir' ? 'flash' : 'heart'} size={28} color={PAPER} />
+              </View>
             )}
           </Pressable>
         );

@@ -4,7 +4,9 @@ import { router } from 'expo-router';
 import { Image, Pressable, Text, View, type ImageSourcePropType } from 'react-native';
 import { Avatar } from '../components/Avatar';
 import { DreamBoard } from '../components/DreamBoard';
-import { Card, Muted, Screen, T } from '../components/ui';
+import { LinearGradient } from 'expo-linear-gradient';
+import { SceneScreen } from '../components/SceneScreen';
+import { Card, Muted, T } from '../components/ui';
 import { DART } from '../lib/dreamArt';
 import { bay, BAYS, BOATS, homeOf, HOUSE_LV, houseLevel, seaOf } from '../lib/dreams';
 import { farmOf, farmSummary, levelOf, xpOf } from '../lib/farm';
@@ -17,6 +19,8 @@ import { useTheme } from '../lib/useTheme';
 // Eski açıklama: çiftin gerçek hayali, hedef yılı ve hayal dünyaları. Altın dünyalarda ortak.
 // Mavi Yolculuk ve Sahilde Ev yayında kapalı; üzerinde çalışılıp en iyi hâliyle açılacak.
 const WORLDS_OPEN = false;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const FARM_IMG = require('../../assets/home/ciftlik.webp');
 // Her dünyada yapılan şeyler gerçek hayatta yapılabilecek şeylerdir; birlikte yaşanan her sahne hayal defterine bir sayfa olur.
 export default function DreamsScreen() {
   const t = useTheme();
@@ -72,18 +76,11 @@ export default function DreamsScreen() {
   );
 
   return (
-    <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Pressable onPress={close} hitSlop={12} accessibilityLabel="Geri">
-          <Ionicons name="chevron-back" size={28} color={t.colors.text} />
-        </Pressable>
-        <Avatar p={profile} name={profile?.name ?? ''} size={36} showMood={false} />
-        <View style={{ marginLeft: -14 }}>
-          <Avatar p={partnerProfile} name={partnerName} size={36} showMood={false} />
-        </View>
-        <Text maxFontSizeMultiplier={1.25} style={{ flex: 1, fontFamily: t.fonts.title, fontSize: 30, color: t.colors.text }}>
-          Hayalimiz
-        </Text>
+    <SceneScreen
+      scene="hayal"
+      title="Hayalimiz"
+      onLeft={close}
+      right={
         <View
           style={{
             flexDirection: 'row',
@@ -98,22 +95,47 @@ export default function DreamsScreen() {
         >
           <Image source={ART.coin.src} style={{ width: 24, height: 21 }} />
           <Text maxFontSizeMultiplier={1.25} style={{ fontWeight: '900', color: '#7A5A00', fontSize: 15 }}>
-            {farm.coins}
+            {farm.coins.toLocaleString('tr-TR')}
           </Text>
         </View>
-      </View>
-
+      }
+    >
       <DreamBoard couple={couple} uid={user.uid} />
 
-      {world(
-        '/garden',
-        ART.barn.src,
-        '#8BC34F',
-        'Bizim Çiftlik',
-        'Ekin, birbirinizin ektiğini sulayın, hasadı birlikte kaldırın.',
-        `Seviye ${levelOf(xpOf(farm)).level} · ${sum.fields} tarla${sum.ready ? ` · ${sum.ready} hazır` : ''}`,
-        waitLine(openFarm, 'hasada'),
-      )}
+      {/* çiftlik: resimli şerit, oyun olduğu belli */}
+      <Pressable onPress={() => router.push('/garden')} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+        <View style={{ height: 124, borderRadius: 22, overflow: 'hidden', backgroundColor: '#5C8A4A' }}>
+          <Image source={FARM_IMG} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} />
+          <LinearGradient
+            colors={['rgba(20,30,16,0)', 'rgba(20,30,16,0.72)']}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 86 }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              left: 12,
+              top: 10,
+              backgroundColor: 'rgba(255,255,255,0.94)',
+              borderRadius: 10,
+              paddingHorizontal: 8,
+              paddingVertical: 2,
+            }}
+          >
+            <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 10, fontWeight: '800', color: '#2E8B6A' }}>
+              OYUN
+            </Text>
+          </View>
+          <View style={{ position: 'absolute', left: 14, right: 14, bottom: 10 }}>
+            <Text maxFontSizeMultiplier={1.2} style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>
+              Bizim Çiftlik
+            </Text>
+            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: '#EBF5EB', fontSize: 12.5 }}>
+              {waitLine(openFarm, 'hasada') ??
+                `Seviye ${levelOf(xpOf(farm)).level} · ${sum.fields} tarla${sum.ready ? ` · ${sum.ready} hazır` : ''}`}
+            </Text>
+          </View>
+        </View>
+      </Pressable>
       {WORLDS_OPEN && (
         <>
           {world(
@@ -138,6 +160,6 @@ export default function DreamsScreen() {
           )}
         </>
       )}
-    </Screen>
+    </SceneScreen>
   );
 }

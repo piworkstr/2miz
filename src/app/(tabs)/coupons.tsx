@@ -4,7 +4,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Card, ErrorText, Input, Loading, Muted, Screen, T, Title } from '../../components/ui';
+import { LinearGradient } from 'expo-linear-gradient';
+import { PAPER, PAPER_INK, PAPER_MUTED, SceneScreen } from '../../components/SceneScreen';
+import { Button, Card, ErrorText, Input, Loading, Muted, T } from '../../components/ui';
 import {
   COSTS,
   createCoupon,
@@ -49,27 +51,29 @@ export default function Coupons() {
   const atLimit = PREMIUM_LIMITS_ENABLED && myActive >= FREE_COUPON_LIMIT;
 
   return (
-    <Screen>
-      <Title>{t.copy.tabs.coupons}</Title>
-
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          backgroundColor: t.colors.primarySoft,
-          borderRadius: t.radius.card,
-          padding: 16,
-        }}
+    <SceneScreen scene="kupon" title={t.copy.tabs.coupons} left="none">
+      {/* puan şeridi */}
+      <LinearGradient
+        colors={['#7A2840', t.colors.primary]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 10 }}
       >
-        <Ionicons name={t.id === 'asko' ? 'heart' : 'star'} size={26} color={t.colors.primary} />
         <View style={{ flex: 1 }}>
-          <T style={{ fontSize: 24, fontWeight: '700', fontFamily: t.fonts.button }}>{String(wallet)}</T>
-          <Muted style={{ fontSize: 13 }}>{tx(t, l(`${t.copy.points} harcayabilirsin`, `${t.copy.points} to spend`))}</Muted>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 40, fontWeight: '800', color: '#fff' }}>
+              {String(wallet)}
+            </Text>
+            <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: t.fonts.note, fontSize: 26, color: '#FFDCE2' }}>
+              {t.copy.points}
+            </Text>
+          </View>
+          <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 12.5, color: '#FFDCE2' }}>
+            {l('İkiniz aynı kasadan harcarsınız', 'You both spend from the same pot')}
+          </Text>
         </View>
-      </View>
-
-      <HowItWorks partnerName={partnerName} open={coupons.length === 0} />
+        <Ionicons name={t.id === 'asko' ? 'heart' : 'star'} size={44} color="#FFD678" />
+      </LinearGradient>
 
       {owedToMe.length > 0 && (
         <Section
@@ -112,7 +116,7 @@ export default function Coupons() {
             )}
           </Muted>
         ) : (
-          <Button label={l('Yeni kupon yaz', 'Write a new coupon')} variant="secondary" onPress={() => setAdding(true)} />
+          <Button label={l('Yeni kupon yaz', 'Write a new coupon')} onPress={() => setAdding(true)} />
         )}
       </Section>
 
@@ -123,7 +127,8 @@ export default function Coupons() {
           ))}
         </Section>
       )}
-    </Screen>
+      <HowItWorks partnerName={partnerName} open={coupons.length === 0} />
+    </SceneScreen>
   );
 }
 
@@ -198,48 +203,47 @@ function Ticket({ coupon, badge, faded, children }: { coupon: Coupon; badge?: st
   const t = useTheme();
   const l = useL();
   return (
-    <View
-      style={{
-        backgroundColor: t.colors.card,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        borderColor: faded ? t.colors.border : t.colors.primary,
-        borderRadius: Math.min(t.radius.card, 14),
-        padding: 14,
-        gap: 10,
-        opacity: faded ? 0.6 : 1,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
-        <Text
-          maxFontSizeMultiplier={1.25}
-          style={{ flex: 1, fontFamily: t.fonts.note, fontSize: 25, lineHeight: 28, color: t.colors.text }}
-        >
-          {coupon.title}
-        </Text>
-        <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '700', fontSize: 14 }}>
-          {coupon.cost} {l('puan', 'pts')}
-        </Text>
+    <View style={{ backgroundColor: PAPER, borderRadius: 18, opacity: faded ? 0.6 : 1, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
+        <View style={{ flex: 1, padding: 14, gap: 6, justifyContent: 'center' }}>
+          <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: t.fonts.note, fontSize: 26, lineHeight: 30, color: PAPER_INK }}>
+            {coupon.title}
+          </Text>
+          {badge && (
+            <Text
+              maxFontSizeMultiplier={1.25}
+              style={{
+                alignSelf: 'flex-start',
+                backgroundColor: '#F6E4D2',
+                color: '#784A2C',
+                fontSize: 12,
+                fontWeight: '700',
+                paddingHorizontal: 9,
+                paddingVertical: 3,
+                borderRadius: 10,
+                overflow: 'hidden',
+              }}
+            >
+              {badge}
+            </Text>
+          )}
+        </View>
+        {/* yırtma çizgisi ve fiyat koçanı */}
+        <View style={{ width: 1.5, marginVertical: 12, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: '#D8C4AE' }} />
+        <View style={{ width: 78, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 }}>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 26, fontWeight: '800', color: faded ? PAPER_MUTED : '#C23C5A' }}>
+            {coupon.cost}
+          </Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11, fontWeight: '700', color: faded ? PAPER_MUTED : '#C23C5A' }}>
+            {l('puan', 'pts')}
+          </Text>
+        </View>
+        <View style={{ position: 'absolute', right: 70, top: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: t.colors.bg }} />
+        <View
+          style={{ position: 'absolute', right: 70, bottom: -9, width: 18, height: 18, borderRadius: 9, backgroundColor: t.colors.bg }}
+        />
       </View>
-      {badge && (
-        <Text
-          maxFontSizeMultiplier={1.25}
-          style={{
-            alignSelf: 'flex-start',
-            backgroundColor: t.colors.primarySoft,
-            color: t.colors.primary,
-            fontSize: 12,
-            fontWeight: '600',
-            paddingHorizontal: 9,
-            paddingVertical: 3,
-            borderRadius: t.radius.pill,
-            overflow: 'hidden',
-          }}
-        >
-          {badge}
-        </Text>
-      )}
-      {children}
+      {children ? <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>{children}</View> : null}
     </View>
   );
 }

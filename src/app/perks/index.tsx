@@ -2,10 +2,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { Card, Loading, Muted, Screen, T, Title } from '../../components/ui';
+import { PAPER, PAPER_INK, PAPER_MUTED, SceneScreen, WOOD } from '../../components/SceneScreen';
+import { Loading, Muted } from '../../components/ui';
 import { cardOf, CATS, codeOf, usePartners, usePerks, type Partner, type Perk } from '../../lib/perks';
 import { useSession } from '../../lib/session';
-import { tx } from '../../lib/theme';
 import { useTheme } from '../../lib/useTheme';
 
 // Avantajlar: anlaşmalı mekanların listesi. Damga kartlarında ilerleme, indirimlerde "Kod" etiketi görünür.
@@ -21,24 +21,25 @@ export default function Perks() {
   const cities = [...new Set(active.map((p) => p.city))];
 
   return (
-    <Screen>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Ionicons name="chevron-back" size={22} color={t.colors.text} />
-        <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontSize: 15, fontFamily: t.fonts.body }}>
-          {tx(t, 'Bugün')}
-        </Text>
-      </Pressable>
-      <Title>Avantajlar</Title>
-      <Muted>
-        {active.length
-          ? `${cities.join(', ')} · bu mekanlarda ikinize özel hediye ve indirim var. Kart ikinizin; damgayı hanginiz alırsa alsın aynı karta işlenir.`
-          : 'İlk mekanlar ekleniyor. Çok yakında burada ikinize özel hediye ve indirimler olacak.'}
-      </Muted>
-
+    <SceneScreen
+      scene="avantaj"
+      title="Avantajlar"
+      onLeft={() => router.back()}
+      sub={
+        active.length
+          ? `${cities.join(', ')} · ikinize özel hediye ve indirimler`
+          : 'İlk mekanlar ekleniyor. Çok yakında burada ikinize özel hediye ve indirimler olacak.'
+      }
+    >
       {active.map((p) => (
         <Row key={p.id} p={p} perks={perks} forMe={mine(p)} />
       ))}
-    </Screen>
+      {active.length > 0 && (
+        <Muted style={{ textAlign: 'center', fontSize: 13 }}>
+          Kart ikinizin; damgayı hanginiz alırsa alsın aynı karta işlenir. Yakında yeni mekânlar eklenecek.
+        </Muted>
+      )}
+    </SceneScreen>
   );
 }
 
@@ -48,65 +49,84 @@ function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean })
   const card = p.type === 'stamp' ? cardOf(p, perks) : null;
   const code = p.type === 'code' ? codeOf(p, perks) : null;
   return (
-    <Pressable onPress={() => router.push(`/perks/${p.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-      <Card style={{ gap: 10 }}>
+    <Pressable onPress={() => router.push(`/perks/${p.id}`)} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+      {/* krem kâğıt kart: gerçek bir sadakat kartı gibi */}
+      <View style={{ backgroundColor: PAPER, borderRadius: 22, padding: 16, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: cat.soft, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: cat.soft, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Ionicons name={cat.icon} size={22} color={cat.color} />
+            <Ionicons name={cat.icon} size={24} color={cat.color} />
           </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{p.name}</T>
-            <Muted>{p.offer}</Muted>
-            {forMe && (
-              <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, fontWeight: '700', color: t.colors.primary }}>
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 17, fontWeight: '700', color: PAPER_INK }}>
+              {p.name}
+            </Text>
+            {!!p.area && <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 12, color: PAPER_MUTED }}>{`${p.area} · ${p.city}`}</Text>}
+          </View>
+          {forMe && (
+            <View style={{ backgroundColor: t.colors.primary, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
+              <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11, fontWeight: '700', color: t.colors.onPrimary }}>
                 Senin için
               </Text>
-            )}
-          </View>
+            </View>
+          )}
           {code && (
             <View
-              style={{
-                paddingVertical: 4,
-                paddingHorizontal: 10,
-                borderRadius: 10,
-                backgroundColor: code.live ? t.colors.successSoft : cat.soft,
-              }}
+              style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10, backgroundColor: code.live ? '#E3F4EC' : cat.soft }}
             >
-              <Text
-                maxFontSizeMultiplier={1.1}
-                style={{ fontSize: 12, fontWeight: '700', color: code.live ? t.colors.success : cat.color }}
-              >
+              <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, fontWeight: '700', color: code.live ? '#2E8B6A' : cat.color }}>
                 {code.live ? 'Kod açık' : code.canGet ? 'Kod' : 'Kullanıldı'}
               </Text>
             </View>
           )}
         </View>
+        <Text maxFontSizeMultiplier={1.15} style={{ fontFamily: t.fonts.note, fontSize: 24, lineHeight: 28, color: '#784A2C' }}>
+          {p.offer}
+        </Text>
         {card && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            {Array.from({ length: card.goal }, (_, i) => (
-              <View
-                key={i}
-                style={{
-                  width: 20,
-                  height: 20,
-                  borderRadius: 10,
-                  backgroundColor: i < card.filled ? t.colors.primary : 'transparent',
-                  borderWidth: i < card.filled ? 0 : 1,
-                  borderColor: t.colors.border,
-                }}
-              />
-            ))}
-            {card.reward && (
-              <Text maxFontSizeMultiplier={1.1} style={{ marginLeft: 4, fontSize: 13, fontWeight: '700', color: t.colors.success }}>
-                Ödül hazır 🎁
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {Array.from({ length: card.goal }, (_, i) => {
+                const full = i < card.filled;
+                const last = i === card.goal - 1;
+                return (
+                  <View
+                    key={i}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 22,
+                      backgroundColor: full ? WOOD : '#FAF0E2',
+                      borderWidth: 1.5,
+                      borderColor: full ? WOOD : '#D8C4AE',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name={last ? 'gift' : cat.icon} size={21} color={full ? PAPER : '#D6BEA8'} />
+                  </View>
+                );
+              })}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, fontWeight: '700', color: PAPER_INK }}>
+                {card.reward ? 'Ödül hazır 🎁' : `${card.filled} / ${card.goal} damga`}
               </Text>
-            )}
-          </View>
+              <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EADBC8', overflow: 'hidden' }}>
+                <View
+                  style={{ width: `${Math.min(100, (card.filled / card.goal) * 100)}%`, height: 6, backgroundColor: t.colors.primary }}
+                />
+              </View>
+            </View>
+          </>
         )}
-        {!!p.area && <Muted style={{ fontSize: 12 }}>{`${p.area} · ${p.city}`}</Muted>}
-      </Card>
+        <View style={{ backgroundColor: PAPER_INK, borderRadius: 16, paddingVertical: 10, alignItems: 'center' }}>
+          <Text maxFontSizeMultiplier={1.2} style={{ color: PAPER, fontWeight: '700', fontSize: 14 }}>
+            {card ? (card.reward ? 'Ödülü al' : 'Damga al') : 'Ayrıntılar'}
+          </Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
