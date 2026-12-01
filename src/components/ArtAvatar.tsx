@@ -59,6 +59,7 @@ export function ArtAvatar({
     >
       {layers.map((l, i) => {
         const im = ART_IMG[l.name];
+        if (!im) return null; // partnerin daha yeni sürümde seçtiği, bu sürümde olmayan parça
         const pos = { position: 'absolute' as const, left: ox, top: oy, width: cw, height: ch };
         return l.tint && im.res ? (
           <Fragment key={i}>

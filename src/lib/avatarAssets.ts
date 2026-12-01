@@ -53,7 +53,46 @@ export type ArtLayerName =
   | 't_vyaka'
   | 't_kot'
   | 't_bluz'
-  | 't_tulum';
+  | 't_tulum'
+  | 'h_fade'
+  | 'h_duz_e'
+  | 'h_tepetopuz'
+  | 'h_misirorgu'
+  | 'h_dalga_e'
+  | 'h_acikalin'
+  | 'h_percem'
+  | 'h_afro'
+  | 'h_ciftorgu'
+  | 'h_yuksekat'
+  | 'h_kahkul'
+  | 'h_bob'
+  | 'h_ensetopuz'
+  | 'h_yanatarali'
+  | 'h_percemliuzun'
+  | 'h_kisakivircik'
+  | 's_uzun'
+  | 's_kisa'
+  | 's_pala'
+  | 's_ince'
+  | 'g_gunes'
+  | 'g_pilot'
+  | 'g_kedi'
+  | 'g_tel'
+  | 't_sweat'
+  | 't_bomber'
+  | 't_deri'
+  | 't_bogazli'
+  | 't_polo'
+  | 't_kareli'
+  | 't_hirka'
+  | 't_forma'
+  | 't_blazer'
+  | 't_trenc'
+  | 't_mont'
+  | 't_suveter'
+  | 't_esofman'
+  | 't_cizgili'
+  | 't_fermuarli';
 
 export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; base?: string }> = {
   base: { tint: 'skin', base: '#fce2c4' },
@@ -105,4 +144,43 @@ export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; 
   t_kot: { tint: 'cloth', base: '#8fa9c1' },
   t_bluz: { tint: 'cloth', base: '#9eb6cd' },
   t_tulum: { tint: 'cloth', base: '#8da4ba' },
+  h_fade: { tint: 'hair', base: '#795640' },
+  h_duz_e: { tint: 'hair', base: '#795640' },
+  h_tepetopuz: { tint: 'hair', base: '#795640' },
+  h_misirorgu: { tint: 'hair', base: '#795640' },
+  h_dalga_e: { tint: 'hair', base: '#795640' },
+  h_acikalin: { tint: 'hair', base: '#795640' },
+  h_percem: { tint: 'hair', base: '#795640' },
+  h_afro: { tint: 'hair', base: '#795640' },
+  h_ciftorgu: { tint: 'hair', base: '#795640' },
+  h_yuksekat: { tint: 'hair', base: '#795640' },
+  h_kahkul: { tint: 'hair', base: '#795640' },
+  h_bob: { tint: 'hair', base: '#795640' },
+  h_ensetopuz: { tint: 'hair', base: '#795640' },
+  h_yanatarali: { tint: 'hair', base: '#795640' },
+  h_percemliuzun: { tint: 'hair', base: '#795640' },
+  h_kisakivircik: { tint: 'hair', base: '#795640' },
+  s_uzun: { tint: 'hair', base: '#795640' },
+  s_kisa: { tint: 'hair', base: '#795640' },
+  s_pala: { tint: 'hair', base: '#795640' },
+  s_ince: { tint: 'hair', base: '#795640' },
+  g_gunes: {},
+  g_pilot: {},
+  g_kedi: {},
+  g_tel: {},
+  t_sweat: { tint: 'cloth', base: '#aab7c8' },
+  t_bomber: { tint: 'cloth', base: '#a8b4c5' },
+  t_deri: { tint: 'cloth', base: '#9aa7ba' },
+  t_bogazli: { tint: 'cloth', base: '#a7b2c3' },
+  t_polo: { tint: 'cloth', base: '#acb9ca' },
+  t_kareli: { tint: 'cloth', base: '#b4b8c4' },
+  t_hirka: { tint: 'cloth', base: '#a7b2c2' },
+  t_forma: { tint: 'cloth', base: '#a1b1c7' },
+  t_blazer: { tint: 'cloth', base: '#9aa9bb' },
+  t_trenc: { tint: 'cloth', base: '#aeb6c1' },
+  t_mont: { tint: 'cloth', base: '#a4b0c0' },
+  t_suveter: { tint: 'cloth', base: '#a3adbc' },
+  t_esofman: { tint: 'cloth', base: '#a0b0c2' },
+  t_cizgili: { tint: 'cloth', base: '#bdc5cf' },
+  t_fermuarli: { tint: 'cloth', base: '#a7b4c4' },
 };
