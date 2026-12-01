@@ -1010,19 +1010,7 @@ const GroundBase = memo(
 );
 // Çimenin üstündeki doğal ayrıntılar: küçük çiçek öbekleri, otlar, taşlar ve açık/koyu yeşil yamalar. Boş çimene ve henüz
 // açılmamış araziye serpilir; yerler kare numarasından türetilir (her açılışta aynı), bina ya da tarla kurulunca o karedeki kalkar.
-const DECALS = [
-  'z_papatya',
-  'z_ot',
-  'z_kircicegi',
-  'z_yonca',
-  'z_dugun',
-  'z_cakil',
-  'z_gelincik',
-  'z_ot',
-  'z_yosun',
-  'z_papatya',
-  'z_yonca',
-];
+const DECALS = ['z_papatya', 'z_kircicegi', 'z_dugun', 'z_cakil', 'z_gelincik', 'z_papatya', 'z_yosun', 'z_dugun'];
 const GroundDecor = memo(
   function GroundDecor({ f }: { f: Farm }) {
     const out: ReactNode[] = [];
