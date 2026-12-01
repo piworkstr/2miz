@@ -1,8 +1,8 @@
 /** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useState, type ComponentProps } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { notifyPartner } from '../lib/push';
 import {
   abandonGame,
@@ -24,10 +24,7 @@ import { Button, Card, ErrorText, Muted, T } from './ui';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 // "Canım sıkıldı": partnere canlı oyun daveti gönderir.
-// strip: ana ekrandaki görünür oyun şeridi (oyunlar yan yana, dokununca hemen başlar).
-const TILE: Record<GameType, string> = { thisthat: '#3F78A8', knowme: '#8C6BC2', memory: '#B0703F', blocks: '#4FA37E', tavla: '#C2693A' };
-
-export function BoredCard({ strip = false }: { strip?: boolean }) {
+export function BoredCard() {
   const t = useTheme();
   const { user, couple, partnerId, partnerName, profile } = useSession();
   const open = useMyOpenInvite(couple?.id, user?.uid);
@@ -65,14 +62,12 @@ export function BoredCard({ strip = false }: { strip?: boolean }) {
     }
   }
 
-  const wrap = (el: ReactNode) => (strip ? <View style={{ paddingHorizontal: 18 }}>{el}</View> : el);
-
-  if (active && user && (strip || !choosing)) {
+  if (active && user && !choosing) {
     const mine = turnOf(active) === user.uid;
     const name = GAMES[active.type].name;
     const solo = !partnerJoined(active);
     const iStarted = active.from === user.uid;
-    return wrap(
+    return (
       <Card accent>
         <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>
           {tx(t, mine ? `${name}: sıra sende` : `${name} sürüyor`)}
@@ -106,81 +101,21 @@ export function BoredCard({ strip = false }: { strip?: boolean }) {
             Bu oyunu bırak, yenisini başlat
           </Text>
         </Pressable>
-      </Card>,
+      </Card>
     );
   }
 
   if (open) {
-    return wrap(
+    return (
       <Card accent>
         <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>{tx(t, 'Davetin bekliyor')}</T>
         <Muted>
           {partnerName}'e {GAMES[open.type].name} daveti gönderdin.
         </Muted>
         <Button label="Davete dön" variant="secondary" onPress={() => router.push({ pathname: '/game/[id]', params: { id: open.id } })} />
-      </Card>,
+      </Card>
     );
   }
-
-  if (strip)
-    return (
-      <View style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: 18 }}>
-          <T style={{ fontSize: 17, fontWeight: '700', fontFamily: t.fonts.button }}>{tx(t, 'Birlikte oyna')}</T>
-          <Muted style={{ flex: 1, fontSize: 12 }}>{error || `Dokun, başla; ${partnerName} müsait olunca katılır`}</Muted>
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerStyle={{ gap: 10, paddingHorizontal: 18 }}
-        >
-          {(Object.keys(GAMES) as GameType[]).map((g) => (
-            <Pressable
-              key={g}
-              onPress={() => invite(g)}
-              disabled={!!busy}
-              accessibilityRole="button"
-              accessibilityLabel={`${GAMES[g].name}, ${GAMES[g].blurb}`}
-              style={({ pressed }) => ({
-                width: 136,
-                height: 124,
-                borderRadius: 20,
-                backgroundColor: TILE[g],
-                padding: 12,
-                justifyContent: 'space-between',
-                opacity: pressed || busy === g ? 0.75 : busy ? 0.5 : 1,
-              })}
-            >
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  backgroundColor: 'rgba(255,255,255,0.22)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Ionicons name={GAMES[g].icon.replace('-outline', '') as IconName} size={22} color="#fff" />
-              </View>
-              <View style={{ gap: 2 }}>
-                <Text
-                  maxFontSizeMultiplier={1.1}
-                  numberOfLines={2}
-                  style={{ color: '#fff', fontSize: 14.5, fontWeight: '800', lineHeight: 18 }}
-                >
-                  {GAMES[g].name}
-                </Text>
-                <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)', fontSize: 11 }}>
-                  {busy === g ? 'Başlatılıyor…' : GAMES[g].blurb.split(' · ')[0]}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
-    );
 
   return (
     <Card accent>

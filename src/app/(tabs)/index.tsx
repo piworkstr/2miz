@@ -38,6 +38,7 @@ import { HOME_MAX, useWide } from '../../lib/layout';
 import { tx } from '../../lib/theme';
 import { useTheme } from '../../lib/useTheme';
 
+type Panel = 'play' | 'bonus' | null;
 
 export default function Today() {
   const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
@@ -45,6 +46,7 @@ export default function Today() {
   const t = useTheme();
   const l = useL();
   const { lang } = useLang();
+  const [panel, setPanel] = useState<Panel>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const wide = useWide();
 
@@ -59,6 +61,7 @@ export default function Today() {
   const uid = user.uid;
   const mode = modeOf(day, couple.members);
   const streakAlive = couple.lastCompleteDay === dayKey() || couple.lastCompleteDay === yesterdayKey();
+  const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
   const days = couple.startDate ? daysTogether(couple.startDate) : undefined;
   const streak = streakAlive ? couple.streak : 0;
   const farmState = farmOf(couple);
@@ -161,15 +164,17 @@ export default function Today() {
         </View>
       )}
 
-      {/* oyunlar: her zaman görünür şerit; süren oyun ya da bekleyen davet varsa onun kartı */}
-      <View style={{ marginTop: 16 }}>
-        <BoredCard strip />
-      </View>
-
       {/* kısayollar: suluboya resimli kartlar */}
       <View style={{ marginTop: 16 }}>
         <Shortcuts
           items={[
+            {
+              key: 'oyun',
+              label: l('Oyunlar', 'Games'),
+              sub: l('Günün oyunu', "Today's game"),
+              active: panel === 'play',
+              onPress: () => toggle('play'),
+            },
             { key: 'cark', label: l('Çark', 'Wheel'), sub: t.copy.surpriseTitle, onPress: () => router.push('/wheel') },
             { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), onPress: () => router.push('/date') },
             {
@@ -194,6 +199,8 @@ export default function Today() {
           wide && { width: '100%', maxWidth: HOME_MAX, alignSelf: 'center', paddingHorizontal: 28 },
         ]}
       >
+        {panel === 'play' && <BoredCard />}
+
         {!profile?.avatar && (
           <Pressable
             onPress={() => router.push('/avatar')}
