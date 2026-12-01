@@ -14,6 +14,8 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
   const t = useTheme();
   const photos = usePhotos(coupleId, 60);
   const [busy, setBusy] = useState(false);
+  const [gridW, setGridW] = useState(0);
+  const cardW = gridW ? Math.floor((gridW - 16) / 3) : 100;
   const m = game.memory!;
   const byId = useMemo(() => new Map((photos ?? []).map((p) => [p.id, p])), [photos]);
   const finished = m.matched.length >= m.deck.length;
@@ -60,7 +62,7 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
   const winner = myScore === theirScore ? 'Berabere!' : myScore > theirScore ? 'Sen kazandın!' : `${partnerName} kazandı!`;
 
   const grid = (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    <View onLayout={(e) => setGridW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {m.deck.map((face, i) => {
         const open = m.matched.includes(i) || m.flipped.includes(i);
         const matched = m.matched.includes(i);
@@ -70,8 +72,9 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
             key={i}
             onPress={() => tap(i)}
             style={{
-              width: '31.5%',
-              aspectRatio: 0.8,
+              // yüzde genişlik + oran bazı açılışlarda satırları farklı boyda çiziyordu; ölçü hesapla verilir
+              width: cardW,
+              height: cardW / 0.8,
               borderRadius: Math.min(t.radius.card, 10),
               overflow: 'hidden',
               borderWidth: matched ? 2 : 1,

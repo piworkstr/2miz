@@ -228,6 +228,7 @@ function Choice({
           lineHeight: 30,
           color: picked ? t.colors.onPrimary : t.colors.text,
           textAlign: 'center',
+          paddingHorizontal: 8, // el yazısı fontun son harfi kenarda kesilmesin
         }}
       >
         {label}
