@@ -133,6 +133,22 @@ export type ArtLayerName =
   | 'k_cicek'
   | 'a_kulaklik'
   | 'a_kupe'
+  | 't_oversize'
+  | 't_keten'
+  | 't_yazlik'
+  | 't_ringer'
+  | 't_elbise'
+  | 't_acikgomlek'
+  | 't_henley'
+  | 't_cizgiligomlek'
+  | 't_fermuarpolo'
+  | 't_batik'
+  | 't_orgu'
+  | 't_firfir'
+  | 't_ustgomlek'
+  | 't_reglan'
+  | 't_hakim'
+  | 't_cepli'
   | 'e_badem_i'
   | 'e_cekik_i'
   | 'e_dusuk_i'
@@ -291,6 +307,22 @@ export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth' |
   k_cicek: {},
   a_kulaklik: {},
   a_kupe: {},
+  t_oversize: { tint: 'cloth', base: '#a8b5c5' },
+  t_keten: { tint: 'cloth', base: '#bcc2cd' },
+  t_yazlik: { tint: 'cloth', base: '#aab6c6' },
+  t_ringer: { tint: 'cloth', base: '#a9b6c7' },
+  t_elbise: { tint: 'cloth', base: '#b8c1cd' },
+  t_acikgomlek: { tint: 'cloth', base: '#a0aec1' },
+  t_henley: { tint: 'cloth', base: '#adb9c9' },
+  t_cizgiligomlek: { tint: 'cloth', base: '#c2c8d0' },
+  t_fermuarpolo: { tint: 'cloth', base: '#a8b3c3' },
+  t_batik: { tint: 'cloth', base: '#a5b7cf' },
+  t_orgu: { tint: 'cloth', base: '#acb4c1' },
+  t_firfir: { tint: 'cloth', base: '#b1becd' },
+  t_ustgomlek: { tint: 'cloth', base: '#a6b4c6' },
+  t_reglan: { tint: 'cloth', base: '#718bae' },
+  t_hakim: { tint: 'cloth', base: '#bac2cf' },
+  t_cepli: { tint: 'cloth', base: '#9eafc6' },
   // iris maskeleri (göz rengi): scratchpad/av/iris.py
   e_badem_i: { tint: 'eye', base: '#6b4a34' },
   e_cekik_i: { tint: 'eye', base: '#6b4a34' },
