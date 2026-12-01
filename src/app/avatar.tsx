@@ -163,6 +163,7 @@ export default function AvatarScreen() {
                 <Pressable
                   key={it.id}
                   onPress={() => setOpts((o) => ({ ...o, [cat]: it.id }))}
+                  accessibilityLabel={it.label}
                   style={{
                     width: 78,
                     borderRadius: 16,
@@ -171,7 +172,6 @@ export default function AvatarScreen() {
                     backgroundColor: t.colors.card,
                     alignItems: 'center',
                     overflow: 'hidden',
-                    paddingBottom: 4,
                   }}
                 >
                   {it.id === 'none' ? (
@@ -183,9 +183,6 @@ export default function AvatarScreen() {
                   ) : (
                     <ArtAvatar opts={preview} size={72} variant="circle" style={{ backgroundColor: 'transparent' }} />
                   )}
-                  <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontSize: 10, color: t.colors.muted }}>
-                    {it.label}
-                  </Text>
                 </Pressable>
               );
             })}
