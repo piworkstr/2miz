@@ -598,9 +598,9 @@ function sprites(f: Farm, now: number): Spr[] {
     if (t.k === 'animal') out.push({ key: `s${i}`, art: t.item, ...up, w: TW * ANIMALS[t.item].w, sh: 0.9 });
     // Yabani arazi: satılık dış arazide ne yetişiyorsa görünür (boşlukta durmasın); satın alınınca aynı ağaç ve kayalar
     // temizlenmeyi bekler.
-    // Satın alınmamış arazide ağaçlar her karede değil, korular halinde görünür (3x3'lük bölgelerin yarısı açıklıktır):
+    // Satın alınmamış arazide ağaçlar her karede değil, korular halinde görünür (3x3'lük bölgelerin yaklaşık üçte ikisi açıklıktır):
     // çiftliğin çevresinde duvar gibi dizilmez. Arazi alınınca üstündekiler yine eskisi gibi temizlenmeyi bekler.
-    const grove = (Math.imul(Math.floor(r / 3) * 31 + Math.floor(c / 3) + 5, 2654435761) >>> 0) % 100 < 52;
+    const grove = (Math.imul(Math.floor(r / 3) * 31 + Math.floor(c / 3) + 5, 2654435761) >>> 0) % 100 < 30;
     const wild = t.k === 'wild' ? t.item : t.k === 'locked' && isOuter(i) && grove ? wildAt(i) : null;
     if (wild) {
       const w = WILD[wild];
@@ -2943,19 +2943,7 @@ export default function GardenScreen() {
           }}
         >
           <Image source={ART.manzara.src} style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }} />
-          {season !== 'yaz' && season !== 'bahar' && (
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: BG.x,
-                top: BG.y,
-                width: BG.w,
-                height: BG.h,
-                backgroundColor: season === 'kis' ? 'rgba(225,236,246,0.45)' : 'rgba(235,170,70,0.16)',
-              }}
-            />
-          )}
+          {/* Mevsim örtüsü kaldırıldı: kışın manzaranın üstüne binen beyaz örtü renkleri solduruyordu. */}
           <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
           <FieldFrame f={farmView} />
           {sprs.map((sp) => (
