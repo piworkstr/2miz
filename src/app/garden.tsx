@@ -223,16 +223,16 @@ function tileAt(px: number, py: number) {
   const r = Math.round((dy - dx) / 2);
   return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1;
 }
-// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). 28x28 arazinin tam genişliği resimde 1900 px tutar:
-// bütün arazi (satın alınacak dış parseller dahil) çayırın içinde kalır ve resim, çiftlik ekrana sığdırıldığında bile
-// telefonun tamamını kaplar (üstte ve altta boşluk kalmaz). Gök ve uzak tepeler resmin yalnız üst kenarındadır.
-const BG_K = (N * TW) / 1900;
+// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). Arazi resmin ortasındaki 853 px'lik bölüme oturur; resim
+// araziden çok daha büyüktür, böylece dik telefonda büyük bir çiftlik ekrana sığdırıldığında bile resim ekranın tamamını
+// kaplar (üstte gök, altta düz renk şeridi kalmaz). Kamera ayrıca resmin dışını hiç göstermeyecek şekilde sınırlanır.
+const BG_K = (N * TW) / 853;
 const BG = (() => {
   const c = center((N - 1) / 2, (N - 1) / 2);
   return { x: c.x - 1496 * BG_K, y: c.y - 850 * BG_K, w: 2720 * BG_K, h: 1536 * BG_K };
 })();
-const SKY = '#8FC3EA';
-const FAR = '#7FB04A';
+const SKY = '#A2B6B2'; // manzaranın üst kenarındaki gök tonu
+const FAR = '#73793A'; // manzaranın alt kenarındaki çim tonu
 
 // Varsayılan görünüm iç çiftliğe (10x10) sığar; dış araziler sürükleyerek gezilir.
 const BOUNDS = {
@@ -303,9 +303,9 @@ const dayPhase = (now: number): Phase => {
   return h >= 5.5 && h < 8 ? 'gundogumu' : h >= 8 && h < 17.5 ? 'gunduz' : h >= 17.5 && h < 19.5 ? 'gunbatimi' : 'gece';
 };
 const PHASE_TINT: Record<Phase, string | null> = {
-  gundogumu: 'rgba(255,170,150,0.14)', // pembe-şeftali sabah
+  gundogumu: 'rgba(255,196,170,0.07)', // hafif şeftali sabah (renkleri soldurmaz)
   gunduz: null,
-  gunbatimi: 'rgba(255,112,72,0.14)', // turuncu akşam
+  gunbatimi: 'rgba(255,140,50,0.08)', // hafif altın akşam (renkleri soldurmaz)
   gece: 'rgba(14,30,92,0.40)', // mavi gece
 };
 
@@ -1729,10 +1729,13 @@ export default function GardenScreen() {
   const top = insets.top + 84; // geri/ad hapı + altın, elmas, kalp satırı
   const bottom = 122 + insets.bottom; // Sula/Topla hapları + alçak alt menü
   const OWN = ownBounds(farm);
-  const fit = box.w ? Math.min(1.5, box.w / (OWN.x1 - OWN.x0), (box.h - top - bottom) / (OWN.y1 - OWN.y0)) : 0.5;
-  const s = fit * zoom;
-  const tx = box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s + pan.x;
-  const ty = top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s + pan.y;
+  // Manzara ekranı her zaman kaplar: sığdırma ölçeği bunun altına inmez, kaydırma da resmin kenarında durur.
+  const cover = box.w ? Math.max(box.h / BG.h, box.w / BG.w) * 1.03 : 0;
+  const fit = box.w ? Math.max(cover, Math.min(1.5, box.w / (OWN.x1 - OWN.x0), (box.h - top - bottom) / (OWN.y1 - OWN.y0))) : 0.5;
+  const s = Math.max(cover, fit * zoom);
+  const clampT = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+  const tx = clampT(box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s + pan.x, box.w - (BG.x + BG.w) * s, -BG.x * s);
+  const ty = clampT(top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s + pan.y, box.h - (BG.y + BG.h) * s, -BG.y * s);
   const ox = box.w / 2;
   const oy = top + (box.h - top - bottom) / 2;
   const cx = (OWN.x0 + OWN.x1) / 2;
@@ -2978,10 +2981,10 @@ export default function GardenScreen() {
       <Svg style={{ position: 'absolute', left: 0, top: 0 }} width="100%" height="100%" pointerEvents="none">
         <Defs>
           <LinearGradient id="skyfar" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#B7D6EC" />
-            <Stop offset="0.42" stopColor={SKY} />
-            <Stop offset="0.5" stopColor={FAR} />
-            <Stop offset="1" stopColor="#6B7C3C" />
+            <Stop offset="0" stopColor={SKY} />
+            <Stop offset="0.45" stopColor={SKY} />
+            <Stop offset="0.55" stopColor={FAR} />
+            <Stop offset="1" stopColor={FAR} />
           </LinearGradient>
         </Defs>
         <Rect x={0} y={0} width="100%" height="100%" fill="url(#skyfar)" />
