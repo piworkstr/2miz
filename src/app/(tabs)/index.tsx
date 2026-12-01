@@ -13,8 +13,8 @@ import { dockOn } from '../../components/CoupleDock';
 import { EventsCard } from '../../components/EventsCard';
 import { PerksCard } from '../../components/PerksCard';
 import { DreamBoardCard } from '../../components/DreamBoardCard';
+import { GardenCard } from '../../components/GardenCard';
 import { Shortcuts } from '../../components/home/Shortcuts';
-import { farmOf, farmSummary, levelOf, xpOf } from '../../lib/farm';
 import { SkyHero } from '../../components/home/SkyHero';
 import { WeekStrip } from '../../components/home/WeekStrip';
 import { bondOf, scheduleRiskReminder } from '../../lib/bond';
@@ -64,10 +64,6 @@ export default function Today() {
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
   const days = couple.startDate ? daysTogether(couple.startDate) : undefined;
   const streak = streakAlive ? couple.streak : 0;
-  const farmState = farmOf(couple);
-  const farm = farmSummary(farmState, uid);
-  const farmLevel = levelOf(xpOf(farmState)).level;
-  const gift = (farmState.gifts ?? []).some((g) => g.from !== uid);
   const taskCard =
     mode === 'pending' ? (
       <PendingCard day={day} uid={uid} partnerName={partnerName} coupleId={couple.id} dayId={key} />
@@ -164,6 +160,11 @@ export default function Today() {
         </View>
       )}
 
+      {/* çiftlik oyunu: görevin hemen altında, her zaman görünür büyük şerit */}
+      <View style={{ marginTop: 16, paddingHorizontal: 18 }}>
+        <GardenCard compact />
+      </View>
+
       {/* kısayollar: suluboya resimli kartlar */}
       <View style={{ marginTop: 16 }}>
         <Shortcuts
@@ -177,18 +178,6 @@ export default function Today() {
             },
             { key: 'cark', label: l('Çark', 'Wheel'), sub: t.copy.surpriseTitle, onPress: () => router.push('/wheel') },
             { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), onPress: () => router.push('/date') },
-            {
-              key: 'ciftlik',
-              label: l('Çiftlik', 'Farm'),
-              sub: gift
-                ? l('Hediye sepeti geldi', 'A gift basket arrived')
-                : farm.ready
-                  ? l(`${farm.ready} ürün hazır`, `${farm.ready} crops ready`)
-                  : l(`Seviye ${farmLevel}`, `Level ${farmLevel}`),
-              badge: l('OYUN', 'GAME'),
-              dot: gift || farm.ready > 0,
-              onPress: () => router.push('/garden'),
-            },
           ]}
         />
       </View>
