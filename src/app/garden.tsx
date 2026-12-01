@@ -308,7 +308,7 @@ const PHASE_TINT: Record<Phase, string | null> = {
   gundogumu: 'rgba(255,196,170,0.07)', // hafif şeftali sabah (renkleri soldurmaz)
   gunduz: null,
   gunbatimi: 'rgba(255,140,50,0.08)', // hafif altın akşam (renkleri soldurmaz)
-  gece: 'rgba(14,30,92,0.40)', // mavi gece
+  gece: 'rgba(20,40,110,0.24)', // mavi gece: aydınlık, çiftlik rahat seçilir
 };
 
 // Yaşayan dünya: bacadan duman, çeşmede su, kelebekler; gece ateş böcekleri. Hepsi yerel sürücüyle döner, çiftliği yeniden çizdirmez.
@@ -422,10 +422,10 @@ function Firefly({ x, y, k }: { x: number; y: number; k: number }) {
       pointerEvents="none"
       style={{
         position: 'absolute',
-        left: x - 5,
-        top: y - 5,
-        width: 10,
-        height: 10,
+        left: x - 9,
+        top: y - 9,
+        width: 18,
+        height: 18,
         zIndex: 3003,
         opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.05, 1] }),
         transform: [
@@ -463,14 +463,14 @@ const Ambient = memo(
           );
     }
     if (phase === 'gece')
-      for (let k = 0; k < 14; k++) {
-        const v = ((k + 3) * 2654435761) >>> 0;
+      for (let k = 0; k < 44; k++) {
+        const v = Math.imul(k + 3, 2654435761) >>> 0;
         out.push(
           <Firefly
             key={`f${k}`}
             k={k}
-            x={cx + (((v >>> 4) % 200) - 100) * (TW / 22)}
-            y={cy + (((v >>> 12) % 200) - 100) * (TW / 40) - TW * 0.4}
+            x={cx + (((v >>> 4) % 200) - 100) * (TW / 13)}
+            y={cy + (((v >>> 12) % 200) - 100) * (TW / 22) - TW * 0.4}
           />,
         );
       }
@@ -1676,7 +1676,7 @@ export default function GardenScreen() {
   const fit = box.w ? Math.max(cover, Math.min(1.5, box.w / (OWN.x1 - OWN.x0), (box.h - top - bottom) / (OWN.y1 - OWN.y0))) : 0.5;
   const s = Math.max(cover, fit * zoom);
   // Dünyanın içindeki arayüz parçaları (bildirim balonları) kamerayla büyüyüp küçülmez: ekranda hep aynı boyda görünür.
-  const uiK = s ? Math.min(3.2, Math.max(0.7, 0.8 / s)) : 1;
+  const uiK = s ? Math.min(2.1, Math.max(0.7, 0.8 / s)) : 1;
   const clampT = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
   const tx = clampT(box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s + pan.x, box.w - (BG.x + BG.w) * s, -BG.x * s);
   const ty = clampT(top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s + pan.y, box.h - (BG.y + BG.h) * s, -BG.y * s);
@@ -2980,12 +2980,12 @@ export default function GardenScreen() {
               pointerEvents="none"
               style={{
                 position: 'absolute',
-                left: cx - TW * 9,
-                top: cy - TW * 5,
-                width: TW * 18,
-                height: TW * 9,
+                left: cx - TW * 12,
+                top: cy - TW * 6.5,
+                width: TW * 24,
+                height: TW * 12,
                 zIndex: 3001,
-                opacity: 0.6,
+                opacity: 0.8,
               }}
             />
           )}
@@ -3232,11 +3232,11 @@ export default function GardenScreen() {
           accessibilityElementsHidden
           style={{
             position: 'absolute',
-            right: 18,
-            top: insets.top + 128,
-            width: 30,
-            height: 30,
-            borderRadius: 15,
+            left: 62,
+            top: insets.top + 46,
+            width: 22,
+            height: 22,
+            borderRadius: 11,
             backgroundColor: '#F6F2DC',
             shadowColor: '#DCE6FF',
             shadowOpacity: 0.95,
