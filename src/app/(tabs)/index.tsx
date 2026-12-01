@@ -20,7 +20,6 @@ import { WeekStrip } from '../../components/home/WeekStrip';
 import { bondOf, scheduleRiskReminder } from '../../lib/bond';
 import { daysTogether } from '../../components/CoupleInfoCard';
 import { DateCard } from '../../components/DateCard';
-import { DatePlanner } from '../../components/DatePlanner';
 import { Polaroid } from '../../components/Polaroid';
 import { SelfieCamera } from '../../components/SelfieCamera';
 import { SpecialDays } from '../../components/SpecialDays';
@@ -39,7 +38,7 @@ import { HOME_MAX, useWide } from '../../lib/layout';
 import { tx } from '../../lib/theme';
 import { useTheme } from '../../lib/useTheme';
 
-type Panel = 'play' | 'bonus' | 'date' | null;
+type Panel = 'play' | 'bonus' | null;
 
 export default function Today() {
   const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
@@ -177,7 +176,7 @@ export default function Today() {
               onPress: () => toggle('play'),
             },
             { key: 'cark', label: l('Çark', 'Wheel'), sub: t.copy.surpriseTitle, onPress: () => router.push('/wheel') },
-            { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), active: panel === 'date', onPress: () => toggle('date') },
+            { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), onPress: () => router.push('/date') },
             {
               key: 'ciftlik',
               label: l('Çiftlik', 'Farm'),
@@ -201,14 +200,6 @@ export default function Today() {
         ]}
       >
         {panel === 'play' && <BoredCard />}
-        {panel === 'date' && (
-          <>
-            <Card>
-              <DateCard mode="planner" />
-            </Card>
-            <DatePlanner />
-          </>
-        )}
 
         {!profile?.avatar && (
           <Pressable
@@ -241,12 +232,7 @@ export default function Today() {
             <OpenBonusCard />
             <BonusPhotoCard today={day} todayKey={key} />
             <DateCard mode="banner" />
-            <SpecialDays
-              onPlanDate={() => {
-                setPanel('date');
-                scrollRef.current?.scrollTo({ y: 0, animated: true });
-              }}
-            />
+            <SpecialDays onPlanDate={() => router.push('/date')} />
             <WeekStrip />
           </View>
           <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>

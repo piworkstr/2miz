@@ -85,6 +85,7 @@ function RootNavigator() {
           <Stack.Screen name="album-builder" />
           <Stack.Screen name="orders" />
           <Stack.Screen name="wheel" />
+          <Stack.Screen name="date" />
           {/* Dünya ekranlarında parmakla gezinme var; kenardan kaydırma geri gitmesin. Geri düğmesi ekranda. */}
           <Stack.Screen name="garden" options={{ gestureEnabled: false }} />
           <Stack.Screen name="visit/[id]" options={{ gestureEnabled: false }} />

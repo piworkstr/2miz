@@ -195,7 +195,7 @@ export function DatePlanner() {
                                 `${profile?.name ?? 'Your partner'} planned a date 💛`,
                               ),
                               `${prettyDate(d.key, lang)} · ${planTitle(plan.type, plan.dur, lang)}`,
-                              { type: 'date', url: '/' },
+                              { type: 'date', url: '/date' },
                             );
                           setAdded(
                             has

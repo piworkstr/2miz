@@ -15,6 +15,7 @@ export const SCENES = {
   avantaj: require('../../assets/home/h_avantaj.webp'),
   kupon: require('../../assets/home/h_kupon.webp'),
   hayal: require('../../assets/home/h_hayal.webp'),
+  date: require('../../assets/home/h_date.webp'),
 };
 
 // Üstünde suluboya sahne şeridi olan sayfa: ana ekran ve çarkla aynı çizim dünyası.
