@@ -17,6 +17,7 @@ type Cat = keyof ArtOpts;
 const CATS: { key: Cat; label: string; color?: boolean; crop?: 'circle' | 'bust' }[] = [
   { key: 'skin', label: 'Ten', color: true },
   { key: 'eyes', label: 'Göz' },
+  { key: 'eyeColor', label: 'Göz rengi', color: true },
   { key: 'mouth', label: 'Ağız' },
   { key: 'nose', label: 'Burun' },
   { key: 'hair', label: 'Saç' },
@@ -79,7 +80,7 @@ export default function AvatarScreen() {
   const chipText = (on: boolean) => ({ fontWeight: '600' as const, color: on ? t.colors.onPrimary : t.colors.text });
 
   // seçenekler
-  const colors = catInfo.color ? (ART[cat as 'skin' | 'hairColor' | 'clothColor' | 'bg'] as string[]) : null;
+  const colors = catInfo.color ? (ART[cat as 'skin' | 'eyeColor' | 'hairColor' | 'clothColor' | 'bg'] as string[]) : null;
   let items: ArtItem[] | null = catInfo.color
     ? null
     : (ART[cat as 'eyes' | 'mouth' | 'nose' | 'hair' | 'beard' | 'glasses' | 'head' | 'acc' | 'top'] as ArtItem[]);

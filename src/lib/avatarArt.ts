@@ -283,6 +283,7 @@ export type ArtOpts = {
   mouth?: ArtLayerName;
   nose?: ArtLayerName | 'none';
   acc?: ArtLayerName | 'none'; // kulaklık, küpe
+  eyeColor?: string; // yoksa gözün kendi rengi
 };
 
 // Tek parça yüzün göz ve ağız karşılığı (eski kayıtlar düzenleyicide aynı görünsün diye).
@@ -320,6 +321,8 @@ export const ART = {
     '#8e8a8c',
   ],
   bg: ['#ffd5dc', '#ffdfbf', '#fff3b0', '#d1f2d9', '#c0e8f9', '#d9d2f5', '#f4f0ec', '#e8516a'],
+  // kahve, koyu kahve, ela, bal, yeşil, açık yeşil, mavi, açık mavi, gri, siyah
+  eyeColor: ['#7a4e2f', '#4a2f20', '#9a7a3c', '#b8863b', '#5c8a4a', '#86a86a', '#4a7ab8', '#7fb0d6', '#8a949c', '#2a211e'],
   face: [
     { id: 'f_notr', label: 'Sakin' },
     { id: 'f_nazik', label: 'Nazik' },
@@ -341,8 +344,8 @@ export const ART = {
     { id: 'e_dusuk', label: 'Düşük' },
     { id: 'e_eyeliner', label: 'Eyelinerlı' },
     { id: 'e_gurkas', label: 'Gür kaş' },
-    { id: 'e_yesil', label: 'Yeşil' },
-    { id: 'e_mavi', label: 'Mavi' },
+    { id: 'e_yesil', label: 'Yuvarlak' },
+    { id: 'e_mavi', label: 'Parlak' },
   ] as ArtItem[],
   mouth: [
     { id: 'm_gulus', label: 'Gülümseme' },
@@ -526,9 +529,13 @@ export function artLayers(o: ArtOpts, mood: MoodKey | null = null, withTop = tru
   const out: ArtLayer[] = [{ name: 'base', tint: o.skin }];
   // burun katmanı tabandaki burun noktasını ten rengiyle örter, üstüne çizgiyi koyar
   if (o.nose && o.nose !== 'none') out.push({ name: o.nose, tint: o.skin });
+  const eyeLayer = mood ? MOOD_FACE[mood] : (o.eyes ?? o.face);
   if (mood) out.push({ name: MOOD_FACE[mood] });
   else if (o.eyes) out.push({ name: o.eyes }, { name: o.mouth ?? 'm_gulus' });
   else out.push({ name: o.face });
+  // göz rengi: iris maskesi olan gözlerde (açık gözler) seçilen renk üstüne boyanır
+  const iris = `${eyeLayer}_i` as ArtLayerName;
+  if (o.eyeColor && iris in ART_META) out.push({ name: iris, tint: o.eyeColor });
   const scarf = o.head === 'k_basortu';
   if (o.beard !== 'none') out.push({ name: o.beard, tint: o.hairColor });
   if (o.acc === 'a_kupe' && !scarf) out.push({ name: o.acc }); // küpe saçın altında kalır

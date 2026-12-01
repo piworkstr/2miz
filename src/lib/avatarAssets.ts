@@ -132,9 +132,37 @@ export type ArtLayerName =
   | 'k_bandana'
   | 'k_cicek'
   | 'a_kulaklik'
-  | 'a_kupe';
+  | 'a_kupe'
+  | 'e_badem_i'
+  | 'e_cekik_i'
+  | 'e_dusuk_i'
+  | 'e_erkek_i'
+  | 'e_eyeliner_i'
+  | 'e_goz_i'
+  | 'e_gurkas_i'
+  | 'e_iri_i'
+  | 'e_kadin_i'
+  | 'e_mavi_i'
+  | 'e_nazik_i'
+  | 'e_notr_i'
+  | 'e_yesil_i'
+  | 'f_ac_i'
+  | 'f_endiseli_i'
+  | 'f_erkek_i'
+  | 'f_goz_i'
+  | 'f_kadin_i'
+  | 'f_kiskanc_i'
+  | 'f_minnettar_i'
+  | 'f_nazik_i'
+  | 'f_notr_i'
+  | 'f_saskin_i'
+  | 'f_sikildim_i'
+  | 'f_sinirli_i'
+  | 'f_utangac_i'
+  | 'f_uzgun_i'
+  | 'f_yorgun_i';
 
-export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; base?: string }> = {
+export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth' | 'eye'; base?: string }> = {
   base: { tint: 'skin', base: '#fce2c4' },
   f_notr: {},
   f_mutlu: {},
@@ -263,4 +291,33 @@ export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; 
   k_cicek: {},
   a_kulaklik: {},
   a_kupe: {},
+  // iris maskeleri (göz rengi): scratchpad/av/iris.py
+  e_badem_i: { tint: 'eye', base: '#6b4a34' },
+  e_cekik_i: { tint: 'eye', base: '#6b4a34' },
+  e_dusuk_i: { tint: 'eye', base: '#6b4a34' },
+  e_erkek_i: { tint: 'eye', base: '#6b4a34' },
+  e_eyeliner_i: { tint: 'eye', base: '#6b4a34' },
+  e_goz_i: { tint: 'eye', base: '#6b4a34' },
+  e_gurkas_i: { tint: 'eye', base: '#6b4a34' },
+  e_iri_i: { tint: 'eye', base: '#6b4a34' },
+  e_kadin_i: { tint: 'eye', base: '#6b4a34' },
+  e_mavi_i: { tint: 'eye', base: '#6b4a34' },
+  e_nazik_i: { tint: 'eye', base: '#6b4a34' },
+  e_notr_i: { tint: 'eye', base: '#6b4a34' },
+  e_yesil_i: { tint: 'eye', base: '#6b4a34' },
+  f_ac_i: { tint: 'eye', base: '#6b4a34' },
+  f_endiseli_i: { tint: 'eye', base: '#6b4a34' },
+  f_erkek_i: { tint: 'eye', base: '#6b4a34' },
+  f_goz_i: { tint: 'eye', base: '#6b4a34' },
+  f_kadin_i: { tint: 'eye', base: '#6b4a34' },
+  f_kiskanc_i: { tint: 'eye', base: '#6b4a34' },
+  f_minnettar_i: { tint: 'eye', base: '#6b4a34' },
+  f_nazik_i: { tint: 'eye', base: '#6b4a34' },
+  f_notr_i: { tint: 'eye', base: '#6b4a34' },
+  f_saskin_i: { tint: 'eye', base: '#6b4a34' },
+  f_sikildim_i: { tint: 'eye', base: '#6b4a34' },
+  f_sinirli_i: { tint: 'eye', base: '#6b4a34' },
+  f_utangac_i: { tint: 'eye', base: '#6b4a34' },
+  f_uzgun_i: { tint: 'eye', base: '#6b4a34' },
+  f_yorgun_i: { tint: 'eye', base: '#6b4a34' },
 };
