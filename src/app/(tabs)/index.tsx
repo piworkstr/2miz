@@ -13,7 +13,8 @@ import { dockOn } from '../../components/CoupleDock';
 import { EventsCard } from '../../components/EventsCard';
 import { PerksCard } from '../../components/PerksCard';
 import { DreamBoardCard } from '../../components/DreamBoardCard';
-import { GardenCard } from '../../components/GardenCard';
+import { Shortcuts } from '../../components/home/Shortcuts';
+import { farmOf, farmSummary, levelOf, xpOf } from '../../lib/farm';
 import { SkyHero } from '../../components/home/SkyHero';
 import { WeekStrip } from '../../components/home/WeekStrip';
 import { bondOf, scheduleRiskReminder } from '../../lib/bond';
@@ -62,6 +63,27 @@ export default function Today() {
   const mode = modeOf(day, couple.members);
   const streakAlive = couple.lastCompleteDay === dayKey() || couple.lastCompleteDay === yesterdayKey();
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
+  const days = couple.startDate ? daysTogether(couple.startDate) : undefined;
+  const streak = streakAlive ? couple.streak : 0;
+  const farmState = farmOf(couple);
+  const farm = farmSummary(farmState, uid);
+  const farmLevel = levelOf(xpOf(farmState)).level;
+  const gift = (farmState.gifts ?? []).some((g) => g.from !== uid);
+  const taskCard =
+    mode === 'pending' ? (
+      <PendingCard day={day} uid={uid} partnerName={partnerName} coupleId={couple.id} dayId={key} />
+    ) : (
+      <TaskCard
+        day={day}
+        uid={uid}
+        partnerId={partnerId}
+        partnerName={partnerName}
+        shared={mode === 'shared'}
+        coupleId={couple.id}
+        members={couple.members}
+        dayId={key}
+      />
+    );
 
   return (
     <ScrollView
@@ -115,24 +137,61 @@ export default function Today() {
 
       <SkyHero
         greeting={greeting(t.id, profile?.name ?? '', partnerProfile?.petNames, new Date(), lang)}
-        line={`${tx(t, t.copy.dateLine(prettyDate(key, lang), partnerName))}${couple.startDate ? ` · ${l(`${daysTogether(couple.startDate)}. gününüz`, `day ${daysTogether(couple.startDate)} together`)}` : ''}`}
-        streak={streakAlive ? couple.streak : 0}
+        days={days}
+        line={
+          days != null
+            ? `${l('birlikte', 'together')}${streak ? ` · ${l(`${streak} günlük seri`, `${streak}-day streak`)}` : ''}`
+            : tx(t, t.copy.dateLine(prettyDate(key, lang), partnerName))
+        }
+        streak={streak}
         points={couple.points}
         pointsLabel={t.copy.points}
         compact={dockOn(couple)}
       />
 
-      {/* kısayollar: gök bölümünün altında, adları yazılı üç düğme */}
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, paddingHorizontal: 18 }}>
-        <Shortcut
-          icon="game-controller"
-          color="#8C6BC2"
-          label={l('Oyunlar', 'Games')}
-          active={panel === 'play'}
-          onPress={() => toggle('play')}
+      {/* Telefonda günün görevi gökyüzünün üstüne biner; iPad'de sol sütunda durur. */}
+      {!wide && (
+        <View
+          style={{
+            paddingHorizontal: 18,
+            marginTop: dockOn(couple) ? 14 : -40,
+            shadowColor: '#5A2832',
+            shadowOpacity: t.dark ? 0 : 0.14,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 8 },
+          }}
+        >
+          {taskCard}
+        </View>
+      )}
+
+      {/* kısayollar: suluboya resimli kartlar */}
+      <View style={{ marginTop: 16 }}>
+        <Shortcuts
+          items={[
+            {
+              key: 'oyun',
+              label: l('Oyunlar', 'Games'),
+              sub: l('Günün oyunu', "Today's game"),
+              active: panel === 'play',
+              onPress: () => toggle('play'),
+            },
+            { key: 'cark', label: l('Çark', 'Wheel'), sub: t.copy.surpriseTitle, onPress: () => router.push('/wheel') },
+            { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), active: panel === 'date', onPress: () => toggle('date') },
+            {
+              key: 'ciftlik',
+              label: l('Çiftlik', 'Farm'),
+              sub: gift
+                ? l('Hediye sepeti geldi', 'A gift basket arrived')
+                : farm.ready
+                  ? l(`${farm.ready} ürün hazır`, `${farm.ready} crops ready`)
+                  : l(`Seviye ${farmLevel}`, `Level ${farmLevel}`),
+              badge: l('OYUN', 'GAME'),
+              dot: gift || farm.ready > 0,
+              onPress: () => router.push('/garden'),
+            },
+          ]}
         />
-        <Shortcut icon="color-wand" color="#E07A45" label={t.copy.surpriseTitle} active={false} onPress={() => router.push('/wheel')} />
-        <Shortcut icon="heart" color={t.colors.primary} label="Date" active={panel === 'date'} onPress={() => toggle('date')} />
       </View>
 
       <View
@@ -177,20 +236,7 @@ export default function Today() {
         {/* Telefonda tek sütun; iPad'de solda bugünün işleri, sağda anılar ve Keşfet. */}
         <View style={wide ? { flexDirection: 'row', alignItems: 'flex-start', gap: 18 } : { gap: 14 }}>
           <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>
-            {mode === 'pending' ? (
-              <PendingCard day={day} uid={uid} partnerName={partnerName} coupleId={couple.id} dayId={key} />
-            ) : (
-              <TaskCard
-                day={day}
-                uid={uid}
-                partnerId={partnerId}
-                partnerName={partnerName}
-                shared={mode === 'shared'}
-                coupleId={couple.id}
-                members={couple.members}
-                dayId={key}
-              />
-            )}
+            {wide && taskCard}
 
             <OpenBonusCard />
             <BonusPhotoCard today={day} todayKey={key} />
@@ -206,9 +252,8 @@ export default function Today() {
           <View style={wide ? { flex: 1, minWidth: 0, gap: 14 } : { gap: 14 }}>
             <MemoryCorner />
 
-            {/* Keşfet: çiftlik oyun olduğu belli olsun diye resimli şerit; diğerleri küçük kutu. */}
+            {/* Keşfet: küçük kutular (çiftlik artık üstteki resimli kısayollarda). */}
             <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, marginTop: 2 }}>{tx(t, l('Keşfet', 'Explore'))}</T>
-            <GardenCard compact />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               <DreamBoardCard compact />
               <PerksCard compact />
@@ -228,56 +273,6 @@ export default function Today() {
         </Pressable>
       </View>
     </ScrollView>
-  );
-}
-
-// Kısayol düğmesi: renkli simge ve adı. Açıkken kendi rengine boyanır.
-function Shortcut({
-  icon,
-  color,
-  label,
-  active,
-  onPress,
-}: {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  color: string;
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  const t = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      style={({ pressed }) => ({
-        flex: 1,
-        minWidth: 0,
-        height: 46,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        paddingHorizontal: 8,
-        borderRadius: 23,
-        borderWidth: 1.5,
-        borderColor: active ? color : t.colors.border,
-        backgroundColor: active ? color : t.colors.card,
-        opacity: pressed ? 0.85 : 1,
-      })}
-    >
-      <Ionicons name={icon} size={19} color={active ? '#fff' : color} />
-      <Text
-        maxFontSizeMultiplier={1.15}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        style={{ flexShrink: 1, fontSize: 14, fontWeight: '700', color: active ? '#fff' : t.colors.text, fontFamily: t.fonts.button }}
-      >
-        {tx(t, label)}
-      </Text>
-    </Pressable>
   );
 }
 

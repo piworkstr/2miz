@@ -16,34 +16,34 @@ import { Glass } from '../Glass';
 import { MoodSheet } from '../MoodSheet';
 
 // Ana ekranın üstü: oyun değil, ikiniz. Günün saatine göre gökyüzü, ikinizin avatarı, ruh halleriniz, aranızda bağ kalbi.
-export const HERO_H = 300;
+export const HERO_H = 372;
 export const HERO_COMPACT_H = 150;
 
 type Sky = { colors: [string, string, string]; ink: string; sub: string; hills: [string, string]; sun: string; night: boolean };
 export function skyFor(h: number): Sky {
   if (h >= 5 && h < 10)
     return {
-      colors: ['#FFD8B5', '#FFEBD6', '#CFE7F5'],
-      ink: '#2B1D22',
-      sub: '#6E5A60',
-      hills: ['#F6CFC2', '#EBC3D0'],
-      sun: '#FFE3A0',
+      colors: ['#FFC29E', '#FFAE9E', '#F7A3C0'],
+      ink: '#FFFFFF',
+      sub: 'rgba(255,255,255,0.92)',
+      hills: ['#F9B3A6', '#F3A0BD'],
+      sun: '#FFE9BE',
       night: false,
     };
   if (h >= 10 && h < 17)
     return {
-      colors: ['#BFE3F5', '#FFE4CF', '#FFD1C2'],
-      ink: '#2B1D22',
-      sub: '#6E5A60',
-      hills: ['#F6C9C9', '#E9B8C8'],
-      sun: '#FFE39A',
+      colors: ['#FFAA8C', '#FBA0A4', '#F696BE'],
+      ink: '#FFFFFF',
+      sub: 'rgba(255,255,255,0.92)',
+      hills: ['#F7A39E', '#F08FB6'],
+      sun: '#FFECBE',
       night: false,
     };
   if (h >= 17 && h < 21)
     return {
       colors: ['#F7B267', '#F49E7A', '#9D7BB8'],
-      ink: '#2B1D22',
-      sub: '#5A3E4A',
+      ink: '#FFFFFF',
+      sub: 'rgba(255,255,255,0.92)',
       hills: ['#D98A9E', '#A979A8'],
       sun: '#FFD36B',
       night: false,
@@ -111,6 +111,7 @@ function Bubble({ children, onPress }: { children: ReactNode; onPress?: () => vo
 export function SkyHero({
   greeting,
   line,
+  days,
   streak,
   points,
   pointsLabel,
@@ -118,6 +119,7 @@ export function SkyHero({
 }: {
   greeting: string;
   line: string;
+  days?: number; // birlikte geçen gün; varsa büyük başlık o olur, selam üstte küçük kalır
   streak: number;
   points: number;
   pointsLabel: string;
@@ -135,9 +137,14 @@ export function SkyHero({
   const theirMood = activeMood(partnerProfile?.mood);
   const H = (compact ? HERO_COMPACT_H : HERO_H) + insets.top;
   const W = 390;
+  // açık gökyüzünde beyaz yazı okunsun diye hafif gölge
+  const shadow =
+    sky.ink === '#FFFFFF'
+      ? { textShadowColor: 'rgba(90,40,50,0.28)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } }
+      : null;
 
   return (
-    <View style={{ height: H, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
+    <View style={{ height: H, borderBottomLeftRadius: compact ? 34 : 0, borderBottomRightRadius: compact ? 34 : 0, overflow: 'hidden' }}>
       <LinearGradient colors={sky.colors} locations={[0, 0.55, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       {/* güneş / ay, yıldızlar, tepeler */}
       <Svg
@@ -153,29 +160,46 @@ export function SkyHero({
           ))}
         <Circle cx={W - 84} cy={insets.top + 60} r={sky.night ? 22 : 44} fill={sky.sun} opacity={sky.night ? 0.95 : 0.85} />
         {!sky.night && <Circle cx={W - 84} cy={insets.top + 60} r={64} fill={sky.sun} opacity={0.25} />}
+        {!sky.night &&
+          [
+            [70, 96, 46],
+            [250, 150, 40],
+            [330, 210, 52],
+          ].map(([x, y, r], i) => <Ellipse key={`c${i}`} cx={x} cy={insets.top + y} rx={r} ry={r * 0.34} fill="#fff" opacity={0.28} />)}
         <Ellipse cx={W * 0.78} cy={H + 30} rx={W * 0.62} ry={120} fill={sky.hills[0]} opacity={0.6} />
         <Ellipse cx={W * 0.18} cy={H + 50} rx={W * 0.7} ry={130} fill={sky.hills[1]} opacity={0.55} />
       </Svg>
       {/* zemin camı: avatarların durduğu bant */}
       {!compact && (
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, backgroundColor: 'rgba(255,255,255,0.35)' }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 48, backgroundColor: 'rgba(255,255,255,0.28)' }} />
       )}
 
       <View style={{ position: 'absolute', left: 20, right: 16, top: insets.top + 8, flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
+          {days != null && !compact && (
+            <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', color: sky.sub, ...shadow }}>
+              {greeting}
+            </Text>
+          )}
           <Text
             maxFontSizeMultiplier={1.0}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
-            style={{ fontFamily: t.fonts.title, fontSize: 40, lineHeight: 44, color: sky.ink }}
+            style={{
+              fontFamily: t.fonts.title,
+              fontSize: days != null && !compact ? 58 : 40,
+              lineHeight: days != null && !compact ? 62 : 44,
+              color: sky.ink,
+              ...shadow,
+            }}
           >
-            {greeting}
+            {days != null && !compact ? l(`${days}. gün`, `Day ${days}`) : greeting}
           </Text>
           <Text
             maxFontSizeMultiplier={1.0}
             numberOfLines={1}
-            style={{ fontSize: 13, color: sky.sub, fontFamily: t.fonts.body, marginTop: 2 }}
+            style={{ fontSize: 13, color: sky.sub, fontFamily: t.fonts.body, marginTop: 2, ...shadow }}
           >
             {line}
           </Text>
@@ -211,22 +235,22 @@ export function SkyHero({
             position: 'absolute',
             left: 0,
             right: 0,
-            bottom: 30,
+            bottom: 44,
             flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'flex-end',
-            gap: 22,
+            gap: 2,
           }}
         >
           <Pressable onPress={() => setMoodOpen(true)} style={{ alignItems: 'center', gap: 6 }}>
             <Bubble onPress={() => setMoodOpen(true)}>
               {myMood ? `${MOODS[myMood].emoji} ${moodLabel(myMood, lang)}` : l('Nasılsın? +', 'How are you? +')}
             </Bubble>
-            <Bust p={profile} name={profile?.name ?? ''} size={118} />
+            <Bust p={profile} name={profile?.name ?? ''} size={138} />
           </Pressable>
-          <View style={{ alignItems: 'center', gap: 4, marginBottom: 46 }}>
-            <Glass light radius={30} style={{ width: 60, height: 60, alignItems: 'center', justifyContent: 'center' }}>
-              <BondHeart box={56} max={40} showLabel={false} />
+          <View style={{ alignItems: 'center', gap: 4, marginBottom: 120, marginHorizontal: -14, zIndex: 2 }}>
+            <Glass light radius={24} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+              <BondHeart box={44} max={32} showLabel={false} />
             </Glass>
             <Glass light radius={999} strong style={{ paddingHorizontal: 9, paddingVertical: 3 }}>
               <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 11, fontWeight: '700', color: '#2B1D22' }}>
@@ -236,7 +260,7 @@ export function SkyHero({
           </View>
           <View style={{ alignItems: 'center', gap: 6 }}>
             <Bubble>{theirMood ? `${MOODS[theirMood].emoji} ${moodLabel(theirMood, lang)}` : partnerName}</Bubble>
-            <Bust p={partnerProfile} name={partnerName} size={118} />
+            <Bust p={partnerProfile} name={partnerName} size={138} />
           </View>
         </View>
       )}
