@@ -1,6 +1,6 @@
 /** @jsxImportSource ../../lib/jsx */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { tx } from '../../lib/theme';
 import { useTheme } from '../../lib/useTheme';
 
@@ -22,17 +22,11 @@ export type ShortcutItem = {
   dot?: boolean; // bekleyen bir şey var
 };
 
-// Ana ekran kısayolları: suluboya küçük resimli kartlar, yana kaydırılır.
+// Ana ekran kısayolları: suluboya küçük resimli kartlar; ekran genişliğine eşit bölünür, diğer kartlarla aynı hizada.
 export function Shortcuts({ items }: { items: ShortcutItem[] }) {
   const t = useTheme();
-  const W = 122;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: 0, flexShrink: 0 }}
-      contentContainerStyle={{ gap: 10, paddingHorizontal: 18 }}
-    >
+    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 18 }}>
       {items.map((it) => (
         <Pressable
           key={it.key}
@@ -40,11 +34,11 @@ export function Shortcuts({ items }: { items: ShortcutItem[] }) {
           accessibilityRole="button"
           accessibilityLabel={`${it.label}, ${it.sub}`}
           accessibilityState={{ selected: !!it.active }}
-          style={({ pressed }) => ({ width: W, gap: 5, opacity: pressed ? 0.85 : 1 })}
+          style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 5, opacity: pressed ? 0.85 : 1 })}
         >
           <View
             style={{
-              width: W,
+              width: '100%',
               height: 98,
               borderRadius: 18,
               overflow: 'hidden',
@@ -118,6 +112,6 @@ export function Shortcuts({ items }: { items: ShortcutItem[] }) {
           </Text>
         </Pressable>
       ))}
-    </ScrollView>
+    </View>
   );
 }
