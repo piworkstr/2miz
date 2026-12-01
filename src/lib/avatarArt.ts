@@ -524,7 +524,8 @@ export type ArtLayer = { name: ArtLayerName; tint?: string };
 // Çizim sırası. withTop=false: dünya karakteri (gövde ayrı çizim).
 export function artLayers(o: ArtOpts, mood: MoodKey | null = null, withTop = true): ArtLayer[] {
   const out: ArtLayer[] = [{ name: 'base', tint: o.skin }];
-  if (o.nose && o.nose !== 'none') out.push({ name: o.nose });
+  // burun katmanı tabandaki burun noktasını ten rengiyle örter, üstüne çizgiyi koyar
+  if (o.nose && o.nose !== 'none') out.push({ name: o.nose, tint: o.skin });
   if (mood) out.push({ name: MOOD_FACE[mood] });
   else if (o.eyes) out.push({ name: o.eyes }, { name: o.mouth ?? 'm_gulus' });
   else out.push({ name: o.face });
