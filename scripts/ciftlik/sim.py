@@ -4,7 +4,7 @@ U='/home/claude/usdaily/assets/farm/'
 K=3; N=28; TW=64*K; TH=TW//2
 OX=(N*TW)/2+TW*2; OY=TW*2.6; WW=int(N*TW+TW*4); WH=int(OY+N*TH+TW*5)
 cen=lambda r,c:(OX+(c-r)*TW/2, OY+(c+r)*TH/2)
-BGC=(1496,850); BGW=1572   # manzarada (2720x1536) arazinin merkezi ve tam genişliği
+BGC=(1496,850); BGW=1900   # manzarada (2720x1536) arazinin merkezi ve tam genişliği
 kk=(N*TW)/BGW
 def world(view=None):
     cx,cy=cen((N-1)/2,(N-1)/2)

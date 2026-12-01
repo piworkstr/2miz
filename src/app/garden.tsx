@@ -24,6 +24,7 @@ import {
   Dimensions,
   Easing,
   Image,
+  type ImageSourcePropType,
   Modal,
   PanResponder,
   Platform,
@@ -212,7 +213,8 @@ const zOf = (r: number, c: number) => (r + c) * 10;
 const stand = (i: number, side: number) => {
   const [r, c] = rc(i);
   const { x, y } = center(r, c);
-  return { x: x + side * TW * 0.32, y: y + TH * 0.36, z: zOf(r, c) + 8 };
+  // Karakter, önündeki iki sıradaki bina ve ağaçların da üstünde çizilir: arkalarında kaybolmaz.
+  return { x: x + side * TW * 0.32, y: y + TH * 0.36, z: zOf(r, c) + 28 };
 };
 function tileAt(px: number, py: number) {
   const dx = (px - OX) / (TW / 2);
@@ -221,10 +223,10 @@ function tileAt(px: number, py: number) {
   const r = Math.round((dy - dx) / 2);
   return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1;
 }
-// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). 28x28 arazinin tam genişliği resimde 1572 px tutar:
+// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). 28x28 arazinin tam genişliği resimde 1900 px tutar:
 // bütün arazi (satın alınacak dış parseller dahil) çayırın içinde kalır ve resim, çiftlik ekrana sığdırıldığında bile
 // telefonun tamamını kaplar (üstte ve altta boşluk kalmaz). Gök ve uzak tepeler resmin yalnız üst kenarındadır.
-const BG_K = (N * TW) / 1572;
+const BG_K = (N * TW) / 1900;
 const BG = (() => {
   const c = center((N - 1) / 2, (N - 1) / 2);
   return { x: c.x - 1496 * BG_K, y: c.y - 850 * BG_K, w: 2720 * BG_K, h: 1536 * BG_K };
@@ -239,6 +241,35 @@ const BOUNDS = {
   y0: center(OFF, OFF).y - TH / 2 - TW * 1.7,
   y1: center(OFF + INNER - 1, OFF + INNER - 1).y + TH / 2 + TW * 0.4,
 };
+// Varsayılan kamera, çiftin sahip olduğu arazinin tamamını ortalar (yalnız iç 10x10'u değil): yeni çiftlikte kullanılan köşe,
+// büyümüş çiftlikte satın alınan dış parseller de dengeli görünür.
+const ownBoundsCache = new WeakMap<Tile[], typeof BOUNDS>();
+function ownBounds(f: Farm) {
+  let b = ownBoundsCache.get(f.tiles);
+  if (b) return b;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  f.tiles.forEach((t, i) => {
+    if (t.k === 'locked') return;
+    const [r, c] = rc(i);
+    const p = center(r, c);
+    x0 = Math.min(x0, p.x);
+    x1 = Math.max(x1, p.x);
+    y0 = Math.min(y0, p.y);
+    y1 = Math.max(y1, p.y);
+  });
+  if (x0 === Infinity) b = BOUNDS;
+  else {
+    // çok küçük çiftlikte aşırı yakınlaşmasın: en az 7 kare genişlik
+    const mid = (x0 + x1) / 2;
+    const half = Math.max((x1 - x0) / 2 + TW / 2 + 6, TW * 3.5);
+    b = { x0: mid - half, x1: mid + half, y0: y0 - TH / 2 - TW * 1.7, y1: y1 + TH / 2 + TW * 0.5 };
+  }
+  ownBoundsCache.set(f.tiles, b);
+  return b;
+}
 // Bütün arazi (28x28): sürükleme buraya kadar
 const FULL = {
   x0: center(N - 1, 0).x - TW / 2,
@@ -264,12 +295,199 @@ const HUD_PILL = {
 };
 const HUD_CHIP = { ...HUD_PILL, height: 30, borderRadius: 15, paddingHorizontal: 9, gap: 5 };
 const HUD_NUM = { color: HUD_INK, fontFamily: 'Baloo2_800ExtraBold', fontSize: 14 };
-type Phase = 'gunduz' | 'gunbatimi' | 'gece';
+type Phase = 'gundogumu' | 'gunduz' | 'gunbatimi' | 'gece';
+// Dört atmosfer (telefonun yerel saati): 05.30–08.00 gün doğumu, 08.00–17.30 gündüz, 17.30–19.30 gün batımı, kalanı gece.
 const dayPhase = (now: number): Phase => {
   const d = new Date(now);
   const h = d.getHours() + d.getMinutes() / 60;
-  return h >= 7 && h < 17.5 ? 'gunduz' : (h >= 17.5 && h < 19.5) || (h >= 6 && h < 7) ? 'gunbatimi' : 'gece';
+  return h >= 5.5 && h < 8 ? 'gundogumu' : h >= 8 && h < 17.5 ? 'gunduz' : h >= 17.5 && h < 19.5 ? 'gunbatimi' : 'gece';
 };
+const PHASE_TINT: Record<Phase, string | null> = {
+  gundogumu: 'rgba(255,170,150,0.14)', // pembe-şeftali sabah
+  gunduz: null,
+  gunbatimi: 'rgba(255,112,72,0.14)', // turuncu akşam
+  gece: 'rgba(14,30,92,0.40)', // mavi gece
+};
+
+// Yaşayan dünya: bacadan duman, çeşmede su, kelebekler; gece ateş böcekleri. Hepsi yerel sürücüyle döner, çiftliği yeniden çizdirmez.
+function useLoop(make: (v: Animated.Value) => Animated.CompositeAnimation, delay = 0) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.loop(make(v));
+    const id = setTimeout(() => a.start(), delay);
+    return () => {
+      clearTimeout(id);
+      a.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return v;
+}
+function Puff({ x, y, z, delay }: { x: number; y: number; z: number; delay: number }) {
+  const v = useLoop(
+    (q) => Animated.timing(q, { toValue: 1, duration: 3600, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+    delay,
+  );
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - 4.5,
+        top: y - 4.5,
+        width: 9,
+        height: 9,
+        borderRadius: 5,
+        backgroundColor: '#F4F1EC',
+        zIndex: z,
+        opacity: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.6, 0] }),
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -24] }) },
+          { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, 7] }) },
+          { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.7] }) },
+        ],
+      }}
+    />
+  );
+}
+function Drop({ x, y, z, delay, fall }: { x: number; y: number; z: number; delay: number; fall: number }) {
+  const v = useLoop((q) => Animated.timing(q, { toValue: 1, duration: 900, easing: Easing.in(Easing.quad), useNativeDriver: true }), delay);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - 1.2,
+        top: y,
+        width: 2.4,
+        height: 4,
+        borderRadius: 1.2,
+        backgroundColor: '#EAF6FF',
+        zIndex: z,
+        opacity: v.interpolate({ inputRange: [0, 0.15, 0.85, 1], outputRange: [0, 0.95, 0.9, 0] }),
+        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, fall] }) }],
+      }}
+    />
+  );
+}
+function Butterfly({ x, y, k }: { x: number; y: number; k: number }) {
+  const R = TW * (1.6 + (k % 3) * 0.7);
+  const fly = useLoop(
+    (q) => Animated.timing(q, { toValue: 4, duration: 26000 + k * 3100, easing: Easing.linear, useNativeDriver: true }),
+    k * 900,
+  );
+  const flap = useLoop((q) =>
+    Animated.sequence([
+      Animated.timing(q, { toValue: 1, duration: 170, useNativeDriver: true }),
+      Animated.timing(q, { toValue: 0, duration: 170, useNativeDriver: true }),
+    ]),
+  );
+  const s = k % 2 ? 1 : -1;
+  const col = ['#F7B34B', '#F28FB0', '#FFFFFF', '#9CC8F2'][k % 4];
+  const wing = { width: 5, height: 7, borderRadius: 3, backgroundColor: col };
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        flexDirection: 'row',
+        zIndex: 2500,
+        transform: [
+          { translateX: fly.interpolate({ inputRange: [0, 1, 2, 3, 4], outputRange: [0, R * s, R * 0.3 * s, -R * 0.8 * s, 0] }) },
+          { translateY: fly.interpolate({ inputRange: [0, 1, 2, 3, 4], outputRange: [0, -R * 0.35, R * 0.3, -R * 0.15, 0] }) },
+        ],
+      }}
+    >
+      <Animated.View style={[wing, { transform: [{ scaleX: flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.25] }) }] }]} />
+      <Animated.View style={[wing, { transform: [{ scaleX: flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.25] }) }] }]} />
+    </Animated.View>
+  );
+}
+function Firefly({ x, y, k }: { x: number; y: number; k: number }) {
+  const v = useLoop(
+    (q) =>
+      Animated.sequence([
+        Animated.timing(q, { toValue: 1, duration: 1100 + (k % 5) * 260, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(q, { toValue: 0, duration: 1300 + (k % 4) * 300, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    k * 230,
+  );
+  return (
+    <Animated.Image
+      source={ART.isik.src}
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - 5,
+        top: y - 5,
+        width: 10,
+        height: 10,
+        zIndex: 3003,
+        opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.05, 1] }),
+        transform: [
+          { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, k % 2 ? 6 : -6] }) },
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) },
+        ],
+      }}
+    />
+  );
+}
+// Bacası olan çizimler: bacanın ucu (genişliğe göre merkezden kayma, yüksekliğe göre alttan uzaklık).
+const SMOKE: Record<string, [number, number]> = { house: [0.13, 0.97], firin: [0.21, 0.93], kahveci: [-0.2, 0.95] };
+const Ambient = memo(
+  function Ambient({ sprs, phase, cx, cy }: { sprs: Spr[]; phase: Phase; cx: number; cy: number }) {
+    const out: ReactNode[] = [];
+    for (const sp of sprs) {
+      const a = ART[sp.art];
+      if (!a) continue;
+      const h = sp.w * a.h;
+      const sm = SMOKE[sp.art];
+      if (sm)
+        for (let k = 0; k < 3; k++)
+          out.push(<Puff key={`m${sp.key}${k}`} x={sp.x + sp.w * sm[0]} y={sp.y - h * sm[1]} z={Math.floor(sp.z) + 1} delay={k * 1200} />);
+      if (sp.art === 'fountain')
+        for (let k = 0; k < 4; k++)
+          out.push(
+            <Drop
+              key={`w${sp.key}${k}`}
+              x={sp.x + (k - 1.5) * sp.w * 0.09}
+              y={sp.y - h * 0.78}
+              z={Math.floor(sp.z) + 1}
+              delay={k * 230}
+              fall={h * 0.32}
+            />,
+          );
+    }
+    if (phase === 'gece')
+      for (let k = 0; k < 14; k++) {
+        const v = ((k + 3) * 2654435761) >>> 0;
+        out.push(
+          <Firefly
+            key={`f${k}`}
+            k={k}
+            x={cx + (((v >>> 4) % 200) - 100) * (TW / 22)}
+            y={cy + (((v >>> 12) % 200) - 100) * (TW / 40) - TW * 0.4}
+          />,
+        );
+      }
+    else
+      for (let k = 0; k < 4; k++) {
+        const v = ((k + 5) * 2654435761) >>> 0;
+        out.push(
+          <Butterfly key={`b${k}`} k={k} x={cx + (((v >>> 4) % 200) - 100) * (TW / 40)} y={cy + (((v >>> 12) % 200) - 100) * (TW / 70)} />,
+        );
+      }
+    return <>{out}</>;
+  },
+  (a, b) =>
+    a.phase === b.phase &&
+    a.cx === b.cx &&
+    a.cy === b.cy &&
+    a.sprs.length === b.sprs.length &&
+    a.sprs.every((x, i) => x.key === b.sprs[i].key && x.x === b.sprs[i].x && x.y === b.sprs[i].y && x.art === b.sprs[i].art),
+);
 const GRASS = '#A9D46C';
 const GREEN = '#5FA83A';
 const INK = '#2B1D22';
@@ -297,6 +515,7 @@ type Spr = {
   o?: number;
   flip?: boolean; // yatay çevrilmiş (yabani ağaç ve kayalarda çeşitlilik)
   sh?: number; // temas gölgesi: genişlik çarpanı (yoksa gölge çizilmez)
+  sway?: boolean; // rüzgârda hafifçe sallanır (ağaçlar)
   glow?: number; // gece ışığı: çizimin yüksekliğine göre ışığın merkezi (0 alt, 1 üst)
   wall?: { kind: WallKind; mask: number; flowers?: boolean };
 };
@@ -391,9 +610,10 @@ function sprites(f: Farm, now: number): Spr[] {
         sh: 0.7,
       });
     }
-    if (t.k === 'tree') out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w, sh: 0.6 });
+    if (t.k === 'tree') out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w, sh: 0.6, sway: true });
     if (t.k === 'building') {
-      const bw = TW * BUILDINGS[t.item].w;
+      // Binalar kendi karesinden az taşar: yan yana kurulanlar üst üste binmez.
+      const bw = TW * Math.min(BUILDINGS[t.item].w, 1.3);
       const by = up.y + TH * 0.25;
       out.push({ key: `s${i}`, art: t.item, ...up, y: by, w: bw, sh: 0.95, glow: 0.3 });
       const pen = PENS[t.item];
@@ -429,9 +649,20 @@ function sprites(f: Farm, now: number): Spr[] {
           key: `s${i}`,
           art: DECOR[t.item].sp,
           ...up,
-          w: TW * DECOR[t.item].w,
+          w: TW * Math.min(DECOR[t.item].w, DECOR[t.item].station ? 1.22 : 1.4),
           sh: 0.85,
-          glow: DECOR[t.item].station ? 0.32 : t.item === 'lamba' ? 0.82 : t.item === 'kampatesi' ? 0.3 : undefined,
+          sway: t.item === 'agac' || t.item === 'cam' || t.item === 'sogut',
+          glow: DECOR[t.item].station
+            ? 0.32
+            : t.item === 'lamba'
+              ? 0.82
+              : t.item === 'kampatesi'
+                ? 0.3
+                : t.item === 'iskele'
+                  ? 0.8
+                  : t.item === 'golet'
+                    ? 0.75
+                    : undefined,
         });
     }
     if (i === giftAt && ART.sepet) out.push({ key: `s${i}`, art: 'sepet', ...up, y: up.y + TH * 0.2, w: TW * 0.95 });
@@ -496,10 +727,67 @@ const facesOf = (id: string) => {
   return v;
 };
 
-// Çevredeki süs ağaçları ve çitler kaldırıldı (manzarayla uyuşmuyordu); yalnızca posta kutusu ve pazar tezgâhı sabit durur.
+// Arazinin çevresi: kenar boyunca doğal orman, kayalıklar ve iki küçük gölet. Oynanabilir alanın dışındadır (dokunulmaz),
+// araziyle manzaradaki orman ve dere arasında doğal bir geçiş kurar. Yerler sabit bir karmayla seçilir (her açılışta aynı).
+const EDGE: Spr[] = (() => {
+  const out: Spr[] = [];
+  const arts: [string, number][] = [
+    ['y_mese', 1.7],
+    ['sus_cam', 1.25],
+    ['y_hus', 1.1],
+    ['y_mese', 1.5],
+    ['y_kaya', 1.15],
+    ['sus_sogut', 1.6],
+    ['y_cali', 1.0],
+    ['sus_cam', 1.4],
+  ];
+  // Düzgün bir sıra değil, dağınık korular: her aday noktanın yarısı boş kalır, kalanlar kenardan 0,6–3,6 kare dışarıya,
+  // yanlara doğru da kaydırılarak konur. Araziyle manzaradaki orman arasında doğal bir geçiş olur.
+  const hash = (k: number) => {
+    let v = (k + 1) * 2654435761;
+    v = (v ^ (v >>> 15)) * 2246822519;
+    v = (v ^ (v >>> 13)) * 3266489917;
+    return (v ^ (v >>> 16)) >>> 0;
+  };
+  let k = 0;
+  const put = (side: number, t: number) => {
+    const v = hash(k++);
+    if (v % 100 < 46) return;
+    const d = 0.6 + ((v >>> 8) % 31) / 10;
+    const tt = t + (((v >>> 14) % 21) - 10) / 10;
+    const [r, c] = side === 0 ? [-d, tt] : side === 1 ? [tt, -d] : side === 2 ? [N - 1 + d, tt] : [tt, N - 1 + d];
+    const [art, w] = arts[(v >>> 20) % arts.length];
+    const p = center(r, c);
+    out.push({
+      key: `e${k}`,
+      art,
+      x: p.x,
+      y: p.y + TH * 0.32,
+      w: TW * w * (0.8 + ((v >>> 24) % 40) / 100),
+      z: Math.max(5, zOf(r, c) + 6),
+      flip: (v >>> 3) % 2 === 1,
+      sh: 0.7,
+    });
+  };
+  for (let t = -3; t <= N + 2; t += 0.85) for (let side = 0; side < 4; side++) put(side, t);
+  // köşelere yakın iki küçük gölet ve yanlarında kayalar
+  for (const [r, c, key] of [
+    [-2.2, N * 0.72, 'g1'],
+    [N * 0.3, N + 1.6, 'g2'],
+  ] as [number, number, string][]) {
+    const p = center(r, c);
+    out.push({ key, art: 'golet', x: p.x, y: p.y + TH * 0.4, w: TW * 2.1, z: Math.max(5, zOf(r, c) + 4), sh: 0.9 });
+    const q = center(r - 0.6, c + 0.9);
+    out.push({ key: `${key}k`, art: 'y_kaya', x: q.x, y: q.y + TH * 0.32, w: TW * 1.2, z: Math.max(5, zOf(r, c) + 5), sh: 0.7 });
+  }
+  // girişteki posta kutusu, pazar tezgâhı ve bekleyen çiftlerin önü açık kalsın
+  const B = center(N - 1, N - 1);
+  return out.filter((sp) => !(Math.abs(sp.x - B.x) < TW * 6.5 && sp.y > B.y - TW * 1.5));
+})();
 const SCENERY: Spr[] = [
   { key: 'mail', art: 'posta', x: MAIL.x, y: MAIL.y, w: MAIL.w, z: MAIL.z },
   { key: 'stall', art: 'pazar', x: STALL.x, y: STALL.y, w: STALL.w, z: STALL.z },
+  ...EDGE,
 ];
 
 // Çizim listesi her değişiklikte yeniden kurulur; değeri aynı kalan nesne yeniden çizilmez.
@@ -516,9 +804,43 @@ function sameSpr(p: { s: Spr }, q: { s: Spr }) {
       a.o === b.o &&
       a.flip === b.flip &&
       a.sh === b.sh &&
+      a.sway === b.sway &&
       a.wall?.kind === b.wall?.kind &&
       a.wall?.mask === b.wall?.mask &&
       a.wall?.flowers === b.wall?.flowers)
+  );
+}
+// Rüzgâr: bütün ağaçlar tek bir zamanlayıcıyı paylaşır (yerel sürücü); her ağaç kökünden, kendi genliğiyle hafifçe sallanır.
+const WIND = new Animated.Value(0);
+let windOn = false;
+function startWind() {
+  if (windOn) return;
+  windOn = true;
+  Animated.loop(
+    Animated.sequence([
+      Animated.timing(WIND, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(WIND, { toValue: -1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]),
+  ).start();
+}
+function SwayImg({ s, src, h }: { s: Spr; src: ImageSourcePropType; h: number }) {
+  const amp = 0.9 + ((s.x * 7 + s.y * 13) % 9) / 10; // 0,9–1,7 derece
+  const rot = WIND.interpolate({ inputRange: [-1, 1], outputRange: [`-${amp}deg`, `${amp}deg`] });
+  return (
+    <Animated.Image
+      source={src}
+      style={{
+        position: 'absolute',
+        left: s.x - s.w / 2,
+        top: s.y - h,
+        width: s.w,
+        height: h,
+        zIndex: Math.floor(s.z),
+        opacity: s.o ?? 1,
+        transformOrigin: 'bottom',
+        transform: [{ rotate: rot }],
+      }}
+    />
   );
 }
 const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
@@ -550,6 +872,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
     />
   );
   if (!s.sh) return img;
+  const body = s.sway ? <SwayImg s={s} src={a.src} h={h} /> : img;
   // Temas gölgesi: ışık sağ üstten gelir, gölge nesnenin dibinde hafif sola düşer. Zeminin üstünde, bütün nesnelerin altında.
   const sw = s.w * s.sh * 1.1;
   return (
@@ -566,7 +889,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
           opacity: (s.o ?? 1) * 0.85,
         }}
       />
-      {img}
+      {body}
     </>
   );
 }, sameSpr);
@@ -711,18 +1034,13 @@ function GroundHi({ f, sel }: { f: Farm; sel: number | null }) {
     </Svg>
   );
 }
-// Zemin: çim çizilmez (manzaranın çayırı görünür). Yalnızca henüz açılmamış iç parseller hafif gölgelenir;
-// yerleştirme kareleri (ızgara) yalnız düzenleme sırasında çizilir.
+// Zemin: çim çizilmez (manzaranın çayırı görünür); açılmamış parseller de boyanmaz, yalnız tabelayla belli olur.
+// Yerleştirme kareleri (ızgara) yalnız düzenleme sırasında çizilir.
 const GroundBase = memo(
   function GroundBase({ f, grid }: { f: Farm; grid: boolean }) {
     const pts = tilePts;
     return (
       <Svg width={WW} height={WH} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
-        {f.tiles.map((t, i) => {
-          if (t.k !== 'locked' || isOuter(i)) return null;
-          const [r, c] = rc(i);
-          return <Polygon key={i} points={pts(r, c)} fill="rgba(34,52,20,0.2)" />;
-        })}
         {grid &&
           f.tiles.map((t, i) => {
             if (t.k === 'locked') return null;
@@ -742,6 +1060,70 @@ const GroundBase = memo(
     );
   },
   (a, b) => a.grid === b.grid && groundSig(a.f) === groundSig(b.f),
+);
+// Çimenin üstündeki doğal ayrıntılar: küçük çiçek öbekleri, otlar, taşlar ve açık/koyu yeşil yamalar. Boş çimene ve henüz
+// açılmamış araziye serpilir; yerler kare numarasından türetilir (her açılışta aynı), bina ya da tarla kurulunca o karedeki kalkar.
+const DECALS = [
+  'z_papatya1',
+  'z_ot1',
+  'z_pembe',
+  'z_ot2',
+  'z_cicek1',
+  'z_papatya2',
+  'z_kaya',
+  'z_ot3',
+  'z_cicek2',
+  'z_lavanta',
+  'z_taslar',
+];
+const GroundDecor = memo(
+  function GroundDecor({ f }: { f: Farm }) {
+    const out: ReactNode[] = [];
+    f.tiles.forEach((t, i) => {
+      if (t.k !== 'grass' && t.k !== 'locked') return;
+      const v = ((i + 11) * 2654435761) >>> 0;
+      const [r, c] = rc(i);
+      const { x, y } = center(r, c);
+      // geniş, yumuşak ton yamaları (yaklaşık 14 karede bir): çayır tek renk durmaz
+      if (v % 14 === 0) {
+        const light = (v >>> 4) % 2 === 0;
+        const w = TW * (3.2 + ((v >>> 6) % 20) / 10);
+        out.push(
+          <Image
+            key={`p${i}`}
+            source={(light ? ART.acik : ART.golge).src}
+            style={{ position: 'absolute', left: x - w / 2, top: y - w / 4, width: w, height: w / 2, opacity: light ? 0.5 : 0.3 }}
+          />,
+        );
+      }
+      if (v % 100 >= 26) return;
+      const art = DECALS[(v >>> 8) % DECALS.length];
+      const a = ART[art];
+      const w = TW * (0.5 + ((v >>> 12) % 30) / 100);
+      const dx = (((v >>> 16) % 21) - 10) * (TW / 60);
+      const dy = (((v >>> 20) % 11) - 5) * (TH / 30);
+      out.push(
+        <Image
+          key={`d${i}`}
+          source={a.src}
+          style={{
+            position: 'absolute',
+            left: x + dx - w / 2,
+            top: y + dy - (w * a.h) / 2,
+            width: w,
+            height: w * a.h,
+            transform: (v >>> 3) % 2 ? [{ scaleX: -1 }] : undefined,
+          }}
+        />,
+      );
+    });
+    return (
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: WW, height: WH }}>
+        {out}
+      </View>
+    );
+  },
+  (a, b) => groundSig(a.f) === groundSig(b.f),
 );
 // Tarlalar: yan yana gelen tarlalar tek parça görünür. Dış kenara ince ahşap çerçeve, öne bakan kenarlara toprak yüzü,
 // aradaki bölmelere ince çizgi çizilir. Toprak dokusunun (z 3) üstünde, ekinlerin altında durur.
@@ -812,6 +1194,7 @@ const FieldFrame = memo(
 function Ground({ f, sel, grid }: { f: Farm; sel: number | null; grid: boolean }) {
   return (
     <>
+      <GroundDecor f={f} />
       <GroundBase f={f} grid={grid} />
       <GroundHi f={f} sel={sel} />
     </>
@@ -1345,14 +1728,15 @@ export default function GardenScreen() {
   // Kamera: bütün araziyi ekrana sığdır; + ile yaklaşılır, sürükleyerek gezilir.
   const top = insets.top + 84; // geri/ad hapı + altın, elmas, kalp satırı
   const bottom = 122 + insets.bottom; // Sula/Topla hapları + alçak alt menü
-  const fit = box.w ? Math.min(1.1, box.w / (BOUNDS.x1 - BOUNDS.x0), (box.h - top - bottom) / (BOUNDS.y1 - BOUNDS.y0)) : 0.5;
+  const OWN = ownBounds(farm);
+  const fit = box.w ? Math.min(1.5, box.w / (OWN.x1 - OWN.x0), (box.h - top - bottom) / (OWN.y1 - OWN.y0)) : 0.5;
   const s = fit * zoom;
-  const tx = box.w / 2 - ((BOUNDS.x0 + BOUNDS.x1) / 2) * s + pan.x;
-  const ty = top + (box.h - top - bottom) / 2 - ((BOUNDS.y0 + BOUNDS.y1) / 2) * s + pan.y;
+  const tx = box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s + pan.x;
+  const ty = top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s + pan.y;
   const ox = box.w / 2;
   const oy = top + (box.h - top - bottom) / 2;
-  const cx = (BOUNDS.x0 + BOUNDS.x1) / 2;
-  const cy = (BOUNDS.y0 + BOUNDS.y1) / 2;
+  const cx = (OWN.x0 + OWN.x1) / 2;
+  const cy = (OWN.y0 + OWN.y1) / 2;
   const cam = useRef({ s, tx, ty, zoom, pan, fit, ox, oy, cx, cy });
   cam.current = { s, tx, ty, zoom, pan, fit, ox, oy, cx, cy };
   const drag = useRef({ x: 0, y: 0, moved: false });
@@ -2279,6 +2663,10 @@ export default function GardenScreen() {
   if (!sprCache.current || sprCache.current.f !== farmView || sprCache.current.tick !== sprTick)
     sprCache.current = { f: farmView, tick: sprTick, list: [...SCENERY, ...sprites(farmView, now)].sort((a, b) => a.z - b.z) };
   const sprs = sprCache.current.list;
+  // Duman ve su yalnız sahip olunan birkaç nesnede döner; liste, çiftlik değişmedikçe aynı kalır.
+  // (Buradan önce erken dönüş olduğu için kanca kullanılmaz; Ambient içeriği aynıysa yeniden çizilmez.)
+  const ambientSprs = sprs.filter((sp) => SMOKE[sp.art] || sp.art === 'fountain');
+  startWind();
   objectAtRef.current = (wx, wy) => {
     let best = -1;
     let bz = -1;
@@ -2633,8 +3021,8 @@ export default function GardenScreen() {
           {ghost.map((sp) => (
             <SpriteImg key={`g${sp.key}`} s={sp} />
           ))}
-          {/* Gün batımı ve gece: dünyanın üstüne renkli bir örtü; gece pencereler, lambalar ve kamp ateşi yanar. */}
-          {phase !== 'gunduz' && (
+          {/* Dört atmosfer: gün doğumu, gündüz, gün batımı, gece. Gece mavi tonlar, ay ışığı, sıcak pencere ve fener ışıkları, ateş böcekleri. */}
+          {PHASE_TINT[phase] && (
             <View
               pointerEvents="none"
               style={{
@@ -2644,10 +3032,26 @@ export default function GardenScreen() {
                 width: BG.w,
                 height: BG.h,
                 zIndex: 3000,
-                backgroundColor: phase === 'gece' ? 'rgba(16,26,72,0.44)' : 'rgba(255,112,72,0.13)',
+                backgroundColor: PHASE_TINT[phase] ?? undefined,
               }}
             />
           )}
+          {phase === 'gece' && (
+            <Image
+              source={ART.ayisigi.src}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: cx - TW * 9,
+                top: cy - TW * 5,
+                width: TW * 18,
+                height: TW * 9,
+                zIndex: 3001,
+                opacity: 0.6,
+              }}
+            />
+          )}
+          <Ambient sprs={ambientSprs} phase={phase} cx={cx} cy={cy} />
           {phase === 'gece' &&
             sprs
               .filter((sp) => sp.glow !== undefined && ART[sp.art])
@@ -2664,7 +3068,7 @@ export default function GardenScreen() {
                       top: sp.y - sp.w * ART[sp.art].h * (sp.glow ?? 0) - gw / 2,
                       width: gw,
                       height: gw,
-                      zIndex: 3001,
+                      zIndex: 3002,
                     }}
                   />
                 );
@@ -2883,6 +3287,25 @@ export default function GardenScreen() {
             <Ionicons name="close-circle" size={18} color="#fff" />
           </Pressable>
         </View>
+      )}
+      {phase === 'gece' && (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          style={{
+            position: 'absolute',
+            right: 18,
+            top: insets.top + 128,
+            width: 30,
+            height: 30,
+            borderRadius: 15,
+            backgroundColor: '#F6F2DC',
+            shadowColor: '#DCE6FF',
+            shadowOpacity: 0.95,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 0 },
+          }}
+        />
       )}
       {editMode && !placing && (
         <View
