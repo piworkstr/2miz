@@ -17,8 +17,8 @@ function fenceArm(dx: number, dy: number): Shape[] {
   const out: Shape[] = [];
   // iki yatay lata
   for (const h of [8, 17]) {
-    out.push({ d: `M${cx},${cy - h} L${cx + dx},${cy + dy - h}`, stroke: '#B79E78', sw: 4.6 });
-    out.push({ d: `M${cx},${cy - h} L${cx + dx},${cy + dy - h}`, stroke: '#E9DCC2', sw: 3 });
+    out.push({ d: `M${cx},${cy - h} L${cx + dx},${cy + dy - h}`, stroke: '#6E4A30', sw: 4.6 });
+    out.push({ d: `M${cx},${cy - h} L${cx + dx},${cy + dy - h}`, stroke: '#B98A5E', sw: 3 });
   }
   // aradaki ince tahtalar
   for (const t of [0.34, 0.67, 1]) out.push(picket(cx + dx * t, cy + dy * t, 2));
@@ -26,8 +26,8 @@ function fenceArm(dx: number, dy: number): Shape[] {
 }
 const picket = (x: number, y: number, w: number): Shape => ({
   d: `M${x - w},${y - 3} L${x - w},${y - 22} L${x},${y - 25.5} L${x + w},${y - 22} L${x + w},${y - 3} Z`,
-  fill: '#F3E8D2',
-  stroke: '#B79E78',
+  fill: '#A87648',
+  stroke: '#6E4A30',
   sw: 0.9,
 });
 
@@ -117,8 +117,8 @@ export function wallShapes(kind: WallKind, mask: number, flowers = false): Shape
     // orta direk
     out.push({
       d: `M${cx - 3.4},${cy + 1} L${cx - 3.4},${cy - 25} L${cx},${cy - 30} L${cx + 3.4},${cy - 25} L${cx + 3.4},${cy + 1} Z`,
-      fill: '#F7EEDC',
-      stroke: '#B79E78',
+      fill: '#C79A6A',
+      stroke: '#6E4A30',
       sw: 1.2,
     });
   } else {

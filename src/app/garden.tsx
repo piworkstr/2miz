@@ -44,6 +44,7 @@ import {
   ANIMALS,
   animalReady,
   bigReady,
+  gemsOf,
   BUILDINGS,
   buildingFor,
   canGive,
@@ -220,17 +221,16 @@ function tileAt(px: number, py: number) {
   const r = Math.round((dy - dx) / 2);
   return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1;
 }
-// Bütün arazi (satılıklar dahil) ve evin çatısı ekrana sığsın.
-// Manzara: tabaka resmin ortasındaki açıklığa oturur. Resimde açıklık 1280×720'de x 429–957, y 200–514 (merkez 693,357).
-// Açıklık tabakadan %10 geniş olsun diye ölçek: 640·1.1 / 528.
-// Manzara eski 22x22 araziye göre ölçeklidir: arazi 28x28'e büyüdü, çevredeki üç sıra artık resimdeki çayırın üstüne uzanır.
-const BG_K = (22 * TW * 1.1) / 528;
+// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). 28x28 arazinin tam genişliği resimde 1572 px tutar:
+// bütün arazi (satın alınacak dış parseller dahil) çayırın içinde kalır ve resim, çiftlik ekrana sığdırıldığında bile
+// telefonun tamamını kaplar (üstte ve altta boşluk kalmaz). Gök ve uzak tepeler resmin yalnız üst kenarındadır.
+const BG_K = (N * TW) / 1572;
 const BG = (() => {
   const c = center((N - 1) / 2, (N - 1) / 2);
-  return { x: c.x - 693 * BG_K, y: c.y - 357 * BG_K, w: 1280 * BG_K, h: 720 * BG_K };
+  return { x: c.x - 1496 * BG_K, y: c.y - 850 * BG_K, w: 2720 * BG_K, h: 1536 * BG_K };
 })();
-const SKY = '#99BDDA';
-const FAR = '#7E8F46';
+const SKY = '#8FC3EA';
+const FAR = '#7FB04A';
 
 // Varsayılan görünüm iç çiftliğe (10x10) sığar; dış araziler sürükleyerek gezilir.
 const BOUNDS = {
@@ -247,6 +247,29 @@ const FULL = {
   y1: center(N - 1, N - 1).y + TH / 2 + TW * 0.4,
 };
 
+// Üst bilgi hapları (krem, yumuşak gölge): yeni minyatür tasarım diliyle uyumlu.
+const HUD_INK = '#3E2C24';
+const HUD_PILL = {
+  height: 40,
+  borderRadius: 20,
+  backgroundColor: 'rgba(255,250,240,0.96)',
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  paddingHorizontal: 10,
+  shadowColor: '#3C2814',
+  shadowOpacity: 0.22,
+  shadowRadius: 6,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 4,
+};
+const HUD_CHIP = { ...HUD_PILL, height: 30, borderRadius: 15, paddingHorizontal: 9, gap: 5 };
+const HUD_NUM = { color: HUD_INK, fontFamily: 'Baloo2_800ExtraBold', fontSize: 14 };
+type Phase = 'gunduz' | 'gunbatimi' | 'gece';
+const dayPhase = (now: number): Phase => {
+  const d = new Date(now);
+  const h = d.getHours() + d.getMinutes() / 60;
+  return h >= 7 && h < 17.5 ? 'gunduz' : (h >= 17.5 && h < 19.5) || (h >= 6 && h < 7) ? 'gunbatimi' : 'gece';
+};
 const GRASS = '#A9D46C';
 const GREEN = '#5FA83A';
 const INK = '#2B1D22';
@@ -273,50 +296,53 @@ type Spr = {
   z: number;
   o?: number;
   flip?: boolean; // yatay çevrilmiş (yabani ağaç ve kayalarda çeşitlilik)
+  sh?: number; // temas gölgesi: genişlik çarpanı (yoksa gölge çizilmez)
+  glow?: number; // gece ışığı: çizimin yüksekliğine göre ışığın merkezi (0 alt, 1 üst)
   wall?: { kind: WallKind; mask: number; flowers?: boolean };
 };
 
 // Binaların içi: hayvanların ayak noktaları (kaynak çizimin pikselinde, arkadan öne sıralı) ve çizimdeki genişlikleri.
 const PENS: Partial<Record<string, { sw: number; sh: number; slots: [number, number][]; px: Record<string, number> }>> = {
+  // Yeni çizimlerde hayvanlar binanın önündeki avluda durur (ön çit katmanı yok).
   agil: {
-    sw: 431,
-    sh: 426,
+    sw: 440,
+    sh: 343,
     slots: [
-      [92, 302],
-      [222, 314],
-      [160, 330],
+      [120, 262],
+      [215, 285],
+      [165, 302],
     ],
-    px: { koyun: 76, inek: 92, keci: 78 },
+    px: { koyun: 96, inek: 112, keci: 92 },
   },
   inekahiri: {
-    sw: 460,
-    sh: 328,
+    sw: 440,
+    sh: 355,
     slots: [
-      [112, 250],
-      [248, 240],
-      [190, 276],
+      [140, 262],
+      [250, 274],
+      [195, 304],
     ],
-    px: { inek: 98 },
+    px: { inek: 120 },
   },
   keciagili: {
-    sw: 460,
-    sh: 334,
+    sw: 440,
+    sh: 332,
     slots: [
-      [178, 264],
-      [302, 252],
-      [246, 284],
+      [110, 238],
+      [215, 252],
+      [160, 278],
     ],
-    px: { keci: 80 },
+    px: { keci: 92 },
   },
   kumes: {
-    sw: 412,
-    sh: 407,
+    sw: 345,
+    sh: 355,
     slots: [
-      [318, 300],
-      [346, 332],
-      [226, 352],
+      [310, 318],
+      [60, 332],
+      [130, 352],
     ],
-    px: { tavuk: 46 },
+    px: { tavuk: 62 },
   },
 };
 
@@ -328,16 +354,27 @@ function sprites(f: Farm, now: number): Spr[] {
   f.tiles.forEach((t, i) => {
     const [r, c] = rc(i);
     const { x, y } = center(r, c);
-    const base = { x, y: y + TH / 2 + TW * 0.11, z: zOf(r, c) + 5, w: TW * 1.02 };
     const up = { x, y: y + TH * 0.32, z: zOf(r, c) + 6 };
     // Sürülmüş toprak yere yapışık bir çizim: hiçbir şeyi örtmemeli, bu yüzden zeminin hemen üstünde (en altta) çizilir;
     // kendi aralarında arkadan öne sıralı kalsınlar diye küçük bir kesir eklenir.
-    if (t.k === 'soil') out.push({ key: `s${i}`, art: 'soil', ...base, z: 3 + (r + c) / 1000 });
+    // Toprak ızgaraya tam oturan bir dokudur (komşularıyla birleşir); ekin onun üstüne ayrı çizilir.
+    const soil = { key: `g${i}`, art: 'soil', x, y: y + TH / 2 + 0.5, w: TW + 1, z: 3 + (r + c) / 1000 };
+    if (t.k === 'soil') out.push({ ...soil, key: `s${i}` });
+    // Taş patika da ızgaraya tam oturan dokudur: yan yana döşenenler kesintisiz yol olur.
+    if (t.k === 'path') out.push({ key: `s${i}`, art: 'yol_tas', x, y: y + TH / 2 + 0.5, w: TW + 1, z: 2 + (r + c) / 1000 });
     if (t.k === 'crop') {
       const p = Math.min(1, (now - t.at) / Math.max(1, t.ready - t.at));
-      out.push({ key: `s${i}`, art: cropReady(t, now) ? t.crop : p < 0.35 ? 'sprout' : 'young', ...base });
+      out.push(soil);
+      out.push({
+        key: `s${i}`,
+        art: cropReady(t, now) ? t.crop : p < 0.35 ? 'sprout' : 'young',
+        x,
+        y: y + TH * 0.42,
+        z: zOf(r, c) + 5,
+        w: TW * 0.9,
+      });
     }
-    if (t.k === 'animal') out.push({ key: `s${i}`, art: t.item, ...up, w: TW * ANIMALS[t.item].w });
+    if (t.k === 'animal') out.push({ key: `s${i}`, art: t.item, ...up, w: TW * ANIMALS[t.item].w, sh: 0.9 });
     // Yabani arazi: satılık dış arazide ne yetişiyorsa görünür (boşlukta durmasın); satın alınınca aynı ağaç ve kayalar
     // temizlenmeyi bekler.
     const wild = t.k === 'wild' ? t.item : t.k === 'locked' && isOuter(i) ? wildAt(i) : null;
@@ -351,13 +388,14 @@ function sprites(f: Farm, now: number): Spr[] {
         ...up,
         w: TW * w.w * (0.82 + ((v >>> 8) % 37) / 100),
         flip: (v >>> 4) % 2 === 1,
+        sh: 0.7,
       });
     }
-    if (t.k === 'tree') out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w });
+    if (t.k === 'tree') out.push({ key: `s${i}`, art: ART[t.item] ? t.item : 'tree', ...up, w: TW * TREES[t.item].w, sh: 0.6 });
     if (t.k === 'building') {
       const bw = TW * BUILDINGS[t.item].w;
       const by = up.y + TH * 0.25;
-      out.push({ key: `s${i}`, art: t.item, ...up, y: by, w: bw });
+      out.push({ key: `s${i}`, art: t.item, ...up, y: by, w: bw, sh: 0.95, glow: 0.3 });
       const pen = PENS[t.item];
       if (pen) {
         // Hayvanlar binanın içinde durur: çizimdeki yerlerine konur, ön çit üstlerine yeniden çizilir.
@@ -373,7 +411,6 @@ function sprites(f: Farm, now: number): Spr[] {
             w: ((pen.px[r.id] ?? 60) / pen.sw) * bw,
           });
         });
-        out.push({ key: `s${i}on`, art: `${t.item}_on`, ...up, y: by, z: up.z + 2, w: bw });
       }
     }
     if (t.k === 'decor') {
@@ -387,7 +424,15 @@ function sprites(f: Farm, now: number): Spr[] {
         };
         const mask = (same(r - 1, c) ? 1 : 0) | (same(r, c + 1) ? 2 : 0) | (same(r + 1, c) ? 4 : 0) | (same(r, c - 1) ? 8 : 0);
         out.push({ key: `s${i}`, art: 'fence', x, y, z: zOf(r, c) + 6, w: TW, wall: { kind: wall, mask, flowers: DECOR[t.item].flowers } });
-      } else out.push({ key: `s${i}`, art: DECOR[t.item].sp, ...up, w: TW * DECOR[t.item].w });
+      } else
+        out.push({
+          key: `s${i}`,
+          art: DECOR[t.item].sp,
+          ...up,
+          w: TW * DECOR[t.item].w,
+          sh: 0.85,
+          glow: DECOR[t.item].station ? 0.32 : t.item === 'lamba' ? 0.82 : t.item === 'kampatesi' ? 0.3 : undefined,
+        });
     }
     if (i === giftAt && ART.sepet) out.push({ key: `s${i}`, art: 'sepet', ...up, y: up.y + TH * 0.2, w: TW * 0.95 });
     if (t.k === 'fixed') {
@@ -395,7 +440,16 @@ function sprites(f: Farm, now: number): Spr[] {
       if (r === ar && c === ac) {
         const a = center(ar, ac);
         const back = center(ar - 1, ac - 1);
-        out.push({ key: `s${i}`, art: t.item, x: (a.x + back.x) / 2, y: a.y + TH * 0.55, z: zOf(ar, ac) + 6, w: TW * 2.05 });
+        out.push({
+          key: `s${i}`,
+          art: t.item,
+          x: (a.x + back.x) / 2,
+          y: a.y + TH * 0.55,
+          z: zOf(ar, ac) + 6,
+          w: TW * 2.05,
+          sh: 0.95,
+          glow: t.item === 'house' ? 0.36 : undefined,
+        });
       }
     }
   });
@@ -461,6 +515,7 @@ function sameSpr(p: { s: Spr }, q: { s: Spr }) {
       a.w === b.w &&
       a.o === b.o &&
       a.flip === b.flip &&
+      a.sh === b.sh &&
       a.wall?.kind === b.wall?.kind &&
       a.wall?.mask === b.wall?.mask &&
       a.wall?.flowers === b.wall?.flowers)
@@ -479,7 +534,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
     );
   if (!a) return null;
   const h = s.w * a.h;
-  return (
+  const img = (
     <Image
       source={a.src}
       style={{
@@ -493,6 +548,26 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
         transform: s.flip ? [{ scaleX: -1 }] : undefined,
       }}
     />
+  );
+  if (!s.sh) return img;
+  // Temas gölgesi: ışık sağ üstten gelir, gölge nesnenin dibinde hafif sola düşer. Zeminin üstünde, bütün nesnelerin altında.
+  const sw = s.w * s.sh * 1.1;
+  return (
+    <>
+      <Image
+        source={ART.golge.src}
+        style={{
+          position: 'absolute',
+          left: s.x - sw / 2 - s.w * 0.05,
+          top: s.y - sw * 0.3,
+          width: sw,
+          height: sw * ART.golge.h,
+          zIndex: 4,
+          opacity: (s.o ?? 1) * 0.85,
+        }}
+      />
+      {img}
+    </>
   );
 }, sameSpr);
 
@@ -636,88 +711,108 @@ function GroundHi({ f, sel }: { f: Farm; sel: number | null }) {
     </Svg>
   );
 }
+// Zemin: çim çizilmez (manzaranın çayırı görünür). Yalnızca henüz açılmamış iç parseller hafif gölgelenir;
+// yerleştirme kareleri (ızgara) yalnız düzenleme sırasında çizilir.
 const GroundBase = memo(
-  function GroundBase({ f, season }: { f: Farm; season: Season }) {
+  function GroundBase({ f, grid }: { f: Farm; grid: boolean }) {
     const pts = tilePts;
     return (
-      <Svg width={WW} height={WH} style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Defs>
-          <Pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-            <Rect width="3" height="7" fill="#5D8A36" />
-          </Pattern>
-        </Defs>
-        {/* Tabakanın altına yumuşak gölge: manzaraya oturur */}
-        {/* Tabaka (kalın ahşap kenar) yok: çiftlik manzaranın çayırına oturur. Satın alınmamış dış arazi çizilmez, resim görünür. */}
+      <Svg width={WW} height={WH} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
         {f.tiles.map((t, i) => {
-          if (t.k === 'locked' && isOuter(i)) return null;
+          if (t.k !== 'locked' || isOuter(i)) return null;
           const [r, c] = rc(i);
-          const g =
-            season === 'kis'
-              ? ['#EEF4EC', '#E4ECE2', '#C9D6C6', '#BFCDBC']
-              : season === 'guz'
-                ? ['#B3C65B', '#A9BC52', '#8E9F45', '#869841']
-                : ['#93CB57', '#8BC34F', '#74A146', '#6E9A42'];
-          const fill = t.k === 'path' ? '#D9CDB4' : t.k === 'locked' ? g[(r + c) % 2 ? 2 : 3] : g[(r + c) % 2 ? 0 : 1];
-          // Çim kareleri yarı saydam: manzaranın boyalı çayırı alttan görünür, çiftlik "yapıştırma" durmaz.
-          // Açık arazinin kenarındaki kareler daha da soluktur: kenar keskin bitmez.
-          const edge =
-            t.k === 'grass' &&
-            [
-              [r - 1, c],
-              [r + 1, c],
-              [r, c - 1],
-              [r, c + 1],
-            ].some(([rr, cc]) => {
-              if (rr < 0 || cc < 0 || rr >= N || cc >= N) return true;
-              const j = rr * N + cc;
-              return f.tiles[j].k === 'locked' && isOuter(j);
-            });
-          const op = t.k === 'grass' ? (edge ? 0.3 : 0.6) : 1;
-          return (
-            <Polygon
-              key={i}
-              points={pts(r, c)}
-              fill={fill}
-              fillOpacity={op}
-              stroke={t.k === 'path' ? '#C9BC9F' : 'rgba(255,255,255,0.06)'}
-              strokeWidth={1}
-            />
-          );
+          return <Polygon key={i} points={pts(r, c)} fill="rgba(34,52,20,0.2)" />;
         })}
-        {f.tiles.map((t, i) => {
-          const [r, c] = rc(i);
-          if (t.k === 'locked') return isOuter(i) ? null : <Polygon key={`h${i}`} points={pts(r, c)} fill="url(#hatch)" opacity={0.45} />;
-          if (t.k === 'grass' && season === 'bahar' && i % 3 === 0) {
-            const { x, y } = center(r, c);
+        {grid &&
+          f.tiles.map((t, i) => {
+            if (t.k === 'locked') return null;
+            const [r, c] = rc(i);
+            const free = t.k === 'grass';
             return (
-              <Path
-                key={`h${i}`}
-                d={`M${x - 12},${y + 2} a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 M${x + 8},${y - 4} a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 M${x + 1},${y + 7} a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0`}
-                fill={i % 2 ? '#FFD6E7' : '#FFF6B3'}
+              <Polygon
+                key={`g${i}`}
+                points={pts(r, c)}
+                fill={free ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0)'}
+                stroke="rgba(255,255,255,0.55)"
+                strokeWidth={0.8}
               />
             );
-          }
-          if (t.k === 'path') {
-            const { x, y } = center(r, c);
-            return (
-              <Path
-                key={`h${i}`}
-                d={`M${x - 18},${y - 2} a9,4.5 0 1,0 18,0 a9,4.5 0 1,0 -18,0 M${x + 2},${y + 4} a8,4 0 1,0 16,0 a8,4 0 1,0 -16,0`}
-                fill="#E8DEC8"
-              />
-            );
-          }
-          return null;
-        })}
+          })}
       </Svg>
     );
   },
-  (a, b) => a.season === b.season && groundSig(a.f) === groundSig(b.f),
+  (a, b) => a.grid === b.grid && groundSig(a.f) === groundSig(b.f),
 );
-function Ground({ f, sel, season }: { f: Farm; sel: number | null; season: Season }) {
+// Tarlalar: yan yana gelen tarlalar tek parça görünür. Dış kenara ince ahşap çerçeve, öne bakan kenarlara toprak yüzü,
+// aradaki bölmelere ince çizgi çizilir. Toprak dokusunun (z 3) üstünde, ekinlerin altında durur.
+const fieldSigs = new WeakMap<Tile[], string>();
+const fieldSig = (f: Farm) => {
+  let v = fieldSigs.get(f.tiles);
+  if (v === undefined) {
+    v = f.tiles.map((t) => (t.k === 'soil' || t.k === 'crop' ? '1' : '0')).join('');
+    fieldSigs.set(f.tiles, v);
+  }
+  return v;
+};
+const FieldFrame = memo(
+  function FieldFrame({ f }: { f: Farm }) {
+    const is = (r: number, c: number) => {
+      if (r < 0 || c < 0 || r >= N || c >= N) return false;
+      const k = f.tiles[r * N + c].k;
+      return k === 'soil' || k === 'crop';
+    };
+    const faces: ReactNode[] = [];
+    const lines: ReactNode[] = [];
+    const D = 4; // öne bakan toprak yüzünün yüksekliği
+    f.tiles.forEach((t, i) => {
+      if (t.k !== 'soil' && t.k !== 'crop') return;
+      const [r, c] = rc(i);
+      const { x, y } = center(r, c);
+      const T = [x, y - TH / 2];
+      const R = [x + TW / 2, y];
+      const B = [x, y + TH / 2];
+      const L = [x - TW / 2, y];
+      if (!is(r + 1, c))
+        faces.push(
+          <Polygon key={`a${i}`} points={`${L[0]},${L[1]} ${B[0]},${B[1]} ${B[0]},${B[1] + D} ${L[0]},${L[1] + D}`} fill="#78543A" />,
+        );
+      if (!is(r, c + 1))
+        faces.push(
+          <Polygon key={`b${i}`} points={`${B[0]},${B[1]} ${R[0]},${R[1]} ${R[0]},${R[1] + D} ${B[0]},${B[1] + D}`} fill="#62442E" />,
+        );
+      const edge = (k: string, a: number[], b: number[], open: boolean) =>
+        open
+          ? lines.push(
+              <Path key={`${k}${i}`} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="#BA8C5C" strokeWidth={2.6} strokeLinecap="round" />,
+              <Path
+                key={`${k}h${i}`}
+                d={`M${a[0]},${a[1] - 0.7} L${b[0]},${b[1] - 0.7}`}
+                stroke="#DDB57E"
+                strokeWidth={1}
+                strokeLinecap="round"
+              />,
+            )
+          : lines.push(<Path key={`${k}${i}`} d={`M${a[0]},${a[1]} L${b[0]},${b[1]}`} stroke="rgba(60,40,28,0.5)" strokeWidth={0.6} />);
+      edge('t', T, R, !is(r - 1, c));
+      edge('l', L, T, !is(r, c - 1));
+      // ön kenarlar yalnız dışa bakıyorsa çizilir (iç bölme komşunun arka kenarıyla zaten çizildi)
+      if (!is(r, c + 1)) edge('r', R, B, true);
+      if (!is(r + 1, c)) edge('b', B, L, true);
+    });
+    if (!lines.length) return null;
+    return (
+      <Svg width={WW} height={WH} style={{ position: 'absolute', left: 0, top: 0, zIndex: 4 }} pointerEvents="none">
+        {faces}
+        {lines}
+      </Svg>
+    );
+  },
+  (a, b) => fieldSig(a.f) === fieldSig(b.f),
+);
+function Ground({ f, sel, grid }: { f: Farm; sel: number | null; grid: boolean }) {
   return (
     <>
-      <GroundBase f={f} season={season} />
+      <GroundBase f={f} grid={grid} />
       <GroundHi f={f} sel={sel} />
     </>
   );
@@ -1071,6 +1166,10 @@ export default function GardenScreen() {
   const [showOrders, setShowOrders] = useState<boolean | 'ws'>(false);
   const [showShop, setShowShop] = useState(false);
   const [placing, setPlacing] = useState<Placing | null>(null);
+  // Düzenleme modu: yerleştirme kareleri görünür; eşyalar basılı tutmadan, dokunup sürükleyerek taşınır.
+  const [editMode, setEditMode] = useState(false);
+  const editRef = useRef(false);
+  editRef.current = editMode;
   const placingRef = useRef<Placing | null>(null);
   placingRef.current = placing;
   // Basılı tutup sürükleme: ağaç/bina/süs/hayvan parmağın altında taşınır, bırakınca boş çimene konur.
@@ -1244,8 +1343,8 @@ export default function GardenScreen() {
   }, [away]);
 
   // Kamera: bütün araziyi ekrana sığdır; + ile yaklaşılır, sürükleyerek gezilir.
-  const top = insets.top + 54;
-  const bottom = 170 + insets.bottom; // sabit Sula/Topla satırı + alt menü
+  const top = insets.top + 84; // geri/ad hapı + altın, elmas, kalp satırı
+  const bottom = 122 + insets.bottom; // Sula/Topla hapları + alçak alt menü
   const fit = box.w ? Math.min(1.1, box.w / (BOUNDS.x1 - BOUNDS.x0), (box.h - top - bottom) / (BOUNDS.y1 - BOUNDS.y0)) : 0.5;
   const s = fit * zoom;
   const tx = box.w / 2 - ((BOUNDS.x0 + BOUNDS.x1) / 2) * s + pan.x;
@@ -1309,12 +1408,15 @@ export default function GardenScreen() {
           const obj = objectAtRef.current(wx, wy);
           const i = obj >= 0 ? obj : tileAt(wx, wy);
           if (i >= 0 && !placingRef.current && liftableRef.current(i)) {
-            liftTimer.current = setTimeout(() => {
-              liftTimer.current = null;
-              if (drag.current.moved || pinch.current) return;
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-              setLift({ from: i, wx, wy });
-            }, 400);
+            liftTimer.current = setTimeout(
+              () => {
+                liftTimer.current = null;
+                if (drag.current.moved || pinch.current) return;
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                setLift({ from: i, wx, wy });
+              },
+              editRef.current ? 140 : 400,
+            );
           }
         },
         onPanResponderMove: (e, g) => {
@@ -1969,6 +2071,8 @@ export default function GardenScreen() {
 
   const lv = levelOf(xpOf(farm));
   const season = seasonOf(now);
+  // Günün saati (telefonun yerel saati): 07.00–17.30 gündüz, 17.30–19.30 ve 06.00–07.00 gün batımı/doğumu, kalanı gece.
+  const phase = dayPhase(now);
   const ready = readyTiles(farm, now);
   // Atölyelerde bitmiş iş sayısı: Topla düğmesi bunları da sayar.
   const prodReady = (farm.prod ?? []).filter((j) => j.ready <= now && hasStation(farm, j.st ?? stationOf(j.recipe))).length;
@@ -2520,7 +2624,8 @@ export default function GardenScreen() {
               }}
             />
           )}
-          <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} season={season} />
+          <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
+          <FieldFrame f={farmView} />
           {sprs.map((sp) => (
             <SpriteImg key={sp.key} s={sp} />
           ))}
@@ -2528,6 +2633,42 @@ export default function GardenScreen() {
           {ghost.map((sp) => (
             <SpriteImg key={`g${sp.key}`} s={sp} />
           ))}
+          {/* Gün batımı ve gece: dünyanın üstüne renkli bir örtü; gece pencereler, lambalar ve kamp ateşi yanar. */}
+          {phase !== 'gunduz' && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: BG.x,
+                top: BG.y,
+                width: BG.w,
+                height: BG.h,
+                zIndex: 3000,
+                backgroundColor: phase === 'gece' ? 'rgba(16,26,72,0.44)' : 'rgba(255,112,72,0.13)',
+              }}
+            />
+          )}
+          {phase === 'gece' &&
+            sprs
+              .filter((sp) => sp.glow !== undefined && ART[sp.art])
+              .map((sp) => {
+                const gw = sp.w * 0.95;
+                return (
+                  <Image
+                    key={`l${sp.key}`}
+                    source={ART.isik.src}
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      left: sp.x - gw / 2,
+                      top: sp.y - sp.w * ART[sp.art].h * (sp.glow ?? 0) - gw / 2,
+                      width: gw,
+                      height: gw,
+                      zIndex: 3001,
+                    }}
+                  />
+                );
+              })}
           {zoom < 0.8 && <Signs f={farm} />}
           {/* Atölye ekranı açıkken çiftliğin balonları gizlenir: karartının altından görünüp ürünlerle karışmasın. */}
           {(stSel || panelMid ? [] : badges).map((b) => (
@@ -2616,42 +2757,79 @@ export default function GardenScreen() {
       )}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} {...pr.panHandlers} />
 
-      {/* üst bilgi: ahşap levhalar. Seviye rozeti (sırada ne açılacak), çiftlik adı + tecrübe (ayarlar), altın. */}
-      <View style={{ position: 'absolute', left: 8, right: 8, top: insets.top + 2, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <RoundButton size={42} label="Geri" onPress={close}>
-          <Ionicons name="chevron-back" size={24} color={SOFT_INK} style={{ marginLeft: -2 }} />
-        </RoundButton>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+      {/* üst bilgi: krem haplar. Geri, seviye + çiftlik adı + tecrübe (ayarlar); altında altın, elmas ve kalp puanı. */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 10, right: 10, top: insets.top + 4, gap: 6 }}>
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Pressable
-            onPress={() => setLvCard({ level: lv.level, up: false })}
-            accessibilityLabel={`Seviye ${lv.level}, sırada ne açılacak`}
-            hitSlop={6}
-            style={{ zIndex: 2 }}
+            onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel="Geri"
+            hitSlop={8}
+            style={[HUD_PILL, { width: 40, paddingHorizontal: 0, justifyContent: 'center' }]}
           >
-            <LevelBadge level={lv.level} size={54} />
+            <Ionicons name="chevron-back" size={22} color={HUD_INK} style={{ marginLeft: -2 }} />
           </Pressable>
-          <Pressable
-            onPress={() => setNaming(true)}
-            accessibilityLabel="Çiftlik ayarları: çiftliğin ve köpeğin adı, sesler"
-            style={{ flex: 1, marginLeft: -16 }}
-          >
-            <Plaque height={46} style={{ alignSelf: 'stretch' }}>
-              <View style={{ alignSelf: 'stretch', paddingLeft: 10, gap: 1 }}>
-                <GText size={14} style={{ textAlign: 'center', lineHeight: 17 }}>
-                  {farm.name || 'Çiftliğe ad ver'}
-                </GText>
-                <WoodBar value={(xpOf(farm) - lv.from) / Math.max(1, lv.to - lv.from)} height={12} style={{ alignSelf: 'stretch' }} />
+          <View style={[HUD_PILL, { flex: 1, paddingLeft: 4, paddingRight: 12, gap: 8 }]}>
+            <Pressable
+              onPress={() => setLvCard({ level: lv.level, up: false })}
+              accessibilityLabel={`Seviye ${lv.level}, sırada ne açılacak`}
+              hitSlop={6}
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: '#76AA60',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 14 }}>
+                {lv.level}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setNaming(true)}
+              accessibilityLabel="Çiftlik ayarları: çiftliğin ve köpeğin adı, sesler"
+              style={{ flex: 1, gap: 3 }}
+            >
+              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ color: HUD_INK, fontFamily: FONT_BOLD, fontSize: 13 }}>
+                {farm.name || 'Çiftliğe ad ver'}
+              </Text>
+              <View style={{ height: 5, borderRadius: 3, backgroundColor: '#E8DCC8', overflow: 'hidden' }}>
+                <View
+                  style={{
+                    width: `${Math.round(Math.min(1, Math.max(0, (xpOf(farm) - lv.from) / Math.max(1, lv.to - lv.from))) * 100)}%`,
+                    height: 5,
+                    backgroundColor: '#76AA60',
+                  }}
+                />
               </View>
-            </Plaque>
-          </Pressable>
+            </Pressable>
+          </View>
         </View>
-        <View>
-          <Plaque height={46} style={{ minWidth: 104, marginLeft: 14 }}>
-            <GText size={16} style={{ paddingLeft: 16 }}>
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6 }}>
+          <View style={HUD_CHIP} accessibilityLabel={`${farm.coins} altın`}>
+            <Image source={ART.kalpaltin.src} style={{ width: 20, height: 20 * ART.kalpaltin.h }} resizeMode="contain" />
+            <Text maxFontSizeMultiplier={1.0} style={HUD_NUM}>
               {farm.coins.toLocaleString('tr-TR')}
-            </GText>
-          </Plaque>
-          <Image source={ART.coin.src} style={{ position: 'absolute', left: 0, top: 6, width: 38, height: 33 }} />
+            </Text>
+          </View>
+          <Pressable
+            style={HUD_CHIP}
+            accessibilityLabel={`${gemsOf(farm)} elmas`}
+            onPress={() => flash('Elmas her seviyede ve haftalık büyük siparişte kazanılır; atölyede üretimi hemen bitirir.')}
+          >
+            <Image source={ART.elmas.src} style={{ width: 20, height: 20 * ART.elmas.h }} resizeMode="contain" />
+            <Text maxFontSizeMultiplier={1.0} style={HUD_NUM}>
+              {gemsOf(farm)}
+            </Text>
+          </Pressable>
+          <View style={HUD_CHIP} accessibilityLabel={`${couple.points} kalp puanı`}>
+            <Ionicons name="heart" size={16} color="#E0607A" />
+            <Text maxFontSizeMultiplier={1.0} style={HUD_NUM}>
+              {(couple.points ?? 0).toLocaleString('tr-TR')}
+            </Text>
+          </View>
         </View>
       </View>
       {naming && (
@@ -2676,7 +2854,7 @@ export default function GardenScreen() {
       )}
       {lvCard && <LevelCard level={lvCard.level} up={lvCard.up} xp={xpOf(farm)} onClose={() => setLvCard(null)} />}
       {placing && (
-        <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 96, alignItems: 'center', zIndex: 30 }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 90, alignItems: 'center', zIndex: 30 }}>
           <Pressable
             onPress={() => setPlacing(null)}
             style={{
@@ -2706,8 +2884,30 @@ export default function GardenScreen() {
           </Pressable>
         </View>
       )}
-      {away && !placing && (
-        <View style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 96, alignItems: 'center', zIndex: 30 }}>
+      {editMode && !placing && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 90, alignItems: 'center', zIndex: 30 }}
+        >
+          <Text
+            maxFontSizeMultiplier={1.0}
+            style={{
+              backgroundColor: 'rgba(43,29,34,0.86)',
+              color: '#fff',
+              fontFamily: FONT_BOLD,
+              fontSize: 13,
+              borderRadius: 999,
+              overflow: 'hidden',
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+            }}
+          >
+            Düzenleme: taşımak istediğin şeye dokunup sürükle
+          </Text>
+        </View>
+      )}
+      {away && !placing && !editMode && (
+        <View style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 90, alignItems: 'center', zIndex: 30 }}>
           <Pressable
             onPress={() => setAway(null)}
             style={{
@@ -2740,7 +2940,7 @@ export default function GardenScreen() {
           </Pressable>
         </View>
       )}
-      <FarmGuide top={insets.top + 54} />
+      <FarmGuide top={insets.top + 86} />
       {/* Günlük Plus sandığı: açılınca yarına kadar kaybolur. Plus yoksa teklif ekranını açar. */}
       {farm.plusBox !== dayKey() && (
         <RoundButton
@@ -2760,13 +2960,16 @@ export default function GardenScreen() {
             setZoom(1);
             setPan({ x: 0, y: 0 });
           }}
-          style={{ position: 'absolute', right: 10, top: insets.top + 54 }}
+          style={{ position: 'absolute', right: 10, top: insets.top + 86 }}
         >
           <Ionicons name="contract-outline" size={20} color={SOFT_INK} />
         </RoundButton>
       )}
       {!!toast && (
-        <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 52, left: 56, right: 56, alignItems: 'center' }}>
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: insets.top + 132, left: 40, right: 40, alignItems: 'center', zIndex: 40 }}
+        >
           <Text
             maxFontSizeMultiplier={1.0}
             numberOfLines={2}
@@ -2892,6 +3095,7 @@ export default function GardenScreen() {
                 bottom={insets.bottom + 8}
                 onCook={(recipe) => work({ a: 'cook', i: sel, recipe })}
                 onCollect={() => work({ a: 'collectProd', i: sel, at: (farm.tiles[sel] as { item: string }).item as Station })}
+                onRush={(job) => work({ a: 'rush', i: sel, job })}
                 onRemove={() => {
                   work({ a: 'remove', i: sel });
                   setSel(null);
@@ -3002,6 +3206,19 @@ export default function GardenScreen() {
                     }
                   }}
                   onDepot={() => setSel(BARN_TILE)}
+                  editMode={editMode}
+                  onEdit={() => {
+                    setEditMode((v) => !v);
+                    setPlacing(null);
+                    setSel(null);
+                  }}
+                  mapOn={zoom < 0.8}
+                  onMap={() => {
+                    // Harita: bütün araziyi göster; tekrar basınca çiftliğe dön.
+                    const out = zoom >= 0.8;
+                    setZoom(out ? minZoomRef.current : 1);
+                    setPan({ x: 0, y: 0 });
+                  }}
                   onDeliver={(id) => work({ a: 'deliver', i: PILE_TILE, order: id })}
                   onNote={(text) => work({ a: 'note', i: NOTE_TILE, text })}
                   ready={ready.length + prodReady + hungryNow}
@@ -3145,6 +3362,10 @@ type SheetProps = {
   onOrders: () => void;
   onWorkshop: (tile: number) => void;
   onDepot: () => void;
+  editMode: boolean;
+  onEdit: () => void;
+  mapOn: boolean;
+  onMap: () => void;
   onDeliver: (orderId: string) => void;
   onNote: (text: string) => void;
   ready: number;
@@ -3321,7 +3542,8 @@ export function FarmVisit({
           }}
         >
           <Image source={ART.manzara.src} style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }} />
-          <Ground f={farm} sel={null} season={season} />
+          <Ground f={farm} sel={null} grid={false} />
+          <FieldFrame f={farm} />
           {list.map((sp) => (
             <SpriteImg key={sp.key} s={sp} />
           ))}
@@ -4454,58 +4676,127 @@ function Sheet(p: SheetProps) {
             : farm.harvests < 20
               ? 'Depoya, posta kutusuna, pazar tezgâhına ya da atölyeye dokun: hepsi oradan açılır'
               : '';
-    // Ekranda yalnızca Dükkân düğmesi durur; depo, sipariş, atölye, günlük ve pazar çiftlikteki yerlerine dokununca açılır.
+    // Alt menü: Dükkan, Depo, Düzenle, Görevler, Harita. Üstünde toplu sulama/toplama hapları ve (varsa) kısa ipucu.
+    const items: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; on?: boolean; n?: number; onPress: () => void }[] = [
+      { key: 'shop', label: 'Dükkan', icon: 'storefront', onPress: p.onShop },
+      { key: 'depot', label: 'Depo', icon: 'cube', onPress: p.onDepot },
+      { key: 'edit', label: 'Düzenle', icon: 'construct', on: p.editMode, onPress: p.onEdit },
+      { key: 'tasks', label: 'Görevler', icon: 'clipboard', n: deliverable + shopReady + kitchenReady, onPress: p.onOrders },
+      { key: 'map', label: 'Harita', icon: 'map', on: p.mapOn, onPress: p.onMap },
+    ];
+    const chip = (label: string, icon: keyof typeof Ionicons.glyphMap, color: string, n: number, onPress: () => void) => (
+      <Pressable
+        onPress={onPress}
+        disabled={n <= 0}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}${n > 0 ? `, ${n}` : ''}`}
+        style={({ pressed }) => [
+          HUD_CHIP,
+          { height: 36, borderRadius: 18, paddingHorizontal: 14, opacity: n <= 0 ? 0.55 : pressed ? 0.85 : 1 },
+        ]}
+      >
+        <Ionicons name={icon} size={17} color={color} />
+        <Text maxFontSizeMultiplier={1.0} style={[HUD_NUM, { fontSize: 14 }]}>
+          {label}
+          {n > 0 ? ` · ${n}` : ''}
+        </Text>
+      </Pressable>
+    );
     return (
-      <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-        <View style={{ alignItems: 'center', width: 84 }}>
-          <RoundButton size={78} label="Dükkân" onPress={p.onShop}>
-            <Image source={ART.pazar.src} style={{ width: 56, height: 48 }} resizeMode="contain" />
-          </RoundButton>
-          <GText light size={14} style={{ marginTop: -2 }}>
-            Dükkân
-          </GText>
-        </View>
-        <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingBottom: 4 }}>
-          {/* Toplu sulama ve toplama hep ekranda durur; yapılacak iş yokken soluk görünür. */}
+      <View pointerEvents="box-none" style={{ alignItems: 'center', gap: 8 }}>
+        {!!hint && !p.editMode && (
+          <Text
+            pointerEvents="none"
+            maxFontSizeMultiplier={1.0}
+            style={{
+              backgroundColor: 'rgba(43,29,34,0.78)',
+              color: '#fff',
+              fontFamily: FONT_BOLD,
+              fontSize: 12,
+              textAlign: 'center',
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+              borderRadius: 12,
+              overflow: 'hidden',
+              maxWidth: 340,
+            }}
+          >
+            {hint}
+          </Text>
+        )}
+        {p.editMode ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-            <WoodButton
-              kind="wood"
-              label="Sula"
-              icon={<Ionicons name="water" size={20} color="#8FD3F4" />}
-              count={p.thirsty}
-              disabled={p.thirsty <= 0}
-              onPress={p.onWaterAll}
-              style={{ minWidth: 116 }}
-            />
-            <WoodButton
-              kind="green"
-              label="Topla"
-              art="sepet_dolu"
-              count={small}
-              disabled={small <= 0}
-              onPress={p.onAll}
-              style={{ minWidth: 124 }}
-            />
+            {chip('Patika döşe', 'trail-sign', '#8A6A4A', 1, () => p.onPlace({ a: 'pave' }))}
+            {chip('Bitti', 'checkmark-circle', '#5E9A4A', 1, p.onEdit)}
           </View>
-          {!!hint && (
-            <Text
-              pointerEvents="none"
-              maxFontSizeMultiplier={1.0}
-              style={{
-                backgroundColor: 'rgba(43,29,34,0.78)',
-                color: '#fff',
-                fontFamily: FONT_BOLD,
-                fontSize: 12,
-                textAlign: 'center',
-                paddingHorizontal: 12,
-                paddingVertical: 6,
-                borderRadius: 14,
-                overflow: 'hidden',
-              }}
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            {chip('Sula', 'water', '#4A9BD0', p.thirsty, p.onWaterAll)}
+            {chip('Topla', 'basket', '#5E9A4A', small, p.onAll)}
+          </View>
+        )}
+        <View
+          style={[
+            HUD_PILL,
+            {
+              height: 58,
+              borderRadius: 24,
+              alignSelf: 'stretch',
+              maxWidth: 440,
+              width: '100%',
+              paddingHorizontal: 6,
+              justifyContent: 'space-between',
+            },
+          ]}
+        >
+          {items.map((it) => (
+            <Pressable
+              key={it.key}
+              onPress={it.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={it.label}
+              accessibilityState={{ selected: !!it.on }}
+              style={({ pressed }) => ({
+                flex: 1,
+                height: 48,
+                borderRadius: 18,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 1,
+                backgroundColor: it.on ? '#F4E4CE' : 'transparent',
+                opacity: pressed ? 0.7 : 1,
+              })}
             >
-              {hint}
-            </Text>
-          )}
+              <Ionicons name={it.icon} size={22} color={it.on ? '#B0703F' : '#8C7468'} />
+              <Text
+                maxFontSizeMultiplier={1.0}
+                numberOfLines={1}
+                style={{ fontFamily: FONT_BOLD, fontSize: 11, color: it.on ? HUD_INK : '#8C7468' }}
+              >
+                {it.label}
+              </Text>
+              {!!it.n && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 2,
+                    right: '18%',
+                    minWidth: 17,
+                    height: 17,
+                    borderRadius: 9,
+                    paddingHorizontal: 4,
+                    backgroundColor: '#E0607A',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 10 }}>
+                    {it.n}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          ))}
         </View>
       </View>
     );

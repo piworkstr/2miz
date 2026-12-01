@@ -16,6 +16,8 @@ import {
   newFarm,
   type Action,
   type Farm,
+  gemsOf,
+  rushCost,
 } from '../../src/lib/farm';
 import { BUDGETS, makePlan, swapStep } from '../../src/lib/datePlan';
 
@@ -221,6 +223,23 @@ test('Plus sandığı günde bir kez açılır; altın, tecrübe ve ürün verir
   assert.ok(Object.values(r.farm.stock).reduce((x, n) => x + n, 0) >= 6);
   assert.equal(typeof applyAction(r.farm, { a: 'plusBox', i: 0, day: '2026-12-01' }, 'u1', () => '', 'A', Date.now(), null), 'string');
   assert.ok(typeof applyAction(r.farm, { a: 'plusBox', i: 0, day: '2026-12-02' }, 'u1', () => '', 'A', Date.now(), null) !== 'string');
+});
+
+test('Elmas: seviye kadar başlar, üretimi hızlandırınca düşer, yetmezse reddedilir', () => {
+  const now = Date.now();
+  const f = { ...newFarm(), prod: [{ id: 'j1', recipe: 'ekmek' as never, by: 'u1', at: now, ready: now + 95 * 60_000, n: 1 }] };
+  const g0 = gemsOf(f);
+  assert.ok(g0 >= 1);
+  assert.equal(rushCost(f.prod[0], now), 4);
+  const poor = { ...f, gemS: g0 };
+  assert.equal(typeof applyAction(poor, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null), 'string');
+  const rich = { ...f, gemE: 10 };
+  const r = applyAction(rich, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null);
+  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') return;
+  assert.equal(gemsOf(r.farm), gemsOf(rich) - 4);
+  assert.ok((r.farm.prod ?? [])[0].ready <= now);
+  assert.equal(typeof applyAction(r.farm, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null), 'string');
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

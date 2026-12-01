@@ -17,8 +17,10 @@ import {
   type Farm,
   type RecipeId,
   type Station,
+  gemsOf,
+  rushCost,
 } from '../../lib/farm';
-import { stockArt } from '../../lib/farmArt';
+import { ART, stockArt } from '../../lib/farmArt';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { GText } from './FarmUI';
 
@@ -216,6 +218,7 @@ export function StationPop({
   bottom,
   onCook,
   onCollect,
+  onRush,
   onRemove,
   onClose,
 }: {
@@ -231,6 +234,7 @@ export function StationPop({
   bottom: number;
   onCook: (r: RecipeId) => void;
   onCollect: () => void;
+  onRush?: (job: string) => void; // üretimi elmasla hemen bitir
   onRemove: () => void;
   onClose: () => void;
 }) {
@@ -481,7 +485,22 @@ export function StationPop({
           {jobs.map((j, k) => {
             const done = j.ready <= now;
             return (
-              <View key={k} style={{ alignItems: 'center', minWidth: 46 }}>
+              <Pressable
+                key={k}
+                disabled={done || !onRush}
+                accessibilityLabel={done ? 'Hazır' : `Elmasla hemen bitir, ${rushCost(j, now)} elmas`}
+                onPress={() => {
+                  const cost = rushCost(j, now);
+                  if (gemsOf(farm) < cost)
+                    Alert.alert('Elmas yetmiyor', `Bu üretimi hemen bitirmek ${cost} elmas ister; sizde ${gemsOf(farm)} var.`);
+                  else
+                    Alert.alert('Hemen bitir', `${cost} elmas harcansın mı? (Sizde ${gemsOf(farm)} elmas var.)`, [
+                      { text: 'Vazgeç', style: 'cancel' },
+                      { text: `${cost} elmasla bitir`, onPress: () => onRush?.(j.id) },
+                    ]);
+                }}
+                style={{ alignItems: 'center', minWidth: 46 }}
+              >
                 <View
                   style={{
                     width: 40,
@@ -499,7 +518,15 @@ export function StationPop({
                 <GText size={10} color={done ? GREEN_INK : '#8C6E54'} style={{ lineHeight: 13 }}>
                   {done ? 'Hazır' : timeLeft(j.ready - now)}
                 </GText>
-              </View>
+                {!done && !!onRush && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                    <Image source={ART.elmas.src} style={{ width: 10, height: 10 }} resizeMode="contain" />
+                    <GText size={10} color="#4A7AB8" style={{ lineHeight: 12 }}>
+                      {rushCost(j, now)}
+                    </GText>
+                  </View>
+                )}
+              </Pressable>
             );
           })}
           {Array.from({ length: Math.max(0, slots - jobs.length) }, (_, k) => (

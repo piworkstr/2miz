@@ -51,6 +51,9 @@ export type AnimalId = 'tavuk' | 'koyun' | 'inek' | 'ari' | 'keci';
 export type TreeId = 'elma' | 'kiraz' | 'armut' | 'zeytin' | 'avokado' | 'kakao' | 'limon' | 'hcevizi' | 'findik';
 export type BuildingId = 'kumes' | 'agil' | 'kovan' | 'inekahiri' | 'keciagili';
 export type DecorId =
+  | 'piknikortu'
+  | 'cicekbahce'
+  | 'iskele'
   | 'gulcali'
   | 'lavanta'
   | 'kusevi'
@@ -623,6 +626,11 @@ export const RECIPES: Record<
 };
 // Üretimdeki iş: tarif işe konunca malzeme depodan çıkar; ready geçince toplanır ve ürün depoya girer.
 // st: işin konduğu yer (reçel/turşu konserve atölyesi sonradan kurulsa da başladığı yerde kalır).
+// Elmas: her seviye bir elmas kazandırır (eski çiftlikler de seviyesi kadar elmasla başlar); haftalık büyük sipariş ek elmas verir.
+// Elmas üretimi hızlandırmaya harcanır; satın alınmaz.
+export const BIG_GEMS = 2;
+export const gemsOf = (f: Farm) => Math.max(0, levelOf(xpOf(f)).level + (f.gemE ?? 0) - (f.gemS ?? 0));
+export const rushCost = (j: { ready: number }, now: number) => Math.min(8, Math.max(1, Math.ceil((j.ready - now) / (30 * 60_000))));
 export type ProdJob = { id: string; recipe: RecipeId; by: string; at: number; ready: number; n: number; st?: Station };
 // Mutfakta aynı anda kaç iş: 2 ile başlar, 8. ve 14. seviyede birer artar.
 // Seviye ödülleri (yeni ürün açılmayan seviyeler üretimi geliştirir):
@@ -860,6 +868,10 @@ export const DECOR: Record<
   kemer: { name: 'Çiçekli kemer', sp: 'sus_kemer', cost: 2200, xp: 22, lvl: 16, w: 1.1 },
   traktor: { name: 'Traktör', sp: 'sus_traktor', cost: 3500, xp: 28, lvl: 18, w: 1.3 },
   kalpheykel: { name: 'Kalp heykeli', sp: 'sus_kalpheykel', cost: 6000, xp: 40, lvl: 20, w: 1.1 },
+  // Yeni görünümle gelen romantik süsler
+  piknikortu: { name: 'Piknik örtüsü', sp: 'sus_piknikortu', cost: 500, xp: 10, lvl: 9, w: 1.2 },
+  cicekbahce: { name: 'Çiçek bahçesi', sp: 'sus_cicekbahce', cost: 650, xp: 12, lvl: 10, w: 1.15 },
+  iskele: { name: 'Ahşap iskele', sp: 'sus_iskele', cost: 800, xp: 12, lvl: 12, w: 1.25 },
   // İşe yarayan yapılar: sera çevresindeki (2 kare) ekinleri hızlandırır.
   sera: { name: 'Sera', sp: 'sera', cost: 500, xp: 16, lvl: 4, w: 1.3, perk: 'Yakın ekin %25 hızlı' },
   degirmen: {
@@ -1067,6 +1079,8 @@ export type Farm = {
   colClaim?: number; // koleksiyonda alınan ödül basamağı sayısı
   depotUp?: number; // depo büyütme sayısı
   big?: BigOrder; // haftalık büyük sipariş (ilk katkıda kaydedilir)
+  gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
+  gemS?: number; // elmas: harcanan
 };
 
 // H ev, B ahır (2x2), p yol, g çimen, s tarla, T ağaç, d çiçeklik, F çeşme, L satılık arazi
@@ -1527,6 +1541,7 @@ export type Action =
   | { a: 'mkPaid'; i: number; key: string; n: number; coins: number } // satılan ilanın bedeli
   | { a: 'trader'; i: number; key: string; n: number; cost: number; offer: string; day: string } // gezgin tüccardan alım
   | { a: 'stall'; i: number; key: string; n: number } // pazar tezgâhından alım
+  | { a: 'rush'; i: number; job: string } // üretimdeki işi elmasla hemen bitir
   | { a: 'plusBox'; i: number; day: string } // günlük Plus sandığı (Plus açık mı, ekran denetler)
   | { a: 'rename'; i: number; name: string } // çiftlik adı
   | { a: 'nameDog'; i: number; name: string } // köpeğin adı
@@ -1811,6 +1826,19 @@ export function applyAction(
       put(act.key, act.n);
       f.trader = { day: act.day, got: [...got, act.offer] };
       text = `${name} gezgin tüccardan ${act.n} ${(PRODUCT_NAME[act.key] ?? 'ürün').toLocaleLowerCase('tr-TR')} aldı (${act.cost} altın)`;
+      break;
+    }
+    case 'rush': {
+      const jobs = [...(f.prod ?? [])];
+      const k = jobs.findIndex((j) => j.id === act.job);
+      if (k < 0) return 'Bu iş artık yok.';
+      if (jobs[k].ready <= now) return 'Bu ürün zaten hazır.';
+      const cost = rushCost(jobs[k], now);
+      if (gemsOf(f) < cost) return `Yeterli elmasın yok (${cost} elmas gerekli).`;
+      f.gemS = (f.gemS ?? 0) + cost;
+      jobs[k] = { ...jobs[k], ready: now };
+      f.prod = jobs;
+      text = `${name} ${cost} elmasla üretimi hızlandırdı`;
       break;
     }
     case 'plusBox': {
@@ -2229,7 +2257,8 @@ export function applyAction(
         f.tools = { ...toolsOf(f), balta: toolsOf(f).balta + 2, kazma: toolsOf(f).kazma + 1 };
         if (both) f.harvests += 2;
         o.done = now;
-        text = `${name} haftalık büyük siparişi tamamladı: +${coins} altın, 2 balta, 1 kazma${both ? ' · birlikte doldurdunuz 💛' : ''}`;
+        f.gemE = (f.gemE ?? 0) + BIG_GEMS;
+        text = `${name} haftalık büyük siparişi tamamladı: +${coins} altın, ${BIG_GEMS} elmas, 2 balta, 1 kazma${both ? ' · birlikte doldurdunuz 💛' : ''}`;
       } else text = `${name} büyük siparişe ${moved} ürün verdi; ${left} ürün kaldı`;
       f.big = o;
       break;

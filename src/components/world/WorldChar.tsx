@@ -52,8 +52,8 @@ export function bodyOf(profile: Profile | null | undefined): 'm' | 'f' {
 }
 
 // Karakter binalara göre iri duruyordu: ölçüler %80'e indirildi (ölçekleme dönüşümü bulanıklaştırdığı için gerçek ölçüyle).
-const BODY_H = 35; // gövde yüksekliği (dünya px)
-const HEAD_W = 34; // baş genişliği
+const BODY_H = 32; // gövde yüksekliği (dünya px)
+const HEAD_W = 31; // baş genişliği
 const HEAD_H = (HEAD_W * 200) / 280; // avatarHeadSvg viewBox 280×200
 const NECK = 5.6; // başın gövde üstüne bindiği miktar (boyun kütüğünü örter)
 
