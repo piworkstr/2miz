@@ -2,8 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
-import { Animated, Easing, Pressable, Text, TextInput, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Animated, Easing, Image, Pressable, Text, TextInput, View } from 'react-native';
 import { BONUS_POINTS, completeBonus, toggleFavorite } from '../lib/archive';
 import { handFont } from './Polaroid';
 import { answerSpin, decideSpin, saveSpin, useToday, type WheelSpin } from '../lib/daily';
@@ -19,19 +18,12 @@ import { useTheme } from '../lib/useTheme';
 import { Button, Card, Display, Muted, Pill, T } from './ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
-const SIZE = 270;
+const SIZE = 300;
 const R = SIZE / 2;
-
-// Dilim yolu: tepe 0°, saat yönünde.
-function slicePath(i: number, n: number) {
-  const a0 = ((i / n) * 360 - 90) * (Math.PI / 180);
-  const a1 = (((i + 1) / n) * 360 - 90) * (Math.PI / 180);
-  const x0 = R + R * Math.cos(a0);
-  const y0 = R + R * Math.sin(a0);
-  const x1 = R + R * Math.cos(a1);
-  const y1 = R + R * Math.sin(a1);
-  return `M${R},${R} L${x0},${y0} A${R},${R} 0 ${360 / n > 180 ? 1 : 0} 1 ${x1},${y1} Z`;
-}
+// El boyaması çark: altı dilim, tepeden saat yönünde CATEGORIES sırasıyla (romantik, iletişim, eğlence, minnet, yeni, sürpriz).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const WHEEL_IMG = require('../../assets/home/cark_buyuk.webp');
+const SEG = 360 / CATEGORIES.length;
 
 // Bonus görev çarkı (ortak): kim çevirirse çevirsin sonuç günün belgesine yazılır,
 // iki telefonda da aynı görev görünür; sayfa açıksa partner çarkın döndüğünü canlı izler.
@@ -44,8 +36,8 @@ export function TaskWheel() {
   const plus = usePlus();
   const [mode, setMode] = useState<'all' | 'fav'>('all');
   const [shown, setShown] = useState<WheelSpin | null>(null); // dönmesi bitmiş, ekranda gösterilen sonuç
-  const [display, setDisplay] = useState<Category[] | null>(null); // çarkta çizili dilimler
   const [spinning, setSpinning] = useState(false);
+  const [favHint, setFavHint] = useState(false); // favori çarkı kapalıyken dokununca açıklama çıkar
   const [busy, setBusy] = useState(false);
   const rot = useRef(new Animated.Value(0)).current;
   const angle = useRef(0);
@@ -54,13 +46,15 @@ export function TaskWheel() {
   const favorites = couple?.favorites ?? [];
   const favTasks = useMemo(() => TASKS.filter((x) => favorites.includes(x.id)), [favorites.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const modeSlices: Category[] = mode === 'fav' ? CATEGORIES.filter((c) => favTasks.some((x) => x.category === c)) : CATEGORIES;
-  const slices = display ?? modeSlices;
   const canFav = favTasks.length >= 2;
   const doneToday = couple?.lastBonusDay === dayKey();
 
-  function animateTo(n: number, k: number, jitter: number, done: () => void) {
-    const seg = 360 / n;
-    const center = (k + 0.5) * seg;
+  // Çark hep altı dilimlidir; favori çarkında dilim sayısı az olsa da ibre çıkan kategorinin diliminde durur.
+  const centerOf = (cat: Category) => (Math.max(0, CATEGORIES.indexOf(cat)) + 0.5) * SEG;
+  const clampJitter = (j: number) => Math.max(-SEG * 0.3, Math.min(SEG * 0.3, j));
+  function animateTo(cat: Category, jit: number, done: () => void) {
+    const center = centerOf(cat);
+    const jitter = clampJitter(jit);
     const cur = angle.current;
     const target = cur + 360 * 5 + ((((360 - center + jitter - cur) % 360) + 360) % 360);
     angle.current = target;
@@ -88,13 +82,10 @@ export function TaskWheel() {
     const fresh = Date.now() - remote.atMs < 60_000;
     if (!first && remote.by !== user?.uid && fresh) {
       setShown(null);
-      setDisplay(remote.slices as Category[]);
-      animateTo(remote.slices.length, remote.k, remote.jitter, () => setShown(remote));
+      animateTo(remote.slices[remote.k] as Category, remote.jitter, () => setShown(remote));
     } else if (first) {
       setShown(remote);
-      setDisplay(remote.slices as Category[]);
-      const seg = 360 / remote.slices.length;
-      angle.current = 360 - (remote.k + 0.5) * seg + remote.jitter;
+      angle.current = 360 - centerOf(remote.slices[remote.k] as Category) + clampJitter(remote.jitter);
       rot.setValue(angle.current);
     }
   }, [remote?.spinId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -133,12 +124,11 @@ export function TaskWheel() {
     };
     lastSpin.current = s.spinId;
     setShown(null);
-    setDisplay(modeSlices);
     saveSpin(coupleId, key, s, !reroll).catch(() => {});
     if (partnerId) {
       notifyPartner(partnerId, `${profile?.name ?? 'Partnerin'} bonus çarkını çevirdi 🎡`, task.title, { type: 'wheel', url: '/wheel' });
     }
-    animateTo(n, k, jitter, () => setShown(s));
+    animateTo(modeSlices[k], jitter, () => setShown(s));
   }
 
   // Yapılacak görev: kabul edilirse görev listenize eklenir, reddedilirse yeniden çevrilir.
@@ -187,19 +177,132 @@ export function TaskWheel() {
   const isFav = !!task && favorites.includes(task.id);
 
   return (
-    <Card>
-      <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>{tx(t, t.copy.surpriseTitle)}</T>
-      <Muted>
-        {doneToday
-          ? l(
-              'Bugünün bonus puanını aldınız. Yine de çevirip bir görev daha yapabilirsiniz.',
-              "You've earned today's bonus points. You can still spin for another task.",
-            )
-          : l(
-              `Biriniz çevirir, çıkan görev ikinizin ekranına da gelir. Tamamlayınca +${BONUS_POINTS} puan (günde bir kez).`,
-              `One of you spins and the task shows up on both screens. Finish it for +${BONUS_POINTS} points (once a day).`,
-            )}
-      </Muted>
+    <View style={{ gap: 14 }}>
+      <View style={{ alignItems: 'center', paddingTop: 4 }}>
+        {/* ahşap ibre: sabit durur, çark altında döner */}
+        <View style={{ alignItems: 'center', marginBottom: -20, zIndex: 2 }}>
+          <View
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 14,
+              backgroundColor: '#965A34',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: -8,
+              zIndex: 1,
+            }}
+          >
+            <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#DEB464' }} />
+          </View>
+          <View
+            style={{
+              width: 0,
+              height: 0,
+              borderLeftWidth: 15,
+              borderRightWidth: 15,
+              borderTopWidth: 36,
+              borderLeftColor: 'transparent',
+              borderRightColor: 'transparent',
+              borderTopColor: '#B0703F',
+            }}
+          />
+        </View>
+        <View
+          style={{
+            width: SIZE,
+            height: SIZE,
+            borderRadius: R,
+            backgroundColor: t.colors.bg,
+            shadowColor: '#3C2414',
+            shadowOpacity: t.dark ? 0.5 : 0.28,
+            shadowRadius: 18,
+            shadowOffset: { width: 0, height: 12 },
+            elevation: 8,
+          }}
+        >
+          <Animated.View style={{ width: SIZE, height: SIZE, transform: [{ rotate: spinDeg }] }}>
+            <Image source={WHEEL_IMG} style={{ width: SIZE, height: SIZE }} />
+            {CATEGORIES.map((c, i) => {
+              const mid = (i + 0.5) * SEG;
+              const rad = (mid - 90) * (Math.PI / 180);
+              const x = R + R * 0.57 * Math.cos(rad);
+              const y = R + R * 0.57 * Math.sin(rad);
+              const flip = mid > 90 && mid < 270; // alt yarıdaki yazılar baş aşağı durmasın
+              const off = mode === 'fav' && !modeSlices.includes(c);
+              // krem rozetler: ikon kategori renginde, yazı koyu kahve; boyalı zeminde net okunur
+              const icon = (
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 17,
+                    backgroundColor: '#FFFCF4',
+                    borderWidth: 1.5,
+                    borderColor: '#784A2C',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name={categoryStyle[c].icon as IconName} size={20} color={categoryStyle[c].color} />
+                </View>
+              );
+              return (
+                <View
+                  key={c}
+                  style={{
+                    position: 'absolute',
+                    left: x - 50,
+                    top: y - 34,
+                    width: 100,
+                    height: 68,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 5,
+                    opacity: off ? 0.35 : 1,
+                    transform: [{ rotate: `${flip ? mid + 180 : mid}deg` }],
+                  }}
+                >
+                  {!flip && icon}
+                  <View
+                    style={{
+                      backgroundColor: '#FFFCF4',
+                      borderWidth: 1.5,
+                      borderColor: '#784A2C',
+                      borderRadius: 11,
+                      paddingHorizontal: 8,
+                      paddingVertical: 1.5,
+                    }}
+                  >
+                    <Text maxFontSizeMultiplier={1.0} style={{ color: '#4A2C1C', fontSize: 12.5, fontWeight: '800' }} numberOfLines={1}>
+                      {c === 'yeni' ? l('Yeni', 'New') : categoryLabel(c, t.lang)}
+                    </Text>
+                  </View>
+                  {flip && icon}
+                </View>
+              );
+            })}
+          </Animated.View>
+          {/* göbeğe dokunmak da çevirir */}
+          <Pressable
+            onPress={() => spin()}
+            accessibilityLabel={l('Çarkı çevir', 'Spin the wheel')}
+            style={{ position: 'absolute', left: R - 40, top: R - 40, width: 80, height: 80, borderRadius: 40 }}
+          />
+        </View>
+      </View>
+
+      <Button
+        label={
+          spinning
+            ? '…'
+            : doneToday
+              ? l('Çarkı çevir', 'Spin the wheel')
+              : l(`Çarkı çevir · +${BONUS_POINTS} puan`, `Spin the wheel · +${BONUS_POINTS} points`)
+        }
+        onPress={() => spin()}
+        style={{ marginTop: 8, opacity: spinning ? 0.6 : 1 }}
+      />
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {(['all', 'fav'] as const).map((m) => {
@@ -208,29 +311,23 @@ export function TaskWheel() {
           return (
             <Pressable
               key={m}
-              disabled={disabled || spinning}
-              onPress={() => {
-                setMode(m);
-                setDisplay(null);
-              }}
+              disabled={spinning}
+              onPress={() => (disabled ? setFavHint(true) : (setFavHint(false), setMode(m)))}
               style={{
-                paddingVertical: 7,
-                paddingHorizontal: 12,
-                borderRadius: 18,
-                borderWidth: 1,
+                flex: 1,
+                alignItems: 'center',
+                paddingVertical: 9,
+                borderRadius: 20,
+                borderWidth: 1.5,
                 borderColor: on ? t.colors.primary : t.colors.border,
-                backgroundColor: on ? t.colors.primarySoft : 'transparent',
-                opacity: disabled ? 0.45 : 1,
+                backgroundColor: on ? t.colors.primarySoft : t.colors.card,
+                opacity: disabled ? 0.6 : 1,
               }}
             >
               <Text
-                maxFontSizeMultiplier={1.25}
-                style={{
-                  fontSize: 13,
-                  fontWeight: '600',
-                  color: t.colors.text,
-                  fontFamily: t.fonts.button,
-                }}
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={{ fontSize: 13, fontWeight: '600', color: on ? t.colors.onPrimarySoft : t.colors.muted, fontFamily: t.fonts.button }}
               >
                 {m === 'all'
                   ? tx(t, l('Tüm görevler', 'All tasks'))
@@ -240,112 +337,22 @@ export function TaskWheel() {
           );
         })}
       </View>
-      {!canFav && (
-        <Muted style={{ fontSize: 12 }}>
-          {l(
-            'Görevlerdeki kalbe dokunarak favori ekleyin; 2 favoriden sonra favori çarkı açılır.',
-            'Tap the heart on tasks to add favorites; the favorites wheel opens after 2.',
-          )}
-        </Muted>
-      )}
-
-      <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-        {/* Üstteki ok */}
-        <View
-          style={{
-            width: 0,
-            height: 0,
-            borderLeftWidth: 13,
-            borderRightWidth: 13,
-            borderTopWidth: 22,
-            borderLeftColor: 'transparent',
-            borderRightColor: 'transparent',
-            borderTopColor: t.colors.text,
-            marginBottom: -10,
-            zIndex: 2,
-          }}
-        />
-        <View style={{ width: SIZE, height: SIZE }}>
-          <Animated.View
-            style={{
-              width: SIZE,
-              height: SIZE,
-              transform: [{ rotate: spinDeg }],
-            }}
-          >
-            <Svg width={SIZE} height={SIZE}>
-              {slices.length === 1 ? (
-                <Circle cx={R} cy={R} r={R} fill={categoryStyle[slices[0]].color} />
-              ) : (
-                slices.map((c, i) => (
-                  <Path key={c} d={slicePath(i, slices.length)} fill={categoryStyle[c].color} stroke="#fff" strokeWidth={2} />
-                ))
+      <Muted style={{ fontSize: 12, textAlign: 'center' }}>
+        {favHint && !canFav
+          ? l(
+              'Görevlerdeki kalbe dokunarak favori ekleyin; 2 favoriden sonra favori çarkı açılır.',
+              'Tap the heart on tasks to add favorites; the favorites wheel opens after 2.',
+            )
+          : doneToday
+            ? l('Bugünün bonus puanını aldınız; yine de çevirebilirsiniz.', "You've earned today's bonus points; you can still spin.")
+            : l(
+                'Günde bir kez puan kazandırır; çıkan görev ikinizin ekranına da gelir.',
+                'Earns points once a day; the task shows on both screens.',
               )}
-            </Svg>
-            {slices.map((c, i) => {
-              const mid = ((i + 0.5) / slices.length) * 360;
-              const rad = (mid - 90) * (Math.PI / 180);
-              const x = R + R * 0.64 * Math.cos(rad);
-              const y = R + R * 0.64 * Math.sin(rad);
-              return (
-                <View
-                  key={c}
-                  style={{
-                    position: 'absolute',
-                    left: x - 40,
-                    top: y - 22,
-                    width: 80,
-                    alignItems: 'center',
-                    transform: [{ rotate: `${mid}deg` }],
-                  }}
-                >
-                  <Ionicons name={categoryStyle[c].icon as IconName} size={22} color="#fff" />
-                  <Text maxFontSizeMultiplier={1.25} style={{ color: '#fff', fontSize: 11, fontWeight: '700' }} numberOfLines={1}>
-                    {c === 'yeni' ? l('Yeni', 'New') : categoryLabel(c, t.lang)}
-                  </Text>
-                </View>
-              );
-            })}
-          </Animated.View>
-          <Pressable
-            onPress={() => spin()}
-            style={({ pressed }) => ({
-              position: 'absolute',
-              left: R - 38,
-              top: R - 38,
-              width: 76,
-              height: 76,
-              borderRadius: 38,
-              backgroundColor: t.colors.card,
-              borderWidth: 4,
-              borderColor: '#fff',
-              alignItems: 'center',
-              justifyContent: 'center',
-              shadowColor: '#000',
-              shadowOpacity: 0.2,
-              shadowRadius: 6,
-              shadowOffset: { width: 0, height: 2 },
-              elevation: 4,
-              opacity: pressed || spinning ? 0.8 : 1,
-            })}
-          >
-            <Text
-              maxFontSizeMultiplier={1.25}
-              style={{
-                fontWeight: '800',
-                fontSize: 14,
-                color: t.colors.primary,
-                fontFamily: t.fonts.button,
-              }}
-            >
-              {spinning ? '…' : tx(t, l('ÇEVİR', 'SPIN'))}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      </Muted>
 
       {task && shown && (
-        <View style={{ gap: 10 }}>
+        <Card style={{ gap: 10 }}>
           <Muted style={{ fontSize: 12 }}>
             {shown.by === uid
               ? l('Sen çevirdin · ikinizde de bu görev görünüyor', 'You spun · this task shows for both of you')
@@ -377,9 +384,9 @@ export function TaskWheel() {
               busy={busy}
             />
           )}
-        </View>
+        </Card>
       )}
-    </Card>
+    </View>
   );
 }
 

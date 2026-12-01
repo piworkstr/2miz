@@ -1,7 +1,7 @@
 /** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { TaskWheel } from '../components/TaskWheel';
 import { Screen } from '../components/ui';
 import { useL } from '../lib/i18n';
@@ -20,6 +20,14 @@ export default function WheelScreen() {
           {tx(t, l('Bugün', 'Today'))}
         </Text>
       </Pressable>
+      <View>
+        <Text maxFontSizeMultiplier={1.1} style={{ color: t.colors.text, fontFamily: t.fonts.title, fontSize: t.titleSize + 4 }}>
+          {tx(t, t.copy.surpriseTitle)}
+        </Text>
+        <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontSize: 14, fontFamily: t.fonts.body }}>
+          {l('Biriniz çevirir, görev ikinize de gelir.', 'One of you spins; the task comes to both of you.')}
+        </Text>
+      </View>
       <TaskWheel />
     </Screen>
   );
