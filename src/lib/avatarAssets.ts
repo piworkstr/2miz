@@ -92,7 +92,47 @@ export type ArtLayerName =
   | 't_suveter'
   | 't_esofman'
   | 't_cizgili'
-  | 't_fermuarli';
+  | 't_fermuarli'
+  | 'e_notr'
+  | 'e_nazik'
+  | 'e_kadin'
+  | 'e_erkek'
+  | 'e_goz'
+  | 'e_mutlu'
+  | 'e_badem'
+  | 'e_iri'
+  | 'e_cekik'
+  | 'e_dusuk'
+  | 'e_eyeliner'
+  | 'e_gurkas'
+  | 'e_yesil'
+  | 'e_mavi'
+  | 'm_gulus'
+  | 'm_dolgun'
+  | 'm_duz'
+  | 'm_disli'
+  | 'm_carpik'
+  | 'm_kahkaha'
+  | 'm_dil'
+  | 'n_dugme'
+  | 'n_uzun'
+  | 'n_kalkik'
+  | 'f_saskin'
+  | 'f_utangac'
+  | 'f_kiskanc'
+  | 'f_huzurlu'
+  | 'f_gururlu'
+  | 'f_endiseli'
+  | 'f_sikildim'
+  | 'f_minnettar'
+  | 'k_bere'
+  | 'k_kasket'
+  | 'k_fotr'
+  | 'k_kova'
+  | 'k_bandana'
+  | 'k_cicek'
+  | 'a_kulaklik'
+  | 'a_kupe';
 
 export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; base?: string }> = {
   base: { tint: 'skin', base: '#fce2c4' },
@@ -183,4 +223,44 @@ export const ART_META: Record<ArtLayerName, { tint?: 'skin' | 'hair' | 'cloth'; 
   t_esofman: { tint: 'cloth', base: '#a0b0c2' },
   t_cizgili: { tint: 'cloth', base: '#bdc5cf' },
   t_fermuarli: { tint: 'cloth', base: '#a7b4c4' },
+  e_notr: {},
+  e_nazik: {},
+  e_kadin: {},
+  e_erkek: {},
+  e_goz: {},
+  e_mutlu: {},
+  e_badem: {},
+  e_iri: {},
+  e_cekik: {},
+  e_dusuk: {},
+  e_eyeliner: {},
+  e_gurkas: {},
+  e_yesil: {},
+  e_mavi: {},
+  m_gulus: {},
+  m_dolgun: {},
+  m_duz: {},
+  m_disli: {},
+  m_carpik: {},
+  m_kahkaha: {},
+  m_dil: {},
+  n_dugme: {},
+  n_uzun: {},
+  n_kalkik: {},
+  f_saskin: {},
+  f_utangac: {},
+  f_kiskanc: {},
+  f_huzurlu: {},
+  f_gururlu: {},
+  f_endiseli: {},
+  f_sikildim: {},
+  f_minnettar: {},
+  k_bere: { tint: 'cloth', base: '#a4aebf' },
+  k_kasket: { tint: 'cloth', base: '#b1b9c8' },
+  k_fotr: { tint: 'cloth', base: '#9fa8bb' },
+  k_kova: { tint: 'cloth', base: '#afb7c8' },
+  k_bandana: { tint: 'cloth', base: '#a9b3c4' },
+  k_cicek: {},
+  a_kulaklik: {},
+  a_kupe: {},
 };

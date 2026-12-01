@@ -148,6 +148,14 @@ export const MOODS = {
   sinirli: { emoji: '😤', label: 'Sinirliyim', en: 'Grumpy', face: ['squint', 'serious', 'angryNatural'] },
   hasta: { emoji: '🤒', label: 'Hastayım', en: 'Feeling sick', face: ['xDizzy', 'concerned', 'sadConcernedNatural'] },
   ac: { emoji: '🍕', label: 'Acıktım', en: 'Hungry', face: ['default', 'eating', 'raisedExcitedNatural'] },
+  huzurlu: { emoji: '😌', label: 'Huzurluyum', en: 'At peace', face: ['closed', 'smile', 'defaultNatural'] },
+  minnettar: { emoji: '🥹', label: 'Minnettarım', en: 'Grateful', face: ['default', 'smile', 'raisedExcitedNatural'] },
+  gururlu: { emoji: '😎', label: 'Gururluyum', en: 'Proud', face: ['happy', 'smile', 'raisedExcitedNatural'] },
+  saskin: { emoji: '😮', label: 'Şaşkınım', en: 'Surprised', face: ['surprised', 'disbelief', 'raisedExcitedNatural'] },
+  utangac: { emoji: '☺️', label: 'Utandım', en: 'Shy', face: ['side', 'twinkle', 'defaultNatural'] },
+  kiskanc: { emoji: '😒', label: 'Kıskandım', en: 'Jealous', face: ['side', 'serious', 'angryNatural'] },
+  endiseli: { emoji: '😟', label: 'Endişeliyim', en: 'Worried', face: ['default', 'concerned', 'sadConcernedNatural'] },
+  sikildim: { emoji: '😑', label: 'Sıkıldım', en: 'Bored', face: ['eyeRoll', 'serious', 'flatNatural'] },
 } as const;
 export type MoodKey = keyof typeof MOODS;
 export const moodLabel = (k: MoodKey, lang: 'tr' | 'en' = 'tr') => (lang === 'en' ? MOODS[k].en : MOODS[k].label);
@@ -270,7 +278,27 @@ export type ArtOpts = {
   top: ArtLayerName;
   clothColor: string;
   bg: string;
+  // Göz, ağız ve burun ayrı seçilir. Yoksa (eski kayıt) `face` tek parça çizilir; `face` eski sürümler için hep dolu kalır.
+  eyes?: ArtLayerName;
+  mouth?: ArtLayerName;
+  nose?: ArtLayerName | 'none';
+  acc?: ArtLayerName | 'none'; // kulaklık, küpe
 };
+
+// Tek parça yüzün göz ve ağız karşılığı (eski kayıtlar düzenleyicide aynı görünsün diye).
+export const FACE_PARTS: Record<string, [ArtLayerName, ArtLayerName]> = {
+  f_notr: ['e_notr', 'm_gulus'],
+  f_nazik: ['e_nazik', 'm_gulus'],
+  f_kadin: ['e_kadin', 'm_gulus'],
+  f_erkek: ['e_erkek', 'm_gulus'],
+  f_goz: ['e_goz', 'm_dil'],
+  f_mutlu: ['e_mutlu', 'm_kahkaha'],
+};
+export function withFaceParts(o: ArtOpts): ArtOpts {
+  if (o.eyes && o.mouth) return o;
+  const [eyes, mouth] = FACE_PARTS[o.face] ?? FACE_PARTS.f_notr;
+  return { ...o, eyes: o.eyes ?? eyes, mouth: o.mouth ?? mouth, nose: o.nose ?? 'none', acc: o.acc ?? 'none' };
+}
 
 export type ArtItem = { id: ArtLayerName | 'none'; label: string; f?: boolean; m?: boolean };
 export const ART = {
@@ -299,6 +327,42 @@ export const ART = {
     { id: 'f_erkek', label: 'Kalın kaş' },
     { id: 'f_goz', label: 'Göz kırpan' },
     { id: 'f_mutlu', label: 'Neşeli' },
+  ] as ArtItem[],
+  eyes: [
+    { id: 'e_notr', label: 'Sakin' },
+    { id: 'e_nazik', label: 'Nazik' },
+    { id: 'e_kadin', label: 'Kirpikli' },
+    { id: 'e_erkek', label: 'Kalın kaş' },
+    { id: 'e_goz', label: 'Göz kırpan' },
+    { id: 'e_mutlu', label: 'Gülen' },
+    { id: 'e_badem', label: 'Badem' },
+    { id: 'e_iri', label: 'İri' },
+    { id: 'e_cekik', label: 'Çekik' },
+    { id: 'e_dusuk', label: 'Düşük' },
+    { id: 'e_eyeliner', label: 'Eyelinerlı' },
+    { id: 'e_gurkas', label: 'Gür kaş' },
+    { id: 'e_yesil', label: 'Yeşil' },
+    { id: 'e_mavi', label: 'Mavi' },
+  ] as ArtItem[],
+  mouth: [
+    { id: 'm_gulus', label: 'Gülümseme' },
+    { id: 'm_dolgun', label: 'Dolgun' },
+    { id: 'm_duz', label: 'Düz' },
+    { id: 'm_disli', label: 'Dişli gülüş' },
+    { id: 'm_carpik', label: 'Çarpık gülüş' },
+    { id: 'm_kahkaha', label: 'Kahkaha' },
+    { id: 'm_dil', label: 'Dil' },
+  ] as ArtItem[],
+  nose: [
+    { id: 'none', label: 'Nokta' },
+    { id: 'n_dugme', label: 'Düğme' },
+    { id: 'n_uzun', label: 'Uzun' },
+    { id: 'n_kalkik', label: 'Kalkık' },
+  ] as ArtItem[],
+  acc: [
+    { id: 'none', label: 'Yok' },
+    { id: 'a_kulaklik', label: 'Kulaklık' },
+    { id: 'a_kupe', label: 'Halka küpe' },
   ] as ArtItem[],
   hair: [
     { id: 'none', label: 'Yok' },
@@ -359,6 +423,12 @@ export const ART = {
     { id: 'none', label: 'Yok' },
     { id: 'k_basortu', label: 'Başörtüsü' },
     { id: 'k_sapka', label: 'Şapka' },
+    { id: 'k_bere', label: 'Bere' },
+    { id: 'k_kasket', label: 'Kasket' },
+    { id: 'k_fotr', label: 'Fötr' },
+    { id: 'k_kova', label: 'Balıkçı şapka' },
+    { id: 'k_bandana', label: 'Bandana' },
+    { id: 'k_cicek', label: 'Çiçek taç' },
   ] as ArtItem[],
   top: [
     { id: 't_tisort', label: 'Tişört' },
@@ -417,6 +487,14 @@ export function randomArt(pref?: 'f' | 'm'): ArtOpts {
     top: pick(ART.top).id as ArtLayerName,
     clothColor: pick(ART.clothColor),
     bg: pick(ART.bg),
+    eyes: pick(
+      fem
+        ? ['e_kadin', 'e_eyeliner', 'e_notr', 'e_nazik', 'e_badem', 'e_iri']
+        : ['e_erkek', 'e_gurkas', 'e_notr', 'e_nazik', 'e_badem', 'e_cekik'],
+    ) as ArtLayerName,
+    mouth: pick(['m_gulus', 'm_gulus', 'm_dolgun', 'm_carpik', 'm_disli']) as ArtLayerName,
+    nose: 'none',
+    acc: 'none',
   };
 }
 
@@ -432,16 +510,31 @@ export const MOOD_FACE: Record<MoodKey, ArtLayerName> = {
   sinirli: 'f_sinirli',
   hasta: 'f_hasta',
   ac: 'f_ac',
+  huzurlu: 'f_huzurlu',
+  minnettar: 'f_minnettar',
+  gururlu: 'f_gururlu',
+  saskin: 'f_saskin',
+  utangac: 'f_utangac',
+  kiskanc: 'f_kiskanc',
+  endiseli: 'f_endiseli',
+  sikildim: 'f_sikildim',
 };
 
 export type ArtLayer = { name: ArtLayerName; tint?: string };
 // Çizim sırası. withTop=false: dünya karakteri (gövde ayrı çizim).
 export function artLayers(o: ArtOpts, mood: MoodKey | null = null, withTop = true): ArtLayer[] {
-  const out: ArtLayer[] = [{ name: 'base', tint: o.skin }, { name: mood ? MOOD_FACE[mood] : o.face }];
+  const out: ArtLayer[] = [{ name: 'base', tint: o.skin }];
+  if (o.nose && o.nose !== 'none') out.push({ name: o.nose });
+  if (mood) out.push({ name: MOOD_FACE[mood] });
+  else if (o.eyes) out.push({ name: o.eyes }, { name: o.mouth ?? 'm_gulus' });
+  else out.push({ name: o.face });
+  const scarf = o.head === 'k_basortu';
   if (o.beard !== 'none') out.push({ name: o.beard, tint: o.hairColor });
-  if (o.hair !== 'none' && o.head !== 'k_basortu') out.push({ name: o.hair, tint: o.hairColor });
+  if (o.acc === 'a_kupe' && !scarf) out.push({ name: o.acc }); // küpe saçın altında kalır
+  if (o.hair !== 'none' && !scarf) out.push({ name: o.hair, tint: o.hairColor });
   if (o.glasses !== 'none') out.push({ name: o.glasses });
   if (o.head !== 'none') out.push({ name: o.head, tint: o.clothColor });
+  if (o.acc && o.acc !== 'none' && o.acc !== 'a_kupe') out.push({ name: o.acc });
   if (withTop) out.push({ name: o.top, tint: o.clothColor });
   return out;
 }
@@ -452,7 +545,7 @@ export function artBody(o: ArtOpts): 'm' | 'f' {
   if (o.head === 'k_basortu') return 'f';
   const h = ART.hair.find((x) => x.id === o.hair);
   if (h?.f) return 'f';
-  if (o.face === 'f_kadin') return 'f';
+  if (o.face === 'f_kadin' || o.eyes === 'e_kadin' || o.eyes === 'e_eyeliner') return 'f';
   return 'm';
 }
 

@@ -6,7 +6,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArtAvatar } from '../components/ArtAvatar';
 import { Button, Muted } from '../components/ui';
-import { ART, DEFAULT_ART, randomArt, saveAvatar, type ArtItem, type ArtOpts } from '../lib/avatar';
+import { ART, DEFAULT_ART, randomArt, saveAvatar, withFaceParts, type ArtItem, type ArtOpts } from '../lib/avatar';
 import { shrinkTo } from '../lib/photos';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
@@ -16,12 +16,15 @@ import { useTheme } from '../lib/useTheme';
 type Cat = keyof ArtOpts;
 const CATS: { key: Cat; label: string; color?: boolean; crop?: 'circle' | 'bust' }[] = [
   { key: 'skin', label: 'Ten', color: true },
-  { key: 'face', label: 'Yüz' },
+  { key: 'eyes', label: 'Göz' },
+  { key: 'mouth', label: 'Ağız' },
+  { key: 'nose', label: 'Burun' },
   { key: 'hair', label: 'Saç' },
   { key: 'hairColor', label: 'Saç rengi', color: true },
   { key: 'beard', label: 'Sakal' },
   { key: 'glasses', label: 'Gözlük' },
   { key: 'head', label: 'Başlık' },
+  { key: 'acc', label: 'Aksesuar' },
   { key: 'top', label: 'Kıyafet', crop: 'bust' },
   { key: 'clothColor', label: 'Kıyafet rengi', color: true },
   { key: 'bg', label: 'Arka plan', color: true },
@@ -32,7 +35,7 @@ export default function AvatarScreen() {
   const { user, profile } = useSession();
   const current = profile?.avatar;
   const [tab, setTab] = useState<'art' | 'photo'>(current?.kind === 'photo' ? 'photo' : 'art');
-  const [opts, setOpts] = useState<ArtOpts>(current?.kind === 'art' ? { ...DEFAULT_ART, ...current.opts } : DEFAULT_ART);
+  const [opts, setOpts] = useState<ArtOpts>(withFaceParts(current?.kind === 'art' ? { ...DEFAULT_ART, ...current.opts } : DEFAULT_ART));
   const [photo, setPhoto] = useState<string | null>(current?.kind === 'photo' ? current.photo : null);
   const [cat, setCat] = useState<Cat>('hair');
   const [busy, setBusy] = useState(false);
@@ -77,7 +80,9 @@ export default function AvatarScreen() {
 
   // seçenekler
   const colors = catInfo.color ? (ART[cat as 'skin' | 'hairColor' | 'clothColor' | 'bg'] as string[]) : null;
-  let items: ArtItem[] | null = catInfo.color ? null : (ART[cat as 'face' | 'hair' | 'beard' | 'glasses' | 'head' | 'top'] as ArtItem[]);
+  let items: ArtItem[] | null = catInfo.color
+    ? null
+    : (ART[cat as 'eyes' | 'mouth' | 'nose' | 'hair' | 'beard' | 'glasses' | 'head' | 'acc' | 'top'] as ArtItem[]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top']}>
