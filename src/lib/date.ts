@@ -49,6 +49,7 @@ const EN_MONTHS = [
   'November',
   'December',
 ];
+export const enMonth = (m: number) => EN_MONTHS[m]; // m: 0..11
 const EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export function enDate(d: Date, o: { month?: 'long' | 'short' | false; year?: boolean; weekday?: 'long' | 'short' } = {}): string {
   let s = '';

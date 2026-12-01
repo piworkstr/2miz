@@ -1,20 +1,24 @@
+import { EN_ACTS, EN_PLAN_NAMES, EN_QUESTIONS } from './datePlanEn';
+import type { Lang } from './i18n';
 import type { PartnerCat } from './perks';
 
 // Date planlayıcı: bütçe, tür ve süreye göre adım adım bir program kurar. Sunucu ve yapay zekâ yok;
 // adımlar aşağıdaki hazır havuzdan, toplam bütçeyi aşmayacak biçimde seçilir. Fiyatlar iki kişi için yaklaşık tutardır.
 export type DateType = 'romantik' | 'eglenceli' | 'macera' | 'sakin';
 export type DateDur = 'short' | 'half' | 'full';
-export const DATE_TYPES: Record<DateType, { label: string; icon: string }> = {
-  romantik: { label: 'Romantik', icon: 'heart' },
-  eglenceli: { label: 'Eğlenceli', icon: 'happy' },
-  macera: { label: 'Macera', icon: 'compass' },
-  sakin: { label: 'Sakin', icon: 'leaf' },
+export const DATE_TYPES: Record<DateType, { label: string; en: string; icon: string }> = {
+  romantik: { label: 'Romantik', en: 'Romantic', icon: 'heart' },
+  eglenceli: { label: 'Eğlenceli', en: 'Fun', icon: 'happy' },
+  macera: { label: 'Macera', en: 'Adventure', icon: 'compass' },
+  sakin: { label: 'Sakin', en: 'Chill', icon: 'leaf' },
 };
-export const DATE_DURS: Record<DateDur, { label: string; mins: number; start: number; steps: [number, number] }> = {
-  short: { label: '1-2 saat', mins: 110, start: 18 * 60, steps: [4, 4] },
-  half: { label: 'Yarım gün', mins: 240, start: 14 * 60, steps: [5, 6] },
-  full: { label: 'Tam gün', mins: 480, start: 10 * 60 + 30, steps: [8, 9] },
+export const DATE_DURS: Record<DateDur, { label: string; en: string; mins: number; start: number; steps: [number, number] }> = {
+  short: { label: '1-2 saat', en: '1-2 hours', mins: 110, start: 18 * 60, steps: [4, 4] },
+  half: { label: 'Yarım gün', en: 'Half day', mins: 240, start: 14 * 60, steps: [5, 6] },
+  full: { label: 'Tam gün', en: 'Full day', mins: 480, start: 10 * 60 + 30, steps: [8, 9] },
 };
+export const typeLabel = (type: DateType, lang: Lang = 'tr') => (lang === 'en' ? DATE_TYPES[type].en : DATE_TYPES[type].label);
+export const durLabel = (dur: DateDur, lang: Lang = 'tr') => (lang === 'en' ? DATE_DURS[dur].en : DATE_DURS[dur].label);
 export const BUDGETS = [500, 1000, 2000];
 
 type Slot = 'start' | 'mid' | 'end';
@@ -733,10 +737,23 @@ export const stepTimes = (plan: Pick<Plan, 'start' | 'steps'>) => {
     return at;
   });
 };
-export const minsLabel = (m: number) =>
-  m < 60 ? `${m} dk` : m % 60 === 0 ? `${m / 60} saat` : `${(m / 60).toFixed(1).replace('.', ',')} saat`;
+export const minsLabel = (m: number, lang: Lang = 'tr') =>
+  lang === 'en'
+    ? m < 60
+      ? `${m} min`
+      : m === 60
+        ? '1 hour'
+        : `${m % 60 === 0 ? m / 60 : (m / 60).toFixed(1)} hours`
+    : m < 60
+      ? `${m} dk`
+      : m % 60 === 0
+        ? `${m / 60} saat`
+        : `${(m / 60).toFixed(1).replace('.', ',')} saat`;
 export const costLabel = (c: number) => (c ? `${c.toLocaleString('tr-TR')} TL` : 'ücretsiz');
-export const planTitle = (type: DateType, dur: DateDur) => `${DATE_TYPES[type].label} ${DATE_DURS[dur].label.toLocaleLowerCase('tr-TR')}`;
+export const planTitle = (type: DateType, dur: DateDur, lang: Lang = 'tr') =>
+  lang === 'en'
+    ? `${DATE_TYPES[type].en} date · ${DATE_DURS[dur].en.toLowerCase()}`
+    : `${DATE_TYPES[type].label} ${DATE_DURS[dur].label.toLocaleLowerCase('tr-TR')}`;
 // Plana akılda kalan bir ad: tür başına birkaç seçenek, tohumla seçilir (aynı plan hep aynı adı taşır).
 const PLAN_NAMES: Record<DateType, string[]> = {
   romantik: [
@@ -751,8 +768,8 @@ const PLAN_NAMES: Record<DateType, string[]> = {
   macera: ['Haritasız gün', 'Bilinmeyene doğru', 'Yeni bir şey deneme günü', 'Rotası belirsiz', 'Küçük bir kaçış', 'Cesaret turu'],
   sakin: ['Telefonsuz saatler', 'Yavaş bir gün', 'Kafa dinleme molası', 'Battaniye günü', 'Sessiz ve bizim', 'Çay demleme günü'],
 };
-export const planName = (type: DateType, seed: number) => {
-  const list = PLAN_NAMES[type];
+export const planName = (type: DateType, seed: number, lang: Lang = 'tr') => {
+  const list = lang === 'en' ? EN_PLAN_NAMES[type] : PLAN_NAMES[type];
   return list[Math.abs(seed) % list.length];
 };
 
@@ -851,6 +868,24 @@ export function stepEmoji(s: Pick<Step, 'n' | 'k'>): string {
 }
 
 export const planSummary = (plan: Plan) => `${planTitle(plan.type, plan.dur)}: ${plan.steps.map((s) => s.n).join(', ')}`.slice(0, 140);
-export function planQuestions(seed: number): string[] {
-  return shuffle(QUESTIONS, rng(seed + 17)).slice(0, 5);
+export function planQuestions(seed: number, lang: Lang = 'tr'): string[] {
+  // Aynı tohum iki dilde aynı soruları seçer (sıralar eşleşik): biri Türkçe, biri İngilizce kullansa da aynı sorular.
+  const idx = shuffle(
+    QUESTIONS.map((_, i) => i),
+    rng(seed + 17),
+  ).slice(0, 5);
+  return idx.map((i) => (lang === 'en' ? (EN_QUESTIONS[i] ?? QUESTIONS[i]) : QUESTIONS[i]));
+}
+
+// Adımın kullanıcının dilindeki adı. Kayıtlı planlarda ad Türkçe saklanır; İngilizcesi kimlikten bulunur.
+export const stepName = (s: Pick<Step, 'id' | 'n'>, lang: Lang = 'tr') => (lang === 'en' ? (EN_ACTS[s.id] ?? s.n) : s.n);
+
+// Kayıtlı bir date'in "ne yapılacak" yazısı, okuyanın dilinde. Planlayıcıdan gelen özet Türkçe saklanır;
+// İngilizcede tür, süre ve adım kimliklerinden yeniden yazılır. Etkinlikten gelen yazı olduğu gibi kalır.
+export function dateWhat(
+  plan: { what?: string; type?: DateType; dur?: DateDur; steps?: Pick<Step, 'id' | 'n'>[] },
+  lang: Lang = 'tr',
+): string | undefined {
+  if (lang !== 'en' || !plan.steps?.length || !plan.type || !plan.dur) return plan.what;
+  return `${planTitle(plan.type, plan.dur, 'en')}: ${plan.steps.map((s) => stepName(s, 'en')).join(', ')}`.slice(0, 140);
 }

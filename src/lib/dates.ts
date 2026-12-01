@@ -17,7 +17,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
-import { dayKey, trDate } from './date';
+import { dayKey, enDate, trDate } from './date';
 import { db } from './firebase';
 
 // Her date günü, gün anahtarıyla saklanır: couples/{id}/dates/2026-11-08
@@ -32,6 +32,8 @@ export type DatePlan = {
   what?: string; // ne yapılacak: şehir etkinliğinden planlandıysa etkinliğin adı, saati ve mekanı
   // Date planlayıcıdan geldiyse adım adım program:
   title?: string;
+  type?: import('./datePlan').DateType;
+  dur?: import('./datePlan').DateDur;
   steps?: import('./datePlan').Step[];
   start?: number; // başlangıç (gün içi dakika)
   total?: number; // yaklaşık tutar (TL)
@@ -107,7 +109,18 @@ export async function planDateWith(
   what: string,
 ) {
   const ref = doc(datesCol(coupleId), key);
-  const fields = { what, title, steps: plan.steps, start: plan.start, total: plan.total, seed: plan.seed, done: [] };
+  // type/dur: başlık okuyanın dilinde yeniden yazılabilsin diye.
+  const fields = {
+    what,
+    title,
+    type: plan.type,
+    dur: plan.dur,
+    steps: plan.steps,
+    start: plan.start,
+    total: plan.total,
+    seed: plan.seed,
+    done: [],
+  };
   if ((await getDoc(ref)).exists()) return updateDoc(ref, fields);
   await setDoc(ref, { status: 'proposed', by: uid, instant: false, selfie: null, ...fields, createdAt: serverTimestamp() });
   logUse(coupleId, 'date');
@@ -129,15 +142,16 @@ export async function cancelDate(coupleId: string, key: string) {
 }
 
 // Önümüzdeki 14 gün, planlama için.
-export function nextDays(count = 14): { key: string; label: string; weekday: string }[] {
+export function nextDays(count = 14, lang: 'tr' | 'en' = 'tr'): { key: string; label: string; weekday: string }[] {
+  const en = lang === 'en';
   const out = [];
   for (let i = 0; i < count; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     out.push({
       key: dayKey(d),
-      label: i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : trDate(d, { month: 'short' }),
-      weekday: trDate(d, { month: false, weekday: 'short' }),
+      label: i === 0 ? (en ? 'Today' : 'Bugün') : i === 1 ? (en ? 'Tomorrow' : 'Yarın') : (en ? enDate : trDate)(d, { month: 'short' }),
+      weekday: (en ? enDate : trDate)(d, { month: false, weekday: 'short' }),
     });
   }
   return out;

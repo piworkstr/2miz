@@ -2,8 +2,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { dayKey, prettyDate, trMonth } from '../lib/date';
+import { dayKey, enMonth, prettyDate, trMonth } from '../lib/date';
+import { dateWhat, planTitle } from '../lib/datePlan';
 import { cancelDate, confirmDate, markDateSelfie, proposeDate, useUpcomingDates, type DatePlan } from '../lib/dates';
+import { useL, useLang } from '../lib/i18n';
 import { saveDatePhoto } from '../lib/photos';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
@@ -18,6 +20,8 @@ import { Button, Card, Display, ErrorText, Input, Muted, T } from './ui';
 export function DateCard({ mode }: { mode: 'banner' | 'planner' }) {
   const { user, couple, partnerName } = useSession();
   const t = useTheme();
+  const { lang } = useLang();
+  const l = useL();
   const dates = useUpcomingDates(couple?.id);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -54,8 +58,8 @@ export function DateCard({ mode }: { mode: 'banner' | 'planner' }) {
         )}
         {toConfirm.map((d) => (
           <Card key={d.id} accent style={{ borderColor: t.colors.primary }}>
-            <T>{t.copy.date.partnerPlanned(partnerName, prettyDate(d.id))}</T>
-            {!!d.what && <Muted>{d.what}</Muted>}
+            <T>{t.copy.date.partnerPlanned(partnerName, prettyDate(d.id, lang))}</T>
+            {!!d.what && <Muted>{dateWhat(d, lang)}</Muted>}
             <Button label={t.copy.date.confirm} busy={busy === d.id} onPress={() => run(d.id, () => confirmDate(couple.id, d.id))} />
           </Card>
         ))}
@@ -68,8 +72,8 @@ export function DateCard({ mode }: { mode: 'banner' | 'planner' }) {
       {todayPlan?.status === 'confirmed' ? (
         <Muted>
           {todayPlan.selfie
-            ? 'Bugünkü date anınız albüme eklendi. Bir sonrakini planlayın:'
-            : 'Bugün date gününüz! Ortak selfie kartı yukarıda.'}
+            ? l('Bugünkü date anınız albüme eklendi. Bir sonrakini planlayın:', 'Today’s date memory is in the album. Plan the next one:')
+            : l('Bugün date gününüz! Ortak selfie kartı yukarıda.', 'It’s your date day! The selfie card is up top.')}
         </Muted>
       ) : todayPlan && todayPlan.by !== uid ? (
         <Card accent style={{ borderColor: t.colors.primary }}>
@@ -152,7 +156,10 @@ function UpcomingRow({
 }) {
   const t = useTheme();
   const { partnerName } = useSession();
-  const day = prettyDate(plan.id);
+  const { lang } = useLang();
+  const day = prettyDate(plan.id, lang);
+  // Planlayıcıdan gelen başlık Türkçe saklanır; tür ve süre kayıtlıysa okuyanın dilinde yeniden yazılır.
+  const title = plan.type && plan.dur ? planTitle(plan.type, plan.dur, lang) : plan.title;
   const needsMyOk = plan.status === 'proposed' && plan.by !== uid;
 
   return (
@@ -172,7 +179,7 @@ function UpcomingRow({
       </View>
       {plan.steps?.length ? (
         <>
-          {!!plan.title && <Muted style={{ fontSize: 13 }}>{plan.title}</Muted>}
+          {!!title && <Muted style={{ fontSize: 13 }}>{title}</Muted>}
           <DateProgram plan={plan} coupleId={coupleId} />
         </>
       ) : (
@@ -188,6 +195,9 @@ function UpcomingRow({
 function DateToday({ plan, coupleId, uid }: { plan: DatePlan; coupleId: string; uid: string }) {
   const t = useTheme();
   const { partnerName } = useSession();
+  const { lang } = useLang();
+  const l = useL();
+  const title = plan.type && plan.dur ? planTitle(plan.type, plan.dur, lang) : plan.title;
   const [selfie, setSelfie] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -196,14 +206,14 @@ function DateToday({ plan, coupleId, uid }: { plan: DatePlan; coupleId: string; 
 
   async function save() {
     setError('');
-    if (!selfie) return setError('Önce birlikte bir selfie çekin.');
-    if (!note.trim()) return setError('Bu date için küçük bir not yaz.');
+    if (!selfie) return setError(l('Önce birlikte bir selfie çekin.', 'Take a selfie together first.'));
+    if (!note.trim()) return setError(l('Bu date için küçük bir not yaz.', 'Write a little note for this date.'));
     setBusy(true);
     try {
       await saveDatePhoto(coupleId, plan.id, uid, note, selfie);
       await markDateSelfie(coupleId, plan.id, uid);
     } catch {
-      setError('Kaydedilemedi, tekrar dene.');
+      setError(l('Kaydedilemedi, tekrar dene.', 'Couldn’t save, try again.'));
     } finally {
       setBusy(false);
     }
@@ -222,31 +232,37 @@ function DateToday({ plan, coupleId, uid }: { plan: DatePlan; coupleId: string; 
             letterSpacing: t.upper ? 1.5 : 0,
           }}
         >
-          {tx(t, 'Date günü')}
+          {tx(t, l('Date günü', 'Date day'))}
         </Text>
       </View>
       <Display style={{ color: on }}>{t.copy.date.today}</Display>
       {!!plan.steps?.length && (
         <View style={{ backgroundColor: t.colors.card, borderRadius: Math.min(t.radius.card, 14), padding: 14, gap: 8 }}>
-          <T style={{ fontWeight: '700' }}>{plan.title ?? 'Bugünün programı'}</T>
+          <T style={{ fontWeight: '700' }}>{title ?? l('Bugünün programı', 'Today’s plan')}</T>
           <DateProgram plan={plan} coupleId={coupleId} checkable />
         </View>
       )}
 
       {plan.selfie ? (
         <View style={{ backgroundColor: t.colors.card, borderRadius: Math.min(t.radius.card, 14), padding: 14, gap: 4 }}>
-          <T style={{ color: t.colors.success, fontWeight: '600' }}>Ortak selfieniz albüme eklendi</T>
-          <Muted>Albüm sekmesinde bu güne özel geniş bir polaroid olarak duruyor.</Muted>
+          <T style={{ color: t.colors.success, fontWeight: '600' }}>{l('Ortak selfieniz albüme eklendi', 'Your selfie is in the album')}</T>
+          <Muted>
+            {l(
+              'Albüm sekmesinde bu güne özel geniş bir polaroid olarak duruyor.',
+              'It’s in the Album tab as a big polaroid just for today.',
+            )}
+          </Muted>
         </View>
       ) : (
         <View style={{ backgroundColor: t.colors.card, borderRadius: Math.min(t.radius.card, 14), padding: 14, gap: 10 }}>
           <Muted>
-            {t.copy.date.selfieHint} Biriniz çekmesi yeterli, {partnerName} da görecek.
+            {t.copy.date.selfieHint}{' '}
+            {l(`Biriniz çekmesi yeterli, ${partnerName} da görecek.`, `Only one of you needs to take it; ${partnerName} will see it too.`)}
           </Muted>
           <SelfieCamera value={selfie} onChange={setSelfie} aspect={4 / 3} />
-          <Input placeholder="Bu date'ten bir not..." value={note} onChangeText={setNote} maxLength={80} />
+          <Input placeholder={l("Bu date'ten bir not...", 'A note from this date...')} value={note} onChangeText={setNote} maxLength={80} />
           <ErrorText>{error}</ErrorText>
-          <Button label="Albüme ekle" onPress={save} busy={busy} />
+          <Button label={l('Albüme ekle', 'Add to album')} onPress={save} busy={busy} />
         </View>
       )}
     </View>
@@ -255,8 +271,11 @@ function DateToday({ plan, coupleId, uid }: { plan: DatePlan; coupleId: string; 
 
 // Aylık takvim: bugünden itibaren 12 ay ileri; geçmiş günler kapalı, planlı günler işaretli.
 const WEEKDAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function MonthPicker({ taken, busy, onPick }: { taken: Set<string>; busy: string | null; onPick: (key: string) => void }) {
   const t = useTheme();
+  const { lang } = useLang();
+  const l = useL();
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const first = new Date(ym.y, ym.m, 1);
@@ -282,12 +301,12 @@ function MonthPicker({ taken, busy, onPick }: { taken: Set<string>; busy: string
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {arrow(-1, isFirst)}
         <T style={{ flex: 1, textAlign: 'center', fontWeight: '700', fontSize: 16 }}>
-          {trMonth(ym.m)} {ym.y}
+          {lang === 'en' ? `${enMonth(ym.m)} ${ym.y}` : `${trMonth(ym.m)} ${ym.y}`}
         </T>
         {arrow(1, isLast)}
       </View>
       <View style={{ flexDirection: 'row' }}>
-        {WEEKDAYS.map((w) => (
+        {(lang === 'en' ? WEEKDAYS_EN : WEEKDAYS).map((w) => (
           <Muted key={w} style={{ flex: 1, textAlign: 'center', fontSize: 11 }}>
             {w}
           </Muted>
@@ -329,7 +348,12 @@ function MonthPicker({ taken, busy, onPick }: { taken: Set<string>; busy: string
           })}
         </View>
       ))}
-      <Muted style={{ fontSize: 11, textAlign: 'center' }}>Dolu günler renkli. Dokunduğun gün partnerine önerilir.</Muted>
+      <Muted style={{ fontSize: 11, textAlign: 'center' }}>
+        {l(
+          'Dolu günler renkli. Dokunduğun gün partnerine önerilir.',
+          'Taken days are colored. The day you tap gets suggested to your partner.',
+        )}
+      </Muted>
     </View>
   );
 }

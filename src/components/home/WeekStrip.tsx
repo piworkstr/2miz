@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useMonthEvents, type CalEvent } from '../../lib/calendar';
 import { useUpcomingDates } from '../../lib/dates';
 import { dayKey } from '../../lib/date';
+import { planTitle } from '../../lib/datePlan';
 import { useL, useLang } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { tx } from '../../lib/theme';
@@ -54,10 +55,16 @@ export function WeekStrip() {
   const nextEvent = events.filter((e) => e.day >= today).sort((a, b) => a.day.localeCompare(b.day))[0];
   const daysTo = (k: string) => Math.round((new Date(k).getTime() - new Date(today).getTime()) / 86400000);
   const dayName = (k: string) => week[(new Date(k).getDay() + 6) % 7];
+  // Planlayıcıdan gelen date'te uzun özet yerine kısa başlık (okuyanın dilinde); etkinlikten gelende etkinliğin adı.
+  const upcomingWhat = upcomingDate?.steps?.length
+    ? upcomingDate.type && upcomingDate.dur
+      ? planTitle(upcomingDate.type, upcomingDate.dur, lang)
+      : upcomingDate.title
+    : upcomingDate?.what?.split(' · ')[0];
   const next = upcomingDate
     ? {
         icon: (upcomingDate.cat ? (EVENT_CATS[upcomingDate.cat] ?? DATE_ICON) : DATE_ICON).emoji,
-        text: `${dayName(upcomingDate.id)} · ${upcomingDate.what ? `${upcomingDate.what.split(' · ')[0]} · ` : ''}${upcomingDate.status === 'confirmed' ? 'Date' : l('Date önerisi', 'Date idea')}`,
+        text: `${dayName(upcomingDate.id)} · ${upcomingWhat ? `${upcomingWhat} · ` : ''}${upcomingDate.status === 'confirmed' ? 'Date' : l('Date önerisi', 'Date idea')}`,
         when: daysTo(upcomingDate.id),
       }
     : nextEvent

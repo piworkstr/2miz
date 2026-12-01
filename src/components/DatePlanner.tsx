@@ -9,6 +9,7 @@ import {
   coupleAge,
   DATE_DURS,
   DATE_TYPES,
+  durLabel,
   makePlan,
   minsLabel,
   planQuestions,
@@ -16,8 +17,10 @@ import {
   planSummary,
   planTitle,
   stepEmoji,
+  stepName,
   stepTimes,
   swapStep,
+  typeLabel,
   type DateDur,
   type DateType,
   type Plan,
@@ -26,6 +29,7 @@ import {
 import { nextDays, planDateWith, toggleDateStep, useUpcomingDates, type DatePlan } from '../lib/dates';
 import { usePartners, type Partner } from '../lib/perks';
 import { notifyPartner } from '../lib/push';
+import { useL, useLang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { countDate, datesToday, FREE, openPlus, usePlus } from '../lib/plus';
 import { useTheme } from '../lib/useTheme';
@@ -40,6 +44,8 @@ const seen: { current: string[][] } = { current: [] };
 // mevcut date önerisine dönüşür (partner onaylar) ve date günü adımlar işaretlenir.
 export function DatePlanner() {
   const t = useTheme();
+  const { lang } = useLang();
+  const l = useL();
   const { user, couple, partnerName, partnerId, profile, partnerProfile } = useSession();
   const all = usePartners();
   // Kampanyalar: çiftin şehrindeki mekanlar önce; şehir seçilmemişse hepsi.
@@ -52,7 +58,7 @@ export function DatePlanner() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [added, setAdded] = useState('');
-  const days = useMemo(() => nextDays(14), []);
+  const days = useMemo(() => nextDays(14, lang), [lang]);
   // Son gösterilen planların adımları: "Başka plan oluştur" aynı adımları yeniden getirmesin.
   const plus = usePlus();
   const age = coupleAge([profile?.birthDate, partnerProfile?.birthDate]);
@@ -113,24 +119,28 @@ export function DatePlanner() {
     <Card style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name="sparkles" size={18} color={t.colors.primary} />
-        <T style={{ fontWeight: '700', fontSize: 16 }}>Date planı oluştur</T>
+        <T style={{ fontWeight: '700', fontSize: 16 }}>{l('Date planı oluştur', 'Build a date plan')}</T>
       </View>
-      {label('Nasıl bir date')}
+      {label(l('Nasıl bir date', 'What kind of date'))}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {(Object.keys(DATE_TYPES) as DateType[]).map((k) =>
-          chip(k, DATE_TYPES[k].label, type === k, () => setType(k), DATE_TYPES[k].icon as IconName),
+          chip(k, typeLabel(k, lang), type === k, () => setType(k), DATE_TYPES[k].icon as IconName),
         )}
       </View>
-      {label('Süre')}
+      {label(l('Süre', 'How long'))}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {(Object.keys(DATE_DURS) as DateDur[]).map((k) => chip(k, DATE_DURS[k].label, dur === k, () => setDur(k)))}
+        {(Object.keys(DATE_DURS) as DateDur[]).map((k) => chip(k, durLabel(k, lang), dur === k, () => setDur(k)))}
       </View>
       <ErrorText>{error}</ErrorText>
-      <Button label={plan ? 'Başka plan oluştur' : 'Plan oluştur'} variant={plan ? 'secondary' : 'primary'} onPress={() => create()} />
+      <Button
+        label={plan ? l('Başka plan oluştur', 'Build another plan') : l('Plan oluştur', 'Build a plan')}
+        variant={plan ? 'secondary' : 'primary'}
+        onPress={() => create()}
+      />
       {/* Kararsızlar için: tür ve süreyi de uygulama seçer. */}
       <Pressable onPress={lucky} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 4, paddingHorizontal: 10 }}>
         <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 14, fontWeight: '700', color: t.colors.primary }}>
-          🎲 Şansıma bırak
+          🎲 {l('Şansıma bırak', 'Surprise me')}
         </Text>
       </Pressable>
 
@@ -138,10 +148,10 @@ export function DatePlanner() {
         <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: t.colors.border, paddingTop: 12 }}>
           <View style={{ gap: 2 }}>
             <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: t.fonts.display, fontSize: 26, lineHeight: 30, color: t.colors.text }}>
-              {planName(plan.type, plan.seed)}
+              {planName(plan.type, plan.seed, lang)}
             </Text>
             <Muted style={{ fontSize: 12 }}>
-              {planTitle(plan.type, plan.dur)} · {plan.steps.length} adım
+              {planTitle(plan.type, plan.dur, lang)} · {l(`${plan.steps.length} adım`, `${plan.steps.length} steps`)}
             </Muted>
           </View>
           <StepList
@@ -151,14 +161,19 @@ export function DatePlanner() {
             partners={partners}
             onSwap={(i) => setPlan(swapStep(plan, i, Date.now() % 2147483647, age))}
           />
-          <Muted style={{ fontSize: 12 }}>Saatler öneridir; beğenmediğin adımı yanındaki okla değiştirebilirsin.</Muted>
+          <Muted style={{ fontSize: 12 }}>
+            {l(
+              'Saatler öneridir; beğenmediğin adımı yanındaki okla değiştirebilirsin.',
+              'Times are just suggestions. Don’t like a step? Swap it with the arrow next to it.',
+            )}
+          </Muted>
           {added ? (
             <Text maxFontSizeMultiplier={1.2} style={{ color: t.colors.success, fontWeight: '700', fontSize: 14 }}>
               {added}
             </Text>
           ) : picking ? (
             <>
-              {label('Hangi gün?')}
+              {label(l('Hangi gün?', 'Which day?'))}
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {days.map((d) => {
                   const has = dates.some((x) => x.id === d.key);
@@ -170,22 +185,37 @@ export function DatePlanner() {
                         setBusy(d.key);
                         setError('');
                         try {
+                          // Kayıtta başlık ve özet Türkçe kalır; okuyan kendi dilinde type/dur ve adım kimliklerinden görür.
                           await planDateWith(couple.id, d.key, user.uid, plan, planTitle(plan.type, plan.dur), planSummary(plan));
                           if (partnerId)
                             void notifyPartner(
                               partnerId,
-                              `${profile?.name ?? 'Partnerin'} bir date planladı 💛`,
-                              `${prettyDate(d.key)} · ${planTitle(plan.type, plan.dur)}`,
+                              l(
+                                `${profile?.name ?? 'Partnerin'} bir date planladı 💛`,
+                                `${profile?.name ?? 'Your partner'} planned a date 💛`,
+                              ),
+                              `${prettyDate(d.key, lang)} · ${planTitle(plan.type, plan.dur, lang)}`,
                               { type: 'date', url: '/' },
                             );
                           setAdded(
                             has
-                              ? `${prettyDate(d.key)} günündeki date’e program eklendi.`
-                              : `${prettyDate(d.key)} için ${partnerName}’e önerildi; onaylayınca kesinleşir.`,
+                              ? l(
+                                  `${prettyDate(d.key)} günündeki date’e program eklendi.`,
+                                  `Plan added to your date on ${prettyDate(d.key, lang)}.`,
+                                )
+                              : l(
+                                  `${prettyDate(d.key)} için ${partnerName}’e önerildi; onaylayınca kesinleşir.`,
+                                  `Suggested to ${partnerName} for ${prettyDate(d.key, lang)}. It’s set once they confirm.`,
+                                ),
                           );
                           setPicking(false);
                         } catch {
-                          setError('Kaydedilemedi. Bağlantını kontrol edip yeniden dene.');
+                          setError(
+                            l(
+                              'Kaydedilemedi. Bağlantını kontrol edip yeniden dene.',
+                              'Couldn’t save. Check your connection and try again.',
+                            ),
+                          );
                         } finally {
                           setBusy('');
                         }
@@ -210,10 +240,15 @@ export function DatePlanner() {
                   );
                 })}
               </View>
-              <Muted style={{ fontSize: 12 }}>Çerçevesi renkli günlerde zaten date var; program o date’e eklenir.</Muted>
+              <Muted style={{ fontSize: 12 }}>
+                {l(
+                  'Çerçevesi renkli günlerde zaten date var; program o date’e eklenir.',
+                  'Days with a colored border already have a date; the plan gets added to it.',
+                )}
+              </Muted>
             </>
           ) : (
-            <Button label="Takvime ekle" onPress={() => setPicking(true)} />
+            <Button label={l('Takvime ekle', 'Add to calendar')} onPress={() => setPicking(true)} />
           )}
         </View>
       )}
@@ -244,6 +279,8 @@ export function StepList({
   onToggle?: (index: number, on: boolean) => void;
 }) {
   const t = useTheme();
+  const { lang } = useLang();
+  const l = useL();
   const times = stepTimes({ start, steps });
   const [openQ, setOpenQ] = useState(false);
   return (
@@ -257,7 +294,7 @@ export function StepList({
               <Pressable
                 onPress={() => onToggle(i, !isDone)}
                 hitSlop={8}
-                accessibilityLabel={isDone ? 'Yapıldı işaretini kaldır' : 'Yapıldı işaretle'}
+                accessibilityLabel={isDone ? l('Yapıldı işaretini kaldır', 'Mark as not done') : l('Yapıldı işaretle', 'Mark as done')}
               >
                 <Ionicons
                   name={isDone ? 'checkmark-circle' : 'ellipse-outline'}
@@ -275,24 +312,30 @@ export function StepList({
                 maxFontSizeMultiplier={1.2}
                 style={{ fontSize: 15, fontWeight: '700', color: t.colors.text, opacity: isDone ? 0.55 : 1 }}
               >
-                {stepEmoji(s)} {s.n}
+                {stepEmoji(s)} {stepName(s, lang)}
               </Text>
               <Muted style={{ fontSize: 12 }}>
                 {onToggle ? `${clock(times[i])} · ` : ''}
-                {minsLabel(s.m)}
+                {minsLabel(s.m, lang)}
               </Muted>
               {s.k === 'question' && seed !== undefined && (
                 <>
                   <Pressable onPress={() => setOpenQ(!openQ)}>
                     <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 12, fontWeight: '700', color: t.colors.primary }}>
-                      {openQ ? 'Soruları gizle' : 'Soruları gör'}
+                      {openQ ? l('Soruları gizle', 'Hide questions') : l('Soruları gör', 'See questions')}
                     </Text>
                   </Pressable>
                   {openQ &&
-                    planQuestions(seed).map((q, k) => <Muted key={q} style={{ fontSize: 13, lineHeight: 18 }}>{`${k + 1}. ${q}`}</Muted>)}
+                    planQuestions(seed, lang).map((q, k) => (
+                      <Muted key={q} style={{ fontSize: 13, lineHeight: 18 }}>{`${k + 1}. ${q}`}</Muted>
+                    ))}
                 </>
               )}
-              {s.k === 'photo' && <Muted style={{ fontSize: 12 }}>Date günü ortak selfieniz albüme girer.</Muted>}
+              {s.k === 'photo' && (
+                <Muted style={{ fontSize: 12 }}>
+                  {l('Date günü ortak selfieniz albüme girer.', 'Your date-day selfie goes into the album.')}
+                </Muted>
+              )}
               {venue && (
                 <Pressable
                   onPress={() => router.push(`/perks/${venue.id}`)}
@@ -315,7 +358,7 @@ export function StepList({
               )}
             </View>
             {onSwap && (
-              <Pressable onPress={() => onSwap(i)} hitSlop={10} accessibilityLabel="Bu adımı değiştir">
+              <Pressable onPress={() => onSwap(i)} hitSlop={10} accessibilityLabel={l('Bu adımı değiştir', 'Swap this step')}>
                 <Ionicons name="refresh" size={18} color={t.colors.muted} />
               </Pressable>
             )}
@@ -332,13 +375,16 @@ export function DateProgram({ plan, coupleId, checkable }: { plan: DatePlan; cou
   const partners = sameCity(usePartners() ?? [], couple?.city);
   const [open, setOpen] = useState(!!checkable);
   const t = useTheme();
+  const l = useL();
   if (!plan.steps?.length) return null;
   return (
     <View style={{ gap: 8 }}>
       {!checkable && (
         <Pressable onPress={() => setOpen(!open)}>
           <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, fontWeight: '700', color: t.colors.primary }}>
-            {open ? 'Programı gizle' : `Programı gör (${plan.steps.length} adım)`}
+            {open
+              ? l('Programı gizle', 'Hide plan')
+              : l(`Programı gör (${plan.steps.length} adım)`, `See plan (${plan.steps.length} steps)`)}
           </Text>
         </Pressable>
       )}
