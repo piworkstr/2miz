@@ -4,11 +4,11 @@ U='/home/claude/usdaily/assets/farm/'
 K=3; N=28; TW=64*K; TH=TW//2
 OX=(N*TW)/2+TW*2; OY=TW*2.6; WW=int(N*TW+TW*4); WH=int(OY+N*TH+TW*5)
 cen=lambda r,c:(OX+(c-r)*TW/2, OY+(c+r)*TH/2)
-BGC=(1496,850); BGW=1900   # manzarada (2720x1536) arazinin merkezi ve tam genişliği
+BGC=(1032.75,1412.25); BGW=1275; BW_,BH_=2040,2880   # manzarada (2720x1536) arazinin merkezi ve tam genişliği
 kk=(N*TW)/BGW
 def world(view=None):
     cx,cy=cen((N-1)/2,(N-1)/2)
-    bg=Image.open(U+'manzara.webp').convert('RGBA'); bw,bh=int(2720*kk),int(1536*kk)
+    bg=Image.open(U+'manzara.webp').convert('RGBA'); bw,bh=int(BW_*kk),int(BH_*kk)
     x0,y0=int(cx-BGC[0]*kk),int(cy-BGC[1]*kk)
     W=Image.new('RGBA',(max(WW,x0+bw)+0,max(WH,y0+bh)),(150,190,220,255))
     off=(max(0,-x0),max(0,-y0)); W=Image.new('RGBA',(W.width+off[0],W.height+off[1]),(150,190,220,255))

@@ -242,4 +242,21 @@ test('Elmas: seviye kadar başlar, üretimi hızlandırınca düşer, yetmezse r
   assert.equal(typeof applyAction(r.farm, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null), 'string');
 });
 
+test('Çitleri toplu kaldır: yalnız çit ve duvarlar çimene döner, yarı fiyatı geri gelir', () => {
+  const f = { ...newFarm(), coins: 0 };
+  const grass = f.tiles.map((t, i) => (t.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const tiles = [...f.tiles];
+  tiles[grass[0]] = { k: 'decor', item: 'cit' } as never;
+  tiles[grass[1]] = { k: 'decor', item: 'citc' } as never;
+  tiles[grass[2]] = { k: 'decor', item: 'bank' } as never;
+  const r = applyAction({ ...f, tiles }, { a: 'clearWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null);
+  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') return;
+  assert.equal(r.farm.tiles[grass[0]].k, 'grass');
+  assert.equal(r.farm.tiles[grass[1]].k, 'grass');
+  assert.equal(r.farm.tiles[grass[2]].k, 'decor');
+  assert.equal(r.farm.coins, 10 + 15);
+  assert.equal(typeof applyAction(r.farm, { a: 'clearWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null), 'string');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

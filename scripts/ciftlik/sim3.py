@@ -63,7 +63,7 @@ for r,row in enumerate(MAP):
 build(O+3,O+5,'kumes',1.45); up(O+4,O+4,'elma',1.15); up(O+5,O+6,'bench',0.85); up(O+4,O+6,'lamba',0.7); build(O+0,O+6,'firin',1.3) if False else up(O+2,O+6,'firin',1.3)
 glows+= [(cen(O+4,O+6),0.7*TW,0.82,'lamba'),(cen(O+2,O+6),1.3*TW,0.32,'firin')]
 char(O+2.2,O+2.4,'body_f0',[('base','#f3cfa8'),('e_kadin',),('m_dolgun',),('h_uzundalga','#a0714f')],0.91); char(O+2.0,O+3.2,'body_m0',[('base','#e8b98c'),('e_erkek',),('m_gulus',),('s_kisa','#3a2a22'),('h_dalgali','#3a2a22')],0.91)
-DEC=['z_papatya1','z_ot1','z_pembe','z_ot2','z_cicek1','z_papatya2','z_kaya','z_ot3','z_cicek2','z_lavanta','z_taslar']
+DEC=['z_papatya','z_ot','z_kircicegi','z_yonca','z_dugun','z_cakil','z_gelincik','z_ot','z_yosun','z_papatya','z_yonca']
 used={(O+r,O+c) for r,row in enumerate(MAP) for c,ch in enumerate(row) if ch not in 'gL'}
 def decor():
     for r in range(N):
@@ -73,20 +73,11 @@ def decor():
             if v%14==0:
                 light=(v>>4)%2==0; w=TW*(3.2+((v>>6)%20)/10); im=Image.open(U+('acik' if light else 'golge')+'.webp').convert('RGBA').resize((int(w),int(w/2)))
                 a=im.getchannel('A').point(lambda q:int(q*(0.5 if light else 0.3))); im.putalpha(a); W.alpha_composite(im,(int(x-w/2+off[0]),int(y-w/4+off[1])))
-            if v%100>=26: continue
-            art=DEC[(v>>8)%len(DEC)]; im=Image.open(U+art+'.webp').convert('RGBA'); w=TW*(0.5+((v>>12)%30)/100); h=w*im.height/im.width
+            if v%100>=22: continue
+            art=DEC[(v>>8)%len(DEC)]; im=Image.open(U+art+'.webp').convert('RGBA'); w=TW*(0.38+((v>>12)%26)/100); h=w*im.height/im.width
             dx=(((v>>16)%21)-10)*(TW/60); dy=(((v>>20)%11)-5)*(TH/30)
-            W.alpha_composite(im.resize((int(w),int(h)),Image.LANCZOS),(int(x+dx-w/2+off[0]),int(y+dy-h/2+off[1])))
+            W.alpha_composite(im.resize((int(w),int(h)),Image.LANCZOS),(int(x+dx-w/2+off[0]),int(y+dy-h*0.78+off[1])))
 add(0.5,decor)
-ARTS=[('y_mese',1.7),('sus_cam',1.25),('y_hus',1.1),('y_mese',1.5),('y_kaya',1.15),('sus_sogut',1.6),('y_cali',1.0),('sus_cam',1.4)]
-kk_=0
-def put(r,c,k):
-    v=((k+7)*2654435761)&0xffffffff; art,w=ARTS[v%len(ARTS)]; x,y=cen(r+((v>>5)%10)/12,c+((v>>9)%10)/12); ww=TW*w*(0.85+((v>>13)%30)/100)
-    add(max(5,(r+c)*10+6),lambda: (shadow(W,off,x,y+TH*0.2,ww*0.7), spr(W,off,art,x,y+TH*0.32,ww,(v>>3)%2==1)))
-for d in (1,2):
-    step=2.6 if d==1 else 1.8; t=-d
-    while t<=N-1+d:
-        put(-d-0.3,t,kk_); kk_+=1; put(t,-d-0.3,kk_); kk_+=1; put(N-1+d+0.3,t,kk_); kk_+=1; put(t,N-1+d+0.3,kk_); kk_+=1; t+=step
 def veil():
     L=Image.new('RGBA',W.size,(0,0,0,0)); d=ImageDraw.Draw(L)
     for r,c in locked:
@@ -122,7 +113,7 @@ if PHASE=='gece':
 ZOOM=float(sys.argv[2]) if len(sys.argv)>2 else 1.0
 PW,PH=1170,2532; S=0.602*ZOOM; top=(47+84)*3; bottom=(122+34)*3
 x0=cen(O+9,O)[0]-TW/2-4*K; x1=cen(O,O+9)[0]+TW/2+4*K; y0=cen(O,O)[1]-TH/2-TW*1.7; y1=cen(O+9,O+9)[1]+TH/2+TW*0.4
-if ZOOM>1: x0,y0=cen(O+5,O)[0],cen(O,O)[1]-TW*1.2; x1,y1=cen(O,O+6)[0],cen(O+6,O+5)[1]
+if ZOOM>1 and ZOOM<5: x0,y0=cen(O+5,O)[0],cen(O,O)[1]-TW*1.2; x1,y1=cen(O,O+6)[0],cen(O+6,O+5)[1]
 cx=(x0+x1)/2+off[0]; cy=(y0+y1)/2+off[1]
 Ws=W.resize((int(W.width*S),int(W.height*S)),Image.LANCZOS)
 sx=int(cx*S-PW/2); sy=int(cy*S-(top+(PH-top-bottom)/2))

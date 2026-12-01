@@ -1541,6 +1541,7 @@ export type Action =
   | { a: 'mkPaid'; i: number; key: string; n: number; coins: number } // satılan ilanın bedeli
   | { a: 'trader'; i: number; key: string; n: number; cost: number; offer: string; day: string } // gezgin tüccardan alım
   | { a: 'stall'; i: number; key: string; n: number } // pazar tezgâhından alım
+  | { a: 'clearWalls'; i: number } // bütün çit ve duvarları kaldır (yarı fiyatı geri gelir)
   | { a: 'rush'; i: number; job: string } // üretimdeki işi elmasla hemen bitir
   | { a: 'plusBox'; i: number; day: string } // günlük Plus sandığı (Plus açık mı, ekran denetler)
   | { a: 'rename'; i: number; name: string } // çiftlik adı
@@ -1933,6 +1934,19 @@ export function applyAction(
       ids.forEach((j) => (f.tiles[j] = { k: 'soil' }));
       f.xp += 5;
       text = `${name} yeni araziyi açtı: ${ids.length} tarla daha 🌱`;
+      break;
+    }
+    case 'clearWalls': {
+      let n = 0;
+      f.tiles.forEach((x, k) => {
+        if (x.k !== 'decor' || !DECOR[x.item].wall) return;
+        gained += Math.floor(DECOR[x.item].cost / 2);
+        f.tiles[k] = { k: 'grass' };
+        n++;
+      });
+      if (!n) return 'Çiftlikte çit ya da duvar yok.';
+      f.coins += gained;
+      text = `${name} ${n} çit ve duvarı kaldırdı (+${gained} altın)`;
       break;
     }
     case 'remove': {

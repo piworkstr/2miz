@@ -14,7 +14,8 @@ for f in sorted(glob.glob('out/*.png')):
     if n.startswith('body_'): k=300/im.height
     elif n in ('elmas','kalpaltin'): k=160/im.width
     elif n in ('tavuk','koyun','inek','keci','ari','dog'): k=260/im.width
-    else: k=min(1,440/im.width)
+    elif n.startswith('z_'): k=200/im.width
+    else: k=min(1,520/im.width)
     im=im.resize((max(1,round(im.width*k)),max(1,round(im.height*k))),Image.LANCZOS)
     im.save(U+n+'.webp',quality=90,method=4); meta[n]=(im.width,im.height)
 # zemin dokuları: tam eşkenar dörtgen (256x128)

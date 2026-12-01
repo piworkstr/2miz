@@ -19,6 +19,7 @@ import {
   type RefObject,
 } from 'react';
 import {
+  Alert,
   Animated,
   AppState,
   Dimensions,
@@ -223,16 +224,17 @@ function tileAt(px: number, py: number) {
   const r = Math.round((dy - dx) / 2);
   return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1;
 }
-// Manzara (2720×1536): büyük çayırın ortası resimde (1496, 850). Arazi resmin ortasındaki 853 px'lik bölüme oturur; resim
-// araziden çok daha büyüktür, böylece dik telefonda büyük bir çiftlik ekrana sığdırıldığında bile resim ekranın tamamını
-// kaplar (üstte gök, altta düz renk şeridi kalmaz). Kamera ayrıca resmin dışını hiç göstermeyecek şekilde sınırlanır.
-const BG_K = (N * TW) / 853;
+// Manzara (2040×2880, dik): göksüz ve ufuksuz, nesnelerle aynı izometrik açıda çizilmiş bir vadi. Ortadaki eşkenar dörtgen
+// çayır (merkez 1033, 1412; genişlik 1275 px) 28x28 arazinin tamamıdır; çevresinde dere, göletler, kayalar ve her yöne uzanan
+// orman vardır. Resim dik telefonda en uzak görünümde bile ekranı kaplar; kamera resmin dışını göstermez.
+// Dekoratif çevre bu resimdir ve oyun arazisinden bağımsızdır: arazi satın alındıkça yalnız karelerin içeriği değişir.
+const BG_K = (N * TW) / 1275;
 const BG = (() => {
   const c = center((N - 1) / 2, (N - 1) / 2);
-  return { x: c.x - 1496 * BG_K, y: c.y - 850 * BG_K, w: 2720 * BG_K, h: 1536 * BG_K };
+  return { x: c.x - 1032.75 * BG_K, y: c.y - 1412.25 * BG_K, w: 2040 * BG_K, h: 2880 * BG_K };
 })();
-const SKY = '#A2B6B2'; // manzaranın üst kenarındaki gök tonu
-const FAR = '#73793A'; // manzaranın alt kenarındaki çim tonu
+const SKY = '#42602A'; // resmin dışı hiç görünmez; yine de orman tonu
+const FAR = '#42602A';
 
 // Varsayılan görünüm iç çiftliğe (10x10) sığar; dış araziler sürükleyerek gezilir.
 const BOUNDS = {
@@ -281,8 +283,8 @@ const FULL = {
 // Üst bilgi hapları (krem, yumuşak gölge): yeni minyatür tasarım diliyle uyumlu.
 const HUD_INK = '#3E2C24';
 const HUD_PILL = {
-  height: 40,
-  borderRadius: 20,
+  height: 34,
+  borderRadius: 17,
   backgroundColor: 'rgba(255,250,240,0.96)',
   flexDirection: 'row' as const,
   alignItems: 'center' as const,
@@ -293,8 +295,8 @@ const HUD_PILL = {
   shadowOffset: { width: 0, height: 3 },
   elevation: 4,
 };
-const HUD_CHIP = { ...HUD_PILL, height: 30, borderRadius: 15, paddingHorizontal: 9, gap: 5 };
-const HUD_NUM = { color: HUD_INK, fontFamily: 'Baloo2_800ExtraBold', fontSize: 14 };
+const HUD_CHIP = { ...HUD_PILL, height: 26, borderRadius: 13, paddingHorizontal: 8, gap: 4 };
+const HUD_NUM = { color: HUD_INK, fontFamily: 'Baloo2_800ExtraBold', fontSize: 12.5 };
 type Phase = 'gundogumu' | 'gunduz' | 'gunbatimi' | 'gece';
 // Dört atmosfer (telefonun yerel saati): 05.30–08.00 gün doğumu, 08.00–17.30 gündüz, 17.30–19.30 gün batımı, kalanı gece.
 const dayPhase = (now: number): Phase => {
@@ -596,7 +598,10 @@ function sprites(f: Farm, now: number): Spr[] {
     if (t.k === 'animal') out.push({ key: `s${i}`, art: t.item, ...up, w: TW * ANIMALS[t.item].w, sh: 0.9 });
     // Yabani arazi: satılık dış arazide ne yetişiyorsa görünür (boşlukta durmasın); satın alınınca aynı ağaç ve kayalar
     // temizlenmeyi bekler.
-    const wild = t.k === 'wild' ? t.item : t.k === 'locked' && isOuter(i) ? wildAt(i) : null;
+    // Satın alınmamış arazide ağaçlar her karede değil, korular halinde görünür (3x3'lük bölgelerin yarısı açıklıktır):
+    // çiftliğin çevresinde duvar gibi dizilmez. Arazi alınınca üstündekiler yine eskisi gibi temizlenmeyi bekler.
+    const grove = (Math.imul(Math.floor(r / 3) * 31 + Math.floor(c / 3) + 5, 2654435761) >>> 0) % 100 < 52;
+    const wild = t.k === 'wild' ? t.item : t.k === 'locked' && isOuter(i) && grove ? wildAt(i) : null;
     if (wild) {
       const w = WILD[wild];
       // Aynı iki ağaç kopya gibi durmasın: kareye göre sabit bir boy (%82–%118) ve yön.
@@ -727,67 +732,9 @@ const facesOf = (id: string) => {
   return v;
 };
 
-// Arazinin çevresi: kenar boyunca doğal orman, kayalıklar ve iki küçük gölet. Oynanabilir alanın dışındadır (dokunulmaz),
-// araziyle manzaradaki orman ve dere arasında doğal bir geçiş kurar. Yerler sabit bir karmayla seçilir (her açılışta aynı).
-const EDGE: Spr[] = (() => {
-  const out: Spr[] = [];
-  const arts: [string, number][] = [
-    ['y_mese', 1.7],
-    ['sus_cam', 1.25],
-    ['y_hus', 1.1],
-    ['y_mese', 1.5],
-    ['y_kaya', 1.15],
-    ['sus_sogut', 1.6],
-    ['y_cali', 1.0],
-    ['sus_cam', 1.4],
-  ];
-  // Düzgün bir sıra değil, dağınık korular: her aday noktanın yarısı boş kalır, kalanlar kenardan 0,6–3,6 kare dışarıya,
-  // yanlara doğru da kaydırılarak konur. Araziyle manzaradaki orman arasında doğal bir geçiş olur.
-  const hash = (k: number) => {
-    let v = (k + 1) * 2654435761;
-    v = (v ^ (v >>> 15)) * 2246822519;
-    v = (v ^ (v >>> 13)) * 3266489917;
-    return (v ^ (v >>> 16)) >>> 0;
-  };
-  let k = 0;
-  const put = (side: number, t: number) => {
-    const v = hash(k++);
-    if (v % 100 < 46) return;
-    const d = 0.6 + ((v >>> 8) % 31) / 10;
-    const tt = t + (((v >>> 14) % 21) - 10) / 10;
-    const [r, c] = side === 0 ? [-d, tt] : side === 1 ? [tt, -d] : side === 2 ? [N - 1 + d, tt] : [tt, N - 1 + d];
-    const [art, w] = arts[(v >>> 20) % arts.length];
-    const p = center(r, c);
-    out.push({
-      key: `e${k}`,
-      art,
-      x: p.x,
-      y: p.y + TH * 0.32,
-      w: TW * w * (0.8 + ((v >>> 24) % 40) / 100),
-      z: Math.max(5, zOf(r, c) + 6),
-      flip: (v >>> 3) % 2 === 1,
-      sh: 0.7,
-    });
-  };
-  for (let t = -3; t <= N + 2; t += 0.85) for (let side = 0; side < 4; side++) put(side, t);
-  // köşelere yakın iki küçük gölet ve yanlarında kayalar
-  for (const [r, c, key] of [
-    [-2.2, N * 0.72, 'g1'],
-    [N * 0.3, N + 1.6, 'g2'],
-  ] as [number, number, string][]) {
-    const p = center(r, c);
-    out.push({ key, art: 'golet', x: p.x, y: p.y + TH * 0.4, w: TW * 2.1, z: Math.max(5, zOf(r, c) + 4), sh: 0.9 });
-    const q = center(r - 0.6, c + 0.9);
-    out.push({ key: `${key}k`, art: 'y_kaya', x: q.x, y: q.y + TH * 0.32, w: TW * 1.2, z: Math.max(5, zOf(r, c) + 5), sh: 0.7 });
-  }
-  // girişteki posta kutusu, pazar tezgâhı ve bekleyen çiftlerin önü açık kalsın
-  const B = center(N - 1, N - 1);
-  return out.filter((sp) => !(Math.abs(sp.x - B.x) < TW * 6.5 && sp.y > B.y - TW * 1.5));
-})();
 const SCENERY: Spr[] = [
   { key: 'mail', art: 'posta', x: MAIL.x, y: MAIL.y, w: MAIL.w, z: MAIL.z },
   { key: 'stall', art: 'pazar', x: STALL.x, y: STALL.y, w: STALL.w, z: STALL.z },
-  ...EDGE,
 ];
 
 // Çizim listesi her değişiklikte yeniden kurulur; değeri aynı kalan nesne yeniden çizilmez.
@@ -1064,17 +1011,17 @@ const GroundBase = memo(
 // Çimenin üstündeki doğal ayrıntılar: küçük çiçek öbekleri, otlar, taşlar ve açık/koyu yeşil yamalar. Boş çimene ve henüz
 // açılmamış araziye serpilir; yerler kare numarasından türetilir (her açılışta aynı), bina ya da tarla kurulunca o karedeki kalkar.
 const DECALS = [
-  'z_papatya1',
-  'z_ot1',
-  'z_pembe',
-  'z_ot2',
-  'z_cicek1',
-  'z_papatya2',
-  'z_kaya',
-  'z_ot3',
-  'z_cicek2',
-  'z_lavanta',
-  'z_taslar',
+  'z_papatya',
+  'z_ot',
+  'z_kircicegi',
+  'z_yonca',
+  'z_dugun',
+  'z_cakil',
+  'z_gelincik',
+  'z_ot',
+  'z_yosun',
+  'z_papatya',
+  'z_yonca',
 ];
 const GroundDecor = memo(
   function GroundDecor({ f }: { f: Farm }) {
@@ -1096,12 +1043,13 @@ const GroundDecor = memo(
           />,
         );
       }
-      if (v % 100 >= 26) return;
+      // Seyrek ve dağınık: çayırın kendi dokusu zaten zengin; bunlar yalnız yer yer öne çıkan öbeklerdir.
+      if (v % 100 >= 7) return;
       const art = DECALS[(v >>> 8) % DECALS.length];
       const a = ART[art];
-      const w = TW * (0.5 + ((v >>> 12) % 30) / 100);
-      const dx = (((v >>> 16) % 21) - 10) * (TW / 60);
-      const dy = (((v >>> 20) % 11) - 5) * (TH / 30);
+      const w = TW * (0.38 + ((v >>> 12) % 26) / 100);
+      const dx = (((v >>> 16) % 21) - 10) * (TW / 24);
+      const dy = (((v >>> 20) % 11) - 5) * (TH / 12);
       out.push(
         <Image
           key={`d${i}`}
@@ -1109,7 +1057,7 @@ const GroundDecor = memo(
           style={{
             position: 'absolute',
             left: x + dx - w / 2,
-            top: y + dy - (w * a.h) / 2,
+            top: y + dy - w * a.h * 0.78,
             width: w,
             height: w * a.h,
             transform: (v >>> 3) % 2 ? [{ scaleX: -1 }] : undefined,
@@ -1304,6 +1252,7 @@ const Badge = memo(function Badge({
   z,
   n,
   label,
+  k = 1,
 }: {
   x: number;
   y: number;
@@ -1311,6 +1260,7 @@ const Badge = memo(function Badge({
   z: number;
   n?: number;
   label?: string;
+  k?: number; // kameraya göre ters ölçek: yakınlaştırıp uzaklaştırınca ekrandaki boyu sabit kalır
 }) {
   const bob = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -1333,7 +1283,8 @@ const Badge = memo(function Badge({
         width: 38,
         alignItems: 'center',
         zIndex: z,
-        transform: [{ translateY: bob }],
+        transformOrigin: 'bottom',
+        transform: [{ translateY: bob }, { scale: k }],
       }}
     >
       <Bubble size={38}>
@@ -1726,13 +1677,15 @@ export default function GardenScreen() {
   }, [away]);
 
   // Kamera: bütün araziyi ekrana sığdır; + ile yaklaşılır, sürükleyerek gezilir.
-  const top = insets.top + 84; // geri/ad hapı + altın, elmas, kalp satırı
-  const bottom = 122 + insets.bottom; // Sula/Topla hapları + alçak alt menü
+  const top = insets.top + 72; // geri/ad hapı + altın, elmas, kalp satırı
+  const bottom = 116 + insets.bottom; // Sula/Topla hapları + alçak alt menü
   const OWN = ownBounds(farm);
   // Manzara ekranı her zaman kaplar: sığdırma ölçeği bunun altına inmez, kaydırma da resmin kenarında durur.
   const cover = box.w ? Math.max(box.h / BG.h, box.w / BG.w) * 1.03 : 0;
   const fit = box.w ? Math.max(cover, Math.min(1.5, box.w / (OWN.x1 - OWN.x0), (box.h - top - bottom) / (OWN.y1 - OWN.y0))) : 0.5;
   const s = Math.max(cover, fit * zoom);
+  // Dünyanın içindeki arayüz parçaları (bildirim balonları) kamerayla büyüyüp küçülmez: ekranda hep aynı boyda görünür.
+  const uiK = s ? Math.min(3.2, Math.max(0.7, 0.8 / s)) : 1;
   const clampT = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
   const tx = clampT(box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s + pan.x, box.w - (BG.x + BG.w) * s, -BG.x * s);
   const ty = clampT(top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s + pan.y, box.h - (BG.y + BG.h) * s, -BG.y * s);
@@ -3079,7 +3032,7 @@ export default function GardenScreen() {
           {zoom < 0.8 && <Signs f={farm} />}
           {/* Atölye ekranı açıkken çiftliğin balonları gizlenir: karartının altından görünüp ürünlerle karışmasın. */}
           {(stSel || panelMid ? [] : badges).map((b) => (
-            <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} />
+            <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} k={uiK} />
           ))}
           <Dog name={farm.dog} />
           <WorldChar
@@ -3172,9 +3125,9 @@ export default function GardenScreen() {
             accessibilityRole="button"
             accessibilityLabel="Geri"
             hitSlop={8}
-            style={[HUD_PILL, { width: 40, paddingHorizontal: 0, justifyContent: 'center' }]}
+            style={[HUD_PILL, { width: 34, paddingHorizontal: 0, justifyContent: 'center' }]}
           >
-            <Ionicons name="chevron-back" size={22} color={HUD_INK} style={{ marginLeft: -2 }} />
+            <Ionicons name="chevron-back" size={19} color={HUD_INK} style={{ marginLeft: -2 }} />
           </Pressable>
           <View style={[HUD_PILL, { flex: 1, paddingLeft: 4, paddingRight: 12, gap: 8 }]}>
             <Pressable
@@ -3182,15 +3135,15 @@ export default function GardenScreen() {
               accessibilityLabel={`Seviye ${lv.level}, sırada ne açılacak`}
               hitSlop={6}
               style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
+                width: 27,
+                height: 27,
+                borderRadius: 14,
                 backgroundColor: '#76AA60',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 14 }}>
+              <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 12 }}>
                 {lv.level}
               </Text>
             </Pressable>
@@ -3199,7 +3152,7 @@ export default function GardenScreen() {
               accessibilityLabel="Çiftlik ayarları: çiftliğin ve köpeğin adı, sesler"
               style={{ flex: 1, gap: 3 }}
             >
-              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ color: HUD_INK, fontFamily: FONT_BOLD, fontSize: 13 }}>
+              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ color: HUD_INK, fontFamily: FONT_BOLD, fontSize: 11.5 }}>
                 {farm.name || 'Çiftliğe ad ver'}
               </Text>
               <View style={{ height: 5, borderRadius: 3, backgroundColor: '#E8DCC8', overflow: 'hidden' }}>
@@ -3216,7 +3169,7 @@ export default function GardenScreen() {
         </View>
         <View pointerEvents="box-none" style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6 }}>
           <View style={HUD_CHIP} accessibilityLabel={`${farm.coins} altın`}>
-            <Image source={ART.kalpaltin.src} style={{ width: 20, height: 20 * ART.kalpaltin.h }} resizeMode="contain" />
+            <Image source={ART.kalpaltin.src} style={{ width: 17, height: 17 * ART.kalpaltin.h }} resizeMode="contain" />
             <Text maxFontSizeMultiplier={1.0} style={HUD_NUM}>
               {farm.coins.toLocaleString('tr-TR')}
             </Text>
@@ -3226,7 +3179,7 @@ export default function GardenScreen() {
             accessibilityLabel={`${gemsOf(farm)} elmas`}
             onPress={() => flash('Elmas her seviyede ve haftalık büyük siparişte kazanılır; atölyede üretimi hemen bitirir.')}
           >
-            <Image source={ART.elmas.src} style={{ width: 20, height: 20 * ART.elmas.h }} resizeMode="contain" />
+            <Image source={ART.elmas.src} style={{ width: 17, height: 17 * ART.elmas.h }} resizeMode="contain" />
             <Text maxFontSizeMultiplier={1.0} style={HUD_NUM}>
               {gemsOf(farm)}
             </Text>
@@ -5153,6 +5106,18 @@ function Sheet(p: SheetProps) {
         {p.editMode ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
             {chip('Patika döşe', 'trail-sign', '#8A6A4A', 1, () => p.onPlace({ a: 'pave' }))}
+            {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall) &&
+              chip('Çitleri kaldır', 'remove-circle', '#B4521E', 1, () => {
+                const n = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
+                Alert.alert(
+                  'Çitleri kaldır',
+                  `${n} çit ve duvarın hepsi kaldırılsın mı? Yarı fiyatları altın olarak geri gelir; istediğin zaman dükkândan yeniden kurarsın.`,
+                  [
+                    { text: 'Vazgeç', style: 'cancel' },
+                    { text: 'Hepsini kaldır', style: 'destructive', onPress: () => p.onAct({ a: 'clearWalls', i: 0 }) },
+                  ],
+                );
+              })}
             {chip('Bitti', 'checkmark-circle', '#5E9A4A', 1, p.onEdit)}
           </View>
         ) : (
@@ -5165,8 +5130,8 @@ function Sheet(p: SheetProps) {
           style={[
             HUD_PILL,
             {
-              height: 58,
-              borderRadius: 24,
+              height: 52,
+              borderRadius: 22,
               alignSelf: 'stretch',
               maxWidth: 440,
               width: '100%',
@@ -5184,7 +5149,7 @@ function Sheet(p: SheetProps) {
               accessibilityState={{ selected: !!it.on }}
               style={({ pressed }) => ({
                 flex: 1,
-                height: 48,
+                height: 43,
                 borderRadius: 18,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -5193,11 +5158,11 @@ function Sheet(p: SheetProps) {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Ionicons name={it.icon} size={22} color={it.on ? '#B0703F' : '#8C7468'} />
+              <Ionicons name={it.icon} size={20} color={it.on ? '#B0703F' : '#8C7468'} />
               <Text
                 maxFontSizeMultiplier={1.0}
                 numberOfLines={1}
-                style={{ fontFamily: FONT_BOLD, fontSize: 11, color: it.on ? HUD_INK : '#8C7468' }}
+                style={{ fontFamily: FONT_BOLD, fontSize: 10.5, color: it.on ? HUD_INK : '#8C7468' }}
               >
                 {it.label}
               </Text>
