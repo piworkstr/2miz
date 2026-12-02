@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useNeighbors } from '../../lib/farmVisit';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, Image, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { G, G_SHADOW, GText, Label, Shelf, SoftClose, StatPill } from './FarmUI';
+import { EmptyState, G, G_SHADOW, GText, Label, Shelf, SoftButton, SoftClose, StatPill } from './FarmUI';
 import { dayKey } from '../../lib/date';
 import {
   farmAction,
@@ -265,6 +265,19 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
   const [buy, setBuy] = useState<{ key: string; n: number } | null>(null);
   const [tool, setTool] = useState<{ key: ToolId; n: number } | null>(null);
   const neighbors = useNeighbors(who.coupleId, open);
+  // Bildirim: mesaj gelince belirir, 2,6 saniyede söner.
+  const toast = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!msg) return;
+    toast.setValue(0);
+    Animated.timing(toast, { toValue: 1, duration: 2600, useNativeDriver: true }).start(({ finished }) => finished && setMsg(''));
+  }, [msg, toast]);
+  // Alttaki çubukta ürün görseli adet değişince hafifçe zıplar.
+  const bump = useRef(new Animated.Value(1)).current;
+  const pulse = () => {
+    bump.setValue(1.18);
+    Animated.spring(bump, { toValue: 1, useNativeDriver: true, friction: 4, tension: 180 }).start();
+  };
 
   async function refresh() {
     setError('');
@@ -449,7 +462,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
         <View style={{ height: 1, backgroundColor: G.linen }} />
         <ScrollView
           style={{ flex: 1, backgroundColor: CREAM }}
-          contentContainerStyle={{ padding: PAD, gap: 10, paddingBottom: 28 }}
+          contentContainerStyle={{ padding: PAD, gap: 8, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
         >
@@ -457,11 +470,6 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
             {tabBtn('al', 'Satın al')}
             {tabBtn('sat', `Tezgâhım ${mine.length}/${MARKET_MAX}`)}
           </View>
-          {!!msg && (
-            <Text maxFontSizeMultiplier={1.2} style={{ color: '#3E7F22', fontFamily: 'DMSans_700Bold', fontSize: 13 }}>
-              {msg}
-            </Text>
-          )}
           {!!error && (
             <Text maxFontSizeMultiplier={1.2} style={{ color: '#B93A55', fontFamily: 'DMSans_700Bold', fontSize: 13 }}>
               {error}
@@ -560,45 +568,91 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   4,
                 )}
 
-              {show('tuccar') && <Heading title="Gezgin tüccar" sub="bugünün teklifleri" />}
-              <View style={{ flexDirection: 'row', gap: GAP, display: show('tuccar') ? 'flex' : 'none' }}>
-                {offers
-                  .filter((o) => hit(PRODUCT_NAME[o.key] ?? o.key))
-                  .map((o) => {
+              {show('tuccar') && (
+                <Heading
+                  title="Gezgin tüccar"
+                  sub={`Bugüne özel 3 teklif · ${Math.max(1, 24 - new Date().getHours())} saat sonra yenilenir · her teklif günde bir kez`}
+                />
+              )}
+              {show('tuccar') &&
+                (() => {
+                  const shownOffers = offers.filter((o) => hit(PRODUCT_NAME[o.key] ?? o.key));
+                  if (!shownOffers.length)
+                    return (
+                      <EmptyState
+                        compact
+                        art="pazar"
+                        title="Bu adla teklif yok"
+                        text="Tüccarın bugünkü teklifleri arasında aradığın ürün yok."
+                      />
+                    );
+                  return shownOffers.map((o) => {
                     const done = got.includes(o.id);
+                    const inStall = STALL_GOODS.some((g) => g.key === o.key);
+                    const stall = inStall ? stallPrice(o.key, o.n) : 0;
+                    const off = stall > o.cost ? Math.round((1 - o.cost / stall) * 100) : 0;
                     return (
                       <View
                         key={o.id}
                         style={{
-                          width: cell3,
-                          padding: 8,
-                          borderRadius: 16,
-                          borderWidth: 1,
-                          borderColor: G.line,
-                          backgroundColor: done ? '#F1E8D4' : G.white,
-                          alignItems: 'center',
-                          gap: 4,
+                          ...row,
+                          padding: 10,
+                          backgroundColor: done ? '#F4ECD9' : G.white,
+                          borderColor: done ? G.line : G.goldLine,
                         }}
                       >
-                        <View style={{ opacity: done ? 0.45 : 1 }}>
-                          <Icon k={o.key} size={54} />
-                        </View>
-                        <Text
-                          maxFontSizeMultiplier={1.0}
-                          numberOfLines={1}
-                          style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: INK }}
+                        <View
+                          style={{
+                            width: 64,
+                            height: 64,
+                            borderRadius: 14,
+                            backgroundColor: '#F6EDD8',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            opacity: done ? 0.5 : 1,
+                          }}
                         >
-                          {label(o.key, o.n)}
-                        </Text>
-                        {done ? (
+                          <Icon k={o.key} size={54} />
+                          <StatPill text={`×${o.n}`} size={12} style={{ position: 'absolute', right: -6, bottom: -6 }} />
+                        </View>
+                        <View style={{ flex: 1, gap: 3 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <GText size={16} lines={1} style={{ flexShrink: 1 }}>
+                              {PRODUCT_NAME[o.key] ?? o.key}
+                            </GText>
+                            {!done && (
+                              <View
+                                style={{
+                                  paddingHorizontal: 7,
+                                  height: 20,
+                                  borderRadius: 6,
+                                  justifyContent: 'center',
+                                  backgroundColor: off ? G.rose : G.gold,
+                                  transform: [{ rotate: '-3deg' }],
+                                }}
+                              >
+                                <Text
+                                  maxFontSizeMultiplier={1.0}
+                                  style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: off ? '#fff' : '#4A3312' }}
+                                >
+                                  {off ? `%${off} ucuz` : 'Tezgâhta yok'}
+                                </Text>
+                              </View>
+                            )}
+                          </View>
                           <Text
-                            maxFontSizeMultiplier={1.0}
-                            style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED, lineHeight: 40 }}
+                            maxFontSizeMultiplier={1.1}
+                            numberOfLines={2}
+                            style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, lineHeight: 16, color: MUTED }}
                           >
-                            Bugün alındı
+                            {done
+                              ? 'Bugün alındı · yarın yeni teklifler gelir'
+                              : `${o.n} adet · tanesi ${Math.round(o.cost / o.n)} altın · depoda ${farm.stock[o.key] ?? 0} var`}
                           </Text>
-                        ) : (
+                        </View>
+                        {!done && (
                           <Pill
+                            main
                             busy={busy === o.id}
                             dim={farm.coins < o.cost}
                             onPress={() =>
@@ -609,90 +663,174 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                               )
                             }
                           >
-                            <Coins n={o.cost} size={14} />
+                            <Coins n={`Al · ${o.cost}`} size={14} color="#fff" />
                           </Pill>
                         )}
                       </View>
                     );
-                  })}
-              </View>
+                  });
+                })()}
 
-              {show('ciftlik') && <Heading title="Diğer çiftliklerden" />}
+              {show('ciftlik') && <Heading title="Çiftliklerden ilanlar" sub="başka çiftlerin tezgâha koydukları" />}
               {!show('ciftlik') ? null : list === null ? (
                 <Note>Pazar yükleniyor…</Note>
-              ) : list.length ? (
+              ) : list.filter((l) => hit(PRODUCT_NAME[l.key] ?? l.key)).length ? (
                 list
                   .filter((l) => hit(PRODUCT_NAME[l.key] ?? l.key))
                   .map((l) => (
-                    <View key={l.id} style={row}>
-                      <Icon k={l.key} size={44} />
+                    <View key={l.id} style={{ ...row, padding: 8 }}>
+                      <Icon k={l.key} size={46} />
                       <View style={{ flex: 1 }}>
-                        <Text
-                          maxFontSizeMultiplier={1.1}
-                          numberOfLines={1}
-                          style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}
-                        >
+                        <GText size={15} lines={1}>
                           {label(l.key, l.n)}
-                        </Text>
+                        </GText>
                         <Text
                           maxFontSizeMultiplier={1.1}
                           numberOfLines={1}
-                          style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}
+                          style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
                         >
-                          {`${l.farm} · seviye ${l.lvl}`}
+                          {`${l.farm} · seviye ${l.lvl} · tanesi ${Math.round(l.price / l.n)}`}
                         </Text>
                       </View>
                       <Pill
+                        main
                         busy={busy === l.id}
                         dim={farm.coins < l.price}
                         onPress={() => run(l.id, () => buyListing(who, l), `${label(l.key, l.n)} depona eklendi.`)}
                       >
-                        <Coins n={l.price} size={14} />
+                        <Coins n={`Al · ${l.price}`} size={14} color="#fff" />
                       </Pill>
                     </View>
                   ))
               ) : (
-                <Note>Şu an başka çiftlikten ilan yok. İlk ilanı sen koy: “Tezgâhım” sekmesinden.</Note>
+                <EmptyState
+                  compact
+                  art="sepet"
+                  title={qq ? 'Bu adla ilan yok' : 'Şu an ilan yok'}
+                  text="İlk ilanı sen koy: fazla ürününü tezgâha çıkar, başka çiftler alsın."
+                  action="İlan koy"
+                  onAction={() => setTab('sat')}
+                />
               )}
 
-              {show('ciftlik') && <Heading title="Komşu çiftlikler" sub="Bir çiftliğe dokun, gez" />}
-              {!show('ciftlik') ? null : neighbors === null ? (
-                <Note>Komşular yükleniyor…</Note>
-              ) : neighbors.length ? (
-                neighbors.map((n) => (
-                  <Pressable
-                    key={n.id}
-                    onPress={() => {
-                      onClose();
-                      router.push(`/visit/${n.id}`);
-                    }}
-                    style={row}
-                  >
-                    <Icon k="barn" size={44} />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        maxFontSizeMultiplier={1.1}
-                        numberOfLines={1}
-                        style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}
-                      >
-                        {n.name}
-                      </Text>
-                      <Text
-                        maxFontSizeMultiplier={1.1}
-                        numberOfLines={1}
-                        style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}
-                      >
-                        {`seviye ${n.lvl}${n.dog ? ` · köpeği ${n.dog}` : ''}`}
-                      </Text>
-                    </View>
-                    <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: '#4E8E2A' }}>
-                      Ziyaret et
-                    </Text>
-                  </Pressable>
-                ))
-              ) : (
-                <Note>Henüz ziyarete açık başka çiftlik yok.</Note>
-              )}
+              {show('ciftlik') &&
+                (() => {
+                  if (neighbors === null) return <Note>Çiftlikler yükleniyor…</Note>;
+                  if (!neighbors.length)
+                    return (
+                      <>
+                        <Heading title="Çiftlikler" />
+                        <EmptyState
+                          compact
+                          art="barn"
+                          title="Henüz gezilecek çiftlik yok"
+                          text="Çiftliğine ad veren çiftler burada görünür. Senin çiftliğin de adını koyunca başkalarına açılır."
+                        />
+                      </>
+                    );
+                  // Önerilenler: seviyesi sizinkine en yakın dört çiftlik (kartlı). Geri kalanı son hareket sırasıyla listelenir.
+                  const near = [...neighbors].sort((a, b) => Math.abs(a.lvl - level) - Math.abs(b.lvl - level)).slice(0, 4);
+                  const rest = neighbors.filter((n) => !near.includes(n));
+                  const visit = (id: string) => {
+                    onClose();
+                    router.push(`/visit/${id}`);
+                  };
+                  const cardW = Math.floor((Math.min(width, 520) - PAD * 2 - GAP) / 2);
+                  return (
+                    <>
+                      <Heading title="Önerilen çiftlikler" sub="seviyesi size en yakın olanlar" />
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+                        {near.map((n) => (
+                          <Pressable
+                            key={n.id}
+                            onPress={() => visit(n.id)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`${n.name}, seviye ${n.lvl}, ziyaret et`}
+                            style={({ pressed }) => ({
+                              width: cardW,
+                              borderRadius: 16,
+                              borderWidth: 1,
+                              borderColor: G.goldLine,
+                              backgroundColor: G.white,
+                              padding: 10,
+                              alignItems: 'center',
+                              gap: 4,
+                              transform: [{ scale: pressed ? 0.97 : 1 }],
+                              ...G_SHADOW,
+                              shadowOpacity: 0.1,
+                            })}
+                          >
+                            <View
+                              style={{
+                                alignSelf: 'stretch',
+                                height: 66,
+                                borderRadius: 12,
+                                backgroundColor: '#EEF2DC',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <Icon k="house" size={58} />
+                              <StatPill star text={`Seviye ${n.lvl}`} size={12} style={{ position: 'absolute', left: 6, top: 6 }} />
+                            </View>
+                            <GText size={15} lines={1}>
+                              {n.name}
+                            </GText>
+                            <Text
+                              maxFontSizeMultiplier={1.1}
+                              numberOfLines={1}
+                              style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
+                            >
+                              {n.dog ? `köpeği ${n.dog}` : 'komşu çiftlik'}
+                            </Text>
+                            <View
+                              style={{
+                                alignSelf: 'stretch',
+                                height: 34,
+                                borderRadius: 10,
+                                backgroundColor: G.olive,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginTop: 2,
+                              }}
+                            >
+                              <Text
+                                maxFontSizeMultiplier={1.1}
+                                style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 13.5, color: '#FCF8EA' }}
+                              >
+                                Ziyaret et
+                              </Text>
+                            </View>
+                          </Pressable>
+                        ))}
+                      </View>
+                      {rest.length > 0 && <Heading title="Son hareketli çiftlikler" />}
+                      {rest.map((n) => (
+                        <Pressable key={n.id} onPress={() => visit(n.id)} style={{ ...row, padding: 8 }}>
+                          <Icon k="barn" size={42} />
+                          <View style={{ flex: 1 }}>
+                            <GText size={15} lines={1}>
+                              {n.name}
+                            </GText>
+                            <Text
+                              maxFontSizeMultiplier={1.1}
+                              numberOfLines={1}
+                              style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
+                            >
+                              {`seviye ${n.lvl}${n.dog ? ` · köpeği ${n.dog}` : ''}`}
+                            </Text>
+                          </View>
+                          <Text
+                            maxFontSizeMultiplier={1.1}
+                            style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 13.5, color: G.oliveDark }}
+                          >
+                            Ziyaret et ›
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </>
+                  );
+                })()}
             </>
           ) : !farm.name ? (
             <>
@@ -728,7 +866,14 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
           ) : (
             <>
               <Heading title="İlanlarım" sub={`${MARKET_HOURS} saat açık kalır`} />
-              {mine.length === 0 && <Note>Henüz ilanın yok. Aşağıdan bir ürün seçip tezgâha koy; satılmazsa depoya döner.</Note>}
+              {mine.length === 0 && (
+                <EmptyState
+                  compact
+                  art="sepet"
+                  title="Tezgâhın boş"
+                  text="Aşağıdaki raftan bir ürün seç, adedini ve fiyatını belirle. Satılmazsa depoya geri döner."
+                />
+              )}
               {mine.map((l) => (
                 <View key={l.id} style={row}>
                   <Icon k={l.key} size={44} />
@@ -770,11 +915,69 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   )}
                 </>
               ) : (
-                <Note>Depo boş. Hasat edip ya da atölyede bir şeyler yapıp gel.</Note>
+                <EmptyState
+                  compact
+                  art="barn"
+                  title="Depoda satacak ürün yok"
+                  text="Hasat et ya da atölyede bir şeyler üret; sonra buradan ilana koyarsın."
+                />
               )}
             </>
           )}
         </ScrollView>
+        {/* Satın alma onayı: listenin üstünde yaylanarak beliren kısa bildirim. */}
+        {!!msg && (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 16,
+              right: 16,
+              top: insets.top + 78,
+              alignItems: 'center',
+              opacity: toast.interpolate({ inputRange: [0, 0.12, 0.85, 1], outputRange: [0, 1, 1, 0] }),
+              transform: [
+                { translateY: toast.interpolate({ inputRange: [0, 0.12, 1], outputRange: [-14, 0, 0] }) },
+                { scale: toast.interpolate({ inputRange: [0, 0.1, 0.18, 1], outputRange: [0.85, 1.06, 1, 1] }) },
+              ],
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                paddingVertical: 9,
+                paddingHorizontal: 14,
+                borderRadius: 16,
+                backgroundColor: '#F3F6E4',
+                borderWidth: 1,
+                borderColor: G.olive,
+                ...G_SHADOW,
+                shadowOpacity: 0.25,
+              }}
+            >
+              <View
+                style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: 11,
+                  backgroundColor: G.olive,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name="checkmark" size={14} color="#fff" />
+              </View>
+              <Text
+                maxFontSizeMultiplier={1.1}
+                style={{ flexShrink: 1, fontFamily: 'DMSans_600SemiBold', fontSize: 14, color: G.oliveDark }}
+              >
+                {msg}
+              </Text>
+            </View>
+          </Animated.View>
+        )}
         {/* Satın alma ve satış paneli: ekranın altında sabit durur, liste arkasında kayar. */}
         <View
           style={{
@@ -791,16 +994,26 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
         >
           {tab === 'al' && buy && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Icon k={buy.key} size={44} />
+              <Animated.View style={{ transform: [{ scale: bump }] }}>
+                <Icon k={buy.key} size={46} />
+              </Animated.View>
               <View style={{ flex: 1 }}>
                 <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
                   {PRODUCT_NAME[buy.key] ?? buy.key}
                 </Text>
                 <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}>
-                  depoda {farm.stock[buy.key] ?? 0}
+                  depoda {farm.stock[buy.key] ?? 0} · tanesi {stallPrice(buy.key)}
                 </Text>
               </View>
-              <Stepper n={buy.n} min={1} max={STALL_MAX} onChange={(n) => setBuy({ key: buy.key, n })} />
+              <Stepper
+                n={buy.n}
+                min={1}
+                max={STALL_MAX}
+                onChange={(n) => {
+                  pulse();
+                  setBuy({ key: buy.key, n });
+                }}
+              />
               <Pill
                 main
                 busy={busy === 'stall'}

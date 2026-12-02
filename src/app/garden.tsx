@@ -180,6 +180,7 @@ import {
   StatPill,
   FONT_TITLE_IT,
   FONT_TITLE,
+  EmptyState,
   WoodPanel,
   SoftPanel,
   SoftButton,
@@ -4256,7 +4257,7 @@ function PanelShell({ on, mid, children }: { on: boolean; mid?: boolean; childre
           showsVerticalScrollIndicator={!fits}
           keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0 }}
-          contentContainerStyle={{ gap: 10, padding: 16 }}
+          contentContainerStyle={{ gap: 8, padding: 14 }}
           onContentSizeChange={(_w, h) => setFits(h <= maxH - 2)}
         >
           {children}
@@ -5216,7 +5217,7 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
             flexDirection: 'row',
             alignItems: 'center',
             gap: 8,
-            marginHorizontal: -16,
+            marginHorizontal: -14,
             marginBottom: -4,
             paddingHorizontal: 12,
             paddingTop: 10,
@@ -5639,10 +5640,11 @@ function Sheet(p: SheetProps) {
         <Head title="Depo" onClose={p.onClose} />
         <DepotBar farm={farm} onUp={() => p.onStay({ a: 'depotUp', i })} onClaim={() => p.onStay({ a: 'colClaim', i })} />
         {items.length === 0 ? (
-          <Note>
-            Depo boş. Topladığınız ürünler burada birikir: satınca altın olur, siparişlere verilir, atölyelerde yeni ürünlere, sepet
-            tezgâhında partnerine armağana dönüşür.
-          </Note>
+          <EmptyState
+            art="barn"
+            title="Raflar boş"
+            text="Topladığınız ürünler burada birikir: satınca altın olur, siparişlere verilir, atölyelerde yeni ürünlere dönüşür. Önce tarladan hasat edin."
+          />
         ) : (
           <DepotItems items={items} onSell={(key, n) => p.onStay({ a: 'sellOne', i, key, n })} />
         )}
@@ -6349,11 +6351,17 @@ function Orders({
       </Text>
       <ScrollView
         style={{ maxHeight: Math.max(240, win.height - insets.top - insets.bottom - 190), flexGrow: 0 }}
-        contentContainerStyle={{ gap: 10, paddingBottom: 6 }}
+        contentContainerStyle={{ gap: 8, paddingBottom: 6 }}
         showsVerticalScrollIndicator={false}
       >
         <BigOrderCard farm={farm} now={now} uid={uid} partnerName={partnerName} onGive={onBig} />
-        {farm.orders.length === 0 && <Note>İlk işinizden sonra deftere sipariş yazılmaya başlar.</Note>}
+        {farm.orders.length === 0 && (
+          <EmptyState
+            art="posta"
+            title="Defter henüz boş"
+            text="İlk hasadınızdan sonra komşular sipariş yazmaya başlar. Şimdilik tarlaya bir şeyler ekin; siparişler ürün ister."
+          />
+        )}
         {/* Defter: alttan görünen sayfa yığını, spiral teller, kırmızı kenar çizgisi; her sipariş bir satır öbeği. */}
         {farm.orders.length > 0 && (
           <View style={{ paddingLeft: 9, paddingBottom: 6, paddingRight: 3 }}>
@@ -6410,8 +6418,8 @@ function Orders({
                   <View
                     key={o.id}
                     style={{
-                      paddingVertical: 12,
-                      gap: 8,
+                      paddingVertical: 9,
+                      gap: 6,
                       borderTopWidth: idx ? 1 : 0,
                       borderTopColor: '#E2D3B0',
                       opacity: open ? 1 : 0.6,
@@ -6494,8 +6502,11 @@ function Orders({
                             );
                           })}
                         </View>
-                        {/* Katkı: siparişe kim ürün verdi (iki partner ayrı ayrı). */}
+                        {/* Katkı: siparişe kim ürün verdi. İki partner ayrı, ikisi de okunur: veren dolu renkte, vermeyen açık zeminde. */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 12, color: SOFT_MUTED }}>
+                            Katkı
+                          </Text>
                           {[
                             { on: mine, text: 'Sen', color: G.rose },
                             { on: theirs, text: partnerName, color: G.olive },
@@ -6506,14 +6517,14 @@ function Orders({
                                 flexDirection: 'row',
                                 alignItems: 'center',
                                 gap: 5,
-                                height: 24,
-                                paddingLeft: 3,
-                                paddingRight: 9,
-                                borderRadius: 12,
-                                backgroundColor: c.on ? G.white : 'transparent',
+                                height: 26,
+                                paddingLeft: 4,
+                                paddingRight: 10,
+                                borderRadius: 13,
+                                backgroundColor: c.on ? c.color : G.white,
                                 borderWidth: 1,
-                                borderColor: c.on ? c.color : G.line,
-                                opacity: c.on ? 1 : 0.6,
+                                borderColor: c.color,
+                                flexShrink: 1,
                               }}
                             >
                               <View
@@ -6521,45 +6532,60 @@ function Orders({
                                   width: 18,
                                   height: 18,
                                   borderRadius: 9,
-                                  backgroundColor: c.on ? c.color : '#D8CBB0',
+                                  backgroundColor: c.on ? '#FFFFFF' : c.color,
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                 }}
                               >
-                                <Ionicons name={c.on ? 'checkmark' : 'remove'} size={11} color="#fff" />
+                                <Ionicons name={c.on ? 'checkmark' : 'time-outline'} size={12} color={c.on ? c.color : '#fff'} />
                               </View>
                               <Text
                                 maxFontSizeMultiplier={1.0}
                                 numberOfLines={1}
-                                style={{ fontFamily: GAME_FONT, fontSize: 12, color: c.on ? SOFT_INK : SOFT_MUTED, maxWidth: 90 }}
+                                style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: c.on ? '#FFFFFF' : SOFT_INK, flexShrink: 1 }}
                               >
-                                {c.on ? `${c.text} katkı verdi` : `${c.text} henüz vermedi`}
+                                {c.on ? `${c.text} verdi` : `${c.text} bekleniyor`}
                               </Text>
                             </View>
                           ))}
                         </View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                          {/* Geri çevir: verilen ürünler depoya döner, yenisi 20 dakika sonra yazılır. */}
-                          {!o.packed && <SoftButton kind="soft" height={38} size={13} label="Geri çevir" onPress={() => onSkip(o.id)} />}
-                          {maker && !o.packed && (
+                        {/* Aksiyonlar öncelik sırasıyla: sağda asıl iş (Teslim et / Depodakini ver), ortada atölyeye git,
+                            solda en zayıf görünen Geri çevir (verilenler depoya döner, yenisi 20 dakika sonra yazılır). */}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          {!o.packed && (
+                            <Pressable
+                              onPress={() => onSkip(o.id)}
+                              hitSlop={10}
+                              accessibilityRole="button"
+                              accessibilityLabel="Siparişi geri çevir"
+                              style={({ pressed }) => ({ paddingVertical: 8, paddingRight: 4, opacity: pressed ? 0.5 : 1 })}
+                            >
+                              <Text
+                                maxFontSizeMultiplier={1.0}
+                                style={{ fontFamily: GAME_FONT, fontSize: 13, color: SOFT_MUTED, textDecorationLine: 'underline' }}
+                              >
+                                Geri çevir
+                              </Text>
+                            </Pressable>
+                          )}
+                          <View style={{ flex: 1 }} />
+                          {maker && !o.packed && !ready && (
                             <SoftButton kind="wood" height={38} size={13} label={`${maker.name} ›`} onPress={() => onGo(maker.tile)} />
                           )}
-                          <SoftButton
-                            kind={give ? 'green' : 'soft'}
-                            height={38}
-                            size={13.5}
-                            label={
-                              o.packed
-                                ? 'Girişte bekliyorlar'
-                                : give
-                                  ? give >= leftN
-                                    ? 'Teslim et'
-                                    : `Hazır olanı ayır (${give})`
-                                  : 'Depoda yok'
-                            }
-                            onPress={() => onDeliver(o.id)}
-                            disabled={!give}
-                          />
+                          {o.packed ? (
+                            <StatPill text="Girişte bekliyorlar" />
+                          ) : give ? (
+                            <SoftButton
+                              kind="green"
+                              height={ready ? 42 : 38}
+                              size={ready ? 15 : 13.5}
+                              label={ready ? 'Teslim et' : `Depodakini ver (${give})`}
+                              onPress={() => onDeliver(o.id)}
+                              style={ready ? { minWidth: 124 } : undefined}
+                            />
+                          ) : (
+                            !maker && <StatPill text="Depoda yok" bad />
+                          )}
                         </View>
                       </>
                     ) : (
@@ -6839,8 +6865,8 @@ function Baskets({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, marginHorizontal: -16 }}
-        contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingVertical: 6 }}
+        style={{ flexGrow: 0, marginHorizontal: -14 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: 14, paddingVertical: 6 }}
       >
         {(Object.keys(BASKETS) as BasketId[]).map((id) => {
           const b = BASKETS[id];

@@ -29,7 +29,7 @@ import { FONT_BODY, FONT_TITLE_IT, G, G_SHADOW, GText, Label, Shelf, SoftButton,
 // Üretim iki yolla başlar: "Üret" düğmesi ya da tarifi tezgâha (ya da çiftlikteki atölyenin üstüne) sürüklemek.
 // Atölyeyi taşımak ve kaldırmak Düzenle modundadır; burada yoktur.
 const TILE = 58; // tarif yuvası
-const SLOT = 62; // tezgâh yuvası
+const SLOT = 50; // tezgâh yuvası (küçük: alt alan yer kaplamasın)
 const DROP = 80; // çiftlikteki atölyeye bırakma yarıçapı
 
 function Icon({ k, size }: { k: string; size: number }) {
@@ -87,7 +87,7 @@ function RecipeTile({
   const moved = useRef(false);
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    Animated.spring(scale, { toValue: picked ? 1.06 : 1, useNativeDriver: true, friction: 6, tension: 140 }).start();
+    Animated.spring(scale, { toValue: picked ? 1.1 : 1, useNativeDriver: true, friction: 6, tension: 140 }).start();
   }, [picked, scale]);
   const pr = useMemo(
     () =>
@@ -145,6 +145,25 @@ function RecipeTile({
             <Ionicons name="lock-closed" size={11} color="#fff" />
           </View>
         )}
+        {picked && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              bottom: -7,
+              width: 18,
+              height: 18,
+              borderRadius: 9,
+              backgroundColor: G.gold,
+              borderWidth: 1.5,
+              borderColor: G.white,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="checkmark" size={11} color="#4A3312" />
+          </View>
+        )}
         {state !== 'locked' && stock > 0 && (
           <StatPill text={`×${stock > 999 ? '999+' : stock}`} size={12} style={{ position: 'absolute', right: -6, top: -7 }} />
         )}
@@ -153,7 +172,7 @@ function RecipeTile({
         maxFontSizeMultiplier={1.0}
         numberOfLines={1}
         style={{
-          marginTop: 5,
+          marginTop: 8,
           alignSelf: 'stretch',
           paddingHorizontal: 1,
           textAlign: 'center',
@@ -197,13 +216,13 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
         done ? `${RECIPES[job.recipe].name} hazır, topla` : `${RECIPES[job.recipe].name}, ${timeLeft(job.ready - now)} kaldı`
       }
       hitSlop={4}
-      style={{ flex: 1, alignItems: 'center', minWidth: SLOT + 8 }}
+      style={{ width: SLOT + 16, alignItems: 'center' }}
     >
       <Animated.View
         style={{
           width: SLOT,
           height: SLOT,
-          borderRadius: 14,
+          borderRadius: 12,
           backgroundColor: G.white,
           borderWidth: 2,
           borderColor: done ? G.olive : v > 0 ? G.gold : G.line,
@@ -213,22 +232,18 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
           ...G_SHADOW,
         }}
       >
-        <Icon k={job.recipe} size={SLOT - 14} />
+        <Icon k={job.recipe} size={SLOT - 10} />
       </Animated.View>
-      <GText size={13} color={done ? G.oliveDark : G.ink} style={{ marginTop: 5 }}>
+      <GText size={12.5} color={done ? G.oliveDark : G.ink} style={{ marginTop: 3 }}>
         {done ? 'Hazır' : timeLeft(job.ready - now)}
       </GText>
-      {done ? (
-        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted }}>
-          Dokun, topla
-        </Text>
-      ) : (
+      {!done && (
         <>
-          <View style={{ width: SLOT - 8, height: 5, borderRadius: 3, backgroundColor: G.linen, overflow: 'hidden', marginVertical: 3 }}>
-            <View style={{ width: `${v * 100}%`, height: 5, backgroundColor: G.gold }} />
+          <View style={{ width: SLOT - 6, height: 4, borderRadius: 2, backgroundColor: G.linen, overflow: 'hidden', marginVertical: 2 }}>
+            <View style={{ width: `${v * 100}%`, height: 4, backgroundColor: G.gold }} />
           </View>
           <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted }}>
-            {`${clock(job.ready)}’de`}
+            {clock(job.ready)}
           </Text>
         </>
       )}
@@ -465,11 +480,11 @@ export function StationPop({
               scrollEnabled={!drag && !hold}
               showsVerticalScrollIndicator={false}
               style={{ flexGrow: 0 }}
-              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14 }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12 }}
               onScroll={measure}
               scrollEventThrottle={64}
             >
-              <Label style={{ marginLeft: 2 }}>Tarifler</Label>
+              <Label style={{ marginLeft: 2 }}>{`Tarifler · ${list.filter((id) => stateOf(id) !== 'locked').length} açık`}</Label>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6, rowGap: 6 }}>
                 {list.map((id) => (
                   <RecipeTile
@@ -484,32 +499,33 @@ export function StationPop({
                 ))}
               </View>
 
-              {/* Seçili tarifin kartı */}
+              {/* 2 · Seçili ürün: görsel, ad, süre ve kazanç; altında malzemeler ve tek belirgin Üret düğmesi */}
               {pr && pk && (
                 <View
                   style={{
                     marginTop: 12,
                     borderRadius: 18,
                     backgroundColor: G.white,
-                    borderWidth: 1,
-                    borderColor: G.line,
-                    padding: 12,
+                    borderWidth: 1.5,
+                    borderColor: G.gold,
+                    overflow: 'hidden',
                     ...G_SHADOW,
-                    shadowOpacity: 0.1,
+                    shadowColor: '#C9A24B',
+                    shadowOpacity: 0.28,
                   }}
                 >
-                  <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                  <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 10, backgroundColor: '#FFF9E6' }}>
                     <View
                       style={{
-                        width: 92,
-                        height: 92,
-                        borderRadius: 16,
+                        width: 78,
+                        height: 78,
+                        borderRadius: 14,
                         backgroundColor: '#F6EDD8',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Icon k={pk} size={82} />
+                      <Icon k={pk} size={70} />
                     </View>
                     <View style={{ flex: 1, gap: 6 }}>
                       <GText size={20} lines={2}>
@@ -520,66 +536,78 @@ export function StationPop({
                         <StatPill art="coin" text={pr.sell} />
                         <StatPill star text={pr.xp} />
                       </View>
-                      {pState === 'ok' && (
-                        <Text
-                          maxFontSizeMultiplier={1.0}
-                          style={{ fontFamily: FONT_TITLE_IT, fontSize: 13, lineHeight: 17, color: G.muted }}
-                        >
-                          Üret’e dokun ya da tezgâha sürükle
-                        </Text>
-                      )}
                     </View>
                   </View>
-                  <Label style={{ marginTop: 12 }}>Malzemeler</Label>
-                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 8, gap: 10 }}>
-                    <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 8 }}>
+                  <View style={{ height: 1, backgroundColor: G.linen }} />
+                  <View style={{ padding: 10, gap: 8 }}>
+                    <Label>Malzemeler</Label>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, rowGap: 6 }}>
                       {needs.map(([k, q]) => {
                         const have = farm.stock[k] ?? 0;
                         return (
-                          <View key={k} style={{ alignItems: 'center', width: 62 }}>
-                            <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
-                              <SoftTileBg />
-                              <Icon k={k} size={44} />
+                          <View
+                            key={k}
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 6,
+                              paddingLeft: 4,
+                              paddingRight: 8,
+                              height: 46,
+                              borderRadius: 12,
+                              backgroundColor: have < q ? G.roseBg : '#F8F1DF',
+                              borderWidth: 1,
+                              borderColor: have < q ? '#D49A90' : G.line,
+                            }}
+                          >
+                            <Icon k={k} size={38} />
+                            <View>
+                              <Text
+                                maxFontSizeMultiplier={1.0}
+                                numberOfLines={1}
+                                style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, maxWidth: 78 }}
+                              >
+                                {PRODUCT_NAME[k] ?? k}
+                              </Text>
+                              <Text
+                                maxFontSizeMultiplier={1.0}
+                                style={{ fontFamily: 'DMSans_700Bold', fontSize: 14, color: have < q ? '#9C4A40' : G.ink }}
+                              >
+                                {`${have > 999 ? '999+' : have} / ${q}`}
+                              </Text>
                             </View>
-                            <StatPill text={`${have > 999 ? '999+' : have}/${q}`} bad={have < q} size={12.5} style={{ marginTop: -9 }} />
-                            <Text
-                              maxFontSizeMultiplier={1.0}
-                              numberOfLines={1}
-                              style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, marginTop: 3, maxWidth: 66 }}
-                            >
-                              {PRODUCT_NAME[k] ?? k}
-                            </Text>
                           </View>
                         );
                       })}
                     </View>
-                    <View style={{ alignItems: 'center', gap: 4, maxWidth: 124, alignSelf: 'center' }}>
-                      <SoftButton
-                        label="Üret"
-                        disabled={pState !== 'ok'}
-                        onPress={() => {
-                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-                          onCook(pk);
-                        }}
-                        style={{ minWidth: 92 }}
-                      />
-                      {!!why && (
-                        <Text
-                          maxFontSizeMultiplier={1.0}
-                          numberOfLines={3}
-                          style={{ fontFamily: FONT_BODY, fontSize: 12, lineHeight: 15, color: '#9C4A40', textAlign: 'center' }}
-                        >
-                          {why}
-                        </Text>
-                      )}
-                    </View>
+                    <SoftButton
+                      label={pState === 'ok' ? `Üret · ${timeLeft(pr.mins * MIN)}` : why || 'Üret'}
+                      kind={pState === 'ok' ? 'green' : 'soft'}
+                      height={44}
+                      size={15}
+                      disabled={pState !== 'ok'}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                        onCook(pk);
+                      }}
+                    />
+                    {pState === 'ok' && (
+                      <Text
+                        maxFontSizeMultiplier={1.0}
+                        style={{ fontFamily: FONT_TITLE_IT, fontSize: 12.5, color: G.muted, textAlign: 'center', marginTop: -3 }}
+                      >
+                        ya da tarifi tezgâha sürükle
+                      </Text>
+                    )}
                   </View>
                 </View>
               )}
 
-              {/* Tezgâh: üretim sırası */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, marginLeft: 2, gap: 8 }}>
-                <Label style={{ flex: 1 }}>Tezgâh · üretim sırası</Label>
+              {/* 3 · Tezgâh: üretim sırası (tek satır, küçük yuvalar) */}
+              <View style={{ height: 1, backgroundColor: G.linen, marginTop: 12, marginHorizontal: -12 }} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, marginLeft: 2, gap: 8 }}>
+                <Label style={{ flex: 1 }}>{`Tezgâh · ${jobs.length}/${slots}`}</Label>
+                {ready > 0 && <SoftButton height={34} size={13} label={`Topla (${ready})`} onPress={onCollect} />}
                 {next && !!onRush && (
                   <SoftButton
                     kind="gold"
@@ -595,44 +623,56 @@ export function StationPop({
                 ref={benchRef}
                 onLayout={measure}
                 style={{
-                  marginTop: 8,
-                  borderRadius: 16,
-                  paddingTop: 8,
-                  backgroundColor: drag && over ? '#EEF2DC' : 'transparent',
+                  marginTop: 6,
+                  borderRadius: 14,
+                  paddingVertical: 6,
+                  paddingHorizontal: 4,
+                  backgroundColor: drag && over ? '#EEF2DC' : '#F8F1DF',
                   borderWidth: 1.5,
                   borderStyle: drag ? 'dashed' : 'solid',
-                  borderColor: drag ? (over ? G.olive : G.gold) : 'transparent',
+                  borderColor: drag ? (over ? G.olive : G.gold) : G.line,
                 }}
               >
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 6 }}>
                   {jobs.map((j) => (
                     <JobSlot key={j.id} job={j} now={now} onPress={() => (j.ready <= now ? onCollect() : rush(j))} />
                   ))}
                   {Array.from({ length: Math.max(0, slots - jobs.length) }, (_, k) => (
-                    <View key={`e${k}`} style={{ flex: 1, alignItems: 'center', minWidth: SLOT + 8 }}>
+                    <View key={`e${k}`} style={{ width: 44, height: SLOT, alignItems: 'center', justifyContent: 'center' }}>
                       <View
                         style={{
-                          width: SLOT,
-                          height: SLOT,
-                          borderRadius: 14,
+                          width: 34,
+                          height: 34,
+                          borderRadius: 10,
                           borderWidth: 1.5,
-                          borderColor: '#DCCBA6',
+                          borderColor: '#D9C59C',
                           borderStyle: 'dashed',
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
                       >
-                        <Ionicons name="add" size={20} color="#C4AE86" />
+                        <Ionicons name="add" size={16} color="#C4AE86" />
                       </View>
-                      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, marginTop: 5 }}>
-                        Boş
-                      </Text>
                     </View>
                   ))}
+                  {jobs.length === 0 && (
+                    <Text
+                      maxFontSizeMultiplier={1.0}
+                      style={{
+                        flex: 1,
+                        alignSelf: 'center',
+                        fontFamily: FONT_BODY,
+                        fontSize: 12.5,
+                        lineHeight: 16,
+                        color: G.muted,
+                        marginLeft: 6,
+                      }}
+                    >
+                      Tezgâh boş. Bir tarif seçip Üret’e dokun; ürün burada pişer.
+                    </Text>
+                  )}
                 </View>
-                <Shelf style={{ marginTop: 6 }} />
               </View>
-              {ready > 0 && <SoftButton label={`Hazır ${ready} ürünü topla`} onPress={onCollect} style={{ marginTop: 10 }} />}
             </ScrollView>
           </View>
         </View>

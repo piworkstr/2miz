@@ -635,3 +635,53 @@ export function Shelf({ style }: { style?: StyleProp<ViewStyle> }) {
     </View>
   );
 }
+
+// Boş durum: boş alan bırakmak yerine küçük bir görsel, ne olduğu, ne yapılacağı ve (varsa) tek düğme.
+export function EmptyState({
+  art,
+  title,
+  text,
+  action,
+  onAction,
+  compact,
+}: {
+  art?: string;
+  title: string;
+  text?: string;
+  action?: string;
+  onAction?: () => void;
+  compact?: boolean;
+}) {
+  const a = art ? ART[art] : null;
+  return (
+    <View
+      style={{
+        flexDirection: compact ? 'row' : 'column',
+        alignItems: 'center',
+        gap: compact ? 12 : 6,
+        paddingVertical: compact ? 10 : 16,
+        paddingHorizontal: 14,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: G.line,
+        backgroundColor: '#FFFBEF',
+      }}
+    >
+      {a && <Image source={a.src} style={{ width: compact ? 46 : 62, height: compact ? 46 : 62, opacity: 0.92 }} resizeMode="contain" />}
+      <View style={{ flex: compact ? 1 : undefined, alignItems: compact ? 'flex-start' : 'center', gap: 2 }}>
+        <GText size={15} lines={2} style={{ textAlign: compact ? 'left' : 'center' }}>
+          {title}
+        </GText>
+        {!!text && (
+          <Text
+            maxFontSizeMultiplier={1.1}
+            style={{ fontFamily: FONT_BODY, fontSize: 13, lineHeight: 18, color: G.muted, textAlign: compact ? 'left' : 'center' }}
+          >
+            {text}
+          </Text>
+        )}
+      </View>
+      {!!action && !!onAction && <SoftButton kind="wood" height={38} size={13.5} label={action} onPress={onAction} />}
+    </View>
+  );
+}
