@@ -174,7 +174,7 @@ function AnswerRow({ p, name, text }: { p: Profile | null | undefined; name: str
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
       <Avatar p={p} name={name} size={28} showMood={false} />
       <View style={{ flex: 1, backgroundColor: '#FFF8F0', borderRadius: 12, padding: 8 }}>
-        <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 11, color: MUTED, fontWeight: '700' }}>
+        <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: MUTED, fontWeight: '700' }}>
           {name}
         </Text>
         <Text maxFontSizeMultiplier={1.25} style={{ color: INK, fontSize: 14 }}>

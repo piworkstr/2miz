@@ -1,5 +1,7 @@
 /** @jsxImportSource ../lib/jsx */
 import { useAutoUpdate } from '../lib/autoUpdate';
+import { DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import { Fraunces_500Medium_Italic, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import { Baloo2_500Medium, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Caveat_500Medium, Caveat_700Bold, useFonts } from '@expo-google-fonts/caveat';
 import { Oswald_400Regular, Oswald_500Medium } from '@expo-google-fonts/oswald';
@@ -119,6 +121,11 @@ export default function RootLayout() {
     Baloo2_500Medium,
     Baloo2_700Bold,
     Baloo2_800ExtraBold,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    Fraunces_500Medium_Italic,
+    Fraunces_600SemiBold,
   });
   if (!fontsLoaded) return <Loading />;
 

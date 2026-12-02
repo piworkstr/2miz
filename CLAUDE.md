@@ -25,3 +25,19 @@ EXPO_OFFLINE=1 CI=1 npx expo export --platform ios --output-dir /tmp/exp
 ## Commit
 - `main` dalına küçük, anlaşılır commit'ler; mesaj Türkçe.
 - Taner'in Mac'indeki kopya `git pull` ile güncellenir; `app.json` repo ile aynı tutulur (EAS projectId içinde).
+
+## Çiftlik Arayüz Sistemi (kalıcı standart)
+
+Çiftliğin (garden.tsx ve components/world) bütün pencereleri tek takımdan çıkar: `src/components/world/FarmUI.tsx`.
+Yeni çiftlik ekranı yazarken buradaki parçalar kullanılır; elle renk, yazı tipi ya da düğme uydurulmaz.
+
+- Renk (`G`): ceviz, meşe, krem, keten, zeytin, altın, gül. Koyu ahşap dolap görünümü yok; yüzeyler aydınlık krem.
+- Yazı: başlık Fraunces (`GText` 17 ve üstü), içerik DM Sans. En küçük metin 12. Baloo çiftlikte kullanılmaz.
+- Pencere: `SoftPanel` (3 px meşe çerçeve, ince altın hat, krem kâğıt). Ahşap yalnız çerçeve, raf (`Shelf`) ve kasada.
+- Düğme: `SoftButton` 40 px, köşe 12. zeytin = asıl iş, meşe (`wood`) = git/aç, altın (`gold`) = elmas, gül (`red`) = dikkat, krem (`soft`) = ikincil.
+- Gösterge: altın, elmas, tecrübe, stok ve "var/gerek" hep `StatPill`; eksik olan `bad` (gül).
+- Seçili ürün: ince altın çerçeve + hafif altın ışık (`SoftTileBg on`). Ürün görseli altında temas gölgesi.
+- Satın alma / satış çubuğu ekranın altında sabit durur; listeler onun arkasında kayar.
+- Pencere yüksekliği içeriğe göre; sığmazsa içi kayar, güvenli alanlar düşülür (`PanelShell`).
+- Animasyon: açılışta alttan yaylanma, kapanışta kısa süzülme, seçimde hafif büyüme, altın kazanınca `RewardFx`.
+- Depo kategorileri: Ekin · Çiftlik · Mutfak ("Hayvansal" denmez).

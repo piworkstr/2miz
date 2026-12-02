@@ -1,45 +1,59 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Image, PanResponder, Pressable, View, type ImageSourcePropType } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Alert, Animated, Easing, Image, PanResponder, Pressable, ScrollView, Text, View, type ImageSourcePropType } from 'react-native';
 import {
   DECOR,
+  gemsOf,
   hasAll,
   MIN,
   PRODUCT_NAME,
   RECIPES,
-  sourceOf,
+  rushCost,
   stationJobs,
   stationOf,
   stationSlots,
   STOCK_EMOJI,
   timeLeft,
   type Farm,
+  type ProdJob,
   type RecipeId,
   type Station,
-  gemsOf,
-  rushCost,
 } from '../../lib/farm';
 import { ART, stockArt } from '../../lib/farmArt';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { GText } from './FarmUI';
+import { FONT_BODY, FONT_TITLE_IT, G, G_SHADOW, GText, Label, Shelf, SoftButton, SoftClose, SoftTileBg, StatPill } from './FarmUI';
 
-// Atölye ekranı: çiftlik kararır, atölye parlak kalır. Ürünler atölyenin üstünde yay hâlinde, altın çerçeveli madalyonlarda
-// durur; istenen ürün atölyenin üstüne sürüklenir. Ürüne dokununca parşömen balonda adı, süresi ve malzemeleri görünür.
-// Atölyenin adı altındaki kurdelede, sıradaki işler onun altındaki madalyonlardadır.
-// Ekran açıkken çiftlik kaydırılamaz (karartı dokunuşu alır): parçalar hep aynı yerde durur.
-const M_BIG = 76; // ürün madalyonunun çapı
-const M_ON_BIG = 86; // seçili madalyon
-const R_MIN = 118; // yayın yarıçapı (az ürün)
-const DROP = 92; // atölyeye bırakma yarıçapı
-const GREEN_INK = '#2F6E12';
-const RED_INK = '#C7354F';
+// Atölye paneli (Çiftlik Arayüz Sistemi): ekranın altından açılan krem pencere.
+// Üstte tarifler (büyük ürün görselleri), ortada seçili tarifin kartı (malzeme yuvaları, stok, süre, kazanç),
+// altta tezgâh: üretim sırası gerçek ürün görselleriyle, kalan süre ve hazır olacağı saatle.
+// Üretim iki yolla başlar: "Üret" düğmesi ya da tarifi tezgâha (ya da çiftlikteki atölyenin üstüne) sürüklemek.
+// Atölyeyi taşımak ve kaldırmak Düzenle modundadır; burada yoktur.
+const TILE = 58; // tarif yuvası
+const SLOT = 62; // tezgâh yuvası
+const DROP = 80; // çiftlikteki atölyeye bırakma yarıçapı
 
 function Icon({ k, size }: { k: string; size: number }) {
   const a = stockArt(k);
-  if (a) return <Image source={a.src} style={{ width: size, height: size }} resizeMode="contain" />;
+  if (a)
+    return (
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'flex-end' }}>
+        {/* temas gölgesi: ürün yüzeye oturur */}
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            bottom: size * 0.04,
+            width: size * 0.62,
+            height: size * 0.13,
+            borderRadius: size * 0.1,
+            backgroundColor: 'rgba(70,45,20,0.16)',
+          }}
+        />
+        <Image source={a.src} style={{ width: size, height: size }} resizeMode="contain" />
+      </View>
+    );
   return (
-    <GText size={Math.round(size * 0.7)} style={{ lineHeight: size, height: size }}>
+    <GText size={Math.round(size * 0.6)} style={{ lineHeight: size, height: size, fontFamily: undefined }}>
       {STOCK_EMOJI[k] ?? '📦'}
     </GText>
   );
@@ -47,79 +61,34 @@ function Icon({ k, size }: { k: string; size: number }) {
 
 type St = 'ok' | 'missing' | 'full' | 'locked';
 type DragApi = {
+  touch: (on: boolean) => void; // parmak tarifte: pencerenin kaydırması durur, sürükleme bölünmez
   start: (id: RecipeId, x: number, y: number) => void;
   move: (x: number, y: number) => void;
   end: (id: RecipeId, x: number, y: number, moved: boolean) => void;
 };
+const clock = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
-// Ürün dairesi: beyaz, yumuşak gölgeli. Seçiliyken yeşil kenarlık, kilitliyken gri zemin ve küçük kilit.
-const SH = { shadowColor: '#32200A', shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 4 } as const;
-function Medal({ id, size, state, on }: { id: string; size: number; state: St; on: boolean }) {
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: state === 'locked' ? '#EFEAE2' : '#FFFFFF',
-        borderWidth: on ? 3 : 1.5,
-        borderColor: on ? '#76BA48' : '#F0E4D0',
-        alignItems: 'center',
-        justifyContent: 'center',
-        ...SH,
-      }}
-    >
-      <View style={{ opacity: state === 'locked' ? 0.4 : 1 }}>
-        <Icon k={id} size={Math.round(size * 0.72)} />
-      </View>
-      {state === 'locked' && (
-        <View
-          style={{
-            position: 'absolute',
-            bottom: -5,
-            width: 20,
-            height: 20,
-            borderRadius: 10,
-            backgroundColor: '#8C6E54',
-            borderWidth: 1.5,
-            borderColor: '#fff',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Ionicons name="lock-closed" size={10} color="#fff" />
-        </View>
-      )}
-    </View>
-  );
-}
-
-function RecipeMedal({
+// Tarif yuvası: dokununca seçilir, sürüklenince parmağı izler. Seçiliyken ince altın çerçeve ve hafif ışık.
+function RecipeTile({
   id,
-  x,
-  y,
   state,
   picked,
   hidden,
   stock,
-  m,
-  mOn,
   api,
 }: {
   id: RecipeId;
-  m: number;
-  mOn: number;
-  stock: number; // depoda bu üründen kaç tane var
-  x: number;
-  y: number;
   state: St;
   picked: boolean;
   hidden: boolean;
+  stock: number;
   api: React.RefObject<DragApi | null>;
 }) {
-  const at = useRef({ x, y });
-  at.current = { x, y };
   const moved = useRef(false);
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.spring(scale, { toValue: picked ? 1.06 : 1, useNativeDriver: true, friction: 6, tension: 140 }).start();
+  }, [picked, scale]);
   const pr = useMemo(
     () =>
       PanResponder.create({
@@ -128,80 +97,142 @@ function RecipeMedal({
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           moved.current = false;
+          api.current?.touch(true);
         },
         onPanResponderMove: (_e, g) => {
-          if (!moved.current && Math.hypot(g.dx, g.dy) > 7) {
+          if (!moved.current && Math.hypot(g.dx, g.dy) > 8) {
             moved.current = true;
-            api.current?.start(id, at.current.x + g.dx, at.current.y + g.dy);
+            api.current?.start(id, g.moveX, g.moveY);
           }
-          if (moved.current) api.current?.move(at.current.x + g.dx, at.current.y + g.dy);
+          if (moved.current) api.current?.move(g.moveX, g.moveY);
         },
-        onPanResponderRelease: (_e, g) => api.current?.end(id, at.current.x + g.dx, at.current.y + g.dy, moved.current),
-        onPanResponderTerminate: (_e, g) => api.current?.end(id, at.current.x + g.dx, at.current.y + g.dy, false),
+        onPanResponderRelease: (_e, g) => api.current?.end(id, g.moveX, g.moveY, moved.current),
+        onPanResponderTerminate: (_e, g) => api.current?.end(id, g.moveX, g.moveY, false),
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id],
   );
-  const size = picked ? mOn : m;
   const r = RECIPES[id];
   return (
     <View
       {...pr.panHandlers}
       accessibilityRole="button"
-      accessibilityLabel={r.name}
-      style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, alignItems: 'center', opacity: hidden ? 0.3 : 1 }}
+      accessibilityLabel={state === 'locked' ? `${r.name}, ${r.lvl}. seviyede açılır` : r.name}
+      accessibilityState={{ selected: picked }}
+      style={{ width: '20%', alignItems: 'center', opacity: hidden ? 0.35 : 1, paddingVertical: 3 }}
     >
-      <Medal id={id} size={size} state={state} on={picked} />
-      {state === 'locked' && (
-        <GText light size={11} style={{ marginTop: 6, width: 90, textAlign: 'center' }}>
-          {`Seviye ${r.lvl}`}
-        </GText>
-      )}
-      {/* Depoda bu üründen kaç tane olduğu: dairenin sol üstünde küçük etiket. */}
-      {state !== 'locked' && (
-        <View
-          style={{
-            position: 'absolute',
-            left: -6,
-            top: -6,
-            minWidth: 24,
-            height: 22,
-            borderRadius: 11,
-            paddingHorizontal: 6,
-            backgroundColor: '#4A2E1C',
-            borderWidth: 1.5,
-            borderColor: '#fff',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <GText size={12} color="#fff" style={{ lineHeight: 16 }}>
-            {stock > 999 ? '999+' : stock}
-          </GText>
+      <Animated.View style={{ width: TILE, height: TILE, alignItems: 'center', justifyContent: 'center', transform: [{ scale }] }}>
+        <SoftTileBg on={picked} />
+        <View style={{ opacity: state === 'locked' ? 0.35 : 1 }}>
+          <Icon k={id} size={TILE - 12} />
         </View>
-      )}
-      {(state === 'missing' || state === 'full') && (
-        <View
-          style={{
-            position: 'absolute',
-            right: -3,
-            top: -3,
-            width: 17,
-            height: 17,
-            borderRadius: 9,
-            backgroundColor: '#E8604C',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 1.5,
-            borderColor: '#fff',
-          }}
-        >
-          <GText size={10} color="#fff" style={{ lineHeight: 13 }}>
-            !
-          </GText>
-        </View>
-      )}
+        {state === 'locked' && (
+          <View
+            style={{
+              position: 'absolute',
+              right: -4,
+              top: -4,
+              width: 22,
+              height: 22,
+              borderRadius: 11,
+              backgroundColor: G.muted,
+              borderWidth: 1.5,
+              borderColor: G.white,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="lock-closed" size={11} color="#fff" />
+          </View>
+        )}
+        {state !== 'locked' && stock > 0 && (
+          <StatPill text={`×${stock > 999 ? '999+' : stock}`} size={12} style={{ position: 'absolute', right: -6, top: -7 }} />
+        )}
+      </Animated.View>
+      <Text
+        maxFontSizeMultiplier={1.0}
+        numberOfLines={1}
+        style={{
+          marginTop: 5,
+          alignSelf: 'stretch',
+          paddingHorizontal: 1,
+          textAlign: 'center',
+          fontFamily: picked ? 'DMSans_700Bold' : FONT_BODY,
+          fontSize: 12,
+          color: picked ? G.ink : G.muted,
+        }}
+      >
+        {state === 'locked' ? `Seviye ${r.lvl}` : r.name}
+      </Text>
     </View>
+  );
+}
+
+// Tezgâh yuvası: üretimdeki ürün, altında durum ve saat. Yeni iş gelince yuva hafifçe zıplar; hazır olunca yeşil çerçeveyle parlar.
+function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: () => void }) {
+  const done = job.ready <= now;
+  const pop = useRef(new Animated.Value(0.6)).current;
+  const glow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 5, tension: 160 }).start();
+  }, [pop]);
+  useEffect(() => {
+    if (!done) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glow, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [done, glow]);
+  const total = Math.max(1, job.ready - job.at);
+  const v = Math.max(0, Math.min(1, 1 - (job.ready - now) / total));
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        done ? `${RECIPES[job.recipe].name} hazır, topla` : `${RECIPES[job.recipe].name}, ${timeLeft(job.ready - now)} kaldı`
+      }
+      hitSlop={4}
+      style={{ flex: 1, alignItems: 'center', minWidth: SLOT + 8 }}
+    >
+      <Animated.View
+        style={{
+          width: SLOT,
+          height: SLOT,
+          borderRadius: 14,
+          backgroundColor: G.white,
+          borderWidth: 2,
+          borderColor: done ? G.olive : v > 0 ? G.gold : G.line,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: [{ scale: Animated.multiply(pop, glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] })) }],
+          ...G_SHADOW,
+        }}
+      >
+        <Icon k={job.recipe} size={SLOT - 14} />
+      </Animated.View>
+      <GText size={13} color={done ? G.oliveDark : G.ink} style={{ marginTop: 5 }}>
+        {done ? 'Hazır' : timeLeft(job.ready - now)}
+      </GText>
+      {done ? (
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted }}>
+          Dokun, topla
+        </Text>
+      ) : (
+        <>
+          <View style={{ width: SLOT - 8, height: 5, borderRadius: 3, backgroundColor: G.linen, overflow: 'hidden', marginVertical: 3 }}>
+            <View style={{ width: `${v * 100}%`, height: 5, backgroundColor: G.gold }} />
+          </View>
+          <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted }}>
+            {`${clock(job.ready)}’de`}
+          </Text>
+        </>
+      )}
+    </Pressable>
   );
 }
 
@@ -219,7 +250,6 @@ export function StationPop({
   onCook,
   onCollect,
   onRush,
-  onRemove,
   onClose,
 }: {
   farm: Farm;
@@ -235,7 +265,7 @@ export function StationPop({
   onCook: (r: RecipeId) => void;
   onCollect: () => void;
   onRush?: (job: string) => void; // üretimi elmasla hemen bitir
-  onRemove: () => void;
+  onRemove?: () => void; // kullanılmıyor: kaldırma Düzenle modunda
   onClose: () => void;
 }) {
   const t = farm.tiles[i];
@@ -251,66 +281,57 @@ export function StationPop({
     .sort((a, b) => RECIPES[a].lvl - RECIPES[b].lvl || RECIPES[a].sell - RECIPES[b].sell || a.localeCompare(b))
     // Açılmış tarifler ve sıradaki tek kilitli tarif (ne geleceği görünsün).
     .filter((id, _k, all) => RECIPES[id].lvl <= level || all.filter((q) => RECIPES[q].lvl > level).indexOf(id) < 1)
-    .slice(0, 9);
+    .slice(0, 10);
   const stateOf = (id: RecipeId): St =>
     level < RECIPES[id].lvl ? 'locked' : full ? 'full' : hasAll(farm, RECIPES[id].needs) ? 'ok' : 'missing';
 
-  // Ekran açılınca yapılabilen ilk ürün seçili gelir: balon boş kalmaz, ne gerektiği hemen görünür.
+  // Pencere açılınca yapılabilen ilk ürün seçili gelir: kart boş kalmaz.
   const [pick, setPick] = useState<RecipeId | null>(() => list.find((id) => stateOf(id) === 'ok') ?? list[0] ?? null);
   const [drag, setDrag] = useState<RecipeId | null>(null);
   const [over, setOver] = useState(false);
+  const [hold, setHold] = useState(false);
   const xy = useRef(new Animated.ValueXY()).current;
   const overRef = useRef(false);
 
-  // Atölyenin ekrandaki kutusu: çizim varsa o, yoksa kare merkezinin çevresi. Atölye çok küçük ya da çok büyük
-  // görünüyorsa (uzak / yakın kamera) yerleşim makul bir ölçüye göre yapılır.
-  const mw = Math.min(190, Math.max(96, spr?.w ?? 120));
+  // Açılış: panel alttan yaylanarak gelir, karartı belirir. Kapanış: hızlıca aşağı süzülür.
+  const enter = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(enter, { toValue: 1, useNativeDriver: true, friction: 9, tension: 80 }).start();
+  }, [enter]);
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    Animated.timing(enter, { toValue: 0, duration: 160, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => onClose());
+  };
+
+  // Bırakma alanları pencere koordinatında: tezgâh (ölçülür) ve çiftlikteki atölye çizimi.
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const benchRef = useRef<ComponentRef<typeof View>>(null);
+  const off = useRef({ x: 0, y: 0 });
+  const bench = useRef({ x: 0, y: 0, w: 0, h: 0 });
+  const measure = () => {
+    rootRef.current?.measureInWindow((x: number, y: number) => {
+      off.current = { x, y };
+    });
+    benchRef.current?.measureInWindow((x: number, y: number, w: number, h: number) => {
+      bench.current = { x, y, w, h };
+    });
+  };
   const mcx = spr ? spr.left + spr.w / 2 : sx;
   const mcy = spr ? spr.top + spr.h / 2 : sy;
-  const mh = Math.min(190, Math.max(96, spr?.h ?? 120));
-  // Yayın merkezi atölyenin biraz üstüdür; ekran kenarına yakınsa ekranda kalacak kadar kayar.
-  const n = list.length;
-  // Ürün çoksa daireler küçülür: altı ürünlü atölyede yay ekranın kenarına taşmasın.
-  const M = n >= 6 ? 62 : n === 5 ? 70 : M_BIG;
-  const M_ON = n >= 6 ? 72 : n === 5 ? 80 : M_ON_BIG;
-  // Yay atölyenin hemen üstünü sarar: yarıçap atölyenin yarı boyundan biraz büyüktür; ürün çoksa yay genişler.
-  // Altıdan fazla ürün tek yaya sığmaz: ilk açılanlar içteki yayda, sonradan açılanlar dıştaki yayda durur.
-  const two = n > 6;
-  const nIn = two ? Math.floor(n / 2) : n;
-  const R = Math.max(R_MIN, mh * 0.5 + M_ON * 0.62) + (n > 4 && !two ? 22 : 0);
-  const R2 = R + M + 16;
-  const stepOf = (r: number) => Math.min(44, (Math.asin(Math.min(1, (M + 12) / 2 / r)) * 2 * 180) / Math.PI + 2);
-  const halfOf = (r: number, cnt: number) => r * Math.sin((Math.min(180, (cnt - 1) * stepOf(r)) / 2) * (Math.PI / 180)) + M_ON / 2 + 6;
-  const half = Math.max(halfOf(R, nIn), two ? halfOf(R2, n - nIn) : 0);
-  const RT = two ? R2 : R;
-  const BAL_W = 230;
-  const BAL_H = 122;
-  const cx = Math.min(box.w - half, Math.max(half, mcx));
-  const cy = Math.min(box.h - bottom - mh / 2 - 170, Math.max(top + BAL_H + RT + M_ON / 2 - 8, mcy));
-  const pos = list.map((_id, k) => {
-    const inner = k < nIn;
-    const r = inner ? R : R2;
-    const cnt = inner ? nIn : n - nIn;
-    const st2 = stepOf(r);
-    const a = (-90 - ((cnt - 1) * st2) / 2 + (inner ? k : k - nIn) * st2) * (Math.PI / 180);
-    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
-  });
-  const RIB_W = 180;
-  const RIB_H = 38;
-  const ribTop = Math.min(box.h - bottom - RIB_H - 96, mcy + mh / 2 - 6);
-  const Q = 48; // sıra madalyonu
-  const QR = 56; // hazır olanın çelengi
-  const rowW = slots * (Q + 6) - 6 + (QR - Q);
-  const rowTop = ribTop + RIB_H + 2;
-
-  // Bırakma alanı: atölyenin kendisi, adı ve altındaki sıra. (Ürünü sıraya doğru sürükleyip bırakmak da üretimi başlatır.)
-  const near = (x: number, y: number) =>
-    Math.hypot(x - mcx, y - mcy) < DROP || (Math.abs(x - mcx) < Math.max(DROP, rowW / 2 + 24) && y > mcy && y < rowTop + QR + 40);
+  const near = (px: number, py: number) => {
+    const b = bench.current;
+    if (b.w > 0 && px > b.x - 8 && px < b.x + b.w + 8 && py > b.y - 14 && py < b.y + b.h + 14) return true;
+    return Math.hypot(px - off.current.x - mcx, py - off.current.y - mcy) < DROP;
+  };
 
   const api = useRef<DragApi | null>(null);
   api.current = {
+    touch: (on) => setHold(on),
     start: (id, x, y) => {
-      xy.setValue({ x: x - M_ON / 2, y: y - M_ON / 2 });
+      measure();
+      xy.setValue({ x: x - off.current.x - 38, y: y - off.current.y - 38 });
       overRef.current = false;
       setOver(false);
       setDrag(id);
@@ -318,7 +339,7 @@ export function StationPop({
       Haptics.selectionAsync().catch(() => {});
     },
     move: (x, y) => {
-      xy.setValue({ x: x - M_ON / 2, y: y - M_ON / 2 });
+      xy.setValue({ x: x - off.current.x - 38, y: y - off.current.y - 38 });
       const o = near(x, y);
       if (o !== overRef.current) {
         overRef.current = o;
@@ -327,278 +348,317 @@ export function StationPop({
       }
     },
     end: (id, x, y, moved) => {
+      setHold(false);
       setDrag(null);
       setOver(false);
       if (!moved) {
-        setPick((p) => (p === id ? null : id));
+        Haptics.selectionAsync().catch(() => {});
+        setPick(id);
         return;
       }
       if (!near(x, y)) return;
       if (stateOf(id) === 'ok') {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
         onCook(id);
-        setPick(null);
-      } else setPick(id); // neden olmadığı balonda yazar
+      } else setPick(id); // neden olmadığı kartta yazar
     },
   };
 
   const pk = pick && list.includes(pick) ? pick : null;
   const pr = pk ? RECIPES[pk] : null;
   const pState = pk ? stateOf(pk) : null;
-  const pAt = pk ? pos[list.indexOf(pk)] : null;
-  // Balonun kuyruğu çizimin alt kenarında, soldan %47'dedir: kuyruk seçili madalyonun üstüne gelir.
-  // Kart hep yayın tamamının üstünde, ortada durur: seçili ürün yanlarda olsa bile komşu ürünlerin üstünü kapatmaz.
-  // Hangi ürünün seçili olduğunu yeşil halka ve büyüyen daire gösterir.
-  const arcTop = Math.min(...pos.map((q) => q.y)) - M_ON / 2;
-  const balLeft = Math.min(box.w - BAL_W - 8, Math.max(8, cx - BAL_W / 2));
-  const balTop = Math.max(top, arcTop - BAL_H + 4);
   const needs = pr ? Object.entries(pr.needs) : [];
-  const hint =
+  const why =
     pState === 'locked'
       ? `${pr?.lvl}. seviyede açılır`
       : pState === 'full'
-        ? 'Sıra dolu'
+        ? 'Tezgâh dolu · hazır olanı topla'
         : pState === 'missing'
           ? needs
               .filter(([k, q]) => (farm.stock[k] ?? 0) < q)
               .map(([k, q]) => `${q - (farm.stock[k] ?? 0)} ${PRODUCT_NAME[k].toLocaleLowerCase('tr-TR')}`)
               .join(', ') + ' eksik'
-          : 'Üret’e dokun ya da atölyeye sürükle';
+          : '';
+
+  const wait = jobs.filter((j) => j.ready > now).sort((a, b) => a.ready - b.ready);
+  const sub = !jobs.length
+    ? 'Tezgâh boş'
+    : `Tezgâh ${jobs.length}/${slots}` +
+      (ready ? ` · ${ready} ürün hazır` : '') +
+      (wait.length ? ` · hepsi ${clock(wait[wait.length - 1].ready)}’de hazır` : '');
+  const rush = (j: ProdJob) => {
+    if (!onRush) return;
+    const cost = rushCost(j, now);
+    if (gemsOf(farm) < cost) Alert.alert('Elmas yetmiyor', `Bu üretimi hemen bitirmek ${cost} elmas ister; sizde ${gemsOf(farm)} var.`);
+    else
+      Alert.alert('Hemen bitir', `${RECIPES[j.recipe].name} için ${cost} elmas harcansın mı? (Sizde ${gemsOf(farm)} elmas var.)`, [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: `${cost} elmasla bitir`, onPress: () => onRush(j.id) },
+      ]);
+  };
+  const next = wait[0];
+  const maxH = box.h - top - bottom - 8;
+  const art = ART[d.sp] ? d.sp : null;
 
   return (
-    <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 46 }}>
-      {/* Karartı: çiftliğe dokunuşu keser (kaydırma yok), dokununca ekran kapanır. */}
-      <Pressable
-        accessibilityLabel="Atölyeyi kapat"
-        onPress={onClose}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(20,12,4,0.62)' }}
-      />
-      {/* Atölye karartının üstünde, ışık içinde yeniden çizilir. Hazır ürün varsa dokununca toplanır. */}
-      <Svg
-        pointerEvents="none"
-        width={mw * 2.6}
-        height={mw * 2.6}
-        style={{ position: 'absolute', left: mcx - mw * 1.3, top: mcy - mw * 1.3 }}
+    <View ref={rootRef} onLayout={measure} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 46 }}>
+      {/* Karartı: çiftliğe dokunuşu keser, dokununca pencere kapanır. */}
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: enter }}>
+        <Pressable accessibilityLabel="Atölyeyi kapat" onPress={close} style={{ flex: 1, backgroundColor: 'rgba(40,28,14,0.42)' }} />
+      </Animated.View>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 8,
+          right: 8,
+          bottom,
+          maxHeight: maxH,
+          opacity: enter,
+          transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }],
+        }}
       >
-        <Defs>
-          <RadialGradient id="stGlow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={drag && over ? '#B6F27A' : '#FFE9A8'} stopOpacity={drag ? 0.75 : 0.55} />
-            <Stop offset="0.55" stopColor={drag && over ? '#B6F27A' : '#FFE9A8'} stopOpacity={0.22} />
-            <Stop offset="1" stopColor="#FFE9A8" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={mw * 1.3} cy={mw * 1.3} r={mw * 1.3} fill="url(#stGlow)" />
-      </Svg>
-      {spr && (
-        <Pressable
-          onPress={ready > 0 ? onCollect : undefined}
-          accessibilityLabel={d.name}
-          style={{ position: 'absolute', left: spr.left, top: spr.top, width: spr.w, height: spr.h }}
-        >
-          <Image source={spr.src} style={{ width: spr.w, height: spr.h }} />
-        </Pressable>
-      )}
-      {list.map((id, k) => (
-        <RecipeMedal
-          key={id}
-          id={id}
-          x={pos[k].x}
-          y={pos[k].y}
-          state={stateOf(id)}
-          picked={pk === id}
-          hidden={drag === id}
-          stock={farm.stock[id] ?? 0}
-          m={M}
-          mOn={M_ON}
-          api={api}
-        />
-      ))}
-      {/* Seçili ürünün kartı: ad + süre, malzemeler, tek satır yönerge. Altındaki küçük ok seçili ürünü gösterir. */}
-      {pr && pk && pAt && !drag && (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: balLeft, top: balTop, width: BAL_W, height: BAL_H, zIndex: 5 }}>
-          <View
-            pointerEvents="box-none"
-            style={{
-              height: BAL_H - 14,
-              borderRadius: 18,
-              backgroundColor: '#FFFAF0',
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              ...SH,
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
-              <GText size={17} color="#4A2E1C" style={{ flexShrink: 1 }}>
-                {pr.name}
-              </GText>
-              <GText size={12} color="#8C6E54">
-                {timeLeft(pr.mins * MIN)}
-              </GText>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', alignSelf: 'stretch' }}>
-              {needs.slice(0, 4).map(([k, q]) => {
-                const have = farm.stock[k] ?? 0;
-                return (
-                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                    <Icon k={k} size={28} />
-                    <GText size={16} color={have >= q ? GREEN_INK : RED_INK}>{`${have.toLocaleString('tr-TR')}/${q}`}</GText>
-                  </View>
-                );
-              })}
-            </View>
-            {pState === 'ok' ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${pr.name} üret`}
-                hitSlop={8}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-                  onCook(pk);
-                }}
-                style={({ pressed }) => ({
-                  backgroundColor: '#5E9A4A',
-                  borderRadius: 12,
-                  paddingHorizontal: 22,
-                  paddingVertical: 3,
-                  opacity: pressed ? 0.8 : 1,
-                })}
-              >
-                <GText size={14} color="#FFFFFF">
-                  Üret
-                </GText>
-              </Pressable>
-            ) : (
-              <GText size={12} color={RED_INK}>
-                {hint}
-              </GText>
-            )}
-          </View>
-        </View>
-      )}
-      {/* Atölyenin adı: beyaz hap etiket. */}
-      <View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: mcx - RIB_W / 2, top: ribTop + 6, width: RIB_W, alignItems: 'center' }}
-      >
-        <View style={{ backgroundColor: '#FFFAF0', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 3, ...SH }}>
-          <GText size={15} color="#4A2E1C">
-            {d.name}
-          </GText>
-        </View>
-      </View>
-      {/* Sıra: tek beyaz şerit. Sıradaki işler ürün çizimi ve kalan süreyle, boş yerler küçük noktalarla, sağda dolu/toplam. */}
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: rowTop + 4, alignItems: 'center' }}>
-        <Pressable
-          onPress={ready > 0 ? onCollect : () => {}}
-          accessibilityLabel={ready > 0 ? 'Hazır olanları topla' : `Üretim sırası, ${jobs.length}/${slots}`}
+        <View
           style={{
-            marginLeft: (mcx - box.w / 2) * 2,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            minHeight: 44,
-            paddingHorizontal: 16,
-            paddingVertical: 6,
-            borderRadius: 26,
-            backgroundColor: '#FFFAF0',
-            ...SH,
+            backgroundColor: G.oak,
+            borderRadius: 24,
+            padding: 3,
+            maxHeight: maxH,
+            ...G_SHADOW,
+            shadowOpacity: 0.3,
+            shadowRadius: 18,
           }}
         >
-          {jobs.map((j, k) => {
-            const done = j.ready <= now;
-            return (
-              <Pressable
-                key={k}
-                disabled={done || !onRush}
-                accessibilityLabel={done ? 'Hazır' : `Elmasla hemen bitir, ${rushCost(j, now)} elmas`}
-                onPress={() => {
-                  const cost = rushCost(j, now);
-                  if (gemsOf(farm) < cost)
-                    Alert.alert('Elmas yetmiyor', `Bu üretimi hemen bitirmek ${cost} elmas ister; sizde ${gemsOf(farm)} var.`);
-                  else
-                    Alert.alert('Hemen bitir', `${cost} elmas harcansın mı? (Sizde ${gemsOf(farm)} elmas var.)`, [
-                      { text: 'Vazgeç', style: 'cancel' },
-                      { text: `${cost} elmasla bitir`, onPress: () => onRush?.(j.id) },
-                    ]);
-                }}
-                style={{ alignItems: 'center', minWidth: 46 }}
-              >
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 20,
-                    backgroundColor: '#fff',
-                    borderWidth: done ? 2.5 : 1.5,
-                    borderColor: done ? '#76BA48' : '#F0E4D0',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon k={j.recipe} size={28} />
-                </View>
-                <GText size={10} color={done ? GREEN_INK : '#8C6E54'} style={{ lineHeight: 13 }}>
-                  {done ? 'Hazır' : timeLeft(j.ready - now)}
-                </GText>
-                {!done && !!onRush && (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-                    <Image source={ART.elmas.src} style={{ width: 10, height: 10 }} resizeMode="contain" />
-                    <GText size={10} color="#4A7AB8" style={{ lineHeight: 12 }}>
-                      {rushCost(j, now)}
-                    </GText>
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
-          {Array.from({ length: Math.max(0, slots - jobs.length) }, (_, k) => (
-            <View key={`e${k}`} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: '#E6D7BE' }} />
-          ))}
-          <GText size={13} color="#8C6E54" style={{ marginLeft: 2 }}>
-            {jobs.length ? `${jobs.length}/${slots}` : 'Sıra boş'}
-          </GText>
-        </Pressable>
-      </View>
-      {/* Sıra bilgisi: sıradaki ürün ne zaman hazır, hepsi ne zaman biter. (Atölyeyi taşımak ya da kaldırmak Düzenle modundadır.) */}
-      {(() => {
-        const wait = jobs.filter((j) => j.ready > now).sort((a, b) => a.ready - b.ready);
-        if (!wait.length) return null;
-        const clock = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        const first = wait[0];
-        const last = wait[wait.length - 1];
-        return (
-          <View pointerEvents="none" style={{ position: 'absolute', left: 12, right: 12, top: rowTop + QR + 30, alignItems: 'center' }}>
+          <View
+            style={{
+              backgroundColor: G.cream,
+              borderRadius: 21,
+              borderWidth: 1,
+              borderColor: G.goldLine,
+              overflow: 'hidden',
+              flexShrink: 1,
+            }}
+          >
+            {/* Başlık */}
             <View
               style={{
-                backgroundColor: '#FFFAF0',
-                borderRadius: 14,
-                paddingHorizontal: 14,
-                paddingVertical: 6,
+                flexDirection: 'row',
                 alignItems: 'center',
-                ...SH,
+                gap: 10,
+                paddingHorizontal: 14,
+                paddingTop: 12,
+                paddingBottom: 10,
+                borderBottomWidth: 1,
+                borderBottomColor: G.linen,
               }}
             >
-              <GText size={12} color="#4A2E1C">
-                {`Sıradaki: ${RECIPES[first.recipe].name} · ${timeLeft(first.ready - now)} kaldı · ${clock(first.ready)}'te hazır`}
-              </GText>
-              {wait.length > 1 && (
-                <GText size={11} color="#8C6E54">
-                  {`${wait.length} ürünün hepsi ${clock(last.ready)}'te biter (${timeLeft(last.ready - now)})`}
-                </GText>
-              )}
+              {art && <Image source={ART[art].src} style={{ width: 48, height: 48 }} resizeMode="contain" />}
+              <View style={{ flex: 1 }}>
+                <GText size={21}>{d.name}</GText>
+                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12.5, color: G.muted }}>
+                  {sub}
+                </Text>
+              </View>
+              <SoftClose onPress={close} />
             </View>
+            <ScrollView
+              bounces={false}
+              scrollEnabled={!drag && !hold}
+              showsVerticalScrollIndicator={false}
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 14 }}
+              onScroll={measure}
+              scrollEventThrottle={64}
+            >
+              <Label style={{ marginLeft: 2 }}>Tarifler</Label>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6, rowGap: 6 }}>
+                {list.map((id) => (
+                  <RecipeTile
+                    key={id}
+                    id={id}
+                    state={stateOf(id)}
+                    picked={pk === id}
+                    hidden={drag === id}
+                    stock={farm.stock[id] ?? 0}
+                    api={api}
+                  />
+                ))}
+              </View>
+
+              {/* Seçili tarifin kartı */}
+              {pr && pk && (
+                <View
+                  style={{
+                    marginTop: 12,
+                    borderRadius: 18,
+                    backgroundColor: G.white,
+                    borderWidth: 1,
+                    borderColor: G.line,
+                    padding: 12,
+                    ...G_SHADOW,
+                    shadowOpacity: 0.1,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                    <View
+                      style={{
+                        width: 92,
+                        height: 92,
+                        borderRadius: 16,
+                        backgroundColor: '#F6EDD8',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon k={pk} size={82} />
+                    </View>
+                    <View style={{ flex: 1, gap: 6 }}>
+                      <GText size={20} lines={2}>
+                        {pr.name}
+                      </GText>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                        <StatPill text={timeLeft(pr.mins * MIN)} />
+                        <StatPill art="coin" text={pr.sell} />
+                        <StatPill star text={pr.xp} />
+                      </View>
+                      {pState === 'ok' && (
+                        <Text
+                          maxFontSizeMultiplier={1.0}
+                          style={{ fontFamily: FONT_TITLE_IT, fontSize: 13, lineHeight: 17, color: G.muted }}
+                        >
+                          Üret’e dokun ya da tezgâha sürükle
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                  <Label style={{ marginTop: 12 }}>Malzemeler</Label>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 8, gap: 10 }}>
+                    <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 8 }}>
+                      {needs.map(([k, q]) => {
+                        const have = farm.stock[k] ?? 0;
+                        return (
+                          <View key={k} style={{ alignItems: 'center', width: 62 }}>
+                            <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
+                              <SoftTileBg />
+                              <Icon k={k} size={44} />
+                            </View>
+                            <StatPill text={`${have > 999 ? '999+' : have}/${q}`} bad={have < q} size={12.5} style={{ marginTop: -9 }} />
+                            <Text
+                              maxFontSizeMultiplier={1.0}
+                              numberOfLines={1}
+                              style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, marginTop: 3, maxWidth: 66 }}
+                            >
+                              {PRODUCT_NAME[k] ?? k}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                    <View style={{ alignItems: 'center', gap: 4, maxWidth: 124, alignSelf: 'center' }}>
+                      <SoftButton
+                        label="Üret"
+                        disabled={pState !== 'ok'}
+                        onPress={() => {
+                          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                          onCook(pk);
+                        }}
+                        style={{ minWidth: 92 }}
+                      />
+                      {!!why && (
+                        <Text
+                          maxFontSizeMultiplier={1.0}
+                          numberOfLines={3}
+                          style={{ fontFamily: FONT_BODY, fontSize: 12, lineHeight: 15, color: '#9C4A40', textAlign: 'center' }}
+                        >
+                          {why}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              {/* Tezgâh: üretim sırası */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 14, marginLeft: 2, gap: 8 }}>
+                <Label style={{ flex: 1 }}>Tezgâh · üretim sırası</Label>
+                {next && !!onRush && (
+                  <SoftButton
+                    kind="gold"
+                    height={34}
+                    size={13}
+                    label={`${rushCost(next, now)} · Hızlandır`}
+                    icon={<Image source={ART.elmas.src} style={{ width: 15, height: 15 }} resizeMode="contain" />}
+                    onPress={() => rush(next)}
+                  />
+                )}
+              </View>
+              <View
+                ref={benchRef}
+                onLayout={measure}
+                style={{
+                  marginTop: 8,
+                  borderRadius: 16,
+                  paddingTop: 8,
+                  backgroundColor: drag && over ? '#EEF2DC' : 'transparent',
+                  borderWidth: 1.5,
+                  borderStyle: drag ? 'dashed' : 'solid',
+                  borderColor: drag ? (over ? G.olive : G.gold) : 'transparent',
+                }}
+              >
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 8 }}>
+                  {jobs.map((j) => (
+                    <JobSlot key={j.id} job={j} now={now} onPress={() => (j.ready <= now ? onCollect() : rush(j))} />
+                  ))}
+                  {Array.from({ length: Math.max(0, slots - jobs.length) }, (_, k) => (
+                    <View key={`e${k}`} style={{ flex: 1, alignItems: 'center', minWidth: SLOT + 8 }}>
+                      <View
+                        style={{
+                          width: SLOT,
+                          height: SLOT,
+                          borderRadius: 14,
+                          borderWidth: 1.5,
+                          borderColor: '#DCCBA6',
+                          borderStyle: 'dashed',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Ionicons name="add" size={20} color="#C4AE86" />
+                      </View>
+                      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, marginTop: 5 }}>
+                        Boş
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+                <Shelf style={{ marginTop: 6 }} />
+              </View>
+              {ready > 0 && <SoftButton label={`Hazır ${ready} ürünü topla`} onPress={onCollect} style={{ marginTop: 10 }} />}
+            </ScrollView>
           </View>
-        );
-      })()}
+        </View>
+      </Animated.View>
       {/* Parmağın altındaki ürün */}
       {drag && (
         <Animated.View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, top: 0, width: M_ON, transform: [...xy.getTranslateTransform(), { scale: 1.15 }] }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: 76,
+            height: 76,
+            borderRadius: 18,
+            backgroundColor: G.white,
+            borderWidth: 2,
+            borderColor: over ? G.olive : G.gold,
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: [...xy.getTranslateTransform(), { scale: 1.08 }],
+            ...G_SHADOW,
+            shadowOpacity: 0.3,
+          }}
         >
-          <Medal id={drag} size={M_ON} state="ok" on />
+          <Icon k={drag} size={62} />
         </Animated.View>
       )}
     </View>

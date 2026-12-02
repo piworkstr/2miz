@@ -31,6 +31,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  useWindowDimensions,
   Text,
   TextInput,
   View,
@@ -171,6 +172,14 @@ import {
   WOOD_INK,
   WoodBar,
   WoodButton,
+  G,
+  G_SHADOW,
+  GAME_FONT,
+  Label,
+  Shelf,
+  StatPill,
+  FONT_TITLE_IT,
+  FONT_TITLE,
   WoodPanel,
   SoftPanel,
   SoftButton,
@@ -297,7 +306,7 @@ const HUD_PILL = {
   elevation: 4,
 };
 const HUD_CHIP = { ...HUD_PILL, height: 26, borderRadius: 13, paddingHorizontal: 8, gap: 4 };
-const HUD_NUM = { color: HUD_INK, fontFamily: 'Baloo2_800ExtraBold', fontSize: 12.5 };
+const HUD_NUM = { color: HUD_INK, fontFamily: 'DMSans_700Bold', fontSize: 12.5 };
 type Phase = 'gundogumu' | 'gunduz' | 'gunbatimi' | 'gece';
 // Dört atmosfer (telefonun yerel saati): 05.30–08.00 gün doğumu, 08.00–17.30 gündüz, 17.30–19.30 gün batımı, kalanı gece.
 const dayPhase = (now: number): Phase => {
@@ -1185,10 +1194,10 @@ const SeedCount = forwardRef<CountApi, { cost: number; tool: boolean; top: numbe
         borderRadius: 10,
         backgroundColor: '#FFFFFF',
         borderWidth: 1.5,
-        borderColor: '#F0E4D0',
+        borderColor: '#EADBBB',
       }}
     >
-      <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 13, color: INK }}>
+      <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: INK }}>
         {tool ? n : `${n} · ${(n * cost).toLocaleString('tr-TR')} altın`}
       </Text>
     </View>
@@ -1325,7 +1334,7 @@ const Badge = memo(function Badge({
             justifyContent: 'center',
           }}
         >
-          <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 10, fontFamily: 'Baloo2_800ExtraBold', color: '#5A3E00' }}>
+          <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 10, fontFamily: 'DMSans_700Bold', color: '#5A3E00' }}>
             {n}
           </Text>
         </View>
@@ -1341,7 +1350,7 @@ function FloatText({ x, y, text, art }: { x: number; y: number; text: string; ar
   }, [v, art]);
   const label = {
     color: '#fff',
-    fontFamily: 'Baloo2_800ExtraBold' as const,
+    fontFamily: 'DMSans_700Bold' as const,
     fontSize: 16,
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowRadius: 3,
@@ -3439,7 +3448,7 @@ export default function GardenScreen() {
                 width: 32,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: '#76BA48',
+                backgroundColor: '#6C7E43',
                 borderWidth: 3,
                 borderColor: '#FFFFFF',
               }}
@@ -3493,6 +3502,7 @@ export default function GardenScreen() {
               </View>
             );
           })()}
+        <RewardFx coins={farm.coins} top={insets.top + 60} />
         {stSel &&
           (() => {
             const c = cam.current;
@@ -3571,7 +3581,7 @@ export default function GardenScreen() {
             />
           )}
           <View pointerEvents="box-none" style={panelMid ? { width: '100%', maxWidth: 460, alignSelf: 'center' } : undefined}>
-            <PanelShell on={panelOn}>
+            <PanelShell on={panelOn} mid={panelMid}>
               {scene ? (
                 <ScenePanel
                   scene={scene}
@@ -4105,7 +4115,7 @@ export function FarmVisit({
           <Ionicons name="chevron-back" size={22} color={INK} />
         </Pressable>
         <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
-          <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 15, color: INK }}>
+          <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
             {title}
           </Text>
           <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: FONT_BODY, fontSize: 11, color: MUTED }}>
@@ -4118,17 +4128,141 @@ export function FarmVisit({
 }
 
 // Alt panelin kabuğu: bir şey seçiliyken ahşap çerçeveli parşömen, değilken düz (yalnız alt düğmeler).
-function PanelShell({ on, children }: { on: boolean; children: ReactNode }) {
+// Ödül animasyonu: altın artınca (satış, teslim, ödül) ekranın ortasında "+N" rozeti yaylanarak belirir,
+// çevresine birkaç altın saçılır, sonra hepsi üstteki altın sayacına doğru süzülüp kaybolur.
+function RewardFx({ coins, top }: { coins: number; top: number }) {
+  const win = useWindowDimensions();
+  const prev = useRef(coins);
+  const [gain, setGain] = useState<{ id: number; n: number } | null>(null);
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const d = coins - prev.current;
+    prev.current = coins;
+    if (d <= 0) return;
+    setGain({ id: Date.now(), n: d });
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 1250, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setGain(null));
+  }, [coins, v]);
+  if (!gain) return null;
+  const cx = win.width / 2;
+  const cy = win.height * 0.42;
+  const toX = 60 - cx; // sayaç solda, üstte
+  const toY = top - cy;
+  const fly = (dx: number, dy: number, delay: number) => ({
+    opacity: v.interpolate({ inputRange: [0, 0.08 + delay, 0.85, 1], outputRange: [0, 1, 1, 0] }),
+    transform: [
+      { translateX: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, dx, toX] }) },
+      { translateY: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, dy, toY] }) },
+      { scale: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.4, 1, 0.55] }) },
+    ],
+  });
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: cx, top: cy, zIndex: 6000 }}>
+      {[
+        [-46, -30, 0],
+        [40, -42, 0.04],
+        [-22, 34, 0.08],
+        [52, 22, 0.12],
+        [4, -58, 0.16],
+      ].map(([dx, dy, dl], k) => (
+        <Animated.Image
+          key={`${gain.id}-${k}`}
+          source={ART.coin.src}
+          resizeMode="contain"
+          style={[{ position: 'absolute', left: -13, top: -13, width: 26, height: 26 }, fly(dx, dy, dl)]}
+        />
+      ))}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: -70,
+          top: -18,
+          width: 140,
+          alignItems: 'center',
+          opacity: v.interpolate({ inputRange: [0, 0.1, 0.7, 0.9], outputRange: [0, 1, 1, 0] }),
+          transform: [
+            { scale: v.interpolate({ inputRange: [0, 0.14, 0.24, 1], outputRange: [0.5, 1.18, 1, 1] }) },
+            { translateY: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, -40] }) },
+          ],
+        }}
+      >
+        <StatPill art="coin" text={`+${gain.n.toLocaleString('tr-TR')}`} size={18} />
+      </Animated.View>
+    </View>
+  );
+}
+
+// Pencere kabı (Çiftlik Arayüz Sistemi): açılırken alttan yaylanarak gelir, kapanırken kısa bir süre aşağı süzülür.
+// Yüksekliği içeriğe göre belirlenir; içerik ekrana sığmazsa pencere ekran boyunda kalır ve içi kaydırılır
+// (güvenli alanlar düşülür: çentik ve alt çubuk içeriği kesmez).
+function PanelShell({ on, mid, children }: { on: boolean; mid?: boolean; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
+  const maxH = win.height - insets.top - insets.bottom - 36;
+  const enter = useRef(new Animated.Value(0)).current;
+  const last = useRef<ReactNode>(null);
+  const [ghost, setGhost] = useState<ReactNode>(null);
+  const out = useRef(new Animated.Value(0)).current;
+  const [fits, setFits] = useState(true);
+  const was = useRef(false);
+  const wasMid = useRef(false);
+  if (on) {
+    last.current = children;
+    wasMid.current = !!mid;
+  }
+  useEffect(() => {
+    if (on) {
+      setGhost(null);
+      enter.setValue(0);
+      Animated.spring(enter, { toValue: 1, useNativeDriver: true, friction: 9, tension: 90 }).start();
+    } else if (was.current && last.current && !wasMid.current) {
+      setGhost(last.current);
+      out.setValue(0);
+      Animated.timing(out, { toValue: 1, duration: 170, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() =>
+        setGhost(null),
+      );
+    }
+    was.current = on;
+  }, [on, enter, out]);
   if (!on)
     return (
       <View pointerEvents="box-none" style={{ gap: 8 }}>
         {children}
+        {ghost && (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              opacity: out.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+              transform: [{ translateY: out.interpolate({ inputRange: [0, 1], outputRange: [0, 40] }) }],
+            }}
+          >
+            <SoftPanel style={{ maxHeight: maxH }}>
+              <View style={{ gap: 10, overflow: 'hidden' }}>{ghost}</View>
+            </SoftPanel>
+          </Animated.View>
+        )}
       </View>
     );
   return (
-    <SoftPanel>
-      <View style={{ gap: 10 }}>{children}</View>
-    </SoftPanel>
+    <Animated.View style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) }] }}>
+      <SoftPanel style={{ maxHeight: maxH, padding: 0 }}>
+        <ScrollView
+          bounces={false}
+          scrollEnabled={!fits}
+          showsVerticalScrollIndicator={!fits}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ gap: 10, padding: 16 }}
+          onContentSizeChange={(_w, h) => setFits(h <= maxH - 2)}
+        >
+          {children}
+        </ScrollView>
+      </SoftPanel>
+    </Animated.View>
   );
 }
 
@@ -4199,7 +4333,7 @@ function NameCard({
                 maxLength={22}
                 style={input}
               />
-              <Text style={{ color: badFarm ? '#C0392B' : MUTED, fontFamily: FONT_BODY, fontSize: 12 }}>
+              <Text style={{ color: badFarm ? '#9C4A40' : MUTED, fontFamily: FONT_BODY, fontSize: 12 }}>
                 {badFarm ? 'En az 3 harf olmalı.' : 'Pazarda ilanlarınız bu adla görünür; gerçek adınız görünmez.'}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -4214,7 +4348,7 @@ function NameCard({
                 maxLength={14}
                 style={input}
               />
-              {badDog && <Text style={{ color: '#C0392B', fontFamily: FONT_BODY, fontSize: 12 }}>En az 2 harf olmalı.</Text>}
+              {badDog && <Text style={{ color: '#9C4A40', fontFamily: FONT_BODY, fontSize: 12 }}>En az 2 harf olmalı.</Text>}
               <Pressable
                 onPress={() => {
                   setIsOpen(!isOpen);
@@ -4265,7 +4399,7 @@ function NameCard({
                     opacity: badFarm || badDog ? 0.5 : 1,
                   }}
                 >
-                  <Text style={{ fontFamily: 'Baloo2_800ExtraBold', color: '#fff' }}>Kaydet</Text>
+                  <Text style={{ fontFamily: 'DMSans_700Bold', color: '#fff' }}>Kaydet</Text>
                 </Pressable>
               </View>
             </View>
@@ -4303,7 +4437,7 @@ function UnlockGrid({ list, dim }: { list: Unlock[]; dim?: boolean }) {
             <Text
               maxFontSizeMultiplier={1.1}
               numberOfLines={2}
-              style={{ fontSize: 11, fontFamily: FONT_BOLD, color: INK, textAlign: 'center' }}
+              style={{ fontSize: 12, fontFamily: FONT_BOLD, color: INK, textAlign: 'center' }}
             >
               {u.name}
             </Text>
@@ -4360,7 +4494,7 @@ function LevelCard({ level, up, xp, onClose }: { level: number; up: boolean; xp:
               <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ paddingTop: 12, gap: 14 }}>
                 {up && (
                   <View style={{ gap: 10 }}>
-                    <Text style={{ fontFamily: 'Baloo2_800ExtraBold', color: INK, fontSize: 15, textAlign: 'center' }}>
+                    <Text style={{ fontFamily: 'DMSans_700Bold', color: INK, fontSize: 15, textAlign: 'center' }}>
                       {now.length ? 'Yeni açılanlar' : 'Bu seviyede yeni bir şey açılmadı'}
                     </Text>
                     {now.length > 0 && <UnlockGrid list={now} />}
@@ -4383,7 +4517,7 @@ function LevelCard({ level, up, xp, onClose }: { level: number; up: boolean; xp:
                   onPress={onClose}
                   style={{ backgroundColor: '#6DB33F', borderRadius: 16, paddingVertical: 13, alignItems: 'center' }}
                 >
-                  <Text style={{ color: '#fff', fontFamily: 'Baloo2_800ExtraBold', fontSize: 16 }}>{up ? 'Harika' : 'Tamam'}</Text>
+                  <Text style={{ color: '#fff', fontFamily: 'DMSans_700Bold', fontSize: 16 }}>{up ? 'Harika' : 'Tamam'}</Text>
                 </Pressable>
               </ScrollView>
             </SoftPanel>
@@ -4410,12 +4544,12 @@ function Btn({
   // Yeşil: asıl iş. Kırmızı: ödül ve dikkat. Bej: ikincil işler. Uzun yazılar küçülür.
   return (
     <SoftButton
-      kind={kind === 'green' ? 'green' : kind === 'accent' ? 'red' : 'soft'}
+      kind={kind === 'green' ? 'green' : kind === 'accent' ? 'wood' : 'soft'}
       label={label}
       onPress={onPress}
       disabled={disabled}
-      height={46}
-      size={label.length > 30 ? 12 : label.length > 20 ? 14 : 16}
+      height={42}
+      size={label.length > 34 ? 13 : 15}
       style={{ flex: flex ? 1 : undefined }}
     />
   );
@@ -4444,10 +4578,10 @@ function ToolPop({
   const t = farm.tiles[i];
   const crop = t?.k === 'crop' ? t : null;
   const box = {
-    backgroundColor: '#FFFAF0',
+    backgroundColor: '#FBF5E8',
     borderRadius: 18,
     borderWidth: 2.5,
-    borderColor: '#F0E4D0',
+    borderColor: '#EADBBB',
     padding: 8,
     gap: 6,
     shadowColor: '#3A2A10',
@@ -4465,14 +4599,10 @@ function ToolPop({
   const info = crop && (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Text
-          maxFontSizeMultiplier={1.0}
-          numberOfLines={1}
-          style={{ flex: 1, fontFamily: 'Baloo2_800ExtraBold', fontSize: 14, color: INK }}
-        >
+        <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ flex: 1, fontFamily: 'DMSans_700Bold', fontSize: 14, color: INK }}>
           {CROPS[crop.crop].name}
         </Text>
-        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: cropReady(crop, now) ? '#3E7F22' : MUTED }}>
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: cropReady(crop, now) ? '#5A6A36' : MUTED }}>
           {cropReady(crop, now) ? 'hazır' : timeLeft(crop.ready - now)}
         </Text>
         {more}
@@ -4505,7 +4635,7 @@ function ToolPop({
                 borderRadius: 31,
                 backgroundColor: kind === 'orak' ? '#F6D58E' : '#CFE8F7',
                 borderWidth: 2.5,
-                borderColor: pressed ? GREEN : '#F0E4D0',
+                borderColor: pressed ? GREEN : '#EADBBB',
                 alignItems: 'center',
                 justifyContent: 'center',
               })}
@@ -4552,18 +4682,18 @@ function ToolPop({
                   borderRadius: 12,
                   borderWidth: 1.5,
                   borderColor: pressed ? GREEN : '#E5C99B',
-                  backgroundColor: '#FBFAF6',
+                  backgroundColor: '#FFFDF6',
                   alignItems: 'center',
                   opacity: off ? 0.4 : 1,
                 })}
               >
                 {ART[k] && <Image source={iconArt(k).src} style={{ width: 38, height: 32 }} resizeMode="contain" />}
-                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BOLD, fontSize: 9, color: INK }}>
+                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}>
                   {c.name}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                   <Image source={ART.coin.src} style={{ width: 10, height: 10 }} resizeMode="contain" />
-                  <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 11, color: '#7A5A00' }}>
+                  <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: '#7A5A00' }}>
                     {c.cost}
                   </Text>
                 </View>
@@ -4604,9 +4734,9 @@ function Edge({
               width: d,
               height: d,
               borderRadius: d / 2,
-              backgroundColor: accent ? '#E8516A' : '#FFFFFF',
+              backgroundColor: accent ? '#B5625A' : '#FFFFFF',
               borderWidth: 3,
-              borderColor: accent ? '#FFFFFF' : '#F0E4D0',
+              borderColor: accent ? '#FFFFFF' : '#EADBBB',
               alignItems: 'center',
               justifyContent: 'center',
               transform: [{ scale: pressed ? 0.93 : 1 }],
@@ -4632,7 +4762,7 @@ function Edge({
                   height: 22,
                   borderRadius: 11,
                   paddingHorizontal: 5,
-                  backgroundColor: accent ? '#FFD23F' : '#E8516A',
+                  backgroundColor: accent ? '#FFD23F' : '#B5625A',
                   borderWidth: 2,
                   borderColor: '#fff',
                   alignItems: 'center',
@@ -4641,7 +4771,7 @@ function Edge({
               >
                 <Text
                   maxFontSizeMultiplier={1.0}
-                  style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 12, color: accent ? '#5A3E00' : '#fff' }}
+                  style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: accent ? '#5A3E00' : '#fff' }}
                 >
                   {badge}
                 </Text>
@@ -4653,8 +4783,8 @@ function Edge({
             numberOfLines={2}
             style={{
               marginTop: 3,
-              fontFamily: 'Baloo2_800ExtraBold',
-              fontSize: 11,
+              fontFamily: 'DMSans_700Bold',
+              fontSize: 12,
               lineHeight: 13,
               color: '#fff',
               textAlign: 'center',
@@ -4673,9 +4803,11 @@ function Edge({
 
 function Head({ art, title, onClose }: { art?: string; title: string; onClose: () => void }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      {art && ART[art] && <Image source={iconArt(art).src} style={{ width: 34, height: 32 }} resizeMode="contain" />}
-      <GText size={22} color={SOFT_INK} style={{ flex: 1 }}>
+    <View
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: SOFT_LINE }}
+    >
+      {art && ART[art] && <Image source={iconArt(art).src} style={{ width: 44, height: 44 }} resizeMode="contain" />}
+      <GText size={21} color={SOFT_INK} style={{ flex: 1 }} lines={2}>
         {title}
       </GText>
       <SoftClose onPress={onClose} />
@@ -4685,7 +4817,7 @@ function Head({ art, title, onClose }: { art?: string; title: string; onClose: (
 
 function Note({ children }: { children: ReactNode }) {
   return (
-    <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, color: SOFT_MUTED, fontSize: 14, lineHeight: 19 }}>
+    <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, color: SOFT_MUTED, fontSize: 14, lineHeight: 20 }}>
       {children}
     </Text>
   );
@@ -4770,9 +4902,9 @@ function Items({ list, level, coins, onPick }: { list: Item[]; level: number; co
                 width: 86,
                 paddingVertical: 6,
                 borderRadius: 14,
-                borderWidth: 1.5,
-                borderColor: pressed ? GREEN : '#F0E2DC',
-                backgroundColor: '#FBFAF6',
+                borderWidth: 1,
+                borderColor: pressed ? G.gold : G.line,
+                backgroundColor: G.white,
                 alignItems: 'center',
                 opacity: off ? 0.4 : 1,
               })}
@@ -4787,10 +4919,10 @@ function Items({ list, level, coins, onPick }: { list: Item[]; level: number; co
               <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}>
                 {it.name}
               </Text>
-              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 12, color: '#7A5A00' }}>
+              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: '#7A5A00' }}>
                 {level < it.lvl ? `Seviye ${it.lvl}` : `${it.cost} altın`}
               </Text>
-              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 10, color: MUTED }}>
+              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
                 {it.sub}
               </Text>
             </Pressable>
@@ -4823,11 +4955,11 @@ function DepotBar({ farm, onUp, onClaim }: { farm: Farm; onUp: () => void; onCla
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: full ? '#C0392B' : SOFT_MUTED }}>
-            {used.toLocaleString('tr-TR')} / {cap.toLocaleString('tr-TR')}
-            {full ? ' · dolu' : ''}
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: full ? '#9C4A40' : SOFT_MUTED }}>
+            {used.toLocaleString('tr-TR')} / {cap.toLocaleString('tr-TR')} · %{Math.min(100, Math.round((used / cap) * 100))}
+            {full ? ' dolu' : ' dolu'}
           </Text>
-          <SoftBar value={used / cap} color={full ? '#E8604C' : undefined} style={{ alignSelf: 'stretch' }} />
+          <SoftBar value={used / cap} color={full ? '#B5625A' : undefined} style={{ alignSelf: 'stretch' }} />
         </View>
         <SoftButton
           kind={farm.coins >= cost ? 'green' : 'soft'}
@@ -4875,7 +5007,7 @@ function DepotBar({ farm, onUp, onClaim }: { farm: Farm; onUp: () => void; onCla
                 }}
               >
                 {has ? <StockIcon k={k} w={26} h={26} /> : <Ionicons name="help" size={22} color={MUTED} />}
-                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontSize: 10, fontFamily: FONT_BOLD, color: INK }}>
+                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontSize: 12, fontFamily: FONT_BOLD, color: INK }}>
                   {has ? (PRODUCT_NAME[k] ?? k) : '?'}
                 </Text>
               </View>
@@ -4889,7 +5021,7 @@ function DepotBar({ farm, onUp, onClaim }: { farm: Farm; onUp: () => void; onCla
 
 // Depodaki bir ürünün simgesi: görseli varsa görsel, yoksa (mutfak ürünleri) emoji.
 // Depodaki ürünler: birine dokununca yalnızca o ürün, seçilen adet kadar satılır (malzemeler elde kalsın).
-const TILE = 72; // depo kutusunun yüksekliği
+const DEPOT_FRUIT = new Set(Object.values(TREES).map((t) => t.fruit));
 function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key: string, n: number) => void }) {
   const [pick, setPick] = useState<{ key: string; n: number } | null>(null);
   const have = pick ? (items.find(([k]) => k === pick.key)?.[1] ?? 0) : 0;
@@ -4900,7 +5032,16 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
       onPress={() => step(d)}
       onLongPress={() => step(d * 10)}
       hitSlop={6}
-      style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#F0E4D0', alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        width: 36,
+        height: 36,
+        borderRadius: 11,
+        backgroundColor: G.white,
+        borderWidth: 1,
+        borderColor: G.line,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <Ionicons name={icon} size={18} color={SOFT_INK} />
     </Pressable>
@@ -4913,7 +5054,22 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/ı/g, 'i');
-  const shown = q.trim() ? items.filter(([k]) => fold(PRODUCT_NAME[k] ?? k).includes(fold(q.trim()))) : items;
+  const found = q.trim() ? items.filter(([k]) => fold(PRODUCT_NAME[k] ?? k).includes(fold(q.trim()))) : items;
+  // Kategoriler: ekin (tarla ve ağaç ürünleri), çiftlik (hayvan ürünleri ve diğerleri), mutfak (atölyelerde yapılanlar).
+  const [cat, setCat] = useState<'hepsi' | 'ekin' | 'ciftlik' | 'mutfak'>('hepsi');
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const catOf = (k: string) => (k in RECIPES ? 'mutfak' : k in CROPS || DEPOT_FRUIT.has(k) ? 'ekin' : 'ciftlik');
+  const shown = cat === 'hepsi' ? found : found.filter(([k]) => catOf(k) === cat);
+  const groups = (
+    [
+      ['ekin', 'Ekinler'],
+      ['ciftlik', 'Çiftlik ürünleri'],
+      ['mutfak', 'Mutfak'],
+    ] as const
+  )
+    .map(([id, title]) => ({ id, title, list: shown.filter(([k]) => catOf(k) === id) }))
+    .filter((g) => g.list.length > 0);
   return (
     <>
       {items.length > 8 && (
@@ -4947,49 +5103,149 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
           )}
         </View>
       )}
-      {/* Depo ızgarası: dört sütun, beyaz yumuşak kutuda ürün ve altında adedi. Üç satır tam görünür; fazlası aşağı kayar. */}
+      {/* Kategori sekmeleri */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6 }}>
+        {(
+          [
+            ['hepsi', 'Hepsi'],
+            ['ekin', 'Ekin'],
+            ['ciftlik', 'Çiftlik'],
+            ['mutfak', 'Mutfak'],
+          ] as const
+        ).map(([id, text]) => (
+          <Pressable
+            key={id}
+            onPress={() => setCat(id)}
+            hitSlop={{ top: 6, bottom: 6 }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: cat === id }}
+            style={{
+              height: 34,
+              paddingHorizontal: 14,
+              borderRadius: 17,
+              justifyContent: 'center',
+              backgroundColor: cat === id ? G.olive : 'transparent',
+              borderWidth: 1,
+              borderColor: cat === id ? G.oliveDark : G.line,
+            }}
+          >
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 13, color: cat === id ? '#FCF8EA' : SOFT_MUTED }}>
+              {text}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {/* Raflar: her kategori kendi rafında; ürün rafın üstünde, adedi altındaki hapta. Liste kayar, satış çubuğu altta sabit kalır. */}
       <ScrollView
-        style={{ maxHeight: 3 * (TILE + 8) - 4 }}
-        contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
+        style={{ maxHeight: Math.max(190, win.height - insets.top - insets.bottom - 400), flexGrow: 0 }}
+        contentContainerStyle={{ paddingBottom: 4 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {shown.length === 0 && (
           <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 13, color: SOFT_MUTED, paddingVertical: 14 }}>
-            Depoda bu adla bir ürün yok.
+            {q.trim() ? 'Depoda bu adla bir ürün yok.' : 'Bu rafta henüz ürün yok.'}
           </Text>
         )}
-        {shown.map(([k, v]) => {
-          const on = pick?.key === k;
+        {groups.map((g) => {
+          const rows: [string, number][][] = [];
+          for (let k = 0; k < g.list.length; k += 5) rows.push(g.list.slice(k, k + 5));
           return (
-            <Pressable
-              key={k}
-              onPress={() => setPick(on ? null : { key: k, n: 1 })}
-              accessibilityLabel={`${PRODUCT_NAME[k] ?? k}, ${v} adet`}
-              style={{ width: '23%', height: TILE, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <SoftTileBg on={on} />
-              <StockIcon k={k} w={42} h={40} />
-              <GText size={13} color={SOFT_INK} style={{ lineHeight: 16 }}>
-                {v.toLocaleString('tr-TR')}
-              </GText>
-            </Pressable>
+            <View key={g.id}>
+              {cat === 'hepsi' && <Label style={{ marginTop: 8, marginLeft: 2 }}>{g.title}</Label>}
+              {rows.map((r, rk) => (
+                <View key={rk} style={{ marginTop: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+                    {r.map(([k, v]) => {
+                      const on = pick?.key === k;
+                      return (
+                        <Pressable
+                          key={k}
+                          onPress={() => setPick(on ? null : { key: k, n: 1 })}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${PRODUCT_NAME[k] ?? k}, ${v} adet`}
+                          accessibilityState={{ selected: on }}
+                          style={({ pressed }) => ({
+                            width: '20%',
+                            alignItems: 'center',
+                            transform: [{ scale: pressed ? 0.95 : on ? 1.06 : 1 }],
+                          })}
+                        >
+                          <View
+                            style={{
+                              borderRadius: 14,
+                              padding: 2,
+                              borderWidth: 1.5,
+                              borderColor: on ? G.gold : 'transparent',
+                              backgroundColor: on ? '#FFF7DC' : 'transparent',
+                              shadowColor: '#C9A24B',
+                              shadowOpacity: on ? 0.5 : 0,
+                              shadowRadius: 8,
+                              shadowOffset: { width: 0, height: 0 },
+                            }}
+                          >
+                            <View
+                              pointerEvents="none"
+                              style={{
+                                position: 'absolute',
+                                alignSelf: 'center',
+                                bottom: 3,
+                                width: 32,
+                                height: 7,
+                                borderRadius: 4,
+                                backgroundColor: 'rgba(70,45,20,0.18)',
+                              }}
+                            />
+                            <StockIcon k={k} w={52} h={50} />
+                          </View>
+                          <StatPill text={`×${v > 9999 ? '9999+' : v.toLocaleString('tr-TR')}`} size={12.5} style={{ marginTop: -6 }} />
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <Shelf style={{ marginTop: -20, marginBottom: 10, zIndex: -1 }} />
+                </View>
+              ))}
+            </View>
           );
         })}
       </ScrollView>
       {pick && have > 0 ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 13, color: INK }}>
-            {PRODUCT_NAME[pick.key] ?? pick.key}
-          </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            marginHorizontal: -16,
+            marginBottom: -4,
+            paddingHorizontal: 12,
+            paddingTop: 10,
+            borderTopWidth: 1,
+            borderTopColor: G.goldLine,
+          }}
+        >
+          <StockIcon k={pick.key} w={40} h={40} />
+          <View style={{ flex: 1 }}>
+            <GText size={15} lines={1}>
+              {PRODUCT_NAME[pick.key] ?? pick.key}
+            </GText>
+            <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED }}>
+              {`depoda ${have.toLocaleString('tr-TR')} · tanesi ${PRICE[pick.key] ?? 0}`}
+            </Text>
+          </View>
           {round('remove', -1)}
           <Text
             maxFontSizeMultiplier={1.0}
-            style={{ minWidth: 26, textAlign: 'center', fontFamily: 'Baloo2_800ExtraBold', fontSize: 16, color: INK }}
+            style={{ minWidth: 24, textAlign: 'center', fontFamily: 'DMSans_700Bold', fontSize: 16, color: INK }}
           >
             {n}
           </Text>
           {round('add', 1)}
-          <Btn label={`Sat · ${((PRICE[pick.key] ?? 0) * n).toLocaleString('tr-TR')}`} onPress={() => onSell(pick.key, n)} />
+          <SoftButton
+            label={`Sat · ${((PRICE[pick.key] ?? 0) * n).toLocaleString('tr-TR')}`}
+            icon={<Image source={ART.coin.src} style={{ width: 15, height: 15 }} resizeMode="contain" />}
+            onPress={() => onSell(pick.key, n)}
+          />
         </View>
       ) : null}
     </>
@@ -5023,6 +5279,7 @@ function Sheet(p: SheetProps) {
         onDeliver={p.onDeliver}
         onSkip={(id) => p.onStay({ a: 'skipOrder', i: 0, order: id })}
         onBig={() => p.onStay({ a: 'bigGive', i: 0 })}
+        onGo={p.onWorkshop}
       />
     );
   const GIFT_TILE = giftTile(farm);
@@ -5174,12 +5431,12 @@ function Sheet(p: SheetProps) {
                   {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
                 </View>
               ))}
-            {chip('Bitti', 'checkmark-circle', '#5E9A4A', 1, p.onEdit)}
+            {chip('Bitti', 'checkmark-circle', '#6C7E43', 1, p.onEdit)}
           </View>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
             {chip('Sula', 'water', '#4A9BD0', p.thirsty, p.onWaterAll)}
-            {chip('Topla', 'basket', '#5E9A4A', small, p.onAll)}
+            {chip('Topla', 'basket', '#6C7E43', small, p.onAll)}
           </View>
         )}
         <View
@@ -5218,7 +5475,7 @@ function Sheet(p: SheetProps) {
               <Text
                 maxFontSizeMultiplier={1.0}
                 numberOfLines={1}
-                style={{ fontFamily: FONT_BOLD, fontSize: 10.5, color: it.on ? HUD_INK : '#8C7468' }}
+                style={{ fontFamily: FONT_BOLD, fontSize: 12, color: it.on ? HUD_INK : '#8C7468' }}
               >
                 {it.label}
               </Text>
@@ -5237,7 +5494,7 @@ function Sheet(p: SheetProps) {
                     justifyContent: 'center',
                   }}
                 >
-                  <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 10 }}>
+                  <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 12 }}>
                     {it.n}
                   </Text>
                 </View>
@@ -5663,7 +5920,7 @@ function Sheet(p: SheetProps) {
                     accessibilityLabel={`${an.name} geri ver`}
                     style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: '#F3EEE8' }}
                   >
-                    <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 11, fontFamily: FONT_BOLD, color: MUTED }}>
+                    <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 12, fontFamily: FONT_BOLD, color: MUTED }}>
                       Geri ver +{Math.floor(an.cost / 2)}
                     </Text>
                   </Pressable>
@@ -5863,10 +6120,10 @@ function ShopPanel({
                 height: 46,
                 borderTopRightRadius: 12,
                 borderBottomRightRadius: 12,
-                borderWidth: 3,
+                borderWidth: on ? 2 : 1,
                 borderLeftWidth: 0,
-                borderColor: '#F0E4D0',
-                backgroundColor: on ? '#FFFFFF' : '#F0E4D0',
+                borderColor: on ? G.gold : G.oak,
+                backgroundColor: on ? '#FFF7DC' : G.cream,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -5880,11 +6137,11 @@ function ShopPanel({
         style={{
           width,
           flex: 1,
-          backgroundColor: '#FFFAF0',
-          borderRadius: 20,
+          backgroundColor: G.cream,
+          borderRadius: 22,
           borderWidth: 3,
-          borderColor: '#F0E4D0',
-          padding: 8,
+          borderColor: G.oak,
+          padding: 10,
           gap: 8,
           shadowColor: '#3A2A10',
           shadowOpacity: 0.3,
@@ -5910,10 +6167,12 @@ function ShopPanel({
                     paddingVertical: 6,
                     paddingHorizontal: 3,
                     borderRadius: 14,
-                    borderWidth: 1.5,
-                    borderColor: pressed ? GREEN : '#E5C99B',
-                    backgroundColor: locked ? '#EEE4D0' : '#FBFAF6',
+                    borderWidth: pressed ? 1.5 : 1,
+                    borderColor: pressed ? G.gold : G.line,
+                    backgroundColor: locked ? '#F1E8D4' : G.white,
                     alignItems: 'center',
+                    gap: 1,
+                    transform: [{ scale: pressed ? 0.97 : 1 }],
                   })}
                 >
                   <View style={{ height: 54, justifyContent: 'center', opacity: off ? 0.45 : 1 }}>
@@ -5931,27 +6190,19 @@ function ShopPanel({
                       Seviye {it.lvl}
                     </Text>
                   ) : full ? (
-                    <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: '#3E7F22' }}>
+                    <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: '#5A6A36' }}>
                       1/1 · kuruldu
                     </Text>
                   ) : (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                      <Image source={ART.coin.src} style={{ width: 14, height: 14 }} resizeMode="contain" />
-                      <Text
-                        maxFontSizeMultiplier={1.0}
-                        style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 12, color: farm.coins < it.cost ? '#B93A55' : '#7A5A00' }}
-                      >
-                        {it.cost}
-                      </Text>
-                    </View>
+                    <StatPill art="coin" text={it.cost.toLocaleString('tr-TR')} bad={farm.coins < it.cost} size={12.5} />
                   )}
-                  <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 10, color: MUTED }}>
+                  <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
                     {it.sub}
                   </Text>
                   {have > 0 && !full && (
                     <Text
                       maxFontSizeMultiplier={1.0}
-                      style={{ position: 'absolute', top: 4, left: 6, fontFamily: 'Baloo2_800ExtraBold', fontSize: 11, color: '#7A4A1C' }}
+                      style={{ position: 'absolute', top: 4, left: 6, fontFamily: 'DMSans_700Bold', fontSize: 12, color: '#7A4A1C' }}
                     >
                       ×{have}
                     </Text>
@@ -5963,7 +6214,7 @@ function ShopPanel({
         </ScrollView>
         <Text
           maxFontSizeMultiplier={1.0}
-          style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 11, lineHeight: 15, textAlign: 'center' }}
+          style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 12, lineHeight: 15, textAlign: 'center' }}
         >
           {shop === 'crop'
             ? soil
@@ -6003,16 +6254,16 @@ function BigOrderCard({
   const mine = o.by[uid] ?? 0;
   const theirs = Object.entries(o.by).reduce((a, [k, n]) => (k === uid ? a : a + n), 0);
   return (
-    <View style={{ borderWidth: 1.5, borderColor: '#F0E4D0', backgroundColor: '#FFFFFF', borderRadius: 18, padding: 10, gap: 7 }}>
+    <View style={{ borderWidth: 1.5, borderColor: '#EADBBB', backgroundColor: '#FFFFFF', borderRadius: 18, padding: 10, gap: 7 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Image source={ART.pazar.src} style={{ width: 34, height: 34 }} resizeMode="contain" />
         <View style={{ flex: 1 }}>
           <GText size={15}>Haftalık büyük sipariş</GText>
-          <Text maxFontSizeMultiplier={1.0} style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 11 }}>
+          <Text maxFontSizeMultiplier={1.0} style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 12 }}>
             {o.done ? 'Tamamlandı · yenisi pazartesi gelir' : `Kasaba pazarı için · ${rest} kaldı`}
           </Text>
         </View>
-        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'Baloo2_800ExtraBold', fontSize: 13, color: o.done ? GREEN : INK }}>
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: o.done ? GREEN : INK }}>
           {got}/{total}
         </Text>
       </View>
@@ -6027,7 +6278,7 @@ function BigOrderCard({
             {left[k] > 0 && !o.done && (
               <Text
                 maxFontSizeMultiplier={1.0}
-                style={{ fontFamily: FONT_BODY, fontSize: 11, color: (farm.stock[k] ?? 0) > 0 ? GREEN : MUTED }}
+                style={{ fontFamily: FONT_BODY, fontSize: 12, color: (farm.stock[k] ?? 0) > 0 ? GREEN : MUTED }}
               >
                 · depoda {farm.stock[k] ?? 0}
               </Text>
@@ -6062,6 +6313,7 @@ function Orders({
   onDeliver,
   onSkip,
   onBig,
+  onGo,
 }: {
   farm: Farm;
   now: number;
@@ -6071,96 +6323,259 @@ function Orders({
   onDeliver: (id: string) => void;
   onSkip: (id: string) => void;
   onBig: () => void;
+  onGo: (tile: number) => void; // eksik ürünün yapıldığı atölyeye git
 }) {
-  const who = (o: Order) => (o.by.length ? o.by.map((b) => (b === uid ? 'sen' : partnerName)).join(' + ') : '');
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Hazır siparişler (teslim edilebilenler) en üstte; sonra açık olanlar, en sonda yazılmayı bekleyenler.
+  const rank = (o: Order) =>
+    o.openAt > now ? 3 : o.packed ? 2 : canGive(farm, o) >= Object.values(orderLeft(o)).reduce((a, b) => a + b, 0) ? 0 : 1;
+  const list = farm.orders.map((o, k) => ({ o, k })).sort((a, b) => rank(a.o) - rank(b.o) || a.k - b.k);
+  const nReady = list.filter((x) => rank(x.o) === 0).length;
+  // Eksik ürün bir atölyede yapılıyorsa o atölyenin karesi: "git" düğmesi oraya götürür.
+  const makerOf = (k: string) => {
+    if (!(k in RECIPES)) return null;
+    const st = stationOf(k as RecipeId, farm);
+    const tile = farm.tiles.findIndex((x) => x.k === 'decor' && x.item === st);
+    return tile >= 0 ? { tile, name: DECOR[st as keyof typeof DECOR].name } : null;
+  };
   return (
     <>
-      <Head title="Sipariş defteri" onClose={onClose} />
-      <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 8 }}>
+      <Head art="posta" title="Sipariş Defteri" onClose={onClose} />
+      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12.5, color: SOFT_MUTED, marginTop: -4 }}>
+        {farm.orders.length
+          ? `${farm.orders.filter((o) => o.openAt <= now).length} sipariş açık${nReady ? ` · ${nReady} tanesi hazır` : ''}`
+          : ''}
+      </Text>
+      <ScrollView
+        style={{ maxHeight: Math.max(240, win.height - insets.top - insets.bottom - 190), flexGrow: 0 }}
+        contentContainerStyle={{ gap: 10, paddingBottom: 6 }}
+        showsVerticalScrollIndicator={false}
+      >
         <BigOrderCard farm={farm} now={now} uid={uid} partnerName={partnerName} onGive={onBig} />
         {farm.orders.length === 0 && <Note>İlk işinizden sonra deftere sipariş yazılmaya başlar.</Note>}
-        {farm.orders.map((o) => {
-          const open = o.openAt <= now;
-          const give = canGive(farm, o);
-          const left = orderLeft(o);
-          const leftN = Object.values(left).reduce((a, b) => a + b, 0);
-          return (
+        {/* Defter: alttan görünen sayfa yığını, spiral teller, kırmızı kenar çizgisi; her sipariş bir satır öbeği. */}
+        {farm.orders.length > 0 && (
+          <View style={{ paddingLeft: 9, paddingBottom: 6, paddingRight: 3 }}>
             <View
-              key={o.id}
-              style={{ borderWidth: 1, borderColor: '#F0E2DC', borderRadius: 14, padding: 10, gap: 6, opacity: open ? 1 : 0.55 }}
+              pointerEvents="none"
+              style={{ position: 'absolute', left: 13, right: 0, top: 6, bottom: 0, borderRadius: 10, backgroundColor: '#EFE4CB' }}
+            />
+            <View
+              pointerEvents="none"
+              style={{ position: 'absolute', left: 11, right: 1.5, top: 3, bottom: 3, borderRadius: 10, backgroundColor: '#F6EDD8' }}
+            />
+            <View
+              style={{
+                backgroundColor: '#FFFBEF',
+                borderRadius: 10,
+                borderTopLeftRadius: 4,
+                borderBottomLeftRadius: 4,
+                borderWidth: 1,
+                borderColor: '#E9DCBC',
+                paddingLeft: 34,
+                paddingRight: 12,
+                paddingVertical: 4,
+                ...G_SHADOW,
+                shadowOpacity: 0.14,
+              }}
             >
-              {open ? (
-                <>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {/* kırmızı kenar çizgisi */}
+              <View
+                pointerEvents="none"
+                style={{ position: 'absolute', left: 26, top: 0, bottom: 0, width: 1, backgroundColor: 'rgba(181,98,90,0.4)' }}
+              />
+              {/* spiral teller ve delikler */}
+              <View pointerEvents="none" style={{ position: 'absolute', left: -9, top: 18, bottom: 18, justifyContent: 'space-between' }}>
+                {Array.from({ length: Math.max(4, Math.min(12, list.length * 3)) }, (_, k) => (
+                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 15,
-                        backgroundColor: '#FDE7EA',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Ionicons name="heart" size={15} color="#E8516A" />
-                    </View>
-                    <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 14, color: INK }}>
-                      {orderWho(o)}
-                      {o.special ? ' · özel sipariş ⭐' : ''}
-                    </Text>
-                    <Text maxFontSizeMultiplier={1.0} style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 12 }}>
-                      +{o.coins.toLocaleString('tr-TR')} altın · +{o.xp} tecrübe
-                      {o.tool ? ` · +1 ${TOOLS[o.tool].name.toLocaleLowerCase('tr-TR')}` : ''}
-                    </Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                    {Object.entries(o.items).map(([k, q]) => (
-                      <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                        <StockIcon k={k} w={22} h={22} />
-                        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: left[k] ? INK : GREEN }}>
-                          {o.given[k] ?? 0}/{q} {PRODUCT_NAME[k] ?? k}
-                        </Text>
-                        {left[k] > 0 && (
-                          <Text
-                            maxFontSizeMultiplier={1.0}
-                            style={{ fontFamily: FONT_BODY, fontSize: 11, color: (farm.stock[k] ?? 0) > 0 ? GREEN : MUTED }}
-                          >
-                            · depoda {farm.stock[k] ?? 0}
-                          </Text>
-                        )}
-                      </View>
-                    ))}
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, color: MUTED, fontFamily: FONT_BODY, fontSize: 12 }}>
-                      {who(o) ? `Katkı: ${who(o)}` : ''}
-                    </Text>
-                    {/* Geri çevir: verilen ürünler depoya döner, yenisi 20 dakika sonra yazılır. */}
-                    {!o.packed && <Btn kind="soft" label="Geri çevir" onPress={() => onSkip(o.id)} />}
-                    <Btn
-                      kind={give ? 'green' : 'soft'}
-                      label={
-                        o.packed
-                          ? 'Girişte bekliyorlar'
-                          : give
-                            ? give >= leftN
-                              ? 'Teslim et, gelsinler'
-                              : `Hazır olanı ayır (${give})`
-                            : 'Depoda yok'
-                      }
-                      onPress={() => onDeliver(o.id)}
-                      disabled={!give}
+                      style={{ width: 20, height: 6, borderRadius: 3, backgroundColor: '#CDAE62', borderWidth: 1, borderColor: '#B8943F' }}
                     />
+                    <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#E4D8BE', marginLeft: -3 }} />
                   </View>
-                </>
-              ) : (
-                <Text maxFontSizeMultiplier={1.0} style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 13 }}>
-                  Yeni sipariş {timeLeft(o.openAt - now)} sonra yazılacak
-                </Text>
-              )}
+                ))}
+              </View>
+              {list.map(({ o }, idx) => {
+                const open = o.openAt <= now;
+                const give = canGive(farm, o);
+                const left = orderLeft(o);
+                const leftN = Object.values(left).reduce((a, b) => a + b, 0);
+                const ready = open && !o.packed && give >= leftN && leftN > 0;
+                const missing = Object.keys(left).find((k) => left[k] > (farm.stock[k] ?? 0));
+                const maker = missing ? makerOf(missing) : null;
+                const mine = o.by.includes(uid);
+                const theirs = o.by.some((b) => b !== uid);
+                return (
+                  <View
+                    key={o.id}
+                    style={{
+                      paddingVertical: 12,
+                      gap: 8,
+                      borderTopWidth: idx ? 1 : 0,
+                      borderTopColor: '#E2D3B0',
+                      opacity: open ? 1 : 0.6,
+                    }}
+                  >
+                    {open ? (
+                      <>
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+                          <View style={{ flex: 1 }}>
+                            <GText size={17} lines={2}>
+                              {orderWho(o)}
+                            </GText>
+                            {!!o.special && (
+                              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE_IT, fontSize: 13, color: SOFT_MUTED }}>
+                                özel sipariş
+                              </Text>
+                            )}
+                          </View>
+                          {ready && (
+                            <View
+                              style={{
+                                borderWidth: 1.5,
+                                borderColor: G.olive,
+                                borderRadius: 7,
+                                paddingHorizontal: 7,
+                                paddingVertical: 1,
+                                transform: [{ rotate: '-7deg' }],
+                              }}
+                            >
+                              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE, fontSize: 12.5, color: G.olive }}>
+                                Hazır
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                          <StatPill art="coin" text={o.coins.toLocaleString('tr-TR')} />
+                          <StatPill star text={o.xp} />
+                          {!!o.tool && <StatPill text={`+1 ${TOOLS[o.tool].name.toLocaleLowerCase('tr-TR')}`} />}
+                        </View>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 6 }}>
+                          {Object.entries(o.items).map(([k, q]) => {
+                            const given = o.given[k] ?? 0;
+                            const inStock = farm.stock[k] ?? 0;
+                            const ok = given >= q || given + inStock >= q;
+                            return (
+                              <View key={k} style={{ alignItems: 'center', width: 66 }}>
+                                <View style={{ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' }}>
+                                  <SoftTileBg />
+                                  <StockIcon k={k} w={46} h={44} />
+                                  {given >= q && (
+                                    <View
+                                      style={{
+                                        position: 'absolute',
+                                        right: -5,
+                                        top: -5,
+                                        width: 20,
+                                        height: 20,
+                                        borderRadius: 10,
+                                        backgroundColor: G.olive,
+                                        borderWidth: 1.5,
+                                        borderColor: G.white,
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                      }}
+                                    >
+                                      <Ionicons name="checkmark" size={12} color="#fff" />
+                                    </View>
+                                  )}
+                                </View>
+                                <StatPill text={`${given}/${q}`} bad={!ok} size={12.5} style={{ marginTop: -9 }} />
+                                <Text
+                                  maxFontSizeMultiplier={1.0}
+                                  numberOfLines={1}
+                                  style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED, marginTop: 2, maxWidth: 68 }}
+                                >
+                                  {given >= q ? (PRODUCT_NAME[k] ?? k) : `depoda ${inStock}`}
+                                </Text>
+                              </View>
+                            );
+                          })}
+                        </View>
+                        {/* Katkı: siparişe kim ürün verdi (iki partner ayrı ayrı). */}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          {[
+                            { on: mine, text: 'Sen', color: G.rose },
+                            { on: theirs, text: partnerName, color: G.olive },
+                          ].map((c) => (
+                            <View
+                              key={c.text}
+                              style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                gap: 5,
+                                height: 24,
+                                paddingLeft: 3,
+                                paddingRight: 9,
+                                borderRadius: 12,
+                                backgroundColor: c.on ? G.white : 'transparent',
+                                borderWidth: 1,
+                                borderColor: c.on ? c.color : G.line,
+                                opacity: c.on ? 1 : 0.6,
+                              }}
+                            >
+                              <View
+                                style={{
+                                  width: 18,
+                                  height: 18,
+                                  borderRadius: 9,
+                                  backgroundColor: c.on ? c.color : '#D8CBB0',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <Ionicons name={c.on ? 'checkmark' : 'remove'} size={11} color="#fff" />
+                              </View>
+                              <Text
+                                maxFontSizeMultiplier={1.0}
+                                numberOfLines={1}
+                                style={{ fontFamily: GAME_FONT, fontSize: 12, color: c.on ? SOFT_INK : SOFT_MUTED, maxWidth: 90 }}
+                              >
+                                {c.on ? `${c.text} katkı verdi` : `${c.text} henüz vermedi`}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                          {/* Geri çevir: verilen ürünler depoya döner, yenisi 20 dakika sonra yazılır. */}
+                          {!o.packed && <SoftButton kind="soft" height={38} size={13} label="Geri çevir" onPress={() => onSkip(o.id)} />}
+                          {maker && !o.packed && (
+                            <SoftButton kind="wood" height={38} size={13} label={`${maker.name} ›`} onPress={() => onGo(maker.tile)} />
+                          )}
+                          <SoftButton
+                            kind={give ? 'green' : 'soft'}
+                            height={38}
+                            size={13.5}
+                            label={
+                              o.packed
+                                ? 'Girişte bekliyorlar'
+                                : give
+                                  ? give >= leftN
+                                    ? 'Teslim et'
+                                    : `Hazır olanı ayır (${give})`
+                                  : 'Depoda yok'
+                            }
+                            onPress={() => onDeliver(o.id)}
+                            disabled={!give}
+                          />
+                        </View>
+                      </>
+                    ) : (
+                      <Text
+                        maxFontSizeMultiplier={1.0}
+                        style={{ color: SOFT_MUTED, fontFamily: FONT_TITLE_IT, fontSize: 14, textAlign: 'center' }}
+                      >
+                        Yeni sipariş {timeLeft(o.openAt - now)} sonra yazılacak
+                      </Text>
+                    )}
+                  </View>
+                );
+              })}
             </View>
-          );
-        })}
+          </View>
+        )}
       </ScrollView>
     </>
   );
@@ -6303,13 +6718,13 @@ function Kitchen({
                                 paddingHorizontal: 6,
                                 paddingVertical: 2,
                                 borderRadius: 10,
-                                backgroundColor: enough ? '#E8F5E4' : '#FDE7EA',
+                                backgroundColor: enough ? '#EEF2DC' : '#FBE9E4',
                               }}
                             >
                               <StockIcon k={k} w={16} h={16} />
                               <Text
                                 maxFontSizeMultiplier={1.0}
-                                style={{ fontSize: 11, fontFamily: FONT_BOLD, color: enough ? GREEN : '#C7354F' }}
+                                style={{ fontSize: 12, fontFamily: FONT_BOLD, color: enough ? GREEN : '#C7354F' }}
                               >
                                 {PRODUCT_NAME[k]} {have.toLocaleString('tr-TR')}/{q}
                               </Text>
@@ -6324,7 +6739,7 @@ function Kitchen({
                           <Text
                             key={k}
                             maxFontSizeMultiplier={1.0}
-                            style={{ fontFamily: FONT_BODY, fontSize: 11, color: '#C7354F', marginTop: 2 }}
+                            style={{ fontFamily: FONT_BODY, fontSize: 12, color: '#C7354F', marginTop: 2 }}
                           >
                             {q - (farm.stock[k] ?? 0)} {PRODUCT_NAME[k].toLocaleLowerCase('tr-TR')} eksik · {sourceOf(k, farm)}
                           </Text>
@@ -6364,15 +6779,53 @@ function Baskets({
 }) {
   const incoming = (farm.gifts ?? []).filter((g) => g.from !== uid);
   const wait = giftWait(farm, uid, now);
+  // Gelen sepet hafifçe sallanır: açılmayı bekleyen bir paket olduğu belli olur.
+  const wig = useRef(new Animated.Value(0)).current;
+  const has = incoming.length > 0;
+  useEffect(() => {
+    if (!has) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(wig, { toValue: 1, duration: 110, useNativeDriver: true }),
+        Animated.timing(wig, { toValue: -1, duration: 220, useNativeDriver: true }),
+        Animated.timing(wig, { toValue: 0, duration: 110, useNativeDriver: true }),
+        Animated.delay(1400),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [has, wig]);
   return (
     <>
       {incoming.map((g) => (
-        <View key={g.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <StockIcon k={BASKETS[g.kind].art} w={36} h={34} />
-          <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 13, color: INK }}>
-            {partnerName} sana {BASKETS[g.kind].name.toLocaleLowerCase('tr-TR')} gönderdi
-          </Text>
-          <Btn kind="accent" label="Aç" onPress={() => onOpen(g.id)} />
+        <View
+          key={g.id}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            padding: 12,
+            borderRadius: 18,
+            backgroundColor: '#FFF7DC',
+            borderWidth: 1.5,
+            borderColor: G.gold,
+            ...G_SHADOW,
+            shadowColor: '#C9A24B',
+            shadowOpacity: 0.35,
+          }}
+        >
+          <Animated.View style={{ transform: [{ rotate: wig.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }) }] }}>
+            <StockIcon k={BASKETS[g.kind].art} w={72} h={68} />
+          </Animated.View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE_IT, fontSize: 13, color: SOFT_MUTED }}>
+              {partnerName} sana gönderdi
+            </Text>
+            <GText size={18} lines={2}>
+              {BASKETS[g.kind].name}
+            </GText>
+          </View>
+          <SoftButton kind="gold" label="Aç" onPress={() => onOpen(g.id)} style={{ minWidth: 64 }} />
         </View>
       ))}
       <Note>
@@ -6382,29 +6835,83 @@ function Baskets({
             ? 'Bugünkü sepetini gönderdin; yarın yenisini hazırlayabilirsin.'
             : `Sepeti hazırla, ${partnerName} açsın: çiftliğe altın, ikinize puan gelir ve ortak hasat sayılır. Günde bir sepet.`}
       </Note>
-      <ScrollView style={{ maxHeight: 200 }} contentContainerStyle={{ gap: 8 }}>
+      {/* Koleksiyon kartları: her sepet kendi büyük görseli, ödülleri ve malzeme yuvalarıyla; yana kaydırılır. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, marginHorizontal: -16 }}
+        contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingVertical: 6 }}
+      >
         {(Object.keys(BASKETS) as BasketId[]).map((id) => {
           const b = BASKETS[id];
-          const ok = !wait && hasAll(farm, b.needs);
+          const all = hasAll(farm, b.needs);
+          const ok = !wait && all;
           return (
-            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <StockIcon k={b.art} w={36} h={34} />
-              <View style={{ flex: 1 }}>
-                <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: INK }}>
-                  {b.name} · +{b.coins} altın, +{b.points} puan
-                </Text>
-                <Text
-                  maxFontSizeMultiplier={1.0}
-                  style={{ fontFamily: FONT_BODY, fontSize: 12, color: hasAll(farm, b.needs) ? GREEN : MUTED }}
-                >
-                  {needsText(b.needs)}
-                </Text>
+            <View
+              key={id}
+              style={{
+                width: 176,
+                borderRadius: 18,
+                backgroundColor: G.white,
+                borderWidth: 1,
+                borderColor: all ? G.gold : G.line,
+                padding: 10,
+                alignItems: 'center',
+                gap: 6,
+                ...G_SHADOW,
+                shadowOpacity: 0.12,
+              }}
+            >
+              <View
+                style={{
+                  alignSelf: 'stretch',
+                  height: 104,
+                  borderRadius: 14,
+                  backgroundColor: '#F6EDD8',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    bottom: 9,
+                    width: 70,
+                    height: 11,
+                    borderRadius: 6,
+                    backgroundColor: 'rgba(70,45,20,0.16)',
+                  }}
+                />
+                <StockIcon k={b.art} w={96} h={90} />
               </View>
-              <Btn
+              <GText size={17} lines={1}>
+                {b.name}
+              </GText>
+              <View style={{ flexDirection: 'row', gap: 5 }}>
+                <StatPill art="coin" text={b.coins} size={12.5} />
+                <StatPill art="kalpaltin" text={b.points} size={12.5} />
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, rowGap: 4, minHeight: 60 }}>
+                {Object.entries(b.needs).map(([k, q]) => {
+                  const have = farm.stock[k] ?? 0;
+                  return (
+                    <View key={k} style={{ alignItems: 'center' }}>
+                      <View style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}>
+                        <SoftTileBg radius={11} />
+                        <StockIcon k={k} w={32} h={32} />
+                      </View>
+                      <StatPill text={`${have > 99 ? '99+' : have}/${q}`} bad={have < q} size={12} style={{ marginTop: -8 }} />
+                    </View>
+                  );
+                })}
+              </View>
+              <SoftButton
                 kind={ok ? 'green' : 'soft'}
-                label={ok ? 'Gönder' : wait ? 'Bekle' : 'Eksik'}
+                label={ok ? 'Gönder' : wait ? 'Bekle' : 'Malzeme eksik'}
                 disabled={!ok}
                 onPress={() => onGift(id)}
+                style={{ alignSelf: 'stretch' }}
               />
             </View>
           );
@@ -6447,7 +6954,7 @@ function NoteTree({
             minHeight: 44,
             maxHeight: 90,
             borderWidth: 1,
-            borderColor: '#F0E2DC',
+            borderColor: '#E2D0A8',
             borderRadius: 12,
             padding: 10,
             color: INK,
@@ -6485,7 +6992,7 @@ function NoteTree({
               </Text>
               <Text
                 maxFontSizeMultiplier={1.0}
-                style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 10, textAlign: mine ? 'right' : 'left' }}
+                style={{ color: MUTED, fontFamily: FONT_BODY, fontSize: 12, textAlign: mine ? 'right' : 'left' }}
               >
                 {mine ? 'sen' : partnerName} · {ago(now - n.at)}
               </Text>

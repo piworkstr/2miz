@@ -6,9 +6,40 @@ import { UI, type UIKey } from '../../lib/farmUiArt';
 // Çiftliğin arayüz takımı: ahşap levha, kabartmalı düğme, yuvarlak düğme, panel çerçevesi ve oyun yazısı.
 // Görseller assets/farm/ui altında; uzayan parçalar (levha, düğme, çubuk) sol-orta-sağ üç görselden,
 // panel dokuz görselden birleştirilir. Orta parçalar gerilir, uçlar ve köşeler bozulmaz.
-export const GAME_FONT = 'Baloo2_800ExtraBold';
-export const WOOD_INK = '#4A2C14';
-export const CREAM = '#FFF6E0';
+// ── Çiftlik Arayüz Sistemi (kalıcı standart) ────────────────────────────────────────────────────────────────────────
+// Çiftliğin bütün pencereleri bu takımdan çıkar; yeni ekranlar da buradaki renk, yazı ve parçaları kullanır.
+// Renk: ceviz, meşe, krem, keten, zeytin, altın, gül. Yazı: başlıkta Fraunces, içerikte DM Sans (en küçük 12).
+// Yüzey: krem kâğıt, ince altın hat, 3 px meşe çerçeve, yumuşak gölge. Ahşap yalnız çerçeve, raf ve kasada.
+// Düğme: 40 px, köşe 12 (zeytin asıl iş, meşe "git/aç", krem ikincil, altın elmas, gül dikkat). Gösterge: tek tip hap (StatPill).
+export const G = {
+  walnut: '#5B3A26',
+  oak: '#A97C52',
+  oakLight: '#C29A6E',
+  cream: '#FBF5E8',
+  white: '#FFFDF6',
+  linen: '#EADBBB',
+  line: '#E2D0A8',
+  olive: '#6C7E43',
+  oliveDark: '#5A6A36',
+  gold: '#D2AD57',
+  goldLine: '#D9BE7C',
+  rose: '#B5625A',
+  roseBg: '#FBE9E4',
+  ink: '#4A2E1C',
+  muted: '#8A7358',
+} as const;
+export const FONT_TITLE = 'Fraunces_600SemiBold';
+export const FONT_TITLE_IT = 'Fraunces_500Medium_Italic';
+export const GAME_FONT = 'DMSans_600SemiBold';
+export const WOOD_INK = '#4A2E1C';
+export const CREAM = '#FFF9EA';
+export const G_SHADOW = {
+  shadowColor: '#5A3C1E',
+  shadowOpacity: 0.16,
+  shadowRadius: 7,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 3,
+} as const;
 
 // Oyun yazısı. light: koyu zemin üstünde krem yazı, ince koyu gölgeyle okunur.
 export function GText({
@@ -31,7 +62,13 @@ export function GText({
       maxFontSizeMultiplier={1.0}
       numberOfLines={lines}
       style={[
-        { fontFamily: GAME_FONT, fontSize: size, lineHeight: Math.round(size * 1.25), color: color ?? (light ? CREAM : WOOD_INK) },
+        {
+          // Başlık boyundaki yazılar Fraunces, geri kalanı DM Sans; 12'den küçük yazı yok.
+          fontFamily: size >= 17 ? FONT_TITLE : GAME_FONT,
+          fontSize: Math.max(12, size),
+          lineHeight: Math.round(Math.max(12, size) * 1.25),
+          color: color ?? (light ? CREAM : WOOD_INK),
+        },
         light && { textShadowColor: 'rgba(60,30,8,0.95)', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 2 },
         style,
       ]}
@@ -119,8 +156,10 @@ export function WoodButton({
       <View
         style={{
           height: h,
-          borderRadius: h / 2,
-          backgroundColor: kind === 'green' ? '#76BA48' : kind === 'red' ? '#E8604C' : '#FFFFFF',
+          borderRadius: 13,
+          backgroundColor: kind === 'green' ? G.olive : kind === 'red' ? G.rose : G.white,
+          borderWidth: 1,
+          borderColor: kind === 'green' ? G.oliveDark : kind === 'red' ? '#9C4A40' : G.goldLine,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
@@ -150,9 +189,9 @@ export function Dot({ n, style }: { n: number; style?: StyleProp<ViewStyle> }) {
           height: 24,
           borderRadius: 12,
           paddingHorizontal: 5,
-          backgroundColor: '#E8604C',
+          backgroundColor: G.rose,
           borderWidth: 2,
-          borderColor: '#fff',
+          borderColor: G.white,
           alignItems: 'center',
           justifyContent: 'center',
         },
@@ -191,7 +230,9 @@ export function RoundButton({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: G.white,
+          borderWidth: 1,
+          borderColor: G.goldLine,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ scale: pressed ? 0.93 : 1 }],
@@ -214,7 +255,9 @@ export function Plaque({ height = 44, style, children }: { height?: number; styl
         {
           height: h,
           borderRadius: h / 2,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: G.white,
+          borderWidth: 1,
+          borderColor: G.goldLine,
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: Math.round(h * 0.36),
@@ -233,8 +276,8 @@ export function WoodBar({ value, height = 16, style }: { value: number; height?:
   const v = Math.max(0, Math.min(1, value));
   const h = Math.max(6, Math.round(height * 0.6));
   return (
-    <View style={[{ height: h, borderRadius: h / 2, backgroundColor: '#ECE0CC', overflow: 'hidden' }, style]}>
-      <View style={{ width: `${v * 100}%`, height: h, borderRadius: h / 2, backgroundColor: '#76BA48' }} />
+    <View style={[{ height: h, borderRadius: h / 2, backgroundColor: G.linen, overflow: 'hidden' }, style]}>
+      <View style={{ width: `${v * 100}%`, height: h, borderRadius: h / 2, backgroundColor: G.olive }} />
     </View>
   );
 }
@@ -248,9 +291,9 @@ export function LevelBadge({ level, size = 52 }: { level: number; size?: number 
         width: d,
         height: d,
         borderRadius: d / 2,
-        backgroundColor: '#76BA48',
-        borderWidth: 3,
-        borderColor: '#FFFFFF',
+        backgroundColor: G.olive,
+        borderWidth: 2,
+        borderColor: G.goldLine,
         alignItems: 'center',
         justifyContent: 'center',
         ...SHADOW,
@@ -303,92 +346,108 @@ export function Bubble({ size = 38, children }: { size?: number; children?: Reac
 // ── Sade pencere takımı ──────────────────────────────────────────────────────────────────────────────────────────────
 // Çiftlikteki pencereler çerçevesiz, açık renkli ve yuvarlak köşelidir; ürün çizimleri öne çıkar. Ahşap parçalar yalnızca
 // çiftliğin üstündeki göstergelerde (seviye, altın, alt düğmeler) kalır.
-export const SOFT_INK = '#4A2E1C';
-export const SOFT_MUTED = '#8C6E54';
-export const SOFT_LINE = '#F0E4D0';
-export const SOFT_GREEN = '#76BA48';
-export const FONT_BODY = 'Baloo2_500Medium';
-export const FONT_BOLD = 'Baloo2_700Bold';
+export const SOFT_INK = G.ink;
+export const SOFT_MUTED = G.muted;
+export const SOFT_LINE = G.linen;
+export const SOFT_GREEN = G.olive;
+export const FONT_BODY = 'DMSans_500Medium';
+export const FONT_BOLD = 'DMSans_700Bold';
 
+// Pencere: 3 px meşe çerçeve, içinde ince altın hatlı krem kâğıt.
 export function SoftPanel({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle>; cap?: number }) {
   return (
     <View
-      style={[
-        {
-          backgroundColor: '#FFFAF0',
-          borderRadius: 26,
-          padding: 18,
-          shadowColor: '#32200A',
-          shadowOpacity: 0.28,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 10,
-        },
-        style,
-      ]}
+      style={{
+        backgroundColor: G.oak,
+        borderRadius: 24,
+        padding: 3,
+        shadowColor: '#28190A',
+        shadowOpacity: 0.3,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: 10,
+      }}
     >
-      {children}
+      <View style={[{ backgroundColor: G.cream, borderRadius: 21, borderWidth: 1, borderColor: G.goldLine, padding: 16 }, style]}>
+        {children}
+      </View>
     </View>
   );
 }
 
-// Düğme: yeşil asıl iş, kırmızı ödül ve dikkat, bej ikincil işler. art: yazının solunda küçük çizim (ör. altın).
+// Düğme: zeytin asıl iş, meşe "git/aç", altın elmas işleri, gül dikkat, krem ikincil. 40 px; dokunma alanı hitSlop ile 48.
 export function SoftButton({
   label,
   onPress,
   kind = 'green',
   disabled,
-  height = 46,
-  size = 16,
+  height = 40,
+  size = 15,
   icon,
   style,
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'green' | 'red' | 'soft';
+  kind?: 'green' | 'red' | 'soft' | 'wood' | 'gold';
   disabled?: boolean;
   height?: number;
   size?: number;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const bg = kind === 'green' ? SOFT_GREEN : kind === 'red' ? '#E8604C' : SOFT_LINE;
+  const bg = kind === 'green' ? G.olive : kind === 'red' ? G.rose : kind === 'wood' ? G.oak : kind === 'gold' ? G.gold : G.white;
+  const edge =
+    kind === 'green' ? G.oliveDark : kind === 'red' ? '#9C4A40' : kind === 'wood' ? '#8C643E' : kind === 'gold' ? '#B8943F' : G.line;
+  const ink = kind === 'soft' ? G.walnut : kind === 'gold' ? '#4A3312' : '#FCF8EA';
+  const h = Math.min(height, 44);
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
       style={({ pressed }) => [
         {
-          minHeight: height,
-          borderRadius: height / 2,
+          minHeight: h,
+          borderRadius: 12,
           backgroundColor: bg,
-          paddingHorizontal: 16,
+          borderWidth: 1,
+          borderColor: edge,
+          paddingHorizontal: 14,
+          paddingVertical: 4,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.5 : 1,
           transform: [{ scale: pressed ? 0.96 : 1 }],
-          shadowColor: '#32200A',
-          shadowOpacity: kind === 'soft' ? 0.08 : 0.18,
+          shadowColor: '#5A3C1E',
+          shadowOpacity: kind === 'soft' ? 0.1 : 0.22,
           shadowRadius: 5,
-          shadowOffset: { width: 0, height: 2 },
+          shadowOffset: { width: 0, height: 3 },
           elevation: 2,
         },
         style,
       ]}
     >
+      {/* üst kenarda ince ışık: düğmeye hafif kabartma verir */}
+      {kind !== 'soft' && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 6, right: 6, top: 1, height: 1, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.38)' }}
+        />
+      )}
       {icon}
       <Text
         maxFontSizeMultiplier={1.0}
         numberOfLines={2}
         style={{
           fontFamily: GAME_FONT,
-          fontSize: size,
-          lineHeight: Math.round(size * 1.2),
-          color: kind === 'soft' ? SOFT_INK : '#fff',
+          fontSize: Math.max(12.5, Math.min(size, 15)),
+          lineHeight: Math.round(Math.max(12.5, Math.min(size, 15)) * 1.2),
+          color: ink,
           textAlign: 'center',
           flexShrink: 1,
         }}
@@ -400,15 +459,15 @@ export function SoftButton({
 }
 
 export function SoftClose({ onPress, size = 34 }: { onPress: () => void; size?: number }) {
-  const w = Math.round(size * 0.34);
+  const w = Math.round(size * 0.3);
   const bar = (deg: string) => (
     <View
       style={{
         position: 'absolute',
         width: w * 1.5,
-        height: 2.6,
+        height: 2,
         borderRadius: 2,
-        backgroundColor: SOFT_INK,
+        backgroundColor: G.walnut,
         transform: [{ rotate: deg }],
       }}
     />
@@ -417,15 +476,21 @@ export function SoftClose({ onPress, size = 34 }: { onPress: () => void; size?: 
     <Pressable
       onPress={onPress}
       hitSlop={10}
+      accessibilityRole="button"
       accessibilityLabel="Kapat"
-      style={{
+      style={({ pressed }) => ({
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: SOFT_LINE,
+        backgroundColor: G.white,
+        borderWidth: 1,
+        borderColor: G.goldLine,
         alignItems: 'center',
         justifyContent: 'center',
-      }}
+        transform: [{ scale: pressed ? 0.92 : 1 }],
+        ...G_SHADOW,
+        shadowOpacity: 0.12,
+      })}
     >
       {bar('45deg')}
       {bar('-45deg')}
@@ -435,7 +500,7 @@ export function SoftClose({ onPress, size = 34 }: { onPress: () => void; size?: 
 
 export function SoftBar({
   value,
-  height = 10,
+  height = 8,
   color,
   style,
 }: {
@@ -446,14 +511,14 @@ export function SoftBar({
 }) {
   const v = Math.max(0, Math.min(1, value));
   return (
-    <View style={[{ height, borderRadius: height / 2, backgroundColor: '#ECE0CC', overflow: 'hidden' }, style]}>
-      <View style={{ width: `${v * 100}%`, height, borderRadius: height / 2, backgroundColor: color ?? SOFT_GREEN }} />
+    <View style={[{ height, borderRadius: height / 2, backgroundColor: G.linen, overflow: 'hidden' }, style]}>
+      <View style={{ width: `${v * 100}%`, height, borderRadius: height / 2, backgroundColor: color ?? G.olive }} />
     </View>
   );
 }
 
-// Ürün kutusunun zemini: beyaz, yumuşak köşeli. Seçiliyken yeşil kenarlık.
-export function SoftTileBg({ on, radius = 16 }: { on?: boolean; radius?: number }) {
+// Ürün yuvası zemini: krem, ince keten hat. Seçiliyken ince altın çerçeve ve hafif altın ışık.
+export function SoftTileBg({ on, radius = 14 }: { on?: boolean; radius?: number }) {
   return (
     <View
       pointerEvents="none"
@@ -463,16 +528,110 @@ export function SoftTileBg({ on, radius = 16 }: { on?: boolean; radius?: number 
         right: 0,
         top: 0,
         bottom: 0,
-        backgroundColor: '#fff',
+        backgroundColor: on ? '#FFFBEC' : G.white,
         borderRadius: radius,
-        borderWidth: on ? 2.5 : 1.5,
-        borderColor: on ? SOFT_GREEN : SOFT_LINE,
-        shadowColor: '#32200A',
-        shadowOpacity: 0.1,
-        shadowRadius: 5,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 1,
+        borderWidth: on ? 2 : 1,
+        borderColor: on ? G.gold : G.line,
+        shadowColor: on ? '#C9A24B' : '#5A3C1E',
+        shadowOpacity: on ? 0.45 : 0.1,
+        shadowRadius: on ? 9 : 5,
+        shadowOffset: { width: 0, height: on ? 0 : 2 },
+        elevation: on ? 4 : 1,
       }}
     />
+  );
+}
+
+// Tek tip gösterge hapı: altın, elmas, tecrübe, stok ("×12") ve gerekenler ("3/1"; eksikse gül rengi).
+export function StatPill({
+  art,
+  star,
+  text,
+  bad,
+  size = 13,
+  style,
+}: {
+  art?: string; // 'coin', 'elmas' …
+  star?: boolean; // tecrübe yıldızı
+  text: string | number;
+  bad?: boolean;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const a = art ? ART[art] : null;
+  const h = Math.round(size * 1.85);
+  return (
+    <View
+      style={[
+        {
+          height: h,
+          borderRadius: h / 2,
+          paddingLeft: a || star ? 5 : 9,
+          paddingRight: 9,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 3,
+          backgroundColor: bad ? G.roseBg : G.white,
+          borderWidth: 1,
+          borderColor: bad ? '#D49A90' : G.goldLine,
+          shadowColor: '#5A3C1E',
+          shadowOpacity: 0.12,
+          shadowRadius: 2,
+          shadowOffset: { width: 0, height: 1 },
+        },
+        style,
+      ]}
+    >
+      {a && <Image source={a.src} style={{ width: size + 3, height: size + 3 }} resizeMode="contain" />}
+      {star && (
+        <Text maxFontSizeMultiplier={1.0} style={{ fontSize: size, lineHeight: size + 3, color: '#C9A24B' }}>
+          ★
+        </Text>
+      )}
+      <Text
+        maxFontSizeMultiplier={1.0}
+        numberOfLines={1}
+        style={{ fontFamily: GAME_FONT, fontSize: size, lineHeight: Math.round(size * 1.3), color: bad ? '#9C4A40' : G.ink }}
+      >
+        {text}
+      </Text>
+    </View>
+  );
+}
+
+// Küçük büyük harfli bölüm etiketi ("TARİFLER").
+export function Label({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  return (
+    <Text
+      maxFontSizeMultiplier={1.0}
+      numberOfLines={1}
+      style={[{ fontFamily: GAME_FONT, fontSize: 12, letterSpacing: 1.1, color: '#9A8160', textTransform: 'uppercase' }, style]}
+    >
+      {children}
+    </Text>
+  );
+}
+
+// Ahşap raf: üst yüzü açık, ön yüzü koyu, altında yumuşak gölge. Ürünler rafın üstüne dizilir.
+export function Shelf({ style }: { style?: StyleProp<ViewStyle> }) {
+  return (
+    <View pointerEvents="none" style={[{ height: 14 }, style]}>
+      <View style={{ height: 5, marginHorizontal: 5, backgroundColor: '#DDBB8E', borderTopLeftRadius: 3, borderTopRightRadius: 3 }} />
+      <View
+        style={{
+          height: 9,
+          backgroundColor: '#AD8153',
+          borderBottomLeftRadius: 4,
+          borderBottomRightRadius: 4,
+          borderTopWidth: 1,
+          borderTopColor: '#C9A070',
+          shadowColor: '#46300F',
+          shadowOpacity: 0.28,
+          shadowRadius: 5,
+          shadowOffset: { width: 0, height: 5 },
+          elevation: 3,
+        }}
+      />
+    </View>
   );
 }
