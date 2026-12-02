@@ -460,9 +460,10 @@ const Ambient = memo(
       const a = ART[sp.art];
       if (!a) continue;
       const h = sp.w * a.h;
-      const sm = SMOKE[sp.art];
+      // Ev hep tüter. Atölyeler yalnız üretirken: bacası olan bacadan, olmayan çatısından hafif buhar çıkarır.
+      const sm = sp.art === 'house' ? SMOKE.house : sp.busy ? (SMOKE[sp.art] ?? ([0, 0.92] as [number, number])) : null;
       if (sm)
-        for (let k = 0; k < 3; k++)
+        for (let k = 0; k < (SMOKE[sp.art] ? 3 : 2); k++)
           out.push(<Puff key={`m${sp.key}${k}`} x={sp.x + sp.w * sm[0]} y={sp.y - h * sm[1]} z={Math.floor(sp.z) + 1} delay={k * 1200} />);
       if (sp.art === 'fountain')
         for (let k = 0; k < 4; k++)
@@ -536,6 +537,7 @@ type Spr = {
   sh?: number; // temas gölgesi: genişlik çarpanı (yoksa gölge çizilmez)
   sway?: boolean; // rüzgârda hafifçe sallanır (ağaçlar)
   live?: { x0: number; x1: number; y0: number; y1: number; door?: { x: number; y: number } }; // canlı hayvan: dolaşabileceği alan
+  busy?: boolean; // atölye şu an üretiyor: baca tüter, bina hafifçe çalışır gibi kıpırdar
   glow?: number; // gece ışığı: çizimin yüksekliğine göre ışığın merkezi (0 alt, 1 üst)
   wall?: { kind: WallKind; mask: number; flowers?: boolean };
 };
@@ -700,6 +702,7 @@ function sprites(f: Farm, now: number): Spr[] {
           sh: 0.85,
           sway: ['agac', 'cam', 'sogut', 'lavanta', 'gulcali', 'cicekbahce', 'kalpcali'].includes(t.item),
           flip: !!t.fl,
+          busy: DECOR[t.item].station ? stationJobs(f, t.item as Station).some((j) => j.at <= now && j.ready > now) : undefined,
           glow: DECOR[t.item].station
             ? 0.32
             : t.item === 'lamba'
@@ -795,6 +798,7 @@ function sameSpr(p: { s: Spr }, q: { s: Spr }) {
       a.flip === b.flip &&
       a.sh === b.sh &&
       a.sway === b.sway &&
+      a.busy === b.busy &&
       a.wall?.kind === b.wall?.kind &&
       a.wall?.mask === b.wall?.mask &&
       a.wall?.flowers === b.wall?.flowers)
@@ -862,7 +866,31 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
     />
   );
   if (!s.sh) return img;
-  const body = s.sway ? <SwayImg s={s} src={a.src} h={h} /> : img;
+  const body = s.sway ? (
+    <SwayImg s={s} src={a.src} h={h} />
+  ) : s.busy ? (
+    // Çalışan atölye: çok hafif, yavaş bir kabarıp inme (boşta duran bina kıpırdamaz)
+    <Animated.Image
+      source={a.src}
+      style={{
+        position: 'absolute',
+        left: s.x - s.w / 2,
+        top: s.y - h,
+        width: s.w,
+        height: h,
+        zIndex: Math.floor(s.z),
+        opacity: s.o ?? 1,
+        transformOrigin: 'bottom',
+        transform: [
+          { scaleX: s.flip ? -1 : 1 },
+          { scaleY: GLOW.interpolate({ inputRange: [0, 1], outputRange: [1, 1.022] }) },
+          { scaleX: GLOW.interpolate({ inputRange: [0, 1], outputRange: [1, 0.992] }) },
+        ],
+      }}
+    />
+  ) : (
+    img
+  );
   // Temas gölgesi: ışık sağ üstten gelir, gölge nesnenin dibinde hafif sola düşer. Zeminin üstünde, bütün nesnelerin altında.
   const sw = s.w * s.sh * 1.1;
   return (
@@ -2725,12 +2753,15 @@ export default function GardenScreen() {
   const drag = useRef({ x: 0, y: 0, moved: false });
   // İki parmakla yakınlaştırma (fotoğraf gibi): parmakların ortasındaki nokta yerinde kalır.
   const pinch = useRef<{ d0: number; z0: number; wx: number; wy: number } | null>(null);
-  const MAX_ZOOM = 4;
+  // En yakın görünüm çizimlerin çözünürlüğüyle sınırlıdır: daha fazla yakınlaşınca bina ve hayvanlar bulanıklaşırdı.
+  const MAX_ZOOM = fit ? Math.min(4, Math.max(1.6, 2.6 / fit)) : 4;
+  const maxZoomRef = useRef(MAX_ZOOM);
   // 1 = iç çiftlik ekrana sığar; daha küçüğü uzaklaşır ve bütün araziyi gösterir.
   // Manzara resmi ekranı her zaman kaplasın (üstte ve altta boşluk kalmasın): uzaklaşma buna göre sınırlanır.
   const MIN_ZOOM = Math.max(INNER / N, box.h && fit ? (box.h * 1.02) / (BG.h * fit) : INNER / N);
   const minZoomRef = useRef(MIN_ZOOM);
   minZoomRef.current = MIN_ZOOM;
+  maxZoomRef.current = MAX_ZOOM;
   // Kaydırma da manzaranın kenarında durur: resmin dışı (boş gök ya da düz zemin) görünmez.
   const boxRef = useRef(box);
   boxRef.current = box;
@@ -2828,7 +2859,7 @@ export default function GardenScreen() {
               pinch.current = { d0: d, z0: c.zoom, wx: (mx - c.tx) / c.s, wy: (my - c.ty) / c.s };
               return;
             }
-            const z = Math.min(MAX_ZOOM, Math.max(minZoomRef.current, (pinch.current.z0 * d) / pinch.current.d0));
+            const z = Math.min(maxZoomRef.current, Math.max(minZoomRef.current, (pinch.current.z0 * d) / pinch.current.d0));
             const s2 = c.fit * z;
             setZoom(z);
             if (z === 1 && Math.abs(c.pan.x) + Math.abs(c.pan.y) < 1) setPan({ x: 0, y: 0 });
@@ -3258,7 +3289,9 @@ export default function GardenScreen() {
     }
     const a0 = last.a;
     if (['collect', 'gather', 'harvest', 'pick', 'collectProd'].includes(a0)) sfx('topla');
-    else if (['plant', 'till', 'build', 'tree', 'decor', 'adopt'].includes(a0)) sfx('ek');
+    else if (['plant', 'till', 'build', 'tree', 'decor', 'adopt', 'cook'].includes(a0)) sfx('ek');
+    else if (a0 === 'water' || a0 === 'feed') Haptics.selectionAsync().catch(() => {});
+    else if (a0 === 'sellOne' || a0 === 'sell') sfx('altin');
     batch.current.push(...ok);
     setMine((m) => [...m, ...ok.map((a) => ({ a, sent: false }))]);
     const tl = a0 === 'water' ? 'can' : a0 === 'plant' || a0 === 'till' ? 'seed' : null;
@@ -3727,7 +3760,7 @@ export default function GardenScreen() {
   const sprs = sprCache.current.list;
   // Duman ve su yalnız sahip olunan birkaç nesnede döner; liste, çiftlik değişmedikçe aynı kalır.
   // (Buradan önce erken dönüş olduğu için kanca kullanılmaz; Ambient içeriği aynıysa yeniden çizilmez.)
-  const ambientSprs = sprs.filter((sp) => SMOKE[sp.art] || sp.art === 'fountain');
+  const ambientSprs = sprs.filter((sp) => sp.art === 'house' || sp.busy || sp.art === 'fountain');
   startWind();
   objectAtRef.current = (wx, wy) => {
     let best = -1;
@@ -3897,8 +3930,7 @@ export default function GardenScreen() {
       badges.push({ key: `b${i}`, i, x, y: y - TW * 0.45, z, kind: 'water', art: 'can' });
     if (tl.k === 'animal' && animalReady(tl, now))
       badges.push({ key: `b${i}`, i, x, y: y - TW * 0.7, z, kind: 'ready', art: PRODUCTS[ANIMALS[tl.item].products[0]].art });
-    if (tl.k === 'tree' && treeReady(tl, now))
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 1.0, z, kind: 'ready', art: TREES[tl.item].fruit });
+    if (tl.k === 'tree' && treeReady(tl, now)) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.0, z, kind: 'ready', art: tl.item });
     if (tl.k === 'decor' && DECOR[tl.item].station) prodBadge(`b${i}`, i, x, y - TW * 1.05, z, stationJobs(farm, tl.item as Station));
     if (tl.k === 'building') {
       const ready = tl.res.filter((q) => residentReady(q, now));
@@ -4693,6 +4725,7 @@ export default function GardenScreen() {
             );
           })()}
         <RewardFx coins={farm.coins} top={insets.top + 60} />
+        <XpFx xp={xpOf(farm)} top={insets.top + 40} />
         {stSel &&
           (() => {
             const c = cam.current;
@@ -5392,6 +5425,47 @@ function RewardFx({ coins, top }: { coins: number; top: number }) {
         <StatPill art="coin" text={`+${gain.n.toLocaleString('tr-TR')}`} size={18} />
       </Animated.View>
     </View>
+  );
+}
+
+// Tecrübe animasyonu: tecrübe artınca seviye çubuğunun hemen altında küçük "+N ★" hapı belirir ve çubuğa doğru yükselip kaybolur.
+// Art arda gelen küçük kazançlar (toplu hasat) tek hapta toplanır; ekranın ortasını meşgul etmez.
+function XpFx({ xp, top }: { xp: number; top: number }) {
+  const prev = useRef(xp);
+  const sum = useRef(0);
+  const [gain, setGain] = useState(0);
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const d = xp - prev.current;
+    prev.current = xp;
+    if (d <= 0) return;
+    sum.current += d;
+    setGain(sum.current);
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
+      if (!finished) return;
+      sum.current = 0;
+      setGain(0);
+    });
+  }, [xp, v]);
+  if (!gain) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 96,
+        top,
+        zIndex: 6000,
+        opacity: v.interpolate({ inputRange: [0, 0.12, 0.75, 1], outputRange: [0, 1, 1, 0] }),
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [16, 4, -10] }) },
+          { scale: v.interpolate({ inputRange: [0, 0.14, 0.26, 1], outputRange: [0.7, 1.12, 1, 0.9] }) },
+        ],
+      }}
+    >
+      <StatPill star text={`+${gain.toLocaleString('tr-TR')}`} size={13} />
+    </Animated.View>
   );
 }
 
@@ -6251,7 +6325,7 @@ function DepotBar({ farm, onUp, onClaim }: { farm: Farm; onUp: () => void; onCla
 
 // Depodaki bir ürünün simgesi: görseli varsa görsel, yoksa (mutfak ürünleri) emoji.
 // Depodaki ürünler: birine dokununca yalnızca o ürün, seçilen adet kadar satılır (malzemeler elde kalsın).
-const DEPOT_FRUIT = new Set(Object.values(TREES).map((t) => t.fruit));
+const DEPOT_FRUIT = new Set<string>(Object.keys(TREES)); // meyveler depoda ağacın anahtarıyla durur
 function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key: string, n: number) => void }) {
   const [pick, setPick] = useState<{ key: string; n: number } | null>(null);
   const have = pick ? (items.find(([k]) => k === pick.key)?.[1] ?? 0) : 0;

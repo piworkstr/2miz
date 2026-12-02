@@ -1,5 +1,9 @@
 // Çiftlik kuralları ve date planlayıcı için otomatik testler.  Çalıştır: npm run test
 import {
+  RECIPES,
+  DECOR,
+  BUILDINGS,
+  ANIMALS,
   applyAction,
   bigOrderOf,
   collectionOf,
@@ -360,6 +364,84 @@ test('Denetim: üretim süresi saatle hesaplanır; uygulama kapalıyken de dolar
   assert.equal(r.farm.stock.bugdayunu, 1);
   assert.equal((r.farm.prod ?? []).length, 0);
   assert.equal(typeof act(r.farm, { a: 'collectProd', i: 0 } as Action, now + 3 * 60 * MIN), 'string'); // ikinci kez alınamaz
+});
+
+test('Denetim (rastgele): iki partner 60.000 karışık işlem dener; bakiye, depo ve elmas hiç eksiye düşmez, tecrübe azalmaz', () => {
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const pick = <T>(a: T[]): T => a[Math.floor(rnd() * a.length)];
+  const crops = Object.keys(CROPS) as (keyof typeof CROPS)[];
+  const recipes = Object.keys(RECIPES);
+  const decors = Object.keys(DECOR);
+  const builds = Object.keys(BUILDINGS);
+  const animals = Object.keys(ANIMALS);
+  let f = { ...newFarm(), coins: 5000, xp: 60000, stock: { bugday: 40, egg: 10, milk: 10 } } as ReturnType<typeof newFarm>;
+  let now = NOW;
+  let done = 0;
+  for (let k = 0; k < 60000; k++) {
+    now += Math.floor(rnd() * 20 * MIN);
+    const i = Math.floor(rnd() * f.tiles.length);
+    const n = pick([1, 2, 5, 50, 0, -3, 1e9]);
+    const key = pick([...Object.keys(f.stock), 'bugday', 'yok']);
+    const job = (f.prod ?? [])[0]?.id ?? 'x';
+    const order = pick(f.orders)?.id ?? 'x';
+    const a = pick<Record<string, unknown>>([
+      { a: 'till', i },
+      { a: 'plant', i, crop: pick(crops) },
+      { a: 'water', i },
+      { a: 'harvest', i },
+      { a: 'harvest', i },
+      { a: 'collect', i },
+      { a: 'pick', i },
+      { a: 'gather', i },
+      { a: 'feed', i },
+      { a: 'sell', i: 0 },
+      { a: 'sellOne', i: 0, key, n },
+      { a: 'stall', i: 0, key, n },
+      { a: 'cook', i, recipe: pick(recipes) },
+      { a: 'collectProd', i },
+      { a: 'collectProd', i },
+      { a: 'rush', i, job },
+      { a: 'decor', i, item: pick(decors) },
+      { a: 'store', i },
+      { a: 'unstore', i, key: pick(decors) },
+      { a: 'storeWalls', i },
+      { a: 'clearWalls', i },
+      { a: 'remove', i },
+      { a: 'move', i, from: Math.floor(rnd() * f.tiles.length) },
+      { a: 'build', i, item: pick(builds) },
+      { a: 'adopt', i, item: pick(animals) },
+      { a: 'release', i, idx: 0 },
+      { a: 'tree', i, item: 'elma' },
+      { a: 'deliver', i: 0, order },
+      { a: 'handover', i: 0, order },
+      { a: 'skipOrder', i: 0, order },
+      { a: 'bigGive', i: 0 },
+      { a: 'mkOut', i: 0, key, n },
+      { a: 'tool', i: 0, key: 'balta', n },
+      { a: 'depotUp', i: 0 },
+      { a: 'unlock', i },
+      { a: 'pave', i },
+      { a: 'flip', i },
+    ]);
+    let r: ReturnType<typeof applyAction>;
+    try {
+      r = applyAction(f, a as Action, k % 2 ? 'u1' : 'u2', () => '', 'A', now, null);
+    } catch (e) {
+      throw new Error(`işlem çöktü: ${JSON.stringify(a)} → ${(e as Error).message}`);
+    }
+    if (typeof r === 'string') continue;
+    done++;
+    const g = r.farm;
+    const where = JSON.stringify(a);
+    assert.ok(Number.isFinite(g.coins) && g.coins >= 0, `altın eksiye düştü: ${g.coins} ← ${where}`);
+    assert.ok(g.xp >= f.xp, `tecrübe azaldı ← ${where}`);
+    assert.ok((g.gemS ?? 0) <= levelOf(xpOf(g)).level + (g.gemE ?? 0), `elmas eksiye düştü ← ${where}`);
+    for (const [sk, sv] of Object.entries(g.stock)) assert.ok(Number.isInteger(sv) && sv >= 0, `depo bozuldu: ${sk}=${sv} ← ${where}`);
+    for (const [dk, dv] of Object.entries(g.kept ?? {})) assert.ok((dv ?? 0) >= 0, `süs deposu bozuldu: ${dk}=${dv} ← ${where}`);
+    f = g;
+  }
+  assert.ok(done > 300, `yeterince işlem uygulanmadı: ${done}`);
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

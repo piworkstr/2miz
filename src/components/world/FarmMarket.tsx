@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Animated, Image, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from '../../lib/haptics';
+import { sfx } from '../../lib/sfx';
 import { EmptyState, G, G_SHADOW, GText, Label, Shelf, SoftButton, SoftClose, StatPill } from './FarmUI';
 import { dayKey } from '../../lib/date';
 import {
@@ -316,6 +318,9 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
       const r = await fn();
       if (r) setError(r);
       else {
+        // Alım ve ilan onayı: altın sesi ve hafif titreşim (ikisi de ayarlardan kapatılabilir).
+        sfx('altin');
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         setMsg(ok);
         setSell(null);
       }
