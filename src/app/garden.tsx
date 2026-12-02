@@ -130,6 +130,7 @@ import {
   type CropId,
   type DecorId,
   type Farm,
+  type ProdJob,
   type Order,
   type Season,
   type Tile,
@@ -1310,6 +1311,173 @@ function Signs({ f }: { f: Farm }) {
   );
 }
 
+// ── Çiftlik göstergeleri (tek standart) ─────────────────────────────────────────────────────────────────────────────
+// Tarla, ağaç, hayvan, barınak ve atölyede aynı küçük gösterge kullanılır; boşta duran binanın üstünde hiçbir şey olmaz.
+//   ready: küçük ürün görseli + adet + yeşil hazır işareti. Dokununca toplanır. Zıplamaz; hafifçe parlar.
+//   prog : ince ilerleme çubuğu + kalan süre (yakında ürün görseli de). Dokununca bina açılır.
+//   water: küçük damla (partnerin ektiği susuz ekin).
+// Ayrıntı kameraya göre değişir: uzakta yalnız küçük yeşil hazır noktası kalır, süren üretim hiç gösterilmez.
+const GLOW = new Animated.Value(0);
+let glowOn = false;
+function startGlow() {
+  if (glowOn) return;
+  glowOn = true;
+  Animated.loop(
+    Animated.sequence([
+      Animated.timing(GLOW, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(GLOW, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]),
+  ).start();
+}
+type IndKind = 'ready' | 'prog' | 'water';
+const Ind = memo(function Ind({
+  x,
+  y,
+  z,
+  kind,
+  art,
+  n,
+  v,
+  time,
+  lod,
+  k,
+}: {
+  x: number;
+  y: number;
+  z: number;
+  kind: IndKind;
+  art: string;
+  n?: number;
+  v?: number; // ilerleme 0..1
+  time?: string;
+  lod: 0 | 1 | 2; // 0 uzak, 1 olağan, 2 yakın
+  k: number; // kameraya ters ölçek: ekrandaki boy sabit kalır
+}) {
+  const a = stockArt(art) ?? ART[art];
+  const W = 120;
+  const wrap = {
+    position: 'absolute',
+    left: x - W / 2,
+    top: y - 40,
+    width: W,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    zIndex: z,
+    transformOrigin: 'bottom',
+    transform: [{ scale: k }],
+  } as const;
+  const check = (d: number) => (
+    <View
+      style={{
+        width: d,
+        height: d,
+        borderRadius: d / 2,
+        backgroundColor: '#5E8A3A',
+        borderWidth: 1.2,
+        borderColor: '#FFFDF6',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Ionicons name="checkmark" size={d * 0.62} color="#fff" />
+    </View>
+  );
+  if (kind === 'water')
+    return (
+      <View pointerEvents="none" style={wrap}>
+        <View
+          style={{
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            backgroundColor: '#FFFDF6',
+            borderWidth: 1,
+            borderColor: '#8DB9D8',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Ionicons name="water" size={10} color="#4A9BD0" />
+        </View>
+      </View>
+    );
+  if (kind === 'prog') {
+    if (lod === 0) return null;
+    return (
+      <View pointerEvents="none" style={wrap}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            height: 18,
+            paddingHorizontal: 6,
+            borderRadius: 9,
+            backgroundColor: 'rgba(255,253,246,0.94)',
+            borderWidth: 1,
+            borderColor: '#D9BE7C',
+          }}
+        >
+          {lod === 2 && !!a && <Image source={a.src} style={{ width: 13, height: 13 }} resizeMode="contain" />}
+          <View style={{ width: 26, height: 4, borderRadius: 2, backgroundColor: '#EADBBB', overflow: 'hidden' }}>
+            <View style={{ width: `${Math.round(Math.max(0.04, Math.min(1, v ?? 0)) * 100)}%`, height: 4, backgroundColor: '#D2AD57' }} />
+          </View>
+          {!!time && (
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 10.5, color: '#4A2E1C' }}>
+              {time}
+            </Text>
+          )}
+        </View>
+      </View>
+    );
+  }
+  // hazır
+  return (
+    <View pointerEvents="none" style={wrap}>
+      {/* hafif parıltı: göstergenin arkasında yavaşça açılıp kapanan altın hale */}
+      <Animated.View
+        style={{
+          position: 'absolute',
+          bottom: lod === 0 ? -3 : -4,
+          width: lod === 0 ? 18 : 44,
+          height: lod === 0 ? 18 : 28,
+          borderRadius: 14,
+          backgroundColor: '#FFE9A0',
+          opacity: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.6] }),
+          transform: [{ scale: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.12] }) }],
+        }}
+      />
+      {lod === 0 ? (
+        check(12)
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 2,
+            height: 21,
+            paddingLeft: 3,
+            paddingRight: 3,
+            borderRadius: 10.5,
+            backgroundColor: '#FFFDF6',
+            borderWidth: 1,
+            borderColor: '#D9BE7C',
+          }}
+        >
+          {!!a && <Image source={a.src} style={{ width: 16, height: 16 }} resizeMode="contain" />}
+          {!!n && n > 1 && (
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 10.5, color: '#4A2E1C', marginRight: 1 }}>
+              {n > 99 ? '99+' : n}
+            </Text>
+          )}
+          {check(13)}
+        </View>
+      )}
+    </View>
+  );
+});
+
 const Badge = memo(function Badge({
   x,
   y,
@@ -1407,7 +1575,7 @@ const Badge = memo(function Badge({
   );
 });
 
-function FloatText({ x, y, text, art }: { x: number; y: number; text: string; art?: string }) {
+function FloatText({ x, y, text, art, to }: { x: number; y: number; text: string; art?: string; to?: { x: number; y: number } }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(v, { toValue: 1, duration: art ? 1700 : 1200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
@@ -1423,45 +1591,51 @@ function FloatText({ x, y, text, art }: { x: number; y: number; text: string; ar
     opacity: v.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }),
     transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -46] }) }],
   };
-  // Toplanan ürün: resmi ve adediyle birlikte yukarı süzülür (ne toplandığı belli olsun).
-  if (art && ART[art])
+  // Toplanan ürün: adedi olduğu yerde yukarı süzülür; ürünün küçük görseli kısa bir yay çizip depoya doğru uçar.
+  if (art && ART[art]) {
+    const dx = to ? to.x - x : 0;
+    const dy = to ? to.y - y : -46;
     return (
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          {
-            position: 'absolute',
-            left: x - 90,
-            top: y,
-            width: 180,
-            zIndex: 4000,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 4,
-          },
-          move,
-        ]}
-      >
-        <View
+      <>
+        <Animated.Text
+          pointerEvents="none"
+          style={[
+            { position: 'absolute', left: x - 70, top: y, width: 140, textAlign: 'center', zIndex: 4000 },
+            label,
+            { fontSize: 13 },
+            move,
+          ]}
+        >
+          {text}
+        </Animated.Text>
+        <Animated.View
+          pointerEvents="none"
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: '#fff',
-            borderWidth: 2,
-            borderColor: GREEN,
+            position: 'absolute',
+            left: x - 13,
+            top: y + 18,
+            width: 26,
+            height: 26,
+            borderRadius: 13,
+            backgroundColor: '#FFFDF6',
+            borderWidth: 1,
+            borderColor: '#D9BE7C',
             alignItems: 'center',
             justifyContent: 'center',
+            zIndex: 4001,
+            opacity: v.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1, 0] }),
+            transform: [
+              { translateX: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 0, dx] }) },
+              { translateY: v.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, -18, dy] }) },
+              { scale: v.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.15, to ? 0.55 : 1] }) },
+            ],
           }}
         >
-          <Image source={(stockArt(art) ?? ART[art]).src} style={{ width: 28, height: 28 }} resizeMode="contain" />
-        </View>
-        <Text maxFontSizeMultiplier={1.0} style={label}>
-          {text}
-        </Text>
-      </Animated.View>
+          <Image source={(stockArt(art) ?? ART[art]).src} style={{ width: 19, height: 19 }} resizeMode="contain" />
+        </Animated.View>
+      </>
     );
+  }
   return (
     <Animated.Text
       pointerEvents="none"
@@ -2398,7 +2572,10 @@ export default function GardenScreen() {
   const [mute, setMute] = useState(sfxMuted());
   const [naming, setNaming] = useState(false);
   const [tool, setTool] = useState<string | null>(null);
-  const [floats, setFloats] = useState<{ id: number; x: number; y: number; text: string; art?: string }[]>([]);
+  const depotAt = useRef<{ x: number; y: number } | undefined>(undefined); // toplanan ürünün uçtuğu yer (depo)
+  const [floats, setFloats] = useState<{ id: number; x: number; y: number; text: string; art?: string; to?: { x: number; y: number } }[]>(
+    [],
+  );
   // Teslim alan çift: sipariş tamamlanınca yoldan posta kutusuna yürür, sepeti alır, döner.
   const [leaving, setLeaving] = useState<Leaving[]>([]);
   const seenPacked = useRef<Set<string> | null>(null);
@@ -2986,7 +3163,10 @@ export default function GardenScreen() {
       got.forEach(([k, n], idx) => {
         const fid = Date.now() + Math.random();
         setTimeout(() => {
-          setFloats((f) => [...f, { id: fid, x: at.x, y: at.y - TW * 1.1, text: `+${n} ${PRODUCT_NAME[k] ?? ''}`.trim(), art: k }]);
+          setFloats((f) => [
+            ...f,
+            { id: fid, x: at.x, y: at.y - TW * 1.1, text: `+${n} ${PRODUCT_NAME[k] ?? ''}`.trim(), art: k, to: depotAt.current },
+          ]);
           setTimeout(() => setFloats((f) => f.filter((q) => q.id !== fid)), 1750);
         }, idx * 350);
       });
@@ -3164,7 +3344,10 @@ export default function GardenScreen() {
             got.forEach(([k, n], idx) => {
               const fid = Date.now() + Math.random();
               setTimeout(() => {
-                setFloats((f) => [...f, { id: fid, x: at.x, y: at.y - TW * 1.1, text: `+${n} ${PRODUCT_NAME[k] ?? ''}`.trim(), art: k }]);
+                setFloats((f) => [
+                  ...f,
+                  { id: fid, x: at.x, y: at.y - TW * 1.1, text: `+${n} ${PRODUCT_NAME[k] ?? ''}`.trim(), art: k, to: depotAt.current },
+                ]);
                 setTimeout(() => setFloats((f) => f.filter((q) => q.id !== fid)), 1750);
               }, idx * 350);
             });
@@ -3580,68 +3763,58 @@ export default function GardenScreen() {
     const target = tileAt(lift.wx, lift.wy);
     liftTarget = target >= 0 ? target : null; // parmak arazinin dışındaysa hedef yok
   }
-  const badges: { key: string; i: number; x: number; y: number; art: string; z: number; n?: number; label?: string; small?: boolean }[] =
-    [];
-  // Depo rozeti: ahırın üstünde en çok olan ürün ve toplam adet; dokununca depo açılır.
+  // Göstergeler (bkz. Ind): hazır ürün, süren üretim, susuz ekin. Boşta duran binanın üstünde hiçbir şey durmaz;
+  // malzeme eksiği, aç hayvan gibi ayrıntılar yalnızca bina seçilince penceresinde görünür.
+  type Bdg = {
+    key: string;
+    i: number;
+    x: number;
+    y: number;
+    z: number;
+    kind: IndKind;
+    art: string;
+    n?: number;
+    v?: number;
+    time?: string;
+    tiles?: number[]; // tarla: hazır ekinlerin kareleri
+    group?: Bdg[]; // üst üste gelmesin diye bu göstergeyle birleştirilenler
+  };
+  const badges: Bdg[] = [];
+  const lod: 0 | 1 | 2 = zoom < 0.85 ? 0 : zoom > 1.5 ? 2 : 1;
+  const indK = s ? Math.min(2.4, Math.max(0.8, 1 / s)) : 1; // ekranda sabit boy
+  startGlow();
   {
-    const n = stockCount(farm);
-    const top = Object.entries(farm.stock).sort((a, b) => b[1] - a[1])[0];
-    if (n > 0 && top) {
-      const [ar, ac] = rc(BARN_TILE);
-      const a = center(ar, ac);
-      const back = center(ar - 1, ac - 1);
-      const barnTile = ar * N + ac;
-      badges.push({
-        key: 'depo',
-        i: barnTile,
-        x: (a.x + back.x) / 2,
-        y: a.y - TW * 1.35,
-        art: ART[top[0]] ? top[0] : 'coin',
-        z: zOf(ar, ac) + 420,
-        n,
-      });
-    }
+    const [ar, ac] = rc(BARN_TILE);
+    const a = center(ar, ac);
+    depotAt.current = { x: a.x, y: a.y - TW * 0.9 };
   }
+  const prodBadge = (key: string, i: number, x: number, y: number, z: number, jobs: ProdJob[]) => {
+    const done = jobs.filter((j) => j.ready <= now);
+    if (done.length)
+      return badges.push({ key, i, x, y, z, kind: 'ready', art: done[0].recipe, n: done.reduce((q, j) => q + (j.n ?? 1), 0) });
+    const run = jobs.slice().sort((p, q) => p.ready - q.ready)[0];
+    if (!run) return;
+    const total = Math.max(1, run.ready - run.at);
+    badges.push({ key, i, x, y, z, kind: 'prog', art: run.recipe, v: 1 - (run.ready - now) / total, time: timeLeft(run.ready - now) });
+  };
   {
-    // Ev: mutfak. Yapılabilecek bir tarif varsa rozet çıkar.
-    const lvNow = levelOf(xpOf(farm)).level;
-    const can = (Object.keys(RECIPES) as RecipeId[]).filter(
-      (id) => stationOf(id, farm) === 'mutfak' && RECIPES[id].lvl <= lvNow && hasAll(farm, RECIPES[id].needs),
-    );
+    // Ev (eski kayıtlardan kalan mutfak işleri)
     const [hr, hc] = rc(HOUSE_TILE);
     const h = center(hr, hc);
     const hb = center(hr - 1, hc - 1);
-    // Mutfak rozeti: hazır ürün varsa "Hazır", üretim sürüyorsa kalan süre, boş ocak ve malzeme varsa "Mutfak".
-    const jobs = stationJobs(farm, 'mutfak');
-    const doneJob = jobs.find((j) => j.ready <= now);
-    const nextJob = jobs.slice().sort((a, b) => a.ready - b.ready)[0];
-    const free = jobs.length < stationSlots('mutfak', lvNow);
-    void can;
-    void free;
-    if (doneJob || nextJob)
-      badges.push({
-        key: 'mutfak',
-        i: hr * N + hc,
-        x: (h.x + hb.x) / 2,
-        y: h.y - TW * 1.45,
-        art: doneJob ? doneJob.recipe : nextJob ? nextJob.recipe : ART[can[0]] ? can[0] : 'bugday',
-        z: zOf(hr, hc) + 420,
-        label: doneJob ? 'Hazır' : timeLeft((nextJob as { ready: number }).ready - now),
-      });
-    // Sepet tezgâhı: gelen sepet varsa "Aç", yoksa hazırlanabilecek sepet varsa "Sepet".
+    prodBadge('mutfak', hr * N + hc, (h.x + hb.x) / 2, h.y - TW * 1.2, zOf(hr, hc) + 420, stationJobs(farm, 'mutfak'));
+    // Sepet tezgâhı: yalnız açılmayı bekleyen sepet varsa.
     const [gr, gc] = rc(GIFT_TILE);
     const gp = center(gr, gc);
-    const incoming = (farm.gifts ?? []).some((x) => x.from !== uid);
-    const canGift = !giftWait(farm, uid, now) && (Object.keys(BASKETS) as BasketId[]).some((id) => hasAll(farm, BASKETS[id].needs));
-    if (incoming || canGift)
+    if ((farm.gifts ?? []).some((x) => x.from !== uid))
       badges.push({
         key: 'sepetb',
         i: GIFT_TILE,
         x: gp.x,
-        y: gp.y - TW * 0.95,
-        art: ART.sepet ? 'sepet' : 'coin',
+        y: gp.y - TW * 0.7,
         z: zOf(gr, gc) + 420,
-        label: incoming ? 'Aç' : undefined,
+        kind: 'ready',
+        art: ART.sepet ? 'sepet' : 'coin',
       });
   }
   // Hazırlanmış siparişlerin çiftleri girişte bekler. Bu oturumda yeni hazırlananlar yoldan yürüyerek gelir;
@@ -3656,19 +3829,12 @@ export default function GardenScreen() {
     return true;
   };
   {
-    // Posta kutusu: verilebilecek sipariş varsa rozet çıkar.
+    // Posta kutusu: verilebilecek sipariş varsa.
     const giv = farm.orders.filter((o) => o.openAt <= now && canGive(farm, o) > 0).length;
-    if (giv) badges.push({ key: 'siparis', i: -1, x: MAIL.x, y: MAIL.y - TW * 1.5, art: 'sepet_dolu', z: MAIL.z + 400, n: giv });
+    if (giv)
+      badges.push({ key: 'siparis', i: -1, x: MAIL.x, y: MAIL.y - TW * 1.15, z: MAIL.z + 400, kind: 'ready', art: 'sepet_dolu', n: giv });
   }
-  badges.push({
-    key: 'pazar',
-    i: -1,
-    x: STALL.x,
-    y: STALL.y - STALL.w * 0.85 - TW * 0.1,
-    art: 'coin',
-    z: STALL.z + 400,
-  });
-  // Hasat: her ürünün üstünde ayrı balon yerine, bitişik tarlaların oluşturduğu her tarla için tek bildirim (hazır ürün sayısıyla).
+  // Hasat: bitişik tarlaların oluşturduğu her tarla için tek gösterge (hazır ürün sayısıyla).
   {
     const seen = new Set<number>();
     const isField = (k: number) => farm.tiles[k].k === 'soil' || farm.tiles[k].k === 'crop';
@@ -3699,7 +3865,6 @@ export default function GardenScreen() {
         }
       }
       if (!ready.length) return;
-      // bildirim, hazır ürünlerin ortasına en yakın karede durur; dokununca o karenin orağı açılır
       const pts = ready.map((k) => center(...rc(k)));
       const mx = pts.reduce((a, q) => a + q.x, 0) / pts.length;
       const my = pts.reduce((a, q) => a + q.y, 0) / pts.length;
@@ -3714,11 +3879,12 @@ export default function GardenScreen() {
         key: `h${at}`,
         i: at,
         x: pts[best].x,
-        y: pts[best].y - TW * 0.95,
-        art: tk.k === 'crop' ? tk.crop : 'coin',
+        y: pts[best].y - TW * 0.5,
         z: zOf(r, c) + 409,
-        n: ready.length > 1 ? ready.length : undefined,
-        label: 'Hasat',
+        kind: 'ready',
+        art: tk.k === 'crop' ? tk.crop : 'coin',
+        n: ready.length,
+        tiles: ready,
       });
     });
   }
@@ -3726,69 +3892,58 @@ export default function GardenScreen() {
     const [r, c] = rc(i);
     const { x, y } = center(r, c);
     const z = zOf(r, c) + 409;
-    // Susuz ürün çoksa tek tek bidon yerine alttaki "Hepsini sula" düğmesi kullanılır; rozetler tarlayı kapatmasın.
-    if (tl.k === 'crop' && !cropReady(tl, now) && tl.by !== uid && !tl.watered && thirsty <= 3)
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.75, art: 'can', z, small: true });
+    // Susuz ürün çoksa tek tek damla yerine alttaki "Sula" düğmesi kullanılır; göstergeler tarlayı kapatmasın.
+    if (tl.k === 'crop' && !cropReady(tl, now) && tl.by !== uid && !tl.watered && thirsty <= 3 && lod > 0)
+      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.45, z, kind: 'water', art: 'can' });
     if (tl.k === 'animal' && animalReady(tl, now))
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.85, art: PRODUCTS[ANIMALS[tl.item].products[0]].art, z });
-    if (tl.k === 'tree' && treeReady(tl, now)) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.15, art: 'coin', z, small: true });
-    if (tl.k === 'decor' && DECOR[tl.item].station) {
-      // Atölye rozeti: hazır ürün varsa "Hazır", üretim sürüyorsa kalan süre, boşsa ve malzeme varsa atölyenin adı.
-      const st = tl.item as Station;
-      const lvNow = levelOf(xpOf(farm)).level;
-      const js = stationJobs(farm, st);
-      const dj = js.find((j) => j.ready <= now);
-      const nj = js.slice().sort((a, b) => a.ready - b.ready)[0];
-      const can = (Object.keys(RECIPES) as RecipeId[]).filter(
-        (id) => stationOf(id, farm) === st && RECIPES[id].lvl <= lvNow && hasAll(farm, RECIPES[id].needs),
-      );
-      if (dj || nj || (can.length && js.length < stationSlots(st, lvNow)))
-        badges.push({
-          key: `b${i}`,
-          i,
-          x,
-          y: y - TW * 1.45,
-          art: dj ? dj.recipe : nj ? nj.recipe : can[0],
-          z,
-          label: dj ? 'Hazır' : nj ? timeLeft(nj.ready - now) : undefined,
-        });
-    }
+      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.7, z, kind: 'ready', art: PRODUCTS[ANIMALS[tl.item].products[0]].art });
+    if (tl.k === 'tree' && treeReady(tl, now))
+      badges.push({ key: `b${i}`, i, x, y: y - TW * 1.0, z, kind: 'ready', art: TREES[tl.item].fruit });
+    if (tl.k === 'decor' && DECOR[tl.item].station) prodBadge(`b${i}`, i, x, y - TW * 1.05, z, stationJobs(farm, tl.item as Station));
     if (tl.k === 'building') {
-      const ready = tl.res.filter((r) => residentReady(r, now));
-      const hungry = tl.res.filter((r) => needsFeed(r.id) && r.fed === null);
+      const ready = tl.res.filter((q) => residentReady(q, now));
       if (ready.length)
         badges.push({
           key: `b${i}`,
           i,
           x,
-          y: y - TW * 1.25,
-          art: PRODUCTS[ANIMALS[ready[0].id].products[0]].art,
+          y: y - TW * 0.95,
           z,
+          kind: 'ready',
+          art: PRODUCTS[ANIMALS[ready[0].id].products[0]].art,
           n: ready.length,
-          label: 'Topla',
         });
-      else if (hungry.length) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.25, art: 'bugday', z, n: hungry.length, label: 'Yemle' });
     }
   });
-  // Bildirimler üst üste binmesin: büyük balonlar ekrandaki boylarına göre birbirinden itilir (küçük sulama/ağaç balonları hariç).
+  // Üst üste binmesin: ekranda birbirine değecek kadar yakın "hazır" göstergeleri tek göstergede toplanır (adetleri birleşir,
+  // dokununca hepsi toplanır); kalanlar yana doğru hafifçe açılır.
   {
-    const big = badges.filter((b) => !b.small).sort((a, b) => a.y - b.y || a.x - b.x);
-    const gap = 46 * uiK;
+    const near = 30 * indK;
+    const ready = badges.filter((b) => b.kind === 'ready' && b.key !== 'siparis' && b.key !== 'sepetb');
+    const gone = new Set<Bdg>();
+    for (let a = 0; a < ready.length; a++) {
+      if (gone.has(ready[a])) continue;
+      for (let b = a + 1; b < ready.length; b++) {
+        if (gone.has(ready[b])) continue;
+        if (Math.hypot(ready[b].x - ready[a].x, ready[b].y - ready[a].y) >= near) continue;
+        (ready[a].group ??= []).push(ready[b]);
+        ready[a].n = (ready[a].n ?? 1) + (ready[b].n ?? 1);
+        gone.add(ready[b]);
+      }
+    }
+    for (let k = badges.length - 1; k >= 0; k--) if (gone.has(badges[k])) badges.splice(k, 1);
+    const all = badges.filter((b) => b.kind !== 'water').sort((a, b) => a.y - b.y || a.x - b.x);
+    const gap = (lod === 0 ? 16 : 40) * indK;
     for (let pass = 0; pass < 3; pass++)
-      for (let a = 0; a < big.length; a++)
-        for (let b = a + 1; b < big.length; b++) {
-          const dx = big[b].x - big[a].x;
-          const dy = big[b].y - big[a].y;
-          const d = Math.hypot(dx, dy);
-          if (d >= gap) continue;
-          // yana doğru aç: üst üste gelenler yan yana dizilir
-          const push = (gap - d) / 2 + 0.5;
-          const ux = d < 1 ? 1 : dx / d;
-          const uy = d < 1 ? 0 : (dy / d) * 0.35;
-          big[a].x -= ux * push;
-          big[a].y -= uy * push;
-          big[b].x += ux * push;
-          big[b].y += uy * push;
+      for (let a = 0; a < all.length; a++)
+        for (let b = a + 1; b < all.length; b++) {
+          const dx = all[b].x - all[a].x;
+          const dy = all[b].y - all[a].y;
+          if (Math.abs(dy) > 22 * indK || Math.abs(dx) >= gap) continue;
+          const push = (gap - Math.abs(dx)) / 2 + 0.5;
+          const dir = dx >= 0 ? 1 : -1;
+          all[a].x -= dir * push;
+          all[b].x += dir * push;
         }
   }
   // Karenin tek ve belli bir işi varsa onu döndür: sula, topla, meyve topla; büyük ürün hazırsa hasat gününü başlat.
@@ -3886,20 +4041,43 @@ export default function GardenScreen() {
     setPlacing(null);
   };
   quickRef.current = (wx, wy) => {
-    // Önce rozetler: rozet karenin üstünde durduğu için aksi hâlde arkadaki kare seçilirdi.
-    const hit = badges.find(
-      (b) => Math.hypot(b.x - wx, b.y + (b.small ? 0 : 22 - 22 * uiK) - wy) < (b.small ? TW * 0.45 : Math.max(TW * 0.45, 22 * uiK)),
-    );
-    // Depo, mutfak, sepet ve atölye rozetleri: o yerin panelini açar. Seçim bir sonraki turda yapılır; çünkü bu
-    // işlev true dönünce çağıran yer seçimi temizler.
-    const hitTile = hit ? farm.tiles[hit.i] : undefined;
-    if (
-      hit &&
-      (hit.key === 'depo' || hit.key === 'mutfak' || hit.key === 'sepetb' || (hitTile?.k === 'decor' && DECOR[hitTile.item].station))
-    ) {
-      const to = hit.i;
-      setTimeout(() => setSel(to), 0);
+    // Önce göstergeler: karenin üstünde durdukları için aksi hâlde arkadaki kare seçilirdi. Dokunma alanı ekranda ~40 px.
+    const hit = badges.find((b) => Math.abs(b.x - wx) < 22 * indK && wy < b.y + 8 * indK && wy > b.y - 30 * indK);
+    // Göstergenin işi: hazırsa toplar (atölye, barınak, tarla, ağaç, hayvan); üretim sürüyorsa binayı açar.
+    const runBadge = (b: Bdg): boolean => {
+      const tile = farm.tiles[b.i];
+      const st = b.key === 'mutfak' ? 'mutfak' : tile?.k === 'decor' && DECOR[tile.item].station ? (tile.item as Station) : null;
+      if (st) {
+        if (b.kind === 'ready') work({ a: 'collectProd', i: b.i, at: st });
+        else setTimeout(() => setSel(b.i), 0);
+        return true;
+      }
+      if (b.key === 'sepetb') {
+        setTimeout(() => setSel(GIFT_TILE), 0);
+        return true;
+      }
+      if (b.tiles) {
+        // Tarla: hazır ekinler toplanır; büyük ürün hasat gününe kalır (ona dokununca orağı açılır).
+        const small = b.tiles.filter((k) => {
+          const x = farm.tiles[k];
+          return x.k === 'crop' && !CROPS[x.crop].big;
+        });
+        if (small.length) small.forEach((k) => work({ a: 'harvest', i: k }));
+        else quickFor(b.i)?.();
+        return true;
+      }
+      if (tile?.k === 'building') {
+        work({ a: 'gather', i: b.i });
+        return true;
+      }
+      const q = quickFor(b.i);
+      if (!q) return false;
+      q();
       return true;
+    };
+    if (hit && hit.key !== 'siparis') {
+      const done = [hit, ...(hit.group ?? [])].map(runBadge);
+      if (done.some(Boolean)) return true;
     }
     const obj = objectAtRef.current(wx, wy);
     const i = hit ? hit.i : obj >= 0 ? obj : tileAt(wx, wy);
@@ -4120,8 +4298,8 @@ export default function GardenScreen() {
               })}
           {zoom < 0.8 && <Signs f={farm} />}
           {/* Atölye ekranı açıkken çiftliğin balonları gizlenir: karartının altından görünüp ürünlerle karışmasın. */}
-          {(stSel || panelMid ? [] : badges).map((b) => (
-            <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} k={b.small ? Math.min(1, uiK) * 0.6 : uiK} />
+          {(stSel || panelMid || editMode ? [] : badges).map((b) => (
+            <Ind key={b.key} x={b.x} y={b.y} z={b.z} kind={b.kind} art={b.art} n={b.n} v={b.v} time={b.time} lod={lod} k={indK} />
           ))}
           <Dog name={farm.dog} walk={dogWalk} friends={[myTile, partnerTile]} />
           <WorldChar
@@ -4200,7 +4378,7 @@ export default function GardenScreen() {
             </View>
           )}
           {floats.map((f) => (
-            <FloatText key={f.id} x={f.x} y={f.y} text={f.text} art={f.art} />
+            <FloatText key={f.id} x={f.x} y={f.y} text={f.text} art={f.art} to={f.to} />
           ))}
         </View>
       )}
