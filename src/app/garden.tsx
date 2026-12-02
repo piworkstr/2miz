@@ -976,6 +976,41 @@ const groundSig = (f: Farm) => {
   return v;
 };
 // Seçili / hedef karenin vurgusu ayrı, küçük bir katmandır: parmak kare değiştirdikçe yalnızca bu çizilir.
+// Ekime uygun tarlalar: tohum seçiliyken (ya da sürüklenirken) boş tarlalar altın ışıkla yanıp söner.
+function SoilHint({ f }: { f: Farm }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  const list = f.tiles.map((t, i) => (t.k === 'soil' ? i : -1)).filter((i) => i >= 0);
+  if (!list.length) return null;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, zIndex: 5, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }}
+    >
+      <Svg width={WW} height={WH}>
+        {list.map((j) => (
+          <Polygon
+            key={j}
+            points={tilePts(...rc(j))}
+            fill="rgba(255,232,140,0.38)"
+            stroke="#FFE9A0"
+            strokeWidth={2.2}
+            strokeLinejoin="round"
+          />
+        ))}
+      </Svg>
+    </Animated.View>
+  );
+}
 function GroundHi({ f, sel }: { f: Farm; sel: number | null }) {
   // sel arazinin dışına düşebilir (ör. sürüklenen binanın çatısından tutulduğunda): o zaman vurgu yok.
   const hiTiles = sel === null || !f.tiles[sel] ? [] : f.tiles[sel].k === 'locked' ? parcelTiles(f, sel) : [sel];
@@ -2946,6 +2981,14 @@ export default function GardenScreen() {
       }
       return;
     }
+    if (pl.a === 'plant') {
+      // Ekim art arda sürer: tohum seçili kalır, her dokunuş bir tarlaya eker. Şerit kapanınca ya da başka şey seçilince biter.
+      const tl = farm.tiles[i];
+      if (tl?.k !== 'soil') flash(tl?.k === 'crop' ? 'Bu tarla dolu' : 'Parlayan boş tarlalara dokun');
+      else if (farm.coins < CROPS[pl.crop].cost) flash('Yeterli altının yok');
+      else work({ ...pl, i } as Action);
+      return;
+    }
     work({ ...pl, i } as Action);
     setPlacing(null);
   };
@@ -3048,6 +3091,7 @@ export default function GardenScreen() {
           {/* Mevsim örtüsü kaldırıldı: kışın manzaranın üstüne binen beyaz örtü renkleri solduruyordu. */}
           <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
           <FieldFrame f={farmView} />
+          {(placing?.a === 'plant' || (seed && seed.it.a.a === 'plant')) && <SoilHint f={farmView} />}
           {sprs.map((sp) => (
             <SpriteImg key={sp.key} s={sp} />
           ))}
@@ -3291,7 +3335,7 @@ export default function GardenScreen() {
         />
       )}
       {lvCard && <LevelCard level={lvCard.level} up={lvCard.up} xp={xpOf(farm)} onClose={() => setLvCard(null)} />}
-      {placing && (
+      {placing && !(showShop && placing.a === 'plant') && (
         <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 90, alignItems: 'center', zIndex: 30 }}>
           <Pressable
             onPress={() => setPlacing(null)}
@@ -3307,7 +3351,7 @@ export default function GardenScreen() {
           >
             <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 13 }}>
               {placing.a === 'plant'
-                ? `${CROPS[placing.crop].name}: boş bir tarlaya dokun`
+                ? `${CROPS[placing.crop].name}: parlayan tarlalara dokun · bitince buraya bas`
                 : placing.a === 'decor' && DECOR[placing.item].wall
                   ? `${DECOR[placing.item].name}: çimenlere art arda dokun, yan yana gelenler birleşir · bitince buraya bas`
                   : placing.a === 'pave'
@@ -3735,7 +3779,7 @@ export default function GardenScreen() {
             </Text>
           </View>
         )}
-        {showShop && !scene && (
+        {showShop && !scene && shop !== 'crop' && (
           <ShopPanel
             farm={(seed && seedFarm.current) || farm}
             level={lv.level}
@@ -3753,6 +3797,27 @@ export default function GardenScreen() {
             }}
             onAct={(a) => {
               work(a);
+              setShowShop(false);
+            }}
+          />
+        )}
+        {showShop && !scene && shop === 'crop' && (
+          <CropTray
+            farm={(seed && seedFarm.current) || farm}
+            level={lv.level}
+            bottom={insets.bottom + 8}
+            hidden={!!seed}
+            picked={placing?.a === 'plant' ? placing.crop : null}
+            onPick={(crop) => {
+              setSel(null);
+              setPlacing(crop ? { a: 'plant', crop } : null);
+            }}
+            onOther={() => {
+              setPlacing(null);
+              setShop('animal');
+            }}
+            onClose={() => {
+              setPlacing(null);
               setShowShop(false);
             }}
           />
@@ -4844,7 +4909,19 @@ const SeedDrag = createContext<RefObject<SeedDragApi | null> | null>(null);
 const DRAGGABLE = ['plant', 'build', 'tree', 'decor', 'adopt'];
 
 // dir: liste yatay kayıyorsa yukarı, dikey kayıyorsa sağa çekiş sürüklemeyi başlatır (kaydırmayla karışmasın).
-function SeedChip({ item, dir, children }: { item: DragItem | null; dir: 'up' | 'right' | 'any'; children: ReactNode }) {
+function SeedChip({
+  item,
+  dir,
+  children,
+  onStart,
+}: {
+  item: DragItem | null;
+  dir: 'up' | 'right' | 'any';
+  children: ReactNode;
+  onStart?: () => void;
+}) {
+  const startRef = useRef(onStart);
+  startRef.current = onStart;
   const api = useContext(SeedDrag);
   const ref = useRef(item);
   ref.current = item;
@@ -4870,6 +4947,7 @@ function SeedChip({ item, dir, children }: { item: DragItem | null; dir: 'up' | 
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e) => {
           active.current = true;
+          startRef.current?.();
           api?.current?.start(ref.current!, e.nativeEvent.pageX, e.nativeEvent.pageY);
         },
         onPanResponderMove: (e) => api?.current?.move(e.nativeEvent.pageX, e.nativeEvent.pageY),
@@ -6001,6 +6079,313 @@ const SHOP_TABS: { id: Shop; art: string; title: string }[] = [
   { id: 'tree', art: 'elma', title: 'Ağaçlar' },
   { id: 'decor', art: 'fountain', title: 'Süsler' },
 ];
+
+// Ekim şeridi: tarla ürünleri ekranın altında, iki sıralı ve yana kayan küçük kartlarda durur; çiftlik görünür kalır.
+// Karta dokun: tohum seçilir, boş tarlalar parlar, her dokunuş bir tarlaya eker (seçim açık kalır).
+// Kartı yukarı sürükle: parmağın geçtiği bütün boş tarlalara eker.
+// Hızlı erişim: Son (en son ekilen 6 ürün), Favoriler (karttaki yıldız), Tümü. Seçimler bu cihazda saklanır.
+const CROP_RECENT_KEY = 'farm.cropRecent';
+const CROP_FAV_KEY = 'farm.cropFav';
+function CropTray({
+  farm,
+  level,
+  bottom,
+  hidden,
+  picked,
+  onPick,
+  onOther,
+  onClose,
+}: {
+  farm: Farm;
+  level: number;
+  bottom: number;
+  hidden: boolean;
+  picked: CropId | null;
+  onPick: (c: CropId | null) => void;
+  onOther: () => void; // dükkânın öbür bölümleri (hayvan, bina, ağaç, süs)
+  onClose: () => void;
+}) {
+  const [view, setView] = useState<'son' | 'fav' | 'tum'>('tum');
+  const [recent, setRecent] = useState<CropId[]>([]);
+  const [fav, setFav] = useState<CropId[]>([]);
+  useEffect(() => {
+    const read = (key: string, set: (v: CropId[]) => void) =>
+      AsyncStorage.getItem(key)
+        .then((v) => {
+          const list = v ? (JSON.parse(v) as string[]).filter((k): k is CropId => k in CROPS) : [];
+          set(list);
+          return list;
+        })
+        .catch(() => [] as CropId[]);
+    read(CROP_FAV_KEY, setFav);
+    // Daha önce ekim yapıldıysa şerit "Son" ile açılır: en sık ekilenler tek dokunuş uzakta olur.
+    read(CROP_RECENT_KEY, setRecent).then((list) => list.length >= 2 && setView('son'));
+  }, []);
+  const used = (c: CropId) =>
+    setRecent((r) => {
+      if (r[0] === c) return r;
+      const next = [c, ...r.filter((x) => x !== c)].slice(0, 6);
+      AsyncStorage.setItem(CROP_RECENT_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  const star = (c: CropId) =>
+    setFav((f) => {
+      const next = f.includes(c) ? f.filter((x) => x !== c) : [...f, c];
+      AsyncStorage.setItem(CROP_FAV_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  const enter = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(enter, { toValue: 1, useNativeDriver: true, friction: 9, tension: 90 }).start();
+  }, [enter]);
+
+  const all = (Object.keys(CROPS) as CropId[]).sort((a, b) => CROPS[a].lvl - CROPS[b].lvl);
+  const ids = view === 'son' ? recent : view === 'fav' ? all.filter((c) => fav.includes(c)) : all;
+  const soil = farm.tiles.filter((x) => x.k === 'soil').length;
+  const cols: CropId[][] = [];
+  for (let k = 0; k < ids.length; k += 2) cols.push(ids.slice(k, k + 2));
+  const CW = 152;
+  const CH = 62;
+  const chip = (id: typeof view, text: string, n?: number) => (
+    <Pressable
+      key={id}
+      onPress={() => setView(id)}
+      hitSlop={{ top: 8, bottom: 8 }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: view === id }}
+      style={{
+        height: 30,
+        paddingHorizontal: 11,
+        borderRadius: 15,
+        justifyContent: 'center',
+        backgroundColor: view === id ? G.olive : 'transparent',
+        borderWidth: 1,
+        borderColor: view === id ? G.oliveDark : G.line,
+      }}
+    >
+      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: view === id ? '#FCF8EA' : SOFT_MUTED }}>
+        {n ? `${text} ${n}` : text}
+      </Text>
+    </Pressable>
+  );
+  const card = (id: CropId) => {
+    const c = CROPS[id];
+    const locked = level < c.lvl;
+    const poor = farm.coins < c.cost;
+    const off = locked || poor;
+    const on = picked === id;
+    const have = farm.stock[id] ?? 0;
+    const small = { fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED } as const;
+    return (
+      <SeedChip
+        key={id}
+        dir="up"
+        item={off ? null : { a: { a: 'plant', i: -1, crop: id }, art: id, cost: c.cost }}
+        onStart={() => used(id)}
+      >
+        <Pressable
+          disabled={locked}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            if (on) return onPick(null);
+            used(id);
+            onPick(id);
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ selected: on, disabled: locked }}
+          accessibilityLabel={
+            locked
+              ? `${c.name}, ${c.lvl}. seviyede açılır`
+              : `${c.name}, ${timeLeft(c.mins * MIN)}, ekim ${c.cost} altın, getiri ${c.sell} altın, depoda ${have}`
+          }
+          style={({ pressed }) => ({
+            width: CW,
+            height: CH,
+            borderRadius: 14,
+            borderWidth: on ? 2 : 1,
+            borderColor: on ? G.gold : G.line,
+            backgroundColor: on ? '#FFF4CF' : locked ? '#F1E8D4' : G.white,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingLeft: on ? 5 : 6,
+            paddingRight: 6,
+            gap: 6,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+            shadowColor: on ? '#C9A24B' : '#5A3C1E',
+            shadowOpacity: on ? 0.55 : 0.08,
+            shadowRadius: on ? 8 : 3,
+            shadowOffset: { width: 0, height: on ? 0 : 2 },
+            elevation: on ? 5 : 1,
+          })}
+        >
+          <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: locked ? 0.4 : 1 }}>
+            <View
+              pointerEvents="none"
+              style={{ position: 'absolute', bottom: 2, width: 28, height: 6, borderRadius: 3, backgroundColor: 'rgba(70,45,20,0.16)' }}
+            />
+            <Image source={iconArt(id).src} style={{ width: 44, height: 44 }} resizeMode="contain" />
+            {on && (
+              <View
+                style={{
+                  position: 'absolute',
+                  left: -4,
+                  top: -4,
+                  width: 18,
+                  height: 18,
+                  borderRadius: 9,
+                  backgroundColor: G.gold,
+                  borderWidth: 1.5,
+                  borderColor: G.white,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons name="checkmark" size={11} color="#4A3312" />
+              </View>
+            )}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text
+              maxFontSizeMultiplier={1.0}
+              numberOfLines={1}
+              style={{ fontFamily: 'DMSans_700Bold', fontSize: 14, color: SOFT_INK, paddingRight: 16 }}
+            >
+              {c.name}
+            </Text>
+            {locked ? (
+              <Text maxFontSizeMultiplier={1.0} style={small}>{`Seviye ${c.lvl}’de açılır`}</Text>
+            ) : (
+              <>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Ionicons name="time-outline" size={12} color={SOFT_INK} />
+                  <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: SOFT_INK }}>
+                    {timeLeft(c.mins * MIN)}
+                  </Text>
+                  <Image source={ART.coin.src} style={{ width: 13, height: 13, marginLeft: 4 }} resizeMode="contain" />
+                  <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: poor ? '#9C4A40' : SOFT_INK }}>
+                    {c.cost}
+                  </Text>
+                </View>
+                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={small}>
+                  {`getiri ${c.sell} · depoda ${have > 999 ? '999+' : have}`}
+                </Text>
+              </>
+            )}
+          </View>
+          {!locked && (
+            <Pressable
+              onPress={() => star(id)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={fav.includes(id) ? `${c.name} favorilerden çıkar` : `${c.name} favorilere ekle`}
+              style={{ position: 'absolute', right: 4, top: 3 }}
+            >
+              <Ionicons name={fav.includes(id) ? 'star' : 'star-outline'} size={15} color={fav.includes(id) ? '#C9A24B' : '#CDBB98'} />
+            </Pressable>
+          )}
+        </Pressable>
+      </SeedChip>
+    );
+  };
+  return (
+    <Animated.View
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      style={{
+        position: 'absolute',
+        left: 8,
+        right: 8,
+        bottom,
+        opacity: hidden ? 0 : enter,
+        transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [50, 0] }) }],
+        zIndex: 40,
+      }}
+    >
+      <View style={{ backgroundColor: G.oak, borderRadius: 22, padding: 3, ...G_SHADOW, shadowOpacity: 0.3, shadowRadius: 14 }}>
+        <View
+          style={{
+            backgroundColor: G.cream,
+            borderRadius: 19,
+            borderWidth: 1,
+            borderColor: G.goldLine,
+            paddingTop: 8,
+            paddingBottom: 8,
+            gap: 7,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 }}>
+            <GText size={17} style={{ marginRight: 2 }}>
+              Ekim
+            </GText>
+            {chip('son', 'Son')}
+            {chip('fav', 'Favoriler', fav.length || undefined)}
+            {chip('tum', 'Tümü')}
+            <View style={{ flex: 1 }} />
+            <Pressable
+              onPress={onOther}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Dükkânın öbür bölümleri: hayvan, bina, ağaç, süs"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: G.white,
+                borderWidth: 1,
+                borderColor: G.goldLine,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="storefront-outline" size={16} color={G.walnut} />
+            </Pressable>
+            <SoftClose size={32} onPress={onClose} />
+          </View>
+          {ids.length === 0 ? (
+            <View style={{ height: CH * 2 + 6, justifyContent: 'center', paddingHorizontal: 12 }}>
+              <EmptyState
+                compact
+                art="seed"
+                title={view === 'fav' ? 'Henüz favorin yok' : 'Henüz ekim yapmadın'}
+                text={
+                  view === 'fav'
+                    ? 'Sık ektiğin ürünün kartındaki yıldıza dokun; burada tek dokunuşla bulursun.'
+                    : 'Ektiğin son ürünler burada sıralanır.'
+                }
+                action="Tüm ürünler"
+                onAction={() => setView('tum')}
+              />
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingHorizontal: 10, gap: 6 }}
+            >
+              {cols.map((col, k) => (
+                <View key={k} style={{ gap: 6, height: CH * 2 + 6 }}>
+                  {col.map(card)}
+                </View>
+              ))}
+            </ScrollView>
+          )}
+          {/* Yardımcı bilgi: tek satır, küçük */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }}>
+            <Ionicons name={picked ? 'sparkles-outline' : 'hand-left-outline'} size={13} color={SOFT_MUTED} />
+            <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ flex: 1, fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED }}>
+              {!soil
+                ? 'Boş tarla yok · çimene dokunup tarla sür'
+                : picked
+                  ? `${CROPS[picked].name} seçili · parlayan tarlalara dokun`
+                  : 'Karta dokun ya da kartı yukarı, tarlaların üstüne sürükle'}
+            </Text>
+            <StatPill text={`${soil} boş tarla`} size={12} bad={!soil} />
+          </View>
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
 
 // Dükkân: soldan açılan panel. Kategoriler sağ kenarda resimli sekme; ürünler iki sütun, sağa sürüklenip yere bırakılır.
 function ShopPanel({
