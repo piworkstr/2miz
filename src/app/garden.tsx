@@ -488,6 +488,7 @@ const Ambient = memo(
     else
       for (let k = 0; k < 4; k++) {
         const v = ((k + 5) * 2654435761) >>> 0;
+        if (k < 3) out.push(<Bird key={`k${k}`} k={k} cx={cx} cy={cy} />);
         out.push(
           <Butterfly key={`b${k}`} k={k} x={cx + (((v >>> 4) % 200) - 100) * (TW / 40)} y={cy + (((v >>> 12) % 200) - 100) * (TW / 70)} />,
         );
@@ -530,6 +531,7 @@ type Spr = {
   flip?: boolean; // yatay çevrilmiş (yabani ağaç ve kayalarda çeşitlilik)
   sh?: number; // temas gölgesi: genişlik çarpanı (yoksa gölge çizilmez)
   sway?: boolean; // rüzgârda hafifçe sallanır (ağaçlar)
+  live?: { x0: number; x1: number; y0: number; y1: number; door?: { x: number; y: number } }; // canlı hayvan: dolaşabileceği alan
   glow?: number; // gece ışığı: çizimin yüksekliğine göre ışığın merkezi (0 alt, 1 üst)
   wall?: { kind: WallKind; mask: number; flowers?: boolean };
 };
@@ -605,9 +607,18 @@ function sprites(f: Farm, now: number): Spr[] {
         y: y + TH * 0.42,
         z: zOf(r, c) + 5,
         w: TW * 0.9,
+        sway: true, // ekinler rüzgârda hafifçe dalgalanır
       });
     }
-    if (t.k === 'animal') out.push({ key: `s${i}`, art: t.item, ...up, w: TW * ANIMALS[t.item].w, sh: 0.9 });
+    if (t.k === 'animal')
+      out.push({
+        key: `s${i}`,
+        art: t.item,
+        ...up,
+        w: TW * ANIMALS[t.item].w,
+        sh: 0.9,
+        live: { x0: up.x - TW * 0.16, x1: up.x + TW * 0.16, y0: up.y - TH * 0.16, y1: up.y + TH * 0.16 },
+      });
     // Yabani arazi: satılık dış arazide ne yetişiyorsa görünür (boşlukta durmasın); satın alınınca aynı ağaç ve kayalar
     // temizlenmeyi bekler.
     // Satın alınmamış arazide ağaçlar her karede değil, korular halinde görünür (3x3'lük bölgelerin yaklaşık üçte ikisi açıklıktır):
@@ -647,6 +658,20 @@ function sprites(f: Farm, now: number): Spr[] {
             y: by - bh + (sy / pen.sh) * bh,
             z: up.z + 1 + sy / 1000,
             w: ((pen.px[r.id] ?? 60) / pen.sw) * bw,
+            // Avlu: çizimdeki hayvan yerlerinin çevresi. Hayvan bu kutunun dışına çıkmaz (binaya ve çite girmez).
+            live: (() => {
+              const xs = pen.slots.map((q) => q[0]);
+              const ys = pen.slots.map((q) => q[1]);
+              const wx = (v: number) => up.x - bw / 2 + (v / pen.sw) * bw;
+              const wy = (v: number) => by - bh + (v / pen.sh) * bh;
+              return {
+                x0: wx(Math.min(...xs) - 14),
+                x1: wx(Math.max(...xs) + 14),
+                y0: wy(Math.min(...ys) - 6),
+                y1: wy(Math.max(...ys) + 6),
+                door: t.item === 'kumes' ? { x: wx(250), y: wy(300) } : undefined,
+              };
+            })(),
           });
         });
       }
@@ -669,7 +694,7 @@ function sprites(f: Farm, now: number): Spr[] {
           ...up,
           w: TW * Math.min(DECOR[t.item].w, DECOR[t.item].station ? 1.22 : 1.4),
           sh: 0.85,
-          sway: t.item === 'agac' || t.item === 'cam' || t.item === 'sogut',
+          sway: ['agac', 'cam', 'sogut', 'lavanta', 'gulcali', 'cicekbahce', 'kalpcali'].includes(t.item),
           flip: !!t.fl,
           glow: DECOR[t.item].station
             ? 0.32
@@ -1445,36 +1470,537 @@ function FloatText({ x, y, text, art }: { x: number; y: number; text: string; ar
 }
 
 // Köpeğin gezdiği kareler: ortadaki başlangıç çiftliğinin (10x10) içinde.
+// ── Canlı hayvanlar ──────────────────────────────────────────────────────────────────────────────────────────────────
+// Hayvanlar tek çizimdir; canlılık hareketle verilir: avlusunda dolaşır, başını eğip yer/gagalar, dinlenir, zıplar,
+// nefes alır. Her hayvanın sırası ve süreleri rastgeledir, o yüzden hiçbiri aynı anda aynı şeyi yapmaz.
+// Yalnız görünümdür: üretim sürelerine, kayda ve yerleşime dokunmaz. Ekran dışındaki hayvan durur (active=false).
+const play = (a: Animated.CompositeAnimation) => new Promise<void>((res) => a.start(() => res()));
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+// tür: hız (dünya pikseli/sn), davranış ağırlıkları [yürü, ye, dinlen, zıpla], baş eğme açısı, gagalama mı
+const KIND: Record<string, { v: number; w: [number, number, number, number]; tilt: number; peck?: boolean; breath: number }> = {
+  tavuk: { v: 26, w: [42, 38, 8, 12], tilt: 24, peck: true, breath: 900 },
+  inek: { v: 9, w: [24, 40, 28, 2], tilt: 11, breath: 2100 },
+  koyun: { v: 12, w: [30, 38, 24, 8], tilt: 13, breath: 1700 },
+  keci: { v: 17, w: [38, 26, 14, 22], tilt: 12, breath: 1500 },
+  ari: { v: 0, w: [0, 0, 1, 0], tilt: 0, breath: 1200 },
+};
+function Critter({
+  art,
+  w,
+  home,
+  box,
+  z0,
+  active,
+}: {
+  art: string;
+  w: number;
+  home: { x: number; y: number };
+  box: NonNullable<Spr['live']>;
+  z0: number;
+  active: boolean;
+}) {
+  const a = ART[art];
+  const kind = KIND[art] ?? KIND.koyun;
+  const pos = useRef(new Animated.ValueXY(home)).current;
+  const at = useRef({ ...home });
+  const homeWas = useRef({ ...home });
+  const tilt = useRef(new Animated.Value(0)).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const rest = useRef(new Animated.Value(0)).current;
+  const flap = useRef(new Animated.Value(0)).current;
+  const fade = useRef(new Animated.Value(1)).current;
+  const breath = useRef(new Animated.Value(0)).current;
+  const [flip, setFlip] = useState(false);
+  const [z, setZ] = useState(z0);
+  const hx = home.x;
+  const hy = home.y;
+  useEffect(() => {
+    // Bina taşındıysa hayvan yeni avlusuna geçer; yalnızca görünürlük değiştiyse olduğu yerden devam eder.
+    if (homeWas.current.x !== hx || homeWas.current.y !== hy) {
+      homeWas.current = { x: hx, y: hy };
+      at.current = { x: hx, y: hy };
+      pos.setValue({ x: hx, y: hy });
+      setZ(z0);
+    }
+    if (!active) return;
+    let alive = true;
+    const br = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: 1, duration: kind.breath, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breath, { toValue: 0, duration: kind.breath, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    br.start();
+    const walkTo = async (tx: number, ty: number, speed: number) => {
+      const d = Math.hypot(tx - at.current.x, ty - at.current.y);
+      if (d < 1) return;
+      setFlip(tx > at.current.x); // çizimler sola bakar
+      setZ(z0 + (ty - hy) / 1000);
+      const dur = (d / speed) * 1000;
+      const steps = Math.max(1, Math.round(dur / 300));
+      await play(
+        Animated.parallel([
+          Animated.timing(pos, { toValue: { x: tx, y: ty }, duration: dur, easing: Easing.linear, useNativeDriver: true }),
+          Animated.loop(
+            Animated.sequence([
+              Animated.timing(hop, { toValue: 1, duration: dur / steps / 2, useNativeDriver: true }),
+              Animated.timing(hop, { toValue: 0, duration: dur / steps / 2, useNativeDriver: true }),
+            ]),
+            { iterations: steps },
+          ),
+        ]),
+      );
+      at.current = { x: tx, y: ty };
+    };
+    const loop = async () => {
+      await sleep(rnd(0, 2500));
+      while (alive) {
+        const sum = kind.w[0] + kind.w[1] + kind.w[2] + kind.w[3];
+        let r = Math.random() * sum;
+        const pick = kind.w.findIndex((q) => (r -= q) < 0);
+        if (pick === 0) {
+          // Avlunun içinde rastgele bir noktaya yürür. Tavuk ara sıra kümese girip çıkar.
+          if (box.door && Math.random() < 0.18) {
+            await walkTo(box.door.x, box.door.y, kind.v);
+            if (!alive) break;
+            await play(Animated.timing(fade, { toValue: 0, duration: 350, useNativeDriver: true }));
+            await sleep(rnd(2000, 6000));
+            await play(Animated.timing(fade, { toValue: 1, duration: 350, useNativeDriver: true }));
+          } else await walkTo(rnd(box.x0, box.x1), rnd(box.y0, box.y1), kind.v * rnd(0.8, 1.2));
+        } else if (pick === 1) {
+          if (kind.peck) {
+            // Yeri gagalar: kısa ve hızlı baş vuruşları
+            const n = 2 + Math.floor(Math.random() * 5);
+            for (let k = 0; k < n && alive; k++) {
+              await play(
+                Animated.sequence([
+                  Animated.timing(tilt, { toValue: 1, duration: 110, useNativeDriver: true }),
+                  Animated.timing(tilt, { toValue: 0, duration: 130, useNativeDriver: true }),
+                ]),
+              );
+              if (Math.random() < 0.3) await sleep(rnd(150, 500));
+            }
+          } else {
+            // Otlar: başını eğer, bir süre çiğner, kaldırır
+            await play(Animated.timing(tilt, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+            const n = 2 + Math.floor(Math.random() * 5);
+            for (let k = 0; k < n && alive; k++)
+              await play(
+                Animated.sequence([
+                  Animated.timing(tilt, { toValue: 0.78, duration: 320, useNativeDriver: true }),
+                  Animated.timing(tilt, { toValue: 1, duration: 320, useNativeDriver: true }),
+                ]),
+              );
+            await play(Animated.timing(tilt, { toValue: 0, duration: 600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+          }
+        } else if (pick === 2) {
+          // Dinlenir: çöker, bir süre kıpırdamaz
+          await play(Animated.timing(rest, { toValue: 1, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+          await sleep(rnd(3500, 9000));
+          await play(Animated.timing(rest, { toValue: 0, duration: 600, useNativeDriver: true }));
+        } else {
+          // Zıplar; tavuk kanat çırpar (gövde hızlıca daralıp genişler)
+          await play(
+            Animated.parallel([
+              Animated.sequence([
+                Animated.timing(hop, { toValue: 3.2, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+                Animated.timing(hop, { toValue: 0, duration: 210, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+              ]),
+              Animated.loop(
+                Animated.sequence([
+                  Animated.timing(flap, { toValue: 1, duration: 60, useNativeDriver: true }),
+                  Animated.timing(flap, { toValue: 0, duration: 60, useNativeDriver: true }),
+                ]),
+                { iterations: kind.peck ? 4 : 1 },
+              ),
+            ]),
+          );
+        }
+        if (!alive) break;
+        await sleep(rnd(600, 3200));
+      }
+    };
+    loop();
+    return () => {
+      alive = false;
+      br.stop();
+      [tilt, hop, rest, flap, fade].forEach((q) => q.stopAnimation());
+      pos.stopAnimation();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, hx, hy, z0, box.x0, box.x1, box.y0, box.y1]);
+  if (!a) return null;
+  const h = w * a.h;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, zIndex: Math.floor(z), opacity: fade, transform: pos.getTranslateTransform() }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          left: -w * 0.32,
+          top: -w * 0.09,
+          width: w * 0.64,
+          height: w * 0.16,
+          borderRadius: w * 0.1,
+          backgroundColor: 'rgba(40,30,10,0.2)',
+        }}
+      />
+      <Animated.Image
+        source={a.src}
+        style={{
+          position: 'absolute',
+          left: -w / 2,
+          top: -h,
+          width: w,
+          height: h,
+          transformOrigin: 'bottom',
+          transform: [
+            { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.045] }) },
+            { scaleX: flip ? -1 : 1 },
+            { scaleX: flap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
+            { rotate: tilt.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `-${kind.tilt}deg`] }) },
+            {
+              scaleY: Animated.multiply(
+                rest.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }),
+                breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.028] }),
+              ),
+            },
+          ],
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+// Arı: kovandan çıkar, yakındaki bir çiçeğe (yoksa çevrede bir noktaya) kavisli uçar, üstünde kısa süre durur, döner.
+// Her arının rotası, hızı ve bekleme süresi farklıdır; kanatlar sürekli çırpar.
+function Bee({ hive, spots, active }: { hive: { x: number; y: number }; spots: { x: number; y: number }[]; active: boolean }) {
+  const pos = useRef(new Animated.ValueXY(hive)).current;
+  const bob = useRef(new Animated.Value(0)).current;
+  const wing = useRef(new Animated.Value(0)).current;
+  const show = useRef(new Animated.Value(0)).current;
+  const [flip, setFlip] = useState(false);
+  const hx = hive.x;
+  const hy = hive.y;
+  const n = spots.length;
+  useEffect(() => {
+    pos.setValue({ x: hx, y: hy });
+    if (!active) return;
+    let alive = true;
+    const loops = [
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(wing, { toValue: 1, duration: 45, useNativeDriver: true }),
+          Animated.timing(wing, { toValue: 0, duration: 45, useNativeDriver: true }),
+        ]),
+      ),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(bob, { toValue: 1, duration: rnd(260, 420), easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(bob, { toValue: -1, duration: rnd(260, 420), easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ]),
+      ),
+    ];
+    loops.forEach((l) => l.start());
+    let cur = { x: hx, y: hy };
+    const fly = async (to: { x: number; y: number }) => {
+      // İki parçalı, yana açılan rota: düz çizgide uçmaz.
+      const mid = { x: (cur.x + to.x) / 2 + rnd(-TW * 0.5, TW * 0.5), y: (cur.y + to.y) / 2 - rnd(TW * 0.1, TW * 0.5) };
+      for (const p of [mid, to]) {
+        const d = Math.hypot(p.x - cur.x, p.y - cur.y);
+        setFlip(p.x > cur.x);
+        await play(
+          Animated.timing(pos, {
+            toValue: p,
+            duration: Math.max(300, (d / rnd(48, 72)) * 1000),
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+        );
+        cur = p;
+        if (!alive) return;
+      }
+    };
+    (async () => {
+      await sleep(rnd(0, 5000));
+      while (alive) {
+        await play(Animated.timing(show, { toValue: 1, duration: 250, useNativeDriver: true }));
+        const stops = 1 + Math.floor(Math.random() * 2);
+        for (let k = 0; k < stops && alive; k++) {
+          const sp = n ? spots[Math.floor(Math.random() * n)] : { x: hx + rnd(-TW * 1.6, TW * 1.6), y: hy + rnd(-TW * 0.3, TW * 0.9) };
+          await fly({ x: sp.x + rnd(-6, 6), y: sp.y + rnd(-5, 3) });
+          await sleep(rnd(1200, 2800)); // çiçeğin üstünde
+        }
+        if (!alive) break;
+        await fly({ x: hx, y: hy });
+        await play(Animated.timing(show, { toValue: 0, duration: 250, useNativeDriver: true }));
+        await sleep(rnd(1500, 6000)); // kovanın içinde
+      }
+    })();
+    return () => {
+      alive = false;
+      loops.forEach((l) => l.stop());
+      pos.stopAnimation();
+      show.stopAnimation();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, hx, hy, n]);
+  const w = { position: 'absolute', top: -4, width: 5, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.8)' } as const;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{ position: 'absolute', left: 0, top: 0, zIndex: 2600, opacity: show, transform: pos.getTranslateTransform() }}
+    >
+      <Animated.View
+        style={{
+          transform: [{ translateY: bob.interpolate({ inputRange: [-1, 1], outputRange: [-2.5, 2.5] }) }, { scaleX: flip ? -1 : 1 }],
+        }}
+      >
+        <Animated.View style={[w, { left: 0, transform: [{ scaleY: wing.interpolate({ inputRange: [0, 1], outputRange: [1, 0.3] }) }] }]} />
+        <Animated.View style={[w, { left: 3, transform: [{ scaleY: wing.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] }]} />
+        <View style={{ width: 8, height: 5.5, borderRadius: 3, backgroundColor: '#F2B21E', overflow: 'hidden', flexDirection: 'row' }}>
+          <View style={{ width: 2, height: 6, backgroundColor: '#3A2A12' }} />
+          <View style={{ width: 1.5, height: 6, backgroundColor: '#3A2A12', marginLeft: 1.6 }} />
+          <View style={{ width: 1.2, height: 6, backgroundColor: '#3A2A12', marginLeft: 1.4 }} />
+        </View>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+// Kuş: gündüz ara sıra çiftliğin üstünden süzülerek geçer; kanatları çırpar, her biri farklı yükseklik ve hızda.
+function Bird({ k, cx, cy }: { k: number; cx: number; cy: number }) {
+  const span = TW * 11;
+  const fly = useLoop(
+    (q) =>
+      Animated.sequence([
+        Animated.timing(q, { toValue: 1, duration: 15000 + k * 4200, easing: Easing.linear, useNativeDriver: true }),
+        Animated.delay(6000 + k * 5000),
+        Animated.timing(q, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    k * 6500,
+  );
+  const flap = useLoop((q) =>
+    Animated.sequence([
+      Animated.timing(q, { toValue: 1, duration: 210 + k * 30, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(q, { toValue: 0, duration: 210 + k * 30, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+    ]),
+  );
+  const dir = k % 2 ? -1 : 1;
+  const y0 = cy - TW * (2.2 + k * 0.9);
+  const wing = { width: 7, height: 2.2, borderRadius: 1.5, backgroundColor: '#3E3428' } as const;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: cx,
+        top: y0,
+        flexDirection: 'row',
+        zIndex: 2700,
+        opacity: fly.interpolate({ inputRange: [0, 0.06, 0.94, 1], outputRange: [0, 0.85, 0.85, 0] }),
+        transform: [
+          { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [-span * dir, span * dir] }) },
+          { translateY: fly.interpolate({ inputRange: [0, 0.3, 0.6, 1], outputRange: [0, -TW * 0.5, TW * 0.25, -TW * 0.3] }) },
+        ],
+      }}
+    >
+      <Animated.View
+        style={[
+          wing,
+          { transformOrigin: 'right', transform: [{ rotate: flap.interpolate({ inputRange: [0, 1], outputRange: ['28deg', '-22deg'] }) }] },
+        ]}
+      />
+      <Animated.View
+        style={[
+          wing,
+          { transformOrigin: 'left', transform: [{ rotate: flap.interpolate({ inputRange: [0, 1], outputRange: ['-28deg', '22deg'] }) }] },
+        ]}
+      />
+    </Animated.View>
+  );
+}
+
+// Köpek: çiftlikte serbest dolaşır. Yürünebilir karelerden (çimen, patika) yol bulur; binaların ve çitlerin içinden geçmez.
+// Ara sıra karakterlerin yanına koşar, oturup kuyruk sallar (gövdesi hafifçe sallanır), uyur, oynar. Dokununca zıplar, kalp çıkar.
 const DOG_SPOTS = [22, 21, 12, 23, 34, 26, 2, 46].map((i) => center(Math.floor(i / 10) + OFF, (i % 10) + OFF));
-// Köpeğin şu an gittiği yer (dokunma isabeti için).
+// Köpeğin son durduğu yer (dokunuş için): bileşen dışında tutulur ki dokunma işleyicisi her an okuyabilsin.
 const dogAt = { ...DOG_SPOTS[0] };
 const dogHit = (wx: number, wy: number) => Math.abs(wx - dogAt.x) < TW * 0.5 && wy < dogAt.y + TW * 0.25 && wy > dogAt.y - TW * 0.9;
-function Dog({ name }: { name?: string }) {
+const dogFx: { poke: (() => void) | null; named: boolean } = { poke: null, named: false };
+function dogPath(walk: Set<number>, from: number, to: number): number[] {
+  if (from === to || !walk.has(to)) return [];
+  const prev = new Map<number, number>([[from, -1]]);
+  const q = [from];
+  for (let h = 0; h < q.length; h++) {
+    const i = q[h];
+    if (i === to) break;
+    const r = Math.floor(i / N);
+    const c = i % N;
+    for (const [dr, dc] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const rr = r + dr;
+      const cc = c + dc;
+      if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+      const j = rr * N + cc;
+      if (prev.has(j) || !walk.has(j)) continue;
+      prev.set(j, i);
+      q.push(j);
+    }
+  }
+  if (!prev.has(to)) return [];
+  const out: number[] = [];
+  for (let i = to; i !== from && i >= 0; i = prev.get(i)!) out.unshift(i);
+  return out;
+}
+function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; friends?: number[] }) {
   const pos = useRef(new Animated.ValueXY(DOG_SPOTS[0])).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const wag = useRef(new Animated.Value(0)).current;
+  const nap = useRef(new Animated.Value(0)).current;
+  const heart = useRef(new Animated.Value(0)).current;
   const [flip, setFlip] = useState(false);
   const [z, setZ] = useState(50);
+  const [zzz, setZzz] = useState(false);
+  const walkRef = useRef(walk);
+  walkRef.current = walk;
+  const friendsRef = useRef(friends);
+  friendsRef.current = friends;
+  const tile = useRef(-1);
   useEffect(() => {
-    let k = 0;
-    let last = DOG_SPOTS[0];
-    const id = setInterval(() => {
-      k = (k + 1 + Math.floor(Math.random() * 3)) % DOG_SPOTS.length;
-      const to = DOG_SPOTS[k];
-      setFlip(to.x < last.x);
+    let alive = true;
+    const bob = (dur: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(hop, { toValue: 1, duration: 110, useNativeDriver: true }),
+          Animated.timing(hop, { toValue: 0, duration: 110, useNativeDriver: true }),
+        ]),
+        { iterations: Math.max(1, Math.round(dur / 220)) },
+      );
+    const go = async (to: { x: number; y: number }, speed: number) => {
+      const d = Math.hypot(to.x - dogAt.x, to.y - dogAt.y);
+      if (d < 1) return;
+      setFlip(to.x < dogAt.x);
+      setZ(Math.round(((to.y - OY) / (TH / 2)) * 10) + 7);
+      const dur = (d / speed) * 1000;
+      await play(
+        Animated.parallel([Animated.timing(pos, { toValue: to, duration: dur, easing: Easing.linear, useNativeDriver: true }), bob(dur)]),
+      );
       dogAt.x = to.x;
       dogAt.y = to.y;
-      setZ(Math.round(((to.y - OY) / (TH / 2)) * 10) + 7);
-      Animated.timing(pos, { toValue: to, duration: 1600, easing: Easing.linear, useNativeDriver: true }).start();
-      last = to;
-    }, 5000);
-    return () => clearInterval(id);
-  }, [pos]);
+    };
+    const wagTail = (n: number) =>
+      play(
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(wag, { toValue: 1, duration: 120, useNativeDriver: true }),
+            Animated.timing(wag, { toValue: -1, duration: 240, useNativeDriver: true }),
+            Animated.timing(wag, { toValue: 0, duration: 120, useNativeDriver: true }),
+          ]),
+          { iterations: n },
+        ),
+      );
+    dogFx.poke = () => {
+      // Sevilince: iki kez zıplar, kuyruk sallar, üstünde kalp belirir.
+      Haptics.selectionAsync().catch(() => {});
+      setZzz(false);
+      nap.setValue(0);
+      heart.setValue(0);
+      Animated.parallel([
+        Animated.sequence([
+          Animated.timing(hop, { toValue: 4, duration: 140, useNativeDriver: true }),
+          Animated.timing(hop, { toValue: 0, duration: 160, useNativeDriver: true }),
+          Animated.timing(hop, { toValue: 3, duration: 130, useNativeDriver: true }),
+          Animated.timing(hop, { toValue: 0, duration: 150, useNativeDriver: true }),
+        ]),
+        Animated.timing(heart, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      ]).start();
+    };
+    (async () => {
+      // Başlangıç: yürünebilir bir kareye yerleşir.
+      await sleep(600);
+      while (alive) {
+        const w = walkRef.current;
+        const r = Math.random();
+        if (r < 0.5) {
+          // Bir yere gider: yarı yarıya bir karakterin yanına, yoksa rastgele bir kareye.
+          if (w && w.size) {
+            const list = [...w];
+            if (tile.current < 0 || !w.has(tile.current)) {
+              tile.current = list[Math.floor(Math.random() * list.length)];
+              const p = center(...rc(tile.current));
+              pos.setValue(p);
+              dogAt.x = p.x;
+              dogAt.y = p.y;
+            }
+            let to = list[Math.floor(Math.random() * list.length)];
+            const fr = friendsRef.current ?? [];
+            if (fr.length && Math.random() < 0.5) {
+              const f = fr[Math.floor(Math.random() * fr.length)];
+              const [fr0, fc0] = rc(f);
+              const near = list.filter((i) => {
+                const [a, b] = rc(i);
+                return Math.abs(a - fr0) + Math.abs(b - fc0) <= 2 && i !== f;
+              });
+              if (near.length) to = near[Math.floor(Math.random() * near.length)];
+            }
+            const path = dogPath(w, tile.current, to).slice(0, 14);
+            const run = path.length > 5;
+            for (const i of path) {
+              if (!alive) break;
+              await go(center(...rc(i)), run ? 62 : 34);
+              tile.current = i;
+            }
+          } else {
+            const to = DOG_SPOTS[Math.floor(Math.random() * DOG_SPOTS.length)];
+            await go(to, 40);
+          }
+        } else if (r < 0.72) {
+          await wagTail(3 + Math.floor(Math.random() * 5)); // oturup kuyruk sallar
+        } else if (r < 0.86) {
+          // Oynar: olduğu yerde birkaç kez zıplar, sağa sola döner
+          for (let k = 0; k < 3 && alive; k++) {
+            setFlip((f) => !f);
+            await play(
+              Animated.sequence([
+                Animated.timing(hop, { toValue: 3.5, duration: 150, useNativeDriver: true }),
+                Animated.timing(hop, { toValue: 0, duration: 170, useNativeDriver: true }),
+              ]),
+            );
+          }
+        } else {
+          // Uyur
+          await play(Animated.timing(nap, { toValue: 1, duration: 600, useNativeDriver: true }));
+          setZzz(true);
+          await sleep(rnd(5000, 10000));
+          setZzz(false);
+          await play(Animated.timing(nap, { toValue: 0, duration: 400, useNativeDriver: true }));
+        }
+        if (!alive) break;
+        await sleep(rnd(700, 2600));
+      }
+    })();
+    return () => {
+      alive = false;
+      dogFx.poke = null;
+      [hop, wag, nap, heart].forEach((q) => q.stopAnimation());
+      pos.stopAnimation();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const w = TW * 0.55;
   return (
     <Animated.View
       pointerEvents="none"
       style={{ position: 'absolute', left: 0, top: 0, zIndex: z, transform: pos.getTranslateTransform() }}
     >
-      <Image
+      <Animated.Image
         source={ART.dog.src}
         style={{
           position: 'absolute',
@@ -1482,9 +2008,35 @@ function Dog({ name }: { name?: string }) {
           top: -w * 1.2,
           width: w,
           height: w * ART.dog.h,
-          transform: [{ scaleX: flip ? -1 : 1 }],
+          transformOrigin: 'bottom',
+          transform: [
+            { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.07] }) },
+            { scaleX: flip ? -1 : 1 },
+            { rotate: wag.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) },
+            { scaleY: nap.interpolate({ inputRange: [0, 1], outputRange: [1, 0.8] }) },
+          ],
         }}
       />
+      {zzz && (
+        <Text
+          maxFontSizeMultiplier={1.0}
+          style={{ position: 'absolute', left: w * 0.2, top: -w * 1.35, fontFamily: FONT_BOLD, fontSize: 11, color: '#fff' }}
+        >
+          z z
+        </Text>
+      )}
+      <Animated.Text
+        style={{
+          position: 'absolute',
+          left: -8,
+          top: -w * 1.3,
+          fontSize: 15,
+          opacity: heart.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 1, 1, 0] }),
+          transform: [{ translateY: heart.interpolate({ inputRange: [0, 1], outputRange: [0, -26] }) }],
+        }}
+      >
+        ❤️
+      </Animated.Text>
       {!!name && (
         <View style={{ position: 'absolute', left: -60, width: 120, top: -w * 1.2 - 18, alignItems: 'center' }}>
           <Text
@@ -1507,6 +2059,42 @@ function Dog({ name }: { name?: string }) {
       )}
     </Animated.View>
   );
+}
+
+// Köpeğin yürüyebildiği kareler ve arıların uçtuğu çiçekler: çiftlik değişmedikçe yeniden hesaplanmaz.
+const LIFE = new WeakMap<Farm, { walk: Set<number>; hives: { key: string; i: number; n: number; spots: { x: number; y: number }[] }[] }>();
+const BEE_CROPS = ['gul', 'lale', 'lavanta', 'aycicegi', 'cilek', 'vanilya'];
+const BEE_DECOR = ['lavanta', 'gulcali', 'cicekbahce', 'kalpcali', 'planter'];
+function lifeOf(f: Farm) {
+  let v = LIFE.get(f);
+  if (v) return v;
+  const walk = new Set<number>();
+  f.tiles.forEach((t, i) => (t.k === 'grass' || t.k === 'path') && walk.add(i));
+  const flowers = f.tiles
+    .map((t, i) =>
+      (t.k === 'crop' && BEE_CROPS.includes(t.crop)) || (t.k === 'decor' && BEE_DECOR.includes(t.item)) || t.k === 'tree' ? i : -1,
+    )
+    .filter((i) => i >= 0);
+  const hives = f.tiles
+    .map((t, i) => (t.k === 'building' && t.item === 'kovan' && t.res.length ? { i, n: t.res.length } : null))
+    .filter((x): x is { i: number; n: number } => !!x)
+    .map(({ i, n }) => {
+      const [r, c] = rc(i);
+      const spots = flowers
+        .filter((j) => {
+          const [a, b] = rc(j);
+          return Math.abs(a - r) + Math.abs(b - c) <= 9;
+        })
+        .slice(0, 24)
+        .map((j) => {
+          const p = center(...rc(j));
+          return { x: p.x, y: p.y - TH * (f.tiles[j].k === 'tree' ? 2.2 : 0.7) };
+        });
+      return { key: `h${i}`, i, n, spots };
+    });
+  v = { walk, hives };
+  LIFE.set(f, v);
+  return v;
 }
 
 export default function GardenScreen() {
@@ -1899,7 +2487,9 @@ export default function GardenScreen() {
           }
           // Köpek: ad verme ekranı açılır.
           if (dogHit(wx, wy)) {
-            setNaming(true);
+            // Adı varsa sevilir (zıplar, kalp çıkar); adı yoksa ad verme ekranı açılır. Ad üstteki rozetten de değişir.
+            dogFx.poke?.();
+            if (!dogFx.named) setNaming(true);
             return;
           }
           // Pazar tezgâhı: çiftçi pazarı açılır.
@@ -3086,6 +3676,25 @@ export default function GardenScreen() {
   sceneTileRef.current = sceneTile;
   // Aynı karedeyken (ve sahnelerde) üst üste binmesinler: karenin iki ucuna açılıp yan yana dururlar.
   const together = sceneTile !== null || myTile === partnerTile;
+  // Canlı dünya: ekranda görünen hayvanlar hareket eder, görünmeyenler durur (pil ve akıcılık).
+  const camNow = cam.current;
+  const inView = (wx: number, wy: number) => {
+    const sx = wx * camNow.s + camNow.tx;
+    const sy = wy * camNow.s + camNow.ty;
+    const m = TW * 1.5 * camNow.s;
+    return !stSel && sx > -m && sx < box.w + m && sy > -m && sy < box.h + m;
+  };
+  const life = lifeOf(farmView);
+  const dogWalk = life.walk;
+  dogFx.named = !!farm.dog;
+  const bees = life.hives.flatMap((h) => {
+    const p = center(...rc(h.i));
+    return Array.from({ length: Math.min(6, h.n * 2) }, (_, k) => ({
+      key: `${h.key}b${k}`,
+      hive: { x: p.x + ((k % 3) - 1) * TW * 0.22, y: p.y - TH * 0.9 },
+      spots: h.spots,
+    }));
+  });
   const meAt = stand(sceneTile ?? myTile, together ? -1.75 : -1);
   const pAt = stand(sceneTile ?? partnerTile, together ? 1.75 : 1);
   // Öpücük balonu: ikiniz ayrı yerlerdeyken aranızda çıkar. Dokunan, partnerin yanındaki boş kareye yürür ve öper.
@@ -3155,8 +3764,15 @@ export default function GardenScreen() {
           <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
           <FieldFrame f={farmView} />
           {(placing?.a === 'plant' || (qpOn && !!qp?.crop) || (seed && seed.it.a.a === 'plant')) && <SoilHint f={farmView} />}
-          {sprs.map((sp) => (
-            <SpriteImg key={sp.key} s={sp} />
+          {sprs.map((sp) =>
+            sp.live ? (
+              <Critter key={sp.key} art={sp.art} w={sp.w} home={{ x: sp.x, y: sp.y }} box={sp.live} z0={sp.z} active={inView(sp.x, sp.y)} />
+            ) : (
+              <SpriteImg key={sp.key} s={sp} />
+            ),
+          )}
+          {bees.map((b) => (
+            <Bee key={b.key} hive={b.hive} spots={b.spots} active={inView(b.hive.x, b.hive.y)} />
           ))}
           <PaintLayer ref={paintRef} />
           {ghost.map((sp) => (
@@ -3219,7 +3835,7 @@ export default function GardenScreen() {
           {(stSel || panelMid ? [] : badges).map((b) => (
             <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} k={b.small ? Math.min(1, uiK) * 0.6 : uiK} />
           ))}
-          <Dog name={farm.dog} />
+          <Dog name={farm.dog} walk={dogWalk} friends={[myTile, partnerTile]} />
           <WorldChar
             profile={partnerProfile}
             name={partnerName}
