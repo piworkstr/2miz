@@ -5265,6 +5265,26 @@ function Sheet(p: SheetProps) {
           <Btn flex kind="soft" label="Taşı" onPress={() => p.onPlace({ a: 'move', from: i })} />
         </View>
         {t.k === 'decor' && <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />}
+        {wall &&
+          (() => {
+            const nAll = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
+            return nAll > 1 ? (
+              <Btn
+                kind="soft"
+                label={`Bütün çitleri depoya al (${nAll} parça)`}
+                onPress={() =>
+                  Alert.alert(
+                    'Çitleri depoya al',
+                    `${nAll} çit ve duvar parçası depoya alınsın mı? Silinmez; depodan parasız geri koyarsın.`,
+                    [
+                      { text: 'Vazgeç', style: 'cancel' },
+                      { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i }) },
+                    ],
+                  )
+                }
+              />
+            ) : null;
+          })()}
         <Btn
           kind="soft"
           label={`${t.k === 'animal' ? 'Sat' : t.k === 'tree' ? 'Kes' : 'Kaldır'} (+${back} altın)`}
@@ -5579,7 +5599,30 @@ function Sheet(p: SheetProps) {
               </>
             );
           })()}
-        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
+        {d.wall && <Btn label="Bu parçayı depoya al" onPress={() => p.onAct({ a: 'store', i })} />}
+        {d.wall &&
+          (() => {
+            const nAll = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
+            return nAll > 1 ? (
+              <Btn
+                kind="soft"
+                label={`Bütün çitleri depoya al (${nAll} parça)`}
+                onPress={() =>
+                  Alert.alert(
+                    'Çitleri depoya al',
+                    `${nAll} çit ve duvar parçası depoya alınsın mı? Silinmez; depodan parasız geri koyarsın.`,
+                    [
+                      { text: 'Vazgeç', style: 'cancel' },
+                      { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i }) },
+                    ],
+                  )
+                }
+              />
+            ) : null;
+          })()}
+        <Note>
+          {d.wall ? 'Depodaki çitleri Düzenle’den parasız geri koyarsın.' : "Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç."}
+        </Note>
       </>
     );
   }
