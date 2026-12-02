@@ -1545,6 +1545,7 @@ export type Action =
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
   | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
+  | { a: 'storeWalls'; i: number } // bütün çit ve duvarları depoya al (silinmez, parasız geri konur)
   | { a: 'clearWalls'; i: number } // bütün çit ve duvarları kaldır (yarı fiyatı geri gelir)
   | { a: 'rush'; i: number; job: string } // üretimdeki işi elmasla hemen bitir
   | { a: 'plusBox'; i: number; day: string } // günlük Plus sandığı (Plus açık mı, ekran denetler)
@@ -1971,6 +1972,20 @@ export function applyAction(
       f.kept = kept;
       f.tiles[act.i] = { k: 'decor', item: act.key };
       text = `${name} depodan ${d.name.toLocaleLowerCase('tr-TR')} çıkardı`;
+      break;
+    }
+    case 'storeWalls': {
+      const kept = { ...(f.kept ?? {}) };
+      let n = 0;
+      f.tiles.forEach((x, k) => {
+        if (x.k !== 'decor' || !DECOR[x.item].wall) return;
+        kept[x.item] = (kept[x.item] ?? 0) + 1;
+        f.tiles[k] = { k: 'grass' };
+        n++;
+      });
+      if (!n) return 'Çiftlikte çit ya da duvar yok.';
+      f.kept = kept;
+      text = `${name} ${n} çit ve duvarı depoya aldı`;
       break;
     }
     case 'clearWalls': {

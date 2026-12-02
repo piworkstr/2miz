@@ -284,4 +284,20 @@ test('Düzenleme: süs döndürülür, depoya kaldırılır ve parasız geri kon
   assert.equal(typeof run(c.farm as typeof f, { a: 'unstore', i: grass[2], key: 'bank' }), 'string');
 });
 
+test('Çitleri depoya al: hepsi envantere geçer, altın değişmez', () => {
+  const f = { ...newFarm(), coins: 50 };
+  const grass = f.tiles.map((t, i) => (t.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const tiles = [...f.tiles];
+  tiles[grass[0]] = { k: 'decor', item: 'citc' } as never;
+  tiles[grass[1]] = { k: 'decor', item: 'citc' } as never;
+  tiles[grass[2]] = { k: 'decor', item: 'cit' } as never;
+  const r = applyAction({ ...f, tiles }, { a: 'storeWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null);
+  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') return;
+  assert.equal(r.farm.kept?.citc, 2);
+  assert.equal(r.farm.kept?.cit, 1);
+  assert.equal(r.farm.coins, 50);
+  assert.equal(r.farm.tiles[grass[0]].k, 'grass');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

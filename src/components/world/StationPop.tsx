@@ -284,7 +284,7 @@ export function StationPop({
   const half = Math.max(halfOf(R, nIn), two ? halfOf(R2, n - nIn) : 0);
   const RT = two ? R2 : R;
   const BAL_W = 230;
-  const BAL_H = 112;
+  const BAL_H = 122;
   const cx = Math.min(box.w - half, Math.max(half, mcx));
   const cy = Math.min(box.h - bottom - mh / 2 - 170, Math.max(top + BAL_H + RT + M_ON / 2 - 8, mcy));
   const pos = list.map((_id, k) => {
@@ -363,7 +363,7 @@ export function StationPop({
               .filter(([k, q]) => (farm.stock[k] ?? 0) < q)
               .map(([k, q]) => `${q - (farm.stock[k] ?? 0)} ${PRODUCT_NAME[k].toLocaleLowerCase('tr-TR')}`)
               .join(', ') + ' eksik'
-          : 'Atölyenin üstüne sürükle';
+          : 'Üret’e dokun ya da atölyeye sürükle';
 
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 46 }}>
@@ -415,8 +415,9 @@ export function StationPop({
       ))}
       {/* Seçili ürünün kartı: ad + süre, malzemeler, tek satır yönerge. Altındaki küçük ok seçili ürünü gösterir. */}
       {pr && pk && pAt && !drag && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: balLeft, top: balTop, width: BAL_W, height: BAL_H }}>
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: balLeft, top: balTop, width: BAL_W, height: BAL_H, zIndex: 5 }}>
           <View
+            pointerEvents="box-none"
             style={{
               height: BAL_H - 14,
               borderRadius: 18,
@@ -447,9 +448,32 @@ export function StationPop({
                 );
               })}
             </View>
-            <GText size={12} color={pState === 'ok' ? '#8C6E54' : RED_INK}>
-              {hint}
-            </GText>
+            {pState === 'ok' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${pr.name} üret`}
+                hitSlop={8}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                  onCook(pk);
+                }}
+                style={({ pressed }) => ({
+                  backgroundColor: '#5E9A4A',
+                  borderRadius: 12,
+                  paddingHorizontal: 22,
+                  paddingVertical: 3,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                <GText size={14} color="#FFFFFF">
+                  Üret
+                </GText>
+              </Pressable>
+            ) : (
+              <GText size={12} color={RED_INK}>
+                {hint}
+              </GText>
+            )}
           </View>
         </View>
       )}
@@ -537,31 +561,37 @@ export function StationPop({
           </GText>
         </Pressable>
       </View>
-      {/* Atölye boşken kaldırılabilir (onay sorulur). Taşımak için ekran kapatılıp atölye basılı tutularak sürüklenir. */}
-      {jobs.length === 0 && (
-        <Pressable
-          onPress={() =>
-            Alert.alert(d.name, `Atölye kaldırılsın mı? ${Math.floor(d.cost / 2)} altın geri gelir.`, [
-              { text: 'Vazgeç', style: 'cancel' },
-              { text: 'Kaldır', style: 'destructive', onPress: onRemove },
-            ])
-          }
-          hitSlop={8}
-          accessibilityLabel="Atölyeyi kaldır"
-          style={{
-            position: 'absolute',
-            right: 14,
-            bottom: bottom + 10,
-            width: 40,
-            height: 40,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <View style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', ...SH }} />
-          <Ionicons name="trash-outline" size={18} color="#4A2E1C" />
-        </Pressable>
-      )}
+      {/* Sıra bilgisi: sıradaki ürün ne zaman hazır, hepsi ne zaman biter. (Atölyeyi taşımak ya da kaldırmak Düzenle modundadır.) */}
+      {(() => {
+        const wait = jobs.filter((j) => j.ready > now).sort((a, b) => a.ready - b.ready);
+        if (!wait.length) return null;
+        const clock = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const first = wait[0];
+        const last = wait[wait.length - 1];
+        return (
+          <View pointerEvents="none" style={{ position: 'absolute', left: 12, right: 12, top: rowTop + QR + 30, alignItems: 'center' }}>
+            <View
+              style={{
+                backgroundColor: '#FFFAF0',
+                borderRadius: 14,
+                paddingHorizontal: 14,
+                paddingVertical: 6,
+                alignItems: 'center',
+                ...SH,
+              }}
+            >
+              <GText size={12} color="#4A2E1C">
+                {`Sıradaki: ${RECIPES[first.recipe].name} · ${timeLeft(first.ready - now)} kaldı · ${clock(first.ready)}'te hazır`}
+              </GText>
+              {wait.length > 1 && (
+                <GText size={11} color="#8C6E54">
+                  {`${wait.length} ürünün hepsi ${clock(last.ready)}'te biter (${timeLeft(last.ready - now)})`}
+                </GText>
+              )}
+            </View>
+          </View>
+        );
+      })()}
       {/* Parmağın altındaki ürün */}
       {drag && (
         <Animated.View

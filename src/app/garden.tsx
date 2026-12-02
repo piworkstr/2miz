@@ -37,6 +37,7 @@ import {
 } from 'react-native';
 import { useKeyboardTop } from '../components/KeyboardSpace';
 import { TourOnce } from '../components/Tour';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Ellipse, LinearGradient, Path, Pattern, Polygon, Rect, Stop } from 'react-native-svg';
 import { Avatar } from '../components/Avatar';
@@ -1738,16 +1739,14 @@ export default function GardenScreen() {
           const wy = (e.nativeEvent.locationY - c.ty) / c.s;
           const obj = objectAtRef.current(wx, wy);
           const i = obj >= 0 ? obj : tileAt(wx, wy);
-          if (i >= 0 && !placingRef.current && liftableRef.current(i)) {
-            liftTimer.current = setTimeout(
-              () => {
-                liftTimer.current = null;
-                if (drag.current.moved || pinch.current) return;
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-                setLift({ from: i, wx, wy });
-              },
-              editRef.current ? 140 : 400,
-            );
+          // Taşıma yalnız düzenleme modunda: normal oyunda basılı tutmak hiçbir şeyi yerinden oynatmaz.
+          if (i >= 0 && editRef.current && !placingRef.current && liftableRef.current(i)) {
+            liftTimer.current = setTimeout(() => {
+              liftTimer.current = null;
+              if (drag.current.moved || pinch.current) return;
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+              setLift({ from: i, wx, wy });
+            }, 140);
           }
         },
         onPanResponderMove: (e, g) => {
@@ -2739,6 +2738,60 @@ export default function GardenScreen() {
     art: 'coin',
     z: STALL.z + 400,
   });
+  // Hasat: her ürünün üstünde ayrı balon yerine, bitişik tarlaların oluşturduğu her tarla için tek bildirim (hazır ürün sayısıyla).
+  {
+    const seen = new Set<number>();
+    const isField = (k: number) => farm.tiles[k].k === 'soil' || farm.tiles[k].k === 'crop';
+    farm.tiles.forEach((tl0, i0) => {
+      if (seen.has(i0) || !isField(i0)) return;
+      const ready: number[] = [];
+      const stack = [i0];
+      seen.add(i0);
+      while (stack.length) {
+        const k = stack.pop() as number;
+        const tk = farm.tiles[k];
+        if (tk.k === 'crop' && cropReady(tk, now)) ready.push(k);
+        const [r, c] = rc(k);
+        for (const [dr, dc] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+          const j = rr * N + cc;
+          if (!seen.has(j) && isField(j)) {
+            seen.add(j);
+            stack.push(j);
+          }
+        }
+      }
+      if (!ready.length) return;
+      // bildirim, hazır ürünlerin ortasına en yakın karede durur; dokununca o karenin orağı açılır
+      const pts = ready.map((k) => center(...rc(k)));
+      const mx = pts.reduce((a, q) => a + q.x, 0) / pts.length;
+      const my = pts.reduce((a, q) => a + q.y, 0) / pts.length;
+      let best = 0;
+      pts.forEach((q, k) => {
+        if (Math.hypot(q.x - mx, q.y - my) < Math.hypot(pts[best].x - mx, pts[best].y - my)) best = k;
+      });
+      const at = ready[best];
+      const [r, c] = rc(at);
+      const tk = farm.tiles[at];
+      badges.push({
+        key: `h${at}`,
+        i: at,
+        x: pts[best].x,
+        y: pts[best].y - TW * 0.95,
+        art: tk.k === 'crop' ? tk.crop : 'coin',
+        z: zOf(r, c) + 409,
+        n: ready.length > 1 ? ready.length : undefined,
+        label: 'Hasat',
+      });
+    });
+  }
   farm.tiles.forEach((tl, i) => {
     const [r, c] = rc(i);
     const { x, y } = center(r, c);
@@ -2746,8 +2799,6 @@ export default function GardenScreen() {
     // Susuz ürün çoksa tek tek bidon yerine alttaki "Hepsini sula" düğmesi kullanılır; rozetler tarlayı kapatmasın.
     if (tl.k === 'crop' && !cropReady(tl, now) && tl.by !== uid && !tl.watered && thirsty <= 3)
       badges.push({ key: `b${i}`, i, x, y: y - TW * 0.75, art: 'can', z, small: true });
-    if (tl.k === 'crop' && cropReady(tl, now))
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.95, art: CROPS[tl.crop].big ? 'gul' : 'coin', z, small: true });
     if (tl.k === 'animal' && animalReady(tl, now))
       badges.push({ key: `b${i}`, i, x, y: y - TW * 0.85, art: PRODUCTS[ANIMALS[tl.item].products[0]].art, z });
     if (tl.k === 'tree' && treeReady(tl, now)) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.15, art: 'coin', z, small: true });
@@ -2789,6 +2840,27 @@ export default function GardenScreen() {
       else if (hungry.length) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.25, art: 'bugday', z, n: hungry.length, label: 'Yemle' });
     }
   });
+  // Bildirimler üst üste binmesin: büyük balonlar ekrandaki boylarına göre birbirinden itilir (küçük sulama/ağaç balonları hariç).
+  {
+    const big = badges.filter((b) => !b.small).sort((a, b) => a.y - b.y || a.x - b.x);
+    const gap = 46 * uiK;
+    for (let pass = 0; pass < 3; pass++)
+      for (let a = 0; a < big.length; a++)
+        for (let b = a + 1; b < big.length; b++) {
+          const dx = big[b].x - big[a].x;
+          const dy = big[b].y - big[a].y;
+          const d = Math.hypot(dx, dy);
+          if (d >= gap) continue;
+          // yana doğru aç: üst üste gelenler yan yana dizilir
+          const push = (gap - d) / 2 + 0.5;
+          const ux = d < 1 ? 1 : dx / d;
+          const uy = d < 1 ? 0 : (dy / d) * 0.35;
+          big[a].x -= ux * push;
+          big[a].y -= uy * push;
+          big[b].x += ux * push;
+          big[b].y += uy * push;
+        }
+  }
   // Karenin tek ve belli bir işi varsa onu döndür: sula, topla, meyve topla; büyük ürün hazırsa hasat gününü başlat.
   const quickFor = (i: number): (() => void) | null => {
     const tl = farm.tiles[i];
@@ -2855,12 +2927,23 @@ export default function GardenScreen() {
       else work({ ...pl, i });
       return;
     }
+    if (pl.a === 'unstore' && DECOR[pl.key].wall) {
+      // Depodaki çitler art arda dizilir; depoda kalmayınca mod kapanır.
+      if (farm.tiles[i]?.k !== 'grass') flash('Boş bir çimene dokun');
+      else {
+        work({ ...pl, i });
+        if ((farm.kept?.[pl.key] ?? 0) <= 1) setPlacing(null);
+      }
+      return;
+    }
     work({ ...pl, i } as Action);
     setPlacing(null);
   };
   quickRef.current = (wx, wy) => {
     // Önce rozetler: rozet karenin üstünde durduğu için aksi hâlde arkadaki kare seçilirdi.
-    const hit = badges.find((b) => Math.hypot(b.x - wx, b.y - wy) < TW * 0.45);
+    const hit = badges.find(
+      (b) => Math.hypot(b.x - wx, b.y + (b.small ? 0 : 22 - 22 * uiK) - wy) < (b.small ? TW * 0.45 : Math.max(TW * 0.45, 22 * uiK)),
+    );
     // Depo, mutfak, sepet ve atölye rozetleri: o yerin panelini açar. Seçim bir sonraki turda yapılır; çünkü bu
     // işlev true dönünce çağıran yer seçimi temizler.
     const hitTile = hit ? farm.tiles[hit.i] : undefined;
@@ -2924,6 +3007,8 @@ export default function GardenScreen() {
       style={{ flex: 1, backgroundColor: SKY }}
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
+      {/* Çiftliğin üstü koyu orman: saat ve pil beyaz yazıyla okunur. Ekrandan çıkınca uygulamanın kendi ayarı geri gelir. */}
+      <StatusBar style="light" />
       <TourOnce id="farm" when={lv.level <= 5} />
       {/* Ekran zemini: üstte gök, altta uzak çayır; manzara resmi bunların üstünde dünyayla birlikte ölçeklenir */}
       <Svg style={{ position: 'absolute', left: 0, top: 0 }} width="100%" height="100%" pointerEvents="none">
@@ -5071,14 +5156,14 @@ function Sheet(p: SheetProps) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
             {chip('Patika döşe', 'trail-sign', '#8A6A4A', 1, () => p.onPlace({ a: 'pave' }))}
             {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall) &&
-              chip('Çitleri kaldır', 'remove-circle', '#B4521E', 1, () => {
+              chip('Çitleri depoya al', 'cube', '#B4521E', 1, () => {
                 const n = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
                 Alert.alert(
-                  'Çitleri kaldır',
-                  `${n} çit ve duvarın hepsi kaldırılsın mı? Yarı fiyatları altın olarak geri gelir; istediğin zaman dükkândan yeniden kurarsın.`,
+                  'Çitleri depoya al',
+                  `${n} çit ve duvarın hepsi depoya alınsın mı? Silinmez; buradan dokunup istediğin yere parasız yeniden dizersin.`,
                   [
                     { text: 'Vazgeç', style: 'cancel' },
-                    { text: 'Hepsini kaldır', style: 'destructive', onPress: () => p.onAct({ a: 'clearWalls', i: 0 }) },
+                    { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i: 0 }) },
                   ],
                 );
               })}
@@ -5167,17 +5252,29 @@ function Sheet(p: SheetProps) {
   const i = sel;
   const t: Tile = farm.tiles[i];
   // Düzenleme modunda bir eşyaya dokununca: döndür, depoya kaldır, taşı. (Basılı tutmadan sürükleyerek de taşınır.)
-  if (p.editMode && (t.k === 'decor' || t.k === 'tree' || t.k === 'building')) {
-    const nm = t.k === 'decor' ? DECOR[t.item].name : t.k === 'tree' ? TREES[t.item].name : BUILDINGS[t.item].name;
+  if (p.editMode && (t.k === 'decor' || t.k === 'tree' || t.k === 'building' || t.k === 'animal')) {
+    const def = t.k === 'decor' ? DECOR[t.item] : t.k === 'tree' ? TREES[t.item] : t.k === 'animal' ? ANIMALS[t.item] : BUILDINGS[t.item];
+    const nm = def.name;
+    const back = Math.floor(def.cost / 2);
     const wall = t.k === 'decor' && !!DECOR[t.item].wall;
     return (
       <>
         <Head title={nm} onClose={p.onClose} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {!wall && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
+          {!wall && t.k !== 'animal' && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
           <Btn flex kind="soft" label="Taşı" onPress={() => p.onPlace({ a: 'move', from: i })} />
         </View>
         {t.k === 'decor' && <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />}
+        <Btn
+          kind="soft"
+          label={`${t.k === 'animal' ? 'Sat' : t.k === 'tree' ? 'Kes' : 'Kaldır'} (+${back} altın)`}
+          onPress={() =>
+            Alert.alert(nm, `${nm} kaldırılsın mı? ${back} altın geri gelir; bu geri alınmaz.`, [
+              { text: 'Vazgeç', style: 'cancel' },
+              { text: 'Kaldır', style: 'destructive', onPress: () => p.onAct({ a: 'remove', i }) },
+            ])
+          }
+        />
       </>
     );
   }
@@ -5408,9 +5505,8 @@ function Sheet(p: SheetProps) {
         </Note>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {done && <Btn flex label="Topla" onPress={() => p.onAct({ a: 'collect', i })} />}
-          <Btn kind="soft" label={`Sat (+${Math.floor(an.cost / 2)})`} onPress={() => p.onAct({ a: 'remove', i })} />
         </View>
-        <Note>Taşımak için üstüne basılı tutup sürükle.</Note>
+        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
       </>
     );
   }
@@ -5427,9 +5523,8 @@ function Sheet(p: SheetProps) {
         </Note>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {done && <Btn flex label="Meyve topla" onPress={() => p.onAct({ a: 'pick', i })} />}
-          <Btn kind="soft" label={`Kes (+${Math.floor(tr.cost / 2)})`} onPress={() => p.onAct({ a: 'remove', i })} />
         </View>
-        <Note>Taşımak için üstüne basılı tutup sürükle.</Note>
+        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
       </>
     );
   }
@@ -5447,10 +5542,7 @@ function Sheet(p: SheetProps) {
           onCook={(recipe) => p.onStay({ a: 'cook', i, recipe })}
           onCollect={() => p.onStay({ a: 'collectProd', i, at: st })}
         />
-        {stationJobs(farm, st).length === 0 && (
-          <Btn kind="soft" label={`Kaldır (+${Math.floor(d.cost / 2)})`} onPress={() => p.onAct({ a: 'remove', i })} />
-        )}
-        <Note>Taşımak için üstüne basılı tutup sürükle.</Note>
+        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
       </>
     );
   }
@@ -5487,8 +5579,7 @@ function Sheet(p: SheetProps) {
               </>
             );
           })()}
-        <Btn kind="soft" label={`Kaldır (+${Math.floor(d.cost / 2)})`} onPress={() => p.onAct({ a: 'remove', i })} />
-        <Note>Taşımak için üstüne basılı tutup sürükle.</Note>
+        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
       </>
     );
   }
@@ -5568,10 +5659,7 @@ function Sheet(p: SheetProps) {
             />
           </>
         )}
-        {t.res.length === 0 && (
-          <Btn kind="soft" label={`Kaldır (+${Math.floor(b.cost / 2)})`} onPress={() => p.onAct({ a: 'remove', i })} />
-        )}
-        <Note>Taşımak için üstüne basılı tutup sürükle.</Note>
+        <Note>Taşımak, döndürmek ya da kaldırmak için alttan Düzenle'yi aç.</Note>
         <Note>
           {needsFeed(b.animals[0])
             ? 'Yem: depodan 1 buğday, yoksa 5 altın. Yemlenen hayvan süre dolunca ürün verir.'
