@@ -2651,7 +2651,8 @@ export default function GardenScreen() {
     const target = tileAt(lift.wx, lift.wy);
     liftTarget = target >= 0 ? target : null; // parmak arazinin dışındaysa hedef yok
   }
-  const badges: { key: string; i: number; x: number; y: number; art: string; z: number; n?: number; label?: string }[] = [];
+  const badges: { key: string; i: number; x: number; y: number; art: string; z: number; n?: number; label?: string; small?: boolean }[] =
+    [];
   // Depo rozeti: ahırın üstünde en çok olan ürün ve toplam adet; dokununca depo açılır.
   {
     const n = stockCount(farm);
@@ -2744,12 +2745,12 @@ export default function GardenScreen() {
     const z = zOf(r, c) + 409;
     // Susuz ürün çoksa tek tek bidon yerine alttaki "Hepsini sula" düğmesi kullanılır; rozetler tarlayı kapatmasın.
     if (tl.k === 'crop' && !cropReady(tl, now) && tl.by !== uid && !tl.watered && thirsty <= 3)
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.75, art: 'can', z });
+      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.75, art: 'can', z, small: true });
     if (tl.k === 'crop' && cropReady(tl, now))
-      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.95, art: CROPS[tl.crop].big ? 'gul' : 'coin', z });
+      badges.push({ key: `b${i}`, i, x, y: y - TW * 0.95, art: CROPS[tl.crop].big ? 'gul' : 'coin', z, small: true });
     if (tl.k === 'animal' && animalReady(tl, now))
       badges.push({ key: `b${i}`, i, x, y: y - TW * 0.85, art: PRODUCTS[ANIMALS[tl.item].products[0]].art, z });
-    if (tl.k === 'tree' && treeReady(tl, now)) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.15, art: 'coin', z });
+    if (tl.k === 'tree' && treeReady(tl, now)) badges.push({ key: `b${i}`, i, x, y: y - TW * 1.15, art: 'coin', z, small: true });
     if (tl.k === 'decor' && DECOR[tl.item].station) {
       // Atölye rozeti: hazır ürün varsa "Hazır", üretim sürüyorsa kalan süre, boşsa ve malzeme varsa atölyenin adı.
       const st = tl.item as Station;
@@ -3014,7 +3015,7 @@ export default function GardenScreen() {
           {zoom < 0.8 && <Signs f={farm} />}
           {/* Atölye ekranı açıkken çiftliğin balonları gizlenir: karartının altından görünüp ürünlerle karışmasın. */}
           {(stSel || panelMid ? [] : badges).map((b) => (
-            <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} k={uiK} />
+            <Badge key={b.key} x={b.x} y={b.y} art={b.art} z={b.z} n={b.n} label={b.label} k={b.small ? Math.min(1, uiK) * 0.6 : uiK} />
           ))}
           <Dog name={farm.dog} />
           <WorldChar
@@ -3226,25 +3227,6 @@ export default function GardenScreen() {
           </Pressable>
         </View>
       )}
-      {phase === 'gece' && (
-        <View
-          pointerEvents="none"
-          accessibilityElementsHidden
-          style={{
-            position: 'absolute',
-            left: 62,
-            top: insets.top + 46,
-            width: 22,
-            height: 22,
-            borderRadius: 11,
-            backgroundColor: '#F6F2DC',
-            shadowColor: '#DCE6FF',
-            shadowOpacity: 0.95,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 0 },
-          }}
-        />
-      )}
       {editMode && !placing && (
         <View
           pointerEvents="none"
@@ -3308,7 +3290,7 @@ export default function GardenScreen() {
           size={40}
           label="Plus sandığı"
           onPress={() => (plusState.active ? work({ a: 'plusBox', i: 0, day: dayKey() }) : openPlus('chest'))}
-          style={{ position: 'absolute', left: 10, top: insets.top + 102 }}
+          style={{ position: 'absolute', left: 10, top: insets.top + 136 }}
         >
           <Text style={{ fontSize: 20 }}>🎁</Text>
         </RoundButton>
