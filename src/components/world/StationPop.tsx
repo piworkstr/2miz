@@ -655,22 +655,6 @@ export function StationPop({
                       </View>
                     </View>
                   ))}
-                  {jobs.length === 0 && (
-                    <Text
-                      maxFontSizeMultiplier={1.0}
-                      style={{
-                        flex: 1,
-                        alignSelf: 'center',
-                        fontFamily: FONT_BODY,
-                        fontSize: 12.5,
-                        lineHeight: 16,
-                        color: G.muted,
-                        marginLeft: 6,
-                      }}
-                    >
-                      Tezgâh boş. Bir tarif seçip Üret’e dokun; ürün burada pişer.
-                    </Text>
-                  )}
                 </View>
               </View>
             </ScrollView>
