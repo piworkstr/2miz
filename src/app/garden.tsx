@@ -2,7 +2,7 @@ import { Wall } from '../components/world/Wall';
 import { WALL_BOX, type WallKind } from '../lib/wallArt';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '../lib/haptics';
 import { router } from 'expo-router';
 import {
   createContext,
@@ -200,6 +200,7 @@ import { FarmGuide } from '../components/world/FarmGuide';
 import { UI } from '../lib/farmUiArt';
 import { usePublishFarm, useVisitors, type PublicChar } from '../lib/farmVisit';
 import { setSfxMuted, sfx, sfxMuted } from '../lib/sfx';
+import { hapticsOff, setHapticsOff } from '../lib/haptics';
 import type { FarmBonus } from '../lib/farmBonus';
 import { ANIM, MILL } from '../lib/farmAnim';
 import { ART, stockArt } from '../lib/farmArt';
@@ -1547,6 +1548,13 @@ function Critter({
     }
     if (!active) return;
     let alive = true;
+    // Yeniden başlarken yarım kalmış hareket temizlenir (kümese girmişken durdurulan tavuk görünmez kalmasın).
+    fade.setValue(1);
+    rest.setValue(0);
+    tilt.setValue(0);
+    hop.setValue(0);
+    cur.current = 'idle';
+    setFrameState('idle');
     const has = (f: string) => !!an?.f[f];
     const show = (f: string) => {
       const g = has(f) ? f : 'idle';
@@ -3092,6 +3100,27 @@ export default function GardenScreen() {
   const paintCommitRef = useRef(paintCommit);
   paintCommitRef.current = paintCommit;
 
+  // "Hepsini sat" geri alınmaz: önce kaç ürünün kaç altına gideceği ve açık siparişlerin beklediği ürünler sorulur.
+  const confirmSellAll = () => {
+    const f = couple ? farmOf(couple) : null;
+    if (!f) return;
+    const n = stockCount(f);
+    if (!n) return flash('Depo boş');
+    const need = f.orders
+      .filter((o) => o.openAt <= srvNow() && !o.packed)
+      .reduce((a, o) => a + Object.entries(orderLeft(o)).reduce((b, [k, q]) => b + Math.min(q, f.stock[k] ?? 0), 0), 0);
+    Alert.alert(
+      'Depodaki her şey satılsın mı?',
+      `${n} ürün ${stockValue(f).toLocaleString('tr-TR')} altına satılacak. Bu geri alınmaz.` +
+        (need
+          ? `\n\nDikkat: bunların ${need} tanesi açık siparişlerde isteniyor; satarsan o siparişler için yeniden üretmen gerekir.`
+          : ''),
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        { text: 'Hepsini sat', style: 'destructive', onPress: () => work({ a: 'sell', i: PILE_TILE }) },
+      ],
+    );
+  };
   async function work(a: Action) {
     if (isPlain(a)) return quick(a);
     queue.current.push(a);
@@ -4675,7 +4704,7 @@ export default function GardenScreen() {
                       if (x.res.some((r) => needsFeed(r.id) && (r.fed === null || residentReady(r, now)))) work({ a: 'feed', i });
                     });
                   }}
-                  onSell={() => work({ a: 'sell', i: PILE_TILE })}
+                  onSell={confirmSellAll}
                   onWaterAll={() =>
                     farm.tiles.forEach((x, i) => {
                       if (x.k === 'crop' && x.by !== uid && !x.watered && !cropReady(x, now)) work({ a: 'water', i });
@@ -5301,6 +5330,7 @@ function NameCard({
     color: INK,
   };
   const label = { fontFamily: FONT_BOLD, color: INK, fontSize: 13 };
+  const [vibOff, setVibOff] = useState(hapticsOff());
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <Pressable
@@ -5375,6 +5405,19 @@ function NameCard({
                 <Ionicons name={mute ? 'volume-mute' : 'volume-medium'} size={20} color={INK} />
                 <Text style={[label, { flex: 1 }]}>Oyun sesleri</Text>
                 <Text style={{ fontFamily: FONT_BOLD, color: mute ? MUTED : '#4E8E2A' }}>{mute ? 'Kapalı' : 'Açık'}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setHapticsOff(!vibOff);
+                  setVibOff(!vibOff);
+                }}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: !vibOff }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}
+              >
+                <Ionicons name="phone-portrait-outline" size={20} color={INK} />
+                <Text style={[label, { flex: 1 }]}>Titreşim</Text>
+                <Text style={{ fontFamily: FONT_BOLD, color: vibOff ? MUTED : '#4E8E2A' }}>{vibOff ? 'Kapalı' : 'Açık'}</Text>
               </Pressable>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
                 <Pressable

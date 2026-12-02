@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from './haptics';
 
 // Küçük oyun sesleri. Telefon sessizdeyse çalmaz (iOS varsayılanı); ses çıkmasa da hafif titreşim verir.
 const SRC = {

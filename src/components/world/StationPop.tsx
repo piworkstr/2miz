@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '../../lib/haptics';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Animated, Easing, Image, PanResponder, Pressable, ScrollView, Text, View, type ImageSourcePropType } from 'react-native';
 import {

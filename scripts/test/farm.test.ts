@@ -322,4 +322,44 @@ test('Atölye sırayla çalışır: ikinci iş birincisi bitince başlar; hızla
   assert.equal(r.farm.prod![1].ready, now + (j2.ready - j2.at));
 });
 
+test('Denetim: aynı ekin iki kez toplanamaz; ikinci deneme reddedilir ve depo değişmez', () => {
+  let f = newFarm();
+  let i = soil(f);
+  if (i < 0) {
+    i = grass(f);
+    f = ok(f, { a: 'till', i } as Action).farm;
+  }
+  const planted = ok(f, { a: 'plant', i, crop: 'bugday' } as Action).farm;
+  const later = NOW + CROPS.bugday.mins * MIN * 3;
+  const first = ok(planted, { a: 'harvest', i } as Action, later);
+  const again = act(first.farm, { a: 'harvest', i } as Action, later);
+  assert.equal(typeof again, 'string');
+  // İki partner aynı eski kayıttan aynı anda toplasa bile sunucu işlemi ikincisini güncel kayıtla dener: tarla artık boştur.
+  assert.equal(first.farm.tiles[i].k, 'soil');
+});
+
+test('Denetim: siparişe ayrılan ürün depodan çıkar; "hepsini sat" onu satamaz', () => {
+  const base = newFarm();
+  const order = { id: 'o1', items: { bugday: 3 }, given: {}, by: [], coins: 50, xp: 5, openAt: NOW - 1000 };
+  const f = { ...base, orders: [order], stock: { bugday: 5 } };
+  const d = ok(f as never, { a: 'deliver', i: 0, order: 'o1' } as Action);
+  assert.equal(d.farm.stock.bugday, 2); // 3'ü siparişe ayrıldı
+  assert.equal(d.farm.orders[0].given.bugday, 3);
+  const coins = d.farm.coins;
+  const sold = ok(d.farm, { a: 'sell', i: 0 } as Action);
+  assert.equal(sold.farm.orders[0].given.bugday, 3); // ayrılan ürün yerinde
+  assert.ok(sold.farm.coins - coins <= 2 * 5 * 2); // yalnız depodaki 2 buğday satıldı
+});
+
+test('Denetim: üretim süresi saatle hesaplanır; uygulama kapalıyken de dolar, erken toplanamaz', () => {
+  const now = NOW;
+  const prod = [{ id: 'j1', recipe: 'bugdayunu' as never, by: 'u1', at: now, ready: now + 5 * MIN, n: 1 }];
+  const f = { ...newFarm(), prod };
+  assert.equal(typeof act(f, { a: 'collectProd', i: 0 } as Action, now + 4 * MIN), 'string');
+  const r = ok(f, { a: 'collectProd', i: 0 } as Action, now + 3 * 60 * MIN); // saatler sonra açıldı
+  assert.equal(r.farm.stock.bugdayunu, 1);
+  assert.equal((r.farm.prod ?? []).length, 0);
+  assert.equal(typeof act(r.farm, { a: 'collectProd', i: 0 } as Action, now + 3 * 60 * MIN), 'string'); // ikinci kez alınamaz
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);
