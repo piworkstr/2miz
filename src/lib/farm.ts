@@ -1842,7 +1842,14 @@ export function applyAction(
       const cost = rushCost(jobs[k], now);
       if (gemsOf(f) < cost) return `Yeterli elmasın yok (${cost} elmas gerekli).`;
       f.gemS = (f.gemS ?? 0) + cost;
-      jobs[k] = { ...jobs[k], ready: now };
+      // Hızlandırılan iş hemen biter; aynı atölyede arkasında bekleyenler kazanılan süre kadar öne gelir.
+      const old = jobs[k];
+      const saved = old.ready - Math.max(old.at, now);
+      const same = new Set(stationJobs(f, old.st ?? stationOf(old.recipe, f)).map((j) => j.id));
+      jobs.forEach((j, q) => {
+        if (q !== k && same.has(j.id) && j.at >= old.ready) jobs[q] = { ...j, at: j.at - saved, ready: j.ready - saved };
+      });
+      jobs[k] = { ...old, at: Math.min(old.at, now), ready: now };
       f.prod = jobs;
       text = `${name} ${cost} elmasla üretimi hızlandırdı`;
       break;
@@ -2359,9 +2366,11 @@ export function applyAction(
       const n = MILL_RECIPES.includes(act.recipe) && f.tiles.some((x) => x.k === 'decor' && x.item === 'degirmen') ? 2 : 1;
       // 22. seviyeden sonra atölyeler (mutfak hariç) %20 hızlı çalışır.
       const dur = r.mins * MIN * (st !== 'mutfak' && lv >= WORKSHOP_FAST_LVL ? 0.8 : 1);
+      // Atölye tek tek çalışır: yeni iş, o atölyede sıradaki son iş bitince başlar (at = başlama anı).
+      const start = Math.max(now, ...stationJobs(f, st).map((j) => j.ready));
       f.prod = [
         ...jobs,
-        { id: `${now.toString(36)}${jobs.length}`, recipe: act.recipe, by: uid, at: now, ready: now + Math.round(dur), n, st },
+        { id: `${now.toString(36)}${jobs.length}`, recipe: act.recipe, by: uid, at: start, ready: start + Math.round(dur), n, st },
       ];
       text = `${name} ${st === 'mutfak' ? '' : `${STATIONS[st].inn} `}${r.name.toLocaleLowerCase('tr-TR')} yapmaya koydu ${r.emoji}`;
       break;

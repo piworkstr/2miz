@@ -209,14 +209,14 @@ test('seviye eğrisi: eski tecrübe seviyesini korur, yeni tecrübe yavaş eğri
   const f0 = { ...newFarm(), xp: 56730, coins: 1000 };
   const soil = f0.tiles.findIndex((t) => t.k === 'soil');
   const r = applyAction(f0, { a: 'plant', i: soil, crop: 'bugday' }, 'u1', () => '', 'A', Date.now(), null);
-  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') throw new Error(r);
   if (typeof r !== 'string') assert.equal(r.farm.xm, 56730);
 });
 
 test('Plus sandığı günde bir kez açılır; altın, tecrübe ve ürün verir', () => {
   const f = { ...newFarm(), coins: 0 };
   const r = applyAction(f, { a: 'plusBox', i: 0, day: '2026-12-01' }, 'u1', () => '', 'A', Date.now(), null);
-  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') throw new Error(r);
   if (typeof r === 'string') return;
   assert.equal(r.farm.coins, 200);
   assert.ok(r.farm.xp > f.xp);
@@ -235,7 +235,7 @@ test('Elmas: seviye kadar başlar, üretimi hızlandırınca düşer, yetmezse r
   assert.equal(typeof applyAction(poor, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null), 'string');
   const rich = { ...f, gemE: 10 };
   const r = applyAction(rich, { a: 'rush', i: 0, job: 'j1' }, 'u1', () => '', 'A', now, null);
-  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') throw new Error(r);
   if (typeof r === 'string') return;
   assert.equal(gemsOf(r.farm), gemsOf(rich) - 4);
   assert.ok((r.farm.prod ?? [])[0].ready <= now);
@@ -250,7 +250,7 @@ test('Çitleri toplu kaldır: yalnız çit ve duvarlar çimene döner, yarı fiy
   tiles[grass[1]] = { k: 'decor', item: 'citc' } as never;
   tiles[grass[2]] = { k: 'decor', item: 'bank' } as never;
   const r = applyAction({ ...f, tiles }, { a: 'clearWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null);
-  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') throw new Error(r);
   if (typeof r === 'string') return;
   assert.equal(r.farm.tiles[grass[0]].k, 'grass');
   assert.equal(r.farm.tiles[grass[1]].k, 'grass');
@@ -266,11 +266,11 @@ test('Düzenleme: süs döndürülür, depoya kaldırılır ve parasız geri kon
   tiles[grass[0]] = { k: 'decor', item: 'bank' } as never;
   const run = (g: typeof f, a: Parameters<typeof applyAction>[1]) => applyAction(g, a, 'u1', () => '', 'A', Date.now(), null);
   const a = run({ ...f, tiles }, { a: 'flip', i: grass[0] });
-  assert.ok(typeof a !== 'string');
+  if (typeof a === 'string') throw new Error(a);
   if (typeof a === 'string') return;
   assert.equal((a.farm.tiles[grass[0]] as { fl?: number }).fl, 1);
   const b = run(a.farm as typeof f, { a: 'store', i: grass[0] });
-  assert.ok(typeof b !== 'string');
+  if (typeof b === 'string') throw new Error(b);
   if (typeof b === 'string') return;
   assert.equal(b.farm.tiles[grass[0]].k, 'grass');
   assert.equal(b.farm.kept?.bank, 1);
@@ -292,12 +292,34 @@ test('Çitleri depoya al: hepsi envantere geçer, altın değişmez', () => {
   tiles[grass[1]] = { k: 'decor', item: 'citc' } as never;
   tiles[grass[2]] = { k: 'decor', item: 'cit' } as never;
   const r = applyAction({ ...f, tiles }, { a: 'storeWalls', i: 0 }, 'u1', () => '', 'A', Date.now(), null);
-  assert.ok(typeof r !== 'string');
+  if (typeof r === 'string') throw new Error(r);
   if (typeof r === 'string') return;
   assert.equal(r.farm.kept?.citc, 2);
   assert.equal(r.farm.kept?.cit, 1);
   assert.equal(r.farm.coins, 50);
   assert.equal(r.farm.tiles[grass[0]].k, 'grass');
+});
+
+test('Atölye sırayla çalışır: ikinci iş birincisi bitince başlar; hızlandırınca arkadaki öne gelir', () => {
+  const now = Date.now();
+  const base = newFarm();
+  const k = base.tiles.findIndex((x) => x.k === 'grass');
+  const tiles = base.tiles.slice();
+  tiles[k] = { k: 'decor', item: 'degirmen' } as never;
+  const f = { ...base, tiles, xp: 200000, gemE: 20, stock: { ...base.stock, bugday: 6 } };
+  const a = applyAction(f, { a: 'cook', i: k, recipe: 'bugdayunu' as never }, 'u1', () => '', 'A', now, null);
+  if (typeof a === 'string') throw new Error(a);
+  const b = applyAction(a.farm, { a: 'cook', i: k, recipe: 'bugdayunu' as never }, 'u1', () => '', 'A', now, null);
+  if (typeof b === 'string') throw new Error(b);
+  const [j1, j2] = b.farm.prod!;
+  assert.equal(j1.at, now);
+  assert.equal(j2.at, j1.ready); // ikincisi birincinin bittiği anda başlar
+  assert.equal(j2.ready - j2.at, j1.ready - j1.at);
+  const r = applyAction(b.farm, { a: 'rush', i: k, job: j1.id }, 'u1', () => '', 'A', now, null);
+  if (typeof r === 'string') throw new Error(r);
+  assert.equal(r.farm.prod![0].ready, now);
+  assert.equal(r.farm.prod![1].at, now); // arkadaki hemen başlar
+  assert.equal(r.farm.prod![1].ready, now + (j2.ready - j2.at));
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

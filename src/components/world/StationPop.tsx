@@ -190,6 +190,7 @@ function RecipeTile({
 // Tezgâh yuvası: üretimdeki ürün, altında durum ve saat. Yeni iş gelince yuva hafifçe zıplar; hazır olunca yeşil çerçeveyle parlar.
 function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: () => void }) {
   const done = job.ready <= now;
+  const waiting = !done && job.at > now; // önündeki iş bitmeden başlamaz
   const pop = useRef(new Animated.Value(0.6)).current;
   const glow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -213,7 +214,11 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={
-        done ? `${RECIPES[job.recipe].name} hazır, topla` : `${RECIPES[job.recipe].name}, ${timeLeft(job.ready - now)} kaldı`
+        done
+          ? `${RECIPES[job.recipe].name} hazır, topla`
+          : waiting
+            ? `${RECIPES[job.recipe].name} sırada, ${clock(job.ready)} hazır olur`
+            : `${RECIPES[job.recipe].name}, ${timeLeft(job.ready - now)} kaldı`
       }
       hitSlop={4}
       style={{ width: SLOT + 16, alignItems: 'center' }}
@@ -225,7 +230,8 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
           borderRadius: 12,
           backgroundColor: G.white,
           borderWidth: 2,
-          borderColor: done ? G.olive : v > 0 ? G.gold : G.line,
+          borderColor: done ? G.olive : waiting ? G.line : G.gold,
+          opacity: waiting ? 0.75 : 1,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ scale: Animated.multiply(pop, glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] })) }],
@@ -235,7 +241,7 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
         <Icon k={job.recipe} size={SLOT - 10} />
       </Animated.View>
       <GText size={12.5} color={done ? G.oliveDark : G.ink} style={{ marginTop: 3 }}>
-        {done ? 'Hazır' : timeLeft(job.ready - now)}
+        {done ? 'Hazır' : waiting ? 'Sırada' : timeLeft(job.ready - now)}
       </GText>
       {!done && (
         <>
