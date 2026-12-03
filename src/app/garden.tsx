@@ -1,4 +1,4 @@
-import { Wall } from '../components/world/Wall';
+import { Wall, WALL_THEMES } from '../components/world/Wall';
 import { WALL_BOX, type WallKind } from '../lib/wallArt';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -201,7 +201,7 @@ import { openPlus, usePlus } from '../lib/plus';
 import { FarmGuide } from '../components/world/FarmGuide';
 import { UI } from '../lib/farmUiArt';
 import { usePublishFarm, useVisitors, type PublicChar } from '../lib/farmVisit';
-import { setSfxMuted, sfx, sfxMuted } from '../lib/sfx';
+import { setSfxMuted, sfx, sfxAmbient, sfxMuted } from '../lib/sfx';
 import { hapticsOff, setHapticsOff } from '../lib/haptics';
 import type { FarmBonus } from '../lib/farmBonus';
 import { ANIM, MILL } from '../lib/farmAnim';
@@ -456,6 +456,16 @@ function Firefly({ x, y, k }: { x: number; y: number; k: number }) {
 const SMOKE: Record<string, [number, number]> = { house: [0.13, 0.97], firin: [0.21, 0.93], kahveci: [-0.2, 0.95] };
 const Ambient = memo(
   function Ambient({ sprs, phase, cx, cy }: { sprs: Spr[]; phase: Phase; cx: number; cy: number }) {
+    // Gündüz ara sıra kuş cıvıltısı (kısık; ses kapalıysa çalmaz).
+    useEffect(() => {
+      if (phase === 'gece') return;
+      const t = setInterval(() => sfxAmbient('kus', 0.6, 20000), 38000);
+      const first = setTimeout(() => sfxAmbient('kus', 1, 0), 4000);
+      return () => {
+        clearInterval(t);
+        clearTimeout(first);
+      };
+    }, [phase]);
     const out: ReactNode[] = [];
     for (const sp of sprs) {
       const a = ART[sp.art];
@@ -540,7 +550,7 @@ type Spr = {
   live?: { x0: number; x1: number; y0: number; y1: number; door?: { x: number; y: number } }; // canlı hayvan: dolaşabileceği alan
   busy?: boolean; // atölye şu an üretiyor: baca tüter, bina hafifçe çalışır gibi kıpırdar
   glow?: number; // gece ışığı: çizimin yüksekliğine göre ışığın merkezi (0 alt, 1 üst)
-  wall?: { kind: WallKind; mask: number; flowers?: boolean };
+  wall?: { kind: WallKind; mask: number; flowers?: boolean; theme?: number };
 };
 
 // Binaların içi: hayvanların ayak noktaları (kaynak çizimin pikselinde, arkadan öne sıralı) ve çizimdeki genişlikleri.
@@ -609,7 +619,7 @@ function sprites(f: Farm, now: number): Spr[] {
       out.push(soil);
       out.push({
         key: `s${i}`,
-        art: cropReady(t, now) ? t.crop : p < 0.35 ? 'sprout' : 'young',
+        art: cropReady(t, now) ? t.crop : p < 0.35 ? 'sprout' : ART[`g_${t.crop}`] ? `g_${t.crop}` : 'young', // filiz → ekine özel genç bitki → olgun
         x,
         y: y + TH * 0.42,
         z: zOf(r, c) + 5,
@@ -693,7 +703,15 @@ function sprites(f: Farm, now: number): Spr[] {
           return q?.k === 'decor' && DECOR[q.item].wall === wall; // çiçekli ve düz olan da birleşir
         };
         const mask = (same(r - 1, c) ? 1 : 0) | (same(r, c + 1) ? 2 : 0) | (same(r + 1, c) ? 4 : 0) | (same(r, c - 1) ? 8 : 0);
-        out.push({ key: `s${i}`, art: 'fence', x, y, z: zOf(r, c) + 6, w: TW, wall: { kind: wall, mask, flowers: DECOR[t.item].flowers } });
+        out.push({
+          key: `s${i}`,
+          art: 'fence',
+          x,
+          y,
+          z: zOf(r, c) + 6,
+          w: TW,
+          wall: { kind: wall, mask, flowers: DECOR[t.item].flowers, theme: f.wt ?? 0 },
+        });
       } else
         out.push({
           key: `s${i}`,
@@ -802,7 +820,8 @@ function sameSpr(p: { s: Spr }, q: { s: Spr }) {
       a.busy === b.busy &&
       a.wall?.kind === b.wall?.kind &&
       a.wall?.mask === b.wall?.mask &&
-      a.wall?.flowers === b.wall?.flowers)
+      a.wall?.flowers === b.wall?.flowers &&
+      a.wall?.theme === b.wall?.theme)
   );
 }
 // Rüzgâr: bütün ağaçlar tek bir zamanlayıcıyı paylaşır (yerel sürücü); her ağaç kökünden, kendi genliğiyle hafifçe sallanır.
@@ -846,7 +865,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
         pointerEvents="none"
         style={{ position: 'absolute', left: s.x - WALL_BOX.cx, top: s.y - WALL_BOX.cy, zIndex: Math.floor(s.z), opacity: s.o ?? 1 }}
       >
-        <Wall kind={s.wall.kind} mask={s.wall.mask} flowers={s.wall.flowers} />
+        <Wall kind={s.wall.kind} mask={s.wall.mask} flowers={s.wall.flowers} theme={s.wall.theme} />
       </View>
     );
   if (!a) return null;
@@ -1868,10 +1887,12 @@ function Critter({
         await sleep(rnd(700, 1400));
         await flick('chew', 'graze', 2 + Math.floor(Math.random() * 4), 430);
         show('idle');
+        sfxAmbient('inek', 0.18);
       } else if (has('graze')) {
         show('graze');
         await sleep(rnd(2200, 5200));
         show('idle');
+        if (art === 'koyun') sfxAmbient('koyun', 0.18);
       } else {
         // Çizimi olmayan türde baş eğme
         await play(Animated.timing(tilt, { toValue: 1, duration: 600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
@@ -1934,9 +1955,11 @@ function Critter({
         } else if (art === 'tavuk') {
           // Kanat çırpar: kanatlar açık kare ile duruş karesi hızla değişir, hafifçe havalanır
           jump(2.6);
+          sfxAmbient('tavuk', 0.35);
           await flick('flap', 'idle', 3 + Math.floor(Math.random() * 3), 95);
         } else if (art === 'keci') {
           show('jump');
+          sfxAmbient('keci', 0.3);
           await jump(4.5);
           show('idle');
           if (Math.random() < 0.5) {
@@ -2333,6 +2356,7 @@ function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; frien
     dogFx.poke = () => {
       // Sevilince: iki kez zıplar, kuyruk sallar, üstünde kalp belirir.
       Haptics.selectionAsync().catch(() => {});
+      sfx('kopek');
       show('happy');
       setTimeout(() => alive && cur.current === 'happy' && show('sit'), 1100);
       setZzz(false);
@@ -2634,6 +2658,7 @@ export default function GardenScreen() {
   const [mute, setMute] = useState(sfxMuted());
   const [naming, setNaming] = useState(false);
   const [tool, setTool] = useState<string | null>(null);
+  const doneSeen = useRef(-1);
   const depotAt = useRef<{ x: number; y: number } | undefined>(undefined); // toplanan ürünün uçtuğu yer (depo)
   const [floats, setFloats] = useState<{ id: number; x: number; y: number; text: string; art?: string; to?: { x: number; y: number } }[]>(
     [],
@@ -3288,7 +3313,10 @@ export default function GardenScreen() {
       }, 350);
     }
     if (['collect', 'gather', 'harvest', 'pick', 'collectProd'].includes(job.a)) sfx('topla');
-    else if (['plant', 'till', 'build', 'tree', 'decor', 'adopt', 'cook'].includes(job.a)) sfx('ek');
+    else if (job.a === 'cook') sfx('uretim');
+    else if (['build', 'tree', 'decor', 'adopt'].includes(job.a)) sfx('satinal');
+    else if (['plant', 'till'].includes(job.a)) sfx('ek');
+    else if (job.a === 'water') sfx('sulama');
     if (job.a === 'plant') {
       const at = center(...rc(job.i));
       const fid = Date.now() + Math.random();
@@ -3359,8 +3387,13 @@ export default function GardenScreen() {
     }
     const a0 = last.a;
     if (['collect', 'gather', 'harvest', 'pick', 'collectProd'].includes(a0)) sfx('topla');
-    else if (['plant', 'till', 'build', 'tree', 'decor', 'adopt', 'cook'].includes(a0)) sfx('ek');
-    else if (a0 === 'water' || a0 === 'feed') Haptics.selectionAsync().catch(() => {});
+    else if (a0 === 'cook') sfx('uretim');
+    else if (['build', 'tree', 'decor', 'adopt'].includes(a0)) sfx('satinal');
+    else if (['plant', 'till'].includes(a0)) sfx('ek');
+    else if (a0 === 'water') {
+      sfx('sulama');
+      Haptics.selectionAsync().catch(() => {});
+    } else if (a0 === 'feed') Haptics.selectionAsync().catch(() => {});
     else if (a0 === 'sellOne' || a0 === 'sell') sfx('altin');
     batch.current.push(...ok);
     setMine((m) => [...m, ...ok.map((a) => ({ a, sent: false }))]);
@@ -3984,6 +4017,12 @@ export default function GardenScreen() {
     group?: Bdg[]; // üst üste gelmesin diye bu göstergeyle birleştirilenler
   };
   const badges: Bdg[] = [];
+  // Üretim bitti sesi: hazır iş sayısı arttıysa (çiftlik açıkken bir üretim tamamlandı) kısa bir zil.
+  {
+    const doneN = (farm.prod ?? []).filter((j) => j.ready <= now).length;
+    if (doneSeen.current >= 0 && doneN > doneSeen.current) setTimeout(() => sfx('hazir'), 0);
+    doneSeen.current = doneN;
+  }
   const lod: 0 | 1 | 2 = zoom < 0.85 ? 0 : zoom > 1.5 ? 2 : 1;
   const indK = s ? Math.min(2.4, Math.max(0.8, 1 / s)) : 1; // ekranda sabit boy
   startGlow();
@@ -6963,6 +7002,10 @@ function Sheet(p: SheetProps) {
                   {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
                 </View>
               ))}
+            {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall === 'cit') &&
+              chip(`Çit rengi: ${WALL_THEMES[farm.wt ?? 0]?.name ?? 'Doğal ahşap'}`, 'color-palette', '#A97C52', 1, () =>
+                p.onStay({ a: 'wallTheme', i: 0, t: ((farm.wt ?? 0) + 1) % WALL_THEMES.length }),
+              )}
             {chip(p.multi ? `Çoklu seçim · ${p.multi.length}` : 'Çoklu seç', 'copy', p.multi ? '#6C7E43' : '#8A6A4A', 1, p.onMulti)}
             {!!p.multi?.length && chip(p.multiMove ? 'Hedef kareye dokun…' : 'Seçilenleri taşı', 'move', '#A97C52', 1, p.onMultiMove)}
             {!!p.multi?.length && chip('Seçilenleri depoya kaldır', 'cube', '#B4521E', 1, p.onMultiStore)}

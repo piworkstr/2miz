@@ -1080,6 +1080,7 @@ export type Farm = {
   colClaim?: number; // koleksiyonda alınan ödül basamağı sayısı
   depotUp?: number; // depo büyütme sayısı
   big?: BigOrder; // haftalık büyük sipariş (ilk katkıda kaydedilir)
+  wt?: number; // çit rengi teması (0 doğal ahşap, 1 beyaz, 2 koyu ceviz, 3 adaçayı); yalnız görünüm
   kept?: Partial<Record<DecorId, number>>; // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
@@ -1543,6 +1544,7 @@ export type Action =
   | { a: 'mkPaid'; i: number; key: string; n: number; coins: number } // satılan ilanın bedeli
   | { a: 'trader'; i: number; key: string; n: number; cost: number; offer: string; day: string } // gezgin tüccardan alım
   | { a: 'stall'; i: number; key: string; n: number } // pazar tezgâhından alım
+  | { a: 'wallTheme'; i: number; t: number } // bütün çitlerin rengi (yalnız görünüm)
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
   | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
@@ -1947,6 +1949,12 @@ export function applyAction(
       ids.forEach((j) => (f.tiles[j] = { k: 'soil' }));
       f.xp += 5;
       text = `${name} yeni araziyi açtı: ${ids.length} tarla daha 🌱`;
+      break;
+    }
+    case 'wallTheme': {
+      const v = Math.floor(act.t);
+      if (!(v >= 0 && v <= 3)) return 'Böyle bir çit rengi yok.';
+      f.wt = v;
       break;
     }
     case 'flip': {

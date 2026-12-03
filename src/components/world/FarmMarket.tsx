@@ -319,7 +319,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
       if (r) setError(r);
       else {
         // Alım ve ilan onayı: altın sesi ve hafif titreşim (ikisi de ayarlardan kapatılabilir).
-        sfx('altin');
+        sfx('satinal');
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         setMsg(ok);
         setSell(null);

@@ -247,6 +247,27 @@ export const ART: Record<string, { src: ImageSourcePropType; h: number }> = {
   well: { src: require('../../assets/farm/well.webp'), h: 1.291 },
   wool: { src: require('../../assets/farm/wool.webp'), h: 0.86 },
   young: { src: require('../../assets/farm/young.webp'), h: 0.579 },
+  // ekine özel genç bitki (büyümenin ikinci aşaması)
+  g_bugday: { src: require('../../assets/farm/g_bugday.webp'), h: 0.6714 },
+  g_havuc: { src: require('../../assets/farm/g_havuc.webp'), h: 0.7655 },
+  g_domates: { src: require('../../assets/farm/g_domates.webp'), h: 0.8599 },
+  g_misir: { src: require('../../assets/farm/g_misir.webp'), h: 0.8309 },
+  g_gul: { src: require('../../assets/farm/g_gul.webp'), h: 0.8453 },
+  g_cilek: { src: require('../../assets/farm/g_cilek.webp'), h: 0.6794 },
+  g_aycicegi: { src: require('../../assets/farm/g_aycicegi.webp'), h: 0.8191 },
+  g_kabak: { src: require('../../assets/farm/g_kabak.webp'), h: 0.7014 },
+  g_pamuk: { src: require('../../assets/farm/g_pamuk.webp'), h: 0.7778 },
+  g_patates: { src: require('../../assets/farm/g_patates.webp'), h: 0.6393 },
+  g_sogan: { src: require('../../assets/farm/g_sogan.webp'), h: 0.6756 },
+  g_kavun: { src: require('../../assets/farm/g_kavun.webp'), h: 0.6433 },
+  g_karpuz: { src: require('../../assets/farm/g_karpuz.webp'), h: 0.6012 },
+  g_sekerkamisi: { src: require('../../assets/farm/g_sekerkamisi.webp'), h: 0.7655 },
+  g_yulaf: { src: require('../../assets/farm/g_yulaf.webp'), h: 0.6925 },
+  g_kahve: { src: require('../../assets/farm/g_kahve.webp'), h: 0.7061 },
+  g_nane: { src: require('../../assets/farm/g_nane.webp'), h: 0.6192 },
+  g_lale: { src: require('../../assets/farm/g_lale.webp'), h: 0.6742 },
+  g_lavanta: { src: require('../../assets/farm/g_lavanta.webp'), h: 0.6337 },
+  g_vanilya: { src: require('../../assets/farm/g_vanilya.webp'), h: 0.8017 },
 };
 
 // Depo ve pazar simgesi: meyvelerde ağacın değil meyvenin resmi (m_ önekli) kullanılır.

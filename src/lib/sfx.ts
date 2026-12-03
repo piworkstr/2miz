@@ -12,6 +12,17 @@ const SRC = {
   ek: require('../../assets/sfx/ek.wav'),
   altin: require('../../assets/sfx/altin.wav'),
   seviye: require('../../assets/sfx/seviye.wav'),
+  sulama: require('../../assets/sfx/c_sulama.mp3'),
+  uretim: require('../../assets/sfx/c_uretim.mp3'),
+  hazir: require('../../assets/sfx/c_hazir.mp3'),
+  satinal: require('../../assets/sfx/c_satinal.mp3'),
+  // hayvanlar ve çevre (ara sıra, kısık)
+  tavuk: require('../../assets/sfx/c_tavuk.mp3'),
+  inek: require('../../assets/sfx/c_inek.mp3'),
+  koyun: require('../../assets/sfx/c_koyun.mp3'),
+  keci: require('../../assets/sfx/c_keci.mp3'),
+  kopek: require('../../assets/sfx/c_kopek.mp3'),
+  kus: require('../../assets/sfx/c_kus.mp3'),
 } as const;
 export type Sfx = keyof typeof SRC;
 
@@ -29,11 +40,34 @@ export function setSfxMuted(m: boolean) {
   AsyncStorage.setItem(KEY, m ? '1' : '0').catch(() => {});
 }
 
+// Hayvan ve çevre sesleri arka planda kalır: kısık çalar ve art arda binmez.
+const VOL: Partial<Record<Sfx, number>> = {
+  tavuk: 0.3,
+  inek: 0.3,
+  koyun: 0.3,
+  keci: 0.3,
+  kopek: 0.45,
+  kus: 0.28,
+  sulama: 0.5,
+  uretim: 0.55,
+  hazir: 0.6,
+  satinal: 0.6,
+};
+let lastAmbient = 0;
+// Ara sıra çalan ortam sesi: en az gap ms arayla, o da şansa bağlı. Çalındıysa true döner.
+export function sfxAmbient(name: Sfx, chance = 1, gap = 7000) {
+  const t = Date.now();
+  if (muted || t - lastAmbient < gap || Math.random() > chance) return false;
+  lastAmbient = t;
+  sfx(name);
+  return true;
+}
+
 export function sfx(name: Sfx) {
   try {
     if (muted) throw new Error('sessiz');
     const p = (players[name] ??= createAudioPlayer(SRC[name]));
-    p.volume = name === 'tas' ? 0.6 : name === 'topla' || name === 'ek' ? 0.45 : 0.8;
+    p.volume = VOL[name] ?? (name === 'tas' ? 0.6 : name === 'topla' || name === 'ek' ? 0.45 : 0.8);
     p.seekTo(0);
     p.play();
   } catch {
