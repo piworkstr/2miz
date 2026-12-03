@@ -4325,7 +4325,8 @@ export default function GardenScreen() {
     const i = hit ? hit.i : obj >= 0 ? obj : tileAt(wx, wy);
     if (i < 0) return false;
     if (i === GIFT_TILE) {
-      setSel(GIFT_TILE);
+      // Çağıran yer true dönünce seçimi temizler; seçim ondan sonra yapılır (aksi hâlde tezgâh hiç açılmazdı).
+      setTimeout(() => setSel(GIFT_TILE), 0);
       return true;
     }
     const q = quickFor(i);
