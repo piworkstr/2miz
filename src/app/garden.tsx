@@ -7587,6 +7587,7 @@ const SHOP_TABS: { id: Shop; art: string; title: string; short: string }[] = [
 // Açıkken tek sırada küçük ürün ikonları (ad, süre, maliyet) durur; en son ekilenler başta gelir.
 // Ürün seçilince panel ince bir çubuğa küçülür: tarlalar açık kalır, parmak tarlaların üstünde gezdikçe eker.
 const CROP_RECENT_KEY = 'farm.cropRecent';
+const CROP_SORT_KEY = 'farm.cropSort';
 function QuickPlant({
   farm,
   level,
@@ -7606,7 +7607,14 @@ function QuickPlant({
 }) {
   const win = useWindowDimensions();
   const [recent, setRecent] = useState<CropId[]>([]);
+  const [sort, setSort] = useState<{ by: 'son' | 'sure' | 'fiyat'; desc: boolean }>({ by: 'son', desc: false });
   useEffect(() => {
+    AsyncStorage.getItem(CROP_SORT_KEY)
+      .then((v) => {
+        const x = v ? (JSON.parse(v) as { by?: string; desc?: boolean }) : null;
+        if (x && (x.by === 'son' || x.by === 'sure' || x.by === 'fiyat')) setSort({ by: x.by, desc: !!x.desc });
+      })
+      .catch(() => {});
     AsyncStorage.getItem(CROP_RECENT_KEY)
       .then((v) => setRecent(v ? (JSON.parse(v) as string[]).filter((k): k is CropId => k in CROPS) : []))
       .catch(() => {});
@@ -7625,7 +7633,48 @@ function QuickPlant({
   const byLvl = (Object.keys(CROPS) as CropId[]).sort((a, b) => CROPS[a].lvl - CROPS[b].lvl);
   const open = byLvl.filter((c) => CROPS[c].lvl <= level);
   const nextLocked = byLvl.find((c) => CROPS[c].lvl > level);
-  const ids = [...recent.filter((c) => open.includes(c)), ...open.filter((c) => !recent.includes(c)), ...(nextLocked ? [nextLocked] : [])];
+  // Sıralama: son ekilenler (varsayılan), yetişme süresi ya da ekim fiyatı. Aynı düğmeye ikinci dokunuş sırayı ters çevirir.
+  const sorted =
+    sort.by === 'son'
+      ? [...recent.filter((c) => open.includes(c)), ...open.filter((c) => !recent.includes(c))]
+      : [...open].sort(
+          (a, b) => (sort.by === 'sure' ? CROPS[a].mins - CROPS[b].mins : CROPS[a].cost - CROPS[b].cost) * (sort.desc ? -1 : 1),
+        );
+  const ids = [...sorted, ...(nextLocked ? [nextLocked] : [])];
+  const sortChip = (by: 'son' | 'sure' | 'fiyat', text: string) => {
+    const on = sort.by === by;
+    return (
+      <Pressable
+        key={by}
+        onPress={() => {
+          const next = { by, desc: on && by !== 'son' ? !sort.desc : false };
+          setSort(next);
+          AsyncStorage.setItem(CROP_SORT_KEY, JSON.stringify(next)).catch(() => {});
+          Haptics.selectionAsync().catch(() => {});
+        }}
+        hitSlop={{ top: 8, bottom: 8 }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={`${text} sırasına göre`}
+        style={{
+          height: 28,
+          paddingHorizontal: 9,
+          borderRadius: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          backgroundColor: on ? G.olive : 'transparent',
+          borderWidth: 1,
+          borderColor: on ? G.oliveDark : G.line,
+        }}
+      >
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 12, color: on ? '#FCF8EA' : SOFT_MUTED }}>
+          {text}
+        </Text>
+        {on && by !== 'son' && <Ionicons name={sort.desc ? 'arrow-down' : 'arrow-up'} size={11} color="#FCF8EA" />}
+      </Pressable>
+    );
+  };
   const soil = farm.tiles.filter((x) => x.k === 'soil').length;
   const W = win.width - 16 - 8; // panelin iç genişliği
   const IW = Math.floor((W - 12) / (ids.length <= 5 ? 5 : 5.5)); // bir sırada 5-6 ürün
@@ -7705,8 +7754,11 @@ function QuickPlant({
     <View style={{ paddingTop: 7, paddingBottom: 8, gap: 4, maxHeight: Math.round(win.height * 0.25) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10 }}>
         <GText size={17}>Hızlı ekim</GText>
-        <StatPill text={`${soil} boş tarla`} size={12} bad={!soil} />
-        <View style={{ flex: 1 }} />
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: 4 }}>
+          {sortChip('son', 'Son')}
+          {sortChip('sure', 'Süre')}
+          {sortChip('fiyat', 'Fiyat')}
+        </View>
         <SoftClose size={30} onPress={onClose} />
       </View>
       <ScrollView
@@ -7782,6 +7834,8 @@ function QuickPlant({
                   textAlign: 'center',
                   marginTop: 3,
                   width: IW - 2,
+                  height: 28, // iki satırlık adlarda da süre ve fiyat aynı hizada kalsın
+                  textAlignVertical: 'center',
                 }}
               >
                 {c.name}
