@@ -700,7 +700,7 @@ export const BASKETS: Record<
   // 60. seviye: çikolatacıda hazırlanan kutu partnere gönderilir.
   sevgili: { name: 'Sevgili kutusu', emoji: '💝', art: 'sevgilikutusu', needs: { sevgilikutusu: 1 }, coins: 2500, xp: 120, points: 50 },
 };
-export type Gift = { id: string; from: string; kind: BasketId; at: number };
+export type Gift = { id: string; from: string; kind: BasketId; at: number; msg?: string };
 export const hasAll = (f: Farm, needs: Record<string, number>) => Object.entries(needs).every(([k, n]) => (f.stock[k] ?? 0) >= n);
 export const needsText = (needs: Record<string, number>) =>
   Object.entries(needs)
@@ -1026,6 +1026,7 @@ export type Order = {
   items: Record<string, number>; // ürün → istenen
   given: Record<string, number>; // ürün → teslim edilen
   by: string[]; // katkı yapanlar
+  gv?: Record<string, number>; // kişi başı verilen ürün adedi (eski siparişlerde yok)
   coins: number;
   xp: number;
   openAt: number; // bu zamandan önce görünmez (tamamlanan siparişin yerine 20 dk sonra yenisi)
@@ -1585,7 +1586,7 @@ export type Action =
   // Süresi dolan üretimi mutfaktan topla (job verilmezse hazır olanların hepsi).
   | { a: 'collectProd'; i: number; job?: string; at?: Station }
   // Hediye sepeti hazırla ve partnere gönder / gelen sepeti aç.
-  | { a: 'gift'; i: number; basket: BasketId }
+  | { a: 'gift'; i: number; basket: BasketId; msg?: string } // msg: sepete iliştirilen kısa not (en çok 80 harf)
   | { a: 'openGift'; i: number; gift: string }
   // Not Ağacı'na not.
   | { a: 'note'; i: number; text: string }
@@ -2295,6 +2296,7 @@ export function applyAction(
       }
       if (!moved) return 'Depoda bu siparişe uygun ürün yok.';
       if (!o.by.includes(uid)) o.by.push(uid);
+      o.gv = { ...(o.gv ?? {}), [uid]: (o.gv?.[uid] ?? 0) + moved };
       if (orderDone(o)) {
         // Ürünler hazır: çift girişe gelir. Altın ve tecrübe elden teslimde (handover) kazanılır.
         o.packed = now;
@@ -2399,7 +2401,16 @@ export function applyAction(
       if (wait === 'day') return 'Günde bir sepet gönderebilirsin.';
       if (!hasAll(f, b.needs)) return `${b.name} için depoda ${needsText(b.needs)} gerek.`;
       take(b.needs);
-      f.gifts = [...(f.gifts ?? []), { id: `${now}-${uid.slice(0, 4)}`, from: uid, kind: act.basket, at: now }];
+      f.gifts = [
+        ...(f.gifts ?? []),
+        {
+          id: `${now}-${uid.slice(0, 4)}`,
+          from: uid,
+          kind: act.basket,
+          at: now,
+          ...(act.msg?.trim() ? { msg: act.msg.trim().slice(0, 80) } : {}),
+        },
+      ];
       f.giftAt = { ...(f.giftAt ?? {}), [uid]: now };
       text = `${name} ${b.name.toLocaleLowerCase('tr-TR')} hazırlayıp gönderdi ${b.emoji}`;
       break;

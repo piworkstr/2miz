@@ -130,6 +130,7 @@ import {
   type CropId,
   type DecorId,
   type Farm,
+  type Gift,
   type ProdJob,
   type Order,
   type Season,
@@ -1066,6 +1067,25 @@ function SoilHint({ f }: { f: Farm }) {
         ))}
       </Svg>
     </Animated.View>
+  );
+}
+// Çoklu seçimde seçili kareler: zeytin yeşili çerçeve ve hafif dolgu.
+function PickHint({ tiles }: { tiles: number[] }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, zIndex: 5 }}>
+      <Svg width={WW} height={WH}>
+        {tiles.map((j) => (
+          <Polygon
+            key={j}
+            points={tilePts(...rc(j))}
+            fill="rgba(108,126,67,0.35)"
+            stroke="#F3F6E4"
+            strokeWidth={2.4}
+            strokeLinejoin="round"
+          />
+        ))}
+      </Svg>
+    </View>
   );
 }
 function GroundHi({ f, sel }: { f: Farm; sel: number | null }) {
@@ -2556,6 +2576,20 @@ export default function GardenScreen() {
   const [editMode, setEditMode] = useState(false);
   const editRef = useRef(false);
   editRef.current = editMode;
+  // Düzenleme geçmişi: taşıma, döndürme, depoya kaldırma ve depodan koyma geri alınabilir. Her kayıt, işi geri alan ve
+  // yeniden yapan işlemleri tutar; "İptal" bu oturumdaki bütün kayıtları sondan başa geri alır.
+  type EditStep = { undo: Action[]; redo: Action[] };
+  const undoStack = useRef<EditStep[]>([]);
+  const redoStack = useRef<EditStep[]>([]);
+  const undoing = useRef(false);
+  const undoGroup = useRef<EditStep | null>(null); // toplu işlem tek adım sayılır
+  const [hist, setHist] = useState({ undo: 0, redo: 0 });
+  // Çoklu seçim (Düzenle): null kapalı; dizi açık ve seçili kareler. move: seçilenler için hedef bekleniyor.
+  const [multi, setMulti] = useState<number[] | null>(null);
+  const [multiMove, setMultiMove] = useState(false);
+  const multiRef = useRef<{ list: number[] | null; move: boolean }>({ list: null, move: false });
+  multiRef.current = { list: multi, move: multiMove };
+  const multiTap = useRef<(i: number) => void>(() => {});
   const placingRef = useRef<Placing | null>(null);
   placingRef.current = placing;
   // Basılı tutup sürükleme: ağaç/bina/süs/hayvan parmağın altında taşınır, bırakınca boş çimene konur.
@@ -2941,6 +2975,11 @@ export default function GardenScreen() {
           }
           const obj = objectAtRef.current(wx, wy);
           const i = obj >= 0 ? obj : tileAt(wx, wy);
+          if (editRef.current && multiRef.current.list) {
+            // Çoklu seçim açık: dokunuş seçer / bırakır; taşıma bekleniyorsa hedefi belirler.
+            if (i >= 0) multiTap.current(multiRef.current.move ? tileAt(wx, wy) : i);
+            return;
+          }
           setSel((old) => (i < 0 || old === i ? null : i));
           setShowLog(false);
           setShowOrders(false);
@@ -2986,6 +3025,9 @@ export default function GardenScreen() {
   const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toolTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flushing = useRef(false);
+  const retries = useRef(0); // art arda başarısız kayıt denemesi
+  const retryAt = useRef(false);
+  const [pending, setPending] = useState(0); // bağlantı bekleyen iş sayısı (ekranda küçük uyarı)
   // Tempolu iş sırası (henüz ekranda yapılmamış işler) ve onu yürüten döngünün bayrağı.
   const paceQ = useRef<Action[]>([]);
   const pacing = useRef(false);
@@ -3036,6 +3078,8 @@ export default function GardenScreen() {
         if (cc.coupleId && cc.uid) syncClock(cc.coupleId, cc.uid);
         arrived.current?.();
         arrived.current = null;
+        // Bağlantı bekleyen iş varsa hemen yeniden denenir.
+        if (batch.current.length && !flushing.current) flushSoonRef.current(200);
         return;
       }
       // iOS'ta bildirim paneli, izin penceresi gibi geçici durumlar 'inactive' gelir; işler yalnız gerçekten arka plana geçince kaydedilir.
@@ -3114,10 +3158,12 @@ export default function GardenScreen() {
   // görünür, avatar beklenmeden o kareye yürür, kayıt arkadan toplu gider. Böylece hiçbir iş yürüyüşü ya da ağı beklemez.
   const NOT_PLAIN = ['kiss', 'deliver', 'handover', 'note', 'sell', 'harvestDay', 'unlock', 'gift', 'openGift'];
   const isPlain = (job: Action) => !('scene' in job && job.scene) && !NOT_PLAIN.includes(job.a);
+  const flushSoonRef = useRef<(ms: number) => void>(() => {});
   const flushSoon = (ms: number) => {
     if (flushTimer.current) clearTimeout(flushTimer.current);
     flushTimer.current = setTimeout(flushBatch, ms);
   };
+  flushSoonRef.current = flushSoon;
   async function flushBatch() {
     flushTimer.current = null;
     if (flushing.current || !couple) return;
@@ -3131,14 +3177,34 @@ export default function GardenScreen() {
         });
         setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: true } : x)));
         let n = -2;
-        try {
-          n = await Promise.race([farmFlush(couple.id, uid, myName, partnerName, acts), sleep(12000).then(() => -1)]);
-        } catch {
-          n = -2;
+        // Kayıt isteği: önce 12 sn beklenir; yanıt gelmezse "bağlantı yavaş" denir ama istek bırakılmaz, sonucu beklenir
+        // (aynı işi ikinci kez göndermek çift kayda yol açabilirdi).
+        const req = farmFlush(couple.id, uid, myName, partnerName, acts).catch(() => -2);
+        n = await Promise.race([req, sleep(12000).then(() => -1)]);
+        if (n === -1) {
+          setPending(acts.length + batch.current.length);
+          n = await req;
         }
-        if (n === -1) flash('Bağlantı yavaş, tekrar dene');
-        else if (n === -2) flash('Olmadı, tekrar dene');
-        else if (n < acts.length) flash(n ? `${n} iş yapıldı, ${acts.length - n} olmadı` : 'Olmadı');
+        if (n === -2) {
+          // Kaydedilemedi (bağlantı yok): işler silinmez, sırada bekler ve bağlantı gelince kendiliğinden yeniden denenir.
+          retries.current++;
+          if (retries.current <= 8) {
+            batch.current.unshift(...acts);
+            setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: false } : x)));
+            setPending(batch.current.length);
+            retryAt.current = true;
+            break;
+          }
+          retries.current = 0;
+          setPending(0);
+          flash('Kaydedilemedi; bağlantı gelince tekrar dene');
+        } else {
+          retries.current = 0;
+          setPending(0);
+        }
+        if (n === -2) {
+          // yukarıda bildirildi
+        } else if (n < acts.length) flash(n ? `${n} iş yapıldı, ${acts.length - n} olmadı` : 'Olmadı');
         // Hiçbiri kaydedilmediyse kayıt değişmez; ekrandaki geçici hâl elle geri alınır.
         if (n <= 0) setMine((m) => m.filter((x) => !acts.includes(x.a)));
         else logActivityCapped(couple.id, uid, together ? 'farmTogether' : 'farm');
@@ -3150,7 +3216,11 @@ export default function GardenScreen() {
       }
     } finally {
       flushing.current = false;
-      if (batch.current.length) flushSoon(50);
+      if (retryAt.current) {
+        // Yeniden deneme: 4, 8, 16 … en çok 30 saniye arayla; uygulama öne gelince de hemen denenir.
+        retryAt.current = false;
+        flushSoon(Math.min(30000, 2000 * 2 ** retries.current));
+      } else if (batch.current.length) flushSoon(50);
     }
   }
   // İşler sırayla, kısa bir tempoyla yapılır: avatar kareden kareye yürür, her iş o vardıkça görünür. Ağ beklenmez
@@ -3334,7 +3404,108 @@ export default function GardenScreen() {
       ],
     );
   };
+  // Düzenleme modunda yapılan geri alınabilir işi geçmişe yazar (önce yerelde denenir; kural reddediyorsa yazılmaz).
+  const recordEdit = (a: Action) => {
+    const f = farmRef.current;
+    if (typeof applyAction(f, a, uid, () => '', myName, srvNow(), null) === 'string') return;
+    const t = f.tiles[a.i];
+    let undo: Action[] | null = null;
+    if (a.a === 'move') undo = [{ a: 'move', i: a.from, from: a.i }];
+    else if (a.a === 'flip') undo = [{ a: 'flip', i: a.i }];
+    else if (a.a === 'store' && t?.k === 'decor') undo = [{ a: 'unstore', i: a.i, key: t.item }];
+    else if (a.a === 'unstore') undo = [{ a: 'store', i: a.i }];
+    else if (a.a === 'moveBarn') undo = [{ a: 'moveBarn', i: a.what === 'house' ? houseTile(f) : barnTile(f), what: a.what }];
+    else if (a.a === 'storeWalls')
+      undo = f.tiles.flatMap((x, j): Action[] => (x.k === 'decor' && DECOR[x.item].wall ? [{ a: 'unstore', i: j, key: x.item }] : []));
+    if (!undo) return;
+    if (undoGroup.current) {
+      undoGroup.current.undo.unshift(...undo);
+      undoGroup.current.redo.push(a);
+      return;
+    }
+    undoStack.current.push({ undo, redo: [a] });
+    redoStack.current = [];
+    setHist({ undo: undoStack.current.length, redo: 0 });
+  };
+  const stepEdit = (dir: 'undo' | 'redo') => {
+    const from = dir === 'undo' ? undoStack.current : redoStack.current;
+    const step = from.pop();
+    if (!step) return;
+    (dir === 'undo' ? redoStack.current : undoStack.current).push(step);
+    undoing.current = true;
+    (dir === 'undo' ? step.undo : step.redo).forEach((x) => void work(x));
+    undoing.current = false;
+    setHist({ undo: undoStack.current.length, redo: redoStack.current.length });
+    Haptics.selectionAsync().catch(() => {});
+  };
+  const clearEdit = () => {
+    undoStack.current = [];
+    redoStack.current = [];
+    setHist({ undo: 0, redo: 0 });
+    setMulti(null);
+    setMultiMove(false);
+  };
+  // Çoklu seçim: dokunulan taşınabilir şeyi seçer ya da bırakır; taşıma bekleniyorsa hepsini aynı kaydırmayla hedefe taşır.
+  multiTap.current = (i: number) => {
+    const list = multi ?? [];
+    if (!multiMove) {
+      if (!liftableRef.current(i)) return flash('Bu taşınamaz');
+      Haptics.selectionAsync().catch(() => {});
+      setMulti(list.includes(i) ? list.filter((x) => x !== i) : [...list, i]);
+      return;
+    }
+    if (!list.length || i < 0) return;
+    const [r0, c0] = rc(list[0]);
+    const [r1, c1] = rc(i);
+    const dr = r1 - r0;
+    const dc = c1 - c0;
+    if (!dr && !dc) return;
+    const f = farmRef.current;
+    const to = list.map((j) => {
+      const [r, c] = rc(j);
+      const rr = r + dr;
+      const cc = c + dc;
+      return rr < 0 || cc < 0 || rr >= N || cc >= N ? -1 : rr * N + cc;
+    });
+    // Çakışma kontrolü: her parçanın hedefi boş çimen olmalı (ya da bu taşımada boşalacak bir kare).
+    const bad = to.filter((j) => j < 0 || !(f.tiles[j]?.k === 'grass' || list.includes(j))).length;
+    if (bad) return flash(`${bad} parça oraya sığmıyor; başka bir yer seç`);
+    // Sıra: hedefi hâlâ dolu olan parça bekler (zincirleme kaydırmada önce öndeki taşınır).
+    const order: number[] = [];
+    const left = list.map((_, k) => k);
+    while (left.length) {
+      const k = left.findIndex((q) => !left.some((w) => w !== q && list[w] === to[q]));
+      if (k < 0) return flash('Bu kaydırma parçaları birbirinin üstüne getiriyor; başka bir yer seç');
+      order.push(left.splice(k, 1)[0]);
+    }
+    undoGroup.current = { undo: [], redo: [] };
+    order.forEach((k) => void work({ a: 'move', i: to[k], from: list[k] }));
+    const g = undoGroup.current;
+    undoGroup.current = null;
+    if (g.redo.length) {
+      undoStack.current.push(g);
+      redoStack.current = [];
+      setHist({ undo: undoStack.current.length, redo: 0 });
+    }
+    setMulti(to);
+    setMultiMove(false);
+  };
+  const multiStore = () => {
+    const list = (multi ?? []).filter((j) => farmRef.current.tiles[j]?.k === 'decor');
+    if (!list.length) return flash('Seçilenler arasında depoya kaldırılacak süs yok');
+    undoGroup.current = { undo: [], redo: [] };
+    list.forEach((j) => void work({ a: 'store', i: j }));
+    const g = undoGroup.current;
+    undoGroup.current = null;
+    if (g.redo.length) {
+      undoStack.current.push(g);
+      redoStack.current = [];
+      setHist({ undo: undoStack.current.length, redo: 0 });
+    }
+    setMulti([]);
+  };
   async function work(a: Action) {
+    if (editRef.current && !undoing.current) recordEdit(a);
     if (isPlain(a)) return quick(a);
     queue.current.push(a);
     if (busy.current || !couple || !partnerId) return;
@@ -4213,6 +4384,7 @@ export default function GardenScreen() {
           {/* Mevsim örtüsü kaldırıldı: kışın manzaranın üstüne binen beyaz örtü renkleri solduruyordu. */}
           <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
           <FieldFrame f={farmView} />
+          {editMode && !!multi?.length && <PickHint tiles={multi} />}
           {(placing?.a === 'plant' || (qpOn && !!qp?.crop) || (seed && seed.it.a.a === 'plant')) && <SoilHint f={farmView} />}
           {sprs.map((sp) => {
             if (sp.art === 'degirmen' && !sp.wall) return <Mill key={sp.key} s={sp} active={inView(sp.x, sp.y)} />;
@@ -4724,6 +4896,31 @@ export default function GardenScreen() {
               </View>
             );
           })()}
+        {pending > 0 && (
+          <View
+            pointerEvents="none"
+            style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 124, alignItems: 'center', zIndex: 5900 }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                height: 28,
+                paddingHorizontal: 12,
+                borderRadius: 14,
+                backgroundColor: '#FBE9E4',
+                borderWidth: 1,
+                borderColor: '#D49A90',
+              }}
+            >
+              <Ionicons name="cloud-offline-outline" size={14} color="#9C4A40" />
+              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: '#9C4A40' }}>
+                {`Bağlantı bekleniyor · ${pending} iş sırada, kaybolmaz`}
+              </Text>
+            </View>
+          </View>
+        )}
         <RewardFx coins={farm.coins} top={insets.top + 60} />
         <XpFx xp={xpOf(farm)} top={insets.top + 40} />
         {stSel &&
@@ -4874,7 +5071,29 @@ export default function GardenScreen() {
                     setEditMode((v) => !v);
                     setPlacing(null);
                     setSel(null);
+                    clearEdit();
                   }}
+                  hist={hist}
+                  onUndo={() => stepEdit('undo')}
+                  onRedo={() => stepEdit('redo')}
+                  onCancelEdit={() => {
+                    // İptal: bu düzenlemede yapılan her şey sondan başa geri alınır, sonra moddan çıkılır.
+                    while (undoStack.current.length) stepEdit('undo');
+                    setEditMode(false);
+                    setPlacing(null);
+                    setSel(null);
+                    clearEdit();
+                  }}
+                  multi={multi}
+                  multiMove={multiMove}
+                  onMulti={() => {
+                    setSel(null);
+                    setPlacing(null);
+                    setMultiMove(false);
+                    setMulti((m) => (m ? null : []));
+                  }}
+                  onMultiMove={() => setMultiMove((v) => !v)}
+                  onMultiStore={multiStore}
                   mapOn={zoom < 0.8}
                   onMap={() => {
                     // Harita: bütün araziyi göster; tekrar basınca çiftliğe dön.
@@ -5037,6 +5256,15 @@ type SheetProps = {
   onWorkshop: (tile: number) => void;
   onDepot: () => void;
   editMode: boolean;
+  hist: { undo: number; redo: number };
+  onUndo: () => void;
+  onRedo: () => void;
+  onCancelEdit: () => void;
+  multi: number[] | null;
+  multiMove: boolean;
+  onMulti: () => void;
+  onMultiMove: () => void;
+  onMultiStore: () => void;
   onEdit: () => void;
   mapOn: boolean;
   onMap: () => void;
@@ -6597,7 +6825,7 @@ function Sheet(p: SheetProps) {
           now={now}
           uid={p.uid}
           partnerName={p.partnerName}
-          onGift={(basket) => p.onAct({ a: 'gift', i: GIFT_TILE, basket })}
+          onGift={(basket, msg) => p.onAct({ a: 'gift', i: GIFT_TILE, basket, msg })}
           onOpen={(gift) => p.onAct({ a: 'openGift', i: GIFT_TILE, gift })}
         />
         <Btn kind="soft" label="Tezgâhı taşı · sonra boş bir çimene dokun" onPress={() => p.onPlace({ a: 'move', from: GIFT_TILE })} />
@@ -6735,7 +6963,13 @@ function Sheet(p: SheetProps) {
                   {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
                 </View>
               ))}
-            {chip('Bitti', 'checkmark-circle', '#6C7E43', 1, p.onEdit)}
+            {chip(p.multi ? `Çoklu seçim · ${p.multi.length}` : 'Çoklu seç', 'copy', p.multi ? '#6C7E43' : '#8A6A4A', 1, p.onMulti)}
+            {!!p.multi?.length && chip(p.multiMove ? 'Hedef kareye dokun…' : 'Seçilenleri taşı', 'move', '#A97C52', 1, p.onMultiMove)}
+            {!!p.multi?.length && chip('Seçilenleri depoya kaldır', 'cube', '#B4521E', 1, p.onMultiStore)}
+            {p.hist.undo > 0 && chip('Geri al', 'arrow-undo', '#8A6A4A', 1, p.onUndo)}
+            {p.hist.redo > 0 && chip('İleri al', 'arrow-redo', '#8A6A4A', 1, p.onRedo)}
+            {p.hist.undo > 0 && chip('İptal', 'close-circle', '#B5625A', 1, p.onCancelEdit)}
+            {chip(p.hist.undo > 0 ? 'Kaydet' : 'Bitti', 'checkmark-circle', '#6C7E43', 1, p.onEdit)}
           </View>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
@@ -7970,6 +8204,9 @@ function Orders({
                 const maker = missing ? makerOf(missing) : null;
                 const mine = o.by.includes(uid);
                 const theirs = o.by.some((b) => b !== uid);
+                // Kişi başı verilen adet (yeni siparişlerde tutulur; eskilerinde yalnız kimin verdiği bilinir).
+                const myN = o.gv?.[uid] ?? 0;
+                const theirN = Object.entries(o.gv ?? {}).reduce((a, [k, n]) => a + (k === uid ? 0 : n), 0);
                 return (
                   <View
                     key={o.id}
@@ -8064,8 +8301,8 @@ function Orders({
                             Katkı
                           </Text>
                           {[
-                            { on: mine, text: 'Sen', color: G.rose },
-                            { on: theirs, text: partnerName, color: G.olive },
+                            { on: mine, text: 'Sen', color: G.rose, n: myN },
+                            { on: theirs, text: partnerName, color: G.olive, n: theirN },
                           ].map((c) => (
                             <View
                               key={c.text}
@@ -8100,7 +8337,7 @@ function Orders({
                                 numberOfLines={1}
                                 style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: c.on ? '#FFFFFF' : SOFT_INK, flexShrink: 1 }}
                               >
-                                {c.on ? `${c.text} verdi` : `${c.text} bekleniyor`}
+                                {c.on ? (c.n ? `${c.text} · ${c.n} ürün` : `${c.text} verdi`) : `${c.text} bekleniyor`}
                               </Text>
                             </View>
                           ))}
@@ -8356,11 +8593,13 @@ function Baskets({
   now: number;
   uid: string;
   partnerName: string;
-  onGift: (b: BasketId) => void;
+  onGift: (b: BasketId, msg?: string) => void;
   onOpen: (id: string) => void;
 }) {
   const incoming = (farm.gifts ?? []).filter((g) => g.from !== uid);
   const wait = giftWait(farm, uid, now);
+  const [note, setNote] = useState(''); // sepete iliştirilecek kısa not
+  const [opening, setOpening] = useState<Gift | null>(null); // açılış animasyonu gösterilen sepet
   // Gelen sepet hafifçe sallanır: açılmayı bekleyen bir paket olduğu belli olur.
   const wig = useRef(new Animated.Value(0)).current;
   const has = incoming.length > 0;
@@ -8401,13 +8640,13 @@ function Baskets({
           </Animated.View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE_IT, fontSize: 13, color: SOFT_MUTED }}>
-              {partnerName} sana gönderdi
+              {partnerName} sana gönderdi{g.msg ? ' · içinde bir not var' : ''}
             </Text>
             <GText size={18} lines={2}>
               {BASKETS[g.kind].name}
             </GText>
           </View>
-          <SoftButton kind="gold" label="Aç" onPress={() => onOpen(g.id)} style={{ minWidth: 64 }} />
+          <SoftButton kind="gold" label="Aç" onPress={() => setOpening(g)} style={{ minWidth: 64 }} />
         </View>
       ))}
       <Note>
@@ -8417,6 +8656,49 @@ function Baskets({
             ? 'Bugünkü sepetini gönderdin; yarın yenisini hazırlayabilirsin.'
             : `Sepeti hazırla, ${partnerName} açsın: çiftliğe altın, ikinize puan gelir ve ortak hasat sayılır. Günde bir sepet.`}
       </Note>
+      {opening && (
+        <GiftOpen
+          gift={opening}
+          partnerName={partnerName}
+          onDone={() => {
+            onOpen(opening.id);
+            setOpening(null);
+          }}
+        />
+      )}
+      {/* Sepete not: gönderdiğin sepetle gider, partnerin sepeti açınca okur. */}
+      {!wait && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            minHeight: 42,
+            borderRadius: 14,
+            backgroundColor: G.white,
+            borderWidth: 1,
+            borderColor: G.line,
+            paddingHorizontal: 12,
+          }}
+        >
+          <Ionicons name="create-outline" size={17} color="#A8926E" />
+          <TextInput
+            value={note}
+            onChangeText={(t) => setNote(t.slice(0, 80))}
+            placeholder={`${partnerName} için kısa bir not (isteğe bağlı)`}
+            placeholderTextColor="#A8926E"
+            maxLength={80}
+            returnKeyType="done"
+            maxFontSizeMultiplier={1.1}
+            style={{ flex: 1, fontFamily: FONT_BODY, fontSize: 14, color: SOFT_INK, paddingVertical: 8 }}
+          />
+          {!!note && (
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED }}>
+              {80 - note.length}
+            </Text>
+          )}
+        </View>
+      )}
       {/* Koleksiyon kartları: her sepet kendi büyük görseli, ödülleri ve malzeme yuvalarıyla; yana kaydırılır. */}
       <ScrollView
         horizontal
@@ -8492,7 +8774,10 @@ function Baskets({
                 kind={ok ? 'green' : 'soft'}
                 label={ok ? 'Gönder' : wait ? 'Bekle' : 'Malzeme eksik'}
                 disabled={!ok}
-                onPress={() => onGift(id)}
+                onPress={() => {
+                  onGift(id, note);
+                  setNote('');
+                }}
                 style={{ alignSelf: 'stretch' }}
               />
             </View>
@@ -8500,6 +8785,98 @@ function Baskets({
         })}
       </ScrollView>
     </>
+  );
+}
+
+// Sepet açılışı: sepet sallanır, büyüyüp açılır, çevresine ışık saçılır; sonra not ve ödüller belirir.
+// "Harika" deyince sepet gerçekten açılır (altın ve puan o an kazanılır).
+function GiftOpen({ gift, partnerName, onDone }: { gift: Gift; partnerName: string; onDone: () => void }) {
+  const b = BASKETS[gift.kind];
+  const v = useRef(new Animated.Value(0)).current;
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    Animated.timing(v, { toValue: 1, duration: 1500, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
+      setOpen(true);
+      sfx('altin');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    });
+  }, [v]);
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onDone}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(40,28,14,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <View style={{ width: 190, height: 190, alignItems: 'center', justifyContent: 'center' }}>
+          {rays.map((deg) => (
+            <Animated.View
+              key={deg}
+              style={{
+                position: 'absolute',
+                width: 6,
+                height: 34,
+                borderRadius: 3,
+                backgroundColor: '#FFE9A0',
+                opacity: v.interpolate({ inputRange: [0, 0.55, 0.7, 1], outputRange: [0, 0, 1, 0.55] }),
+                transform: [
+                  { rotate: `${deg}deg` },
+                  { translateY: v.interpolate({ inputRange: [0, 0.55, 1], outputRange: [-30, -30, -96] }) },
+                ],
+              }}
+            />
+          ))}
+          <Animated.View
+            style={{
+              transform: [
+                {
+                  rotate: v.interpolate({
+                    inputRange: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1],
+                    outputRange: ['0deg', '-9deg', '9deg', '-9deg', '9deg', '0deg', '0deg'],
+                  }),
+                },
+                { scale: v.interpolate({ inputRange: [0, 0.5, 0.68, 0.8, 1], outputRange: [0.8, 0.9, 1.3, 1.1, 1.15] }) },
+              ],
+            }}
+          >
+            <StockIcon k={b.art} w={150} h={140} />
+          </Animated.View>
+        </View>
+        {open && (
+          <SoftPanel style={{ alignItems: 'center', gap: 8, minWidth: 250, maxWidth: 330 }}>
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE_IT, fontSize: 14, color: SOFT_MUTED }}>
+              {partnerName} senin için hazırladı
+            </Text>
+            <GText size={21} lines={2} style={{ textAlign: 'center' }}>
+              {b.name}
+            </GText>
+            {!!gift.msg && (
+              <View
+                style={{
+                  backgroundColor: '#FFFBEF',
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: G.line,
+                  paddingVertical: 10,
+                  paddingHorizontal: 14,
+                }}
+              >
+                <Text
+                  maxFontSizeMultiplier={1.15}
+                  style={{ fontFamily: FONT_TITLE_IT, fontSize: 17, lineHeight: 24, color: SOFT_INK, textAlign: 'center' }}
+                >
+                  “{gift.msg}”
+                </Text>
+              </View>
+            )}
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <StatPill art="coin" text={`+${b.coins}`} size={15} />
+              <StatPill art="kalpaltin" text={`+${b.points}`} size={15} />
+              <StatPill star text={`+${b.xp}`} size={15} />
+            </View>
+            <SoftButton label="Harika" onPress={onDone} style={{ alignSelf: 'stretch', marginTop: 4 }} />
+          </SoftPanel>
+        )}
+      </View>
+    </Modal>
   );
 }
 

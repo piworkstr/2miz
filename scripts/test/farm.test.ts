@@ -444,4 +444,34 @@ test('Denetim (rastgele): iki partner 60.000 karışık işlem dener; bakiye, de
   assert.ok(done > 300, `yeterince işlem uygulanmadı: ${done}`);
 });
 
+test('Düzenleme geri alma: taşı → geri taşı, depoya kaldır → geri koy, çevir → çevir yerleşimi eski hâline getirir', () => {
+  const base = newFarm();
+  const free = base.tiles.map((t, i) => (t.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const [a, b] = free;
+  const tiles = base.tiles.slice();
+  tiles[a] = { k: 'decor', item: 'lamba' } as never;
+  const f = { ...base, tiles };
+  const snap = (x: Farm) => JSON.stringify([x.tiles, x.kept ?? {}, x.coins]);
+  const moved = ok(f, { a: 'move', i: b, from: a } as Action).farm;
+  assert.equal(moved.tiles[b].k, 'decor');
+  assert.equal(snap(ok(moved, { a: 'move', i: a, from: b } as Action).farm), snap(f));
+  const stored = ok(f, { a: 'store', i: a } as Action).farm;
+  assert.equal(stored.tiles[a].k, 'grass');
+  const back = ok(stored, { a: 'unstore', i: a, key: 'lamba' } as Action).farm;
+  assert.equal(back.tiles[a].k, 'decor');
+  assert.equal(back.coins, f.coins);
+  const flipped = ok(ok(f, { a: 'flip', i: a } as Action).farm, { a: 'flip', i: a } as Action).farm;
+  assert.equal(flipped.tiles[a].k, 'decor');
+});
+
+test('Sipariş katkısı kişi başı sayılır; sepete not eklenir', () => {
+  const base = newFarm();
+  const order = { id: 'o1', items: { bugday: 5 }, given: {}, by: [], coins: 50, xp: 5, openAt: NOW - 1000 };
+  let f = { ...base, orders: [order], stock: { bugday: 2 } } as unknown as Farm;
+  f = (applyAction(f, { a: 'deliver', i: 0, order: 'o1' } as Action, 'u1', () => '', 'A', NOW, null) as { farm: Farm }).farm;
+  f = { ...f, stock: { ...f.stock, bugday: 3 } };
+  f = (applyAction(f, { a: 'deliver', i: 0, order: 'o1' } as Action, 'u2', () => '', 'B', NOW, null) as { farm: Farm }).farm;
+  assert.deepEqual(f.orders[0].gv, { u1: 2, u2: 3 });
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);
