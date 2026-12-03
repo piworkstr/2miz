@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { endTurn, flipCard, type GameProps } from '../../lib/games';
+import { useL } from '../../lib/i18n';
 import { photoUri, usePhotos } from '../../lib/photos';
 import { PAPER, WOOD } from '../SceneScreen';
 import { useTheme } from '../../lib/useTheme';
@@ -13,6 +14,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 // Sıra tabanlı hafıza oyunu: albümdeki selfieleriniz kart olur. Eşleştiren bir puan alır ve tekrar oynar.
 export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProps) {
   const t = useTheme();
+  const l = useL();
   const photos = usePhotos(coupleId, 60);
   const [busy, setBusy] = useState(false);
   const [gridW, setGridW] = useState(0);
@@ -56,11 +58,16 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
     ? null
     : myTurn
       ? m.flipped.length === 2
-        ? 'Eşleşmedi…'
-        : 'Senin sıran, iki kart aç'
-      : `${partnerName} oynuyor…`;
+        ? l('Eşleşmedi…', 'No match…')
+        : l('Senin sıran, iki kart aç', 'Your turn, flip two cards')
+      : l(`${partnerName} oynuyor…`, `${partnerName} is playing…`);
 
-  const winner = myScore === theirScore ? 'Berabere!' : myScore > theirScore ? 'Sen kazandın!' : `${partnerName} kazandı!`;
+  const winner =
+    myScore === theirScore
+      ? l('Berabere!', 'It’s a tie!')
+      : myScore > theirScore
+        ? l('Sen kazandın!', 'You won!')
+        : l(`${partnerName} kazandı!`, `${partnerName} won!`);
 
   const grid = (
     <View onLayout={(e) => setGridW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -134,7 +141,7 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
   return (
     <>
       <Card style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
-        <Score label="Sen" value={myScore} active={myTurn} />
+        <Score label={l('Sen', 'You')} value={myScore} active={myTurn} />
         <Score label={partnerName} value={theirScore} active={!myTurn} />
       </Card>
       <Text
@@ -145,7 +152,12 @@ export function Memory({ game, coupleId, uid, partnerId, partnerName }: GameProp
       </Text>
       {grid}
       {photos !== null && photos.length < 6 && (
-        <Muted style={{ textAlign: 'center', fontSize: 12 }}>Albümünüz büyüdükçe kartlarda daha çok selfieniz olacak.</Muted>
+        <Muted style={{ textAlign: 'center', fontSize: 12 }}>
+          {l(
+            'Albümünüz büyüdükçe kartlarda daha çok selfieniz olacak.',
+            'As your album grows, more of your selfies will show up on the cards.',
+          )}
+        </Muted>
       )}
     </>
   );

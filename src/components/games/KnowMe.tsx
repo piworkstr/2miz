@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { KNOW_ME } from '../../lib/gameData';
-import { answerKnowMe, type GameProps } from '../../lib/games';
+import { answerKnowMe, knowMeQuestion, type GameProps } from '../../lib/games';
+import { useL, useLang } from '../../lib/i18n';
 import { useTheme } from '../../lib/useTheme';
 import { Card, Muted } from '../ui';
 import { Done, OptionGrid, Progress, QuestionPaper, ResultHeader, useFinishOnce } from './shared';
@@ -10,6 +10,8 @@ import { Done, OptionGrid, Progress, QuestionPaper, ResultHeader, useFinishOnce 
 // Her soruda önce kendin için cevap verirsin, sonra partnerinin ne diyeceğini tahmin edersin.
 export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: GameProps) {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const [self, setSelf] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const qs = game.questions ?? [];
@@ -33,19 +35,26 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
   }
 
   if (mySelf.length < total) {
-    const q = KNOW_ME[qs[mySelf.length]];
+    const q = knowMeQuestion(qs[mySelf.length], lang);
     return (
       <>
         <Progress
           value={mySelf.length}
           total={total}
-          label={`Soru ${mySelf.length + 1}/${total} · ${partnerName} ${Math.min(theirSelf.length, total)}/${total}`}
+          label={`${l('Soru', 'Question')} ${mySelf.length + 1}/${total} · ${partnerName} ${Math.min(theirSelf.length, total)}/${total}`}
         />
-        <QuestionPaper hint={self === null ? 'Önce sen cevapla' : `Sence ${partnerName} ne dedi?`} text={q.q} />
+        <QuestionPaper
+          hint={
+            self === null ? l('Önce sen cevapla', 'You answer first') : l(`Sence ${partnerName} ne dedi?`, `What did ${partnerName} say?`)
+          }
+          text={q.q}
+        />
         {self === null ? (
           <>
             <OptionGrid options={q.options} onPick={(i) => setSelf(i)} />
-            <Muted style={{ textAlign: 'center', fontSize: 13 }}>Sonra {partnerName}'in cevabını tahmin edeceksin.</Muted>
+            <Muted style={{ textAlign: 'center', fontSize: 13 }}>
+              {l(`Sonra ${partnerName}'in cevabını tahmin edeceksin.`, `Then you’ll guess ${partnerName}’s answer.`)}
+            </Muted>
           </>
         ) : (
           <>
@@ -55,7 +64,7 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
               onPress={() => setSelf(null)}
               style={{ color: t.colors.muted, textAlign: 'center', padding: 6 }}
             >
-              Kendi cevabımı değiştir ({q.options[self]})
+              {l('Kendi cevabımı değiştir', 'Change my answer')} ({q.options[self]})
             </Text>
           </>
         )}
@@ -68,7 +77,10 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
       <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
         <ActivityIndicator color={t.colors.primary} />
         <Muted style={{ textAlign: 'center' }}>
-          Sen bitirdin. {partnerName} {theirSelf.length}/{total} soruda, sonuçlar onun bitirmesini bekliyor.
+          {l(
+            `Sen bitirdin. ${partnerName} ${theirSelf.length}/${total} soruda, sonuçlar onun bitirmesini bekliyor.`,
+            `You’re done. ${partnerName} is on ${theirSelf.length}/${total}; results appear once they finish.`,
+          )}
         </Muted>
       </Card>
     );
@@ -79,16 +91,22 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
   const theirScore = qs.filter((_, i) => theirGuess[i] === mySelf[i]).length;
   const line =
     myScore === theirScore
-      ? `Berabere! İkiniz de birbirinizi ${myScore}/${total} tanıyorsunuz.`
+      ? l(`Berabere! İkiniz de birbirinizi ${myScore}/${total} tanıyorsunuz.`, `It’s a tie! You both know each other ${myScore}/${total}.`)
       : myScore > theirScore
-        ? `Sen ${partnerName}'i daha iyi tanıyorsun (${myScore}-${theirScore}).`
-        : `${partnerName} seni daha iyi tanıyor (${theirScore}-${myScore}).`;
+        ? l(
+            `Sen ${partnerName}'i daha iyi tanıyorsun (${myScore}-${theirScore}).`,
+            `You know ${partnerName} better (${myScore}-${theirScore}).`,
+          )
+        : l(
+            `${partnerName} seni daha iyi tanıyor (${theirScore}-${myScore}).`,
+            `${partnerName} knows you better (${theirScore}-${myScore}).`,
+          );
 
   return (
     <Done>
       <ResultHeader big={`${myScore}-${theirScore}`} line={line} game={game} uid={uid} />
       {qs.map((qi, i) => {
-        const q = KNOW_ME[qi];
+        const q = knowMeQuestion(qi, lang);
         return (
           <Card key={i} style={{ gap: 6, paddingVertical: 14 }}>
             <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontWeight: '600', fontSize: 15, fontFamily: t.fonts.body }}>
@@ -96,9 +114,12 @@ export function KnowMe({ game, coupleId, uid, partnerId, partnerName, myName }: 
             </Text>
             <Row
               ok={myGuess[i] === theirSelf[i]}
-              text={`${partnerName}: ${q.options[theirSelf[i]]} · senin tahminin: ${q.options[myGuess[i]]}`}
+              text={`${partnerName}: ${q.options[theirSelf[i]]} · ${l('senin tahminin', 'your guess')}: ${q.options[myGuess[i]]}`}
             />
-            <Row ok={theirGuess[i] === mySelf[i]} text={`${myName}: ${q.options[mySelf[i]]} · onun tahmini: ${q.options[theirGuess[i]]}`} />
+            <Row
+              ok={theirGuess[i] === mySelf[i]}
+              text={`${myName}: ${q.options[mySelf[i]]} · ${l('onun tahmini', 'their guess')}: ${q.options[theirGuess[i]]}`}
+            />
           </Card>
         );
       })}

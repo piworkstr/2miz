@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { THIS_THAT } from '../../lib/gameData';
-import { answerThisThat, type GameProps } from '../../lib/games';
+import { answerThisThat, thisThatPair, type GameProps } from '../../lib/games';
+import { useL, useLang } from '../../lib/i18n';
 import { useTheme } from '../../lib/useTheme';
 import { Card } from '../ui';
 import { Done, Progress, ResultHeader, useFinishOnce } from './shared';
@@ -13,6 +13,8 @@ const REVEAL_MS = 2200;
 // İkiniz de seçince cevaplar kısa süre açık kalır, sonra sonraki soruya geçilir.
 export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }: GameProps) {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const [busy, setBusy] = useState(false);
   const pairs = game.pairs ?? [];
   const total = pairs.length;
@@ -52,7 +54,10 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
         <View style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
           <ActivityIndicator color={t.colors.primary} />
           <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontFamily: t.fonts.body, textAlign: 'center' }}>
-            Sen bitirdin. {partnerName} cevaplayınca sonuçlar burada görünecek.
+            {l(
+              `Sen bitirdin. ${partnerName} cevaplayınca sonuçlar burada görünecek.`,
+              `You’re done. Results will show here once ${partnerName} answers.`,
+            )}
           </Text>
         </View>
       </>
@@ -60,7 +65,7 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
   }
   if (!bothDone || reveal !== null) {
     const index = reveal ?? Math.min(mine.length, total - 1);
-    const [a, b] = THIS_THAT[pairs[index]];
+    const [a, b] = thisThatPair(pairs[index], lang);
     const myPick = mine[index];
     const theirPick = theirs[index];
     const revealed = myPick !== undefined && theirPick !== undefined;
@@ -68,7 +73,7 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
 
     return (
       <>
-        <Progress value={reveal === null ? mine.length : both} total={total} label={`Soru ${index + 1}/${total}`} />
+        <Progress value={reveal === null ? mine.length : both} total={total} label={`${l('Soru', 'Question')} ${index + 1}/${total}`} />
 
         {/* Senin seçimin: iki büyük renkli kutu alt alta, ortada "ya da" */}
         <View style={{ gap: 10 }}>
@@ -99,7 +104,7 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
               }}
             >
               <Text maxFontSizeMultiplier={1.0} style={{ color: t.colors.text, fontWeight: '700', fontSize: 13 }}>
-                ya da
+                {l('ya da', 'or')}
               </Text>
             </View>
           </View>
@@ -122,13 +127,13 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
             >
               <Ionicons name={match ? 'heart' : 'swap-vertical'} size={16} color={match ? t.colors.onPrimary : t.colors.muted} />
               <Text maxFontSizeMultiplier={1.25} style={{ color: match ? t.colors.onPrimary : t.colors.muted, fontWeight: '600' }}>
-                {match ? 'Aynı!' : 'Farklı'}
+                {match ? l('Aynı!', 'Same!') : l('Farklı', 'Different')}
               </Text>
             </View>
           </View>
         )}
 
-        <Half title={`${partnerName}'in cevabı`} partner>
+        <Half title={l(`${partnerName}'in cevabı`, `${partnerName}’s answer`)} partner>
           {revealed ? (
             <View style={{ flexDirection: 'row', gap: 10 }}>
               {[a, b].map((label, i) => (
@@ -141,14 +146,14 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
                 <>
                   <ActivityIndicator color={t.colors.muted} />
                   <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontFamily: t.fonts.body }}>
-                    {partnerName} düşünüyor…
+                    {l(`${partnerName} düşünüyor…`, `${partnerName} is thinking…`)}
                   </Text>
                 </>
               ) : (
                 <>
                   <Ionicons name="lock-closed-outline" size={22} color={t.colors.primary} />
                   <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontFamily: t.fonts.body, textAlign: 'center' }}>
-                    {partnerName} seçti. Sen seçince görünecek.
+                    {l(`${partnerName} seçti. Sen seçince görünecek.`, `${partnerName} picked. You’ll see it once you pick.`)}
                   </Text>
                 </>
               )}
@@ -162,20 +167,31 @@ export function ThisThat({ game, coupleId, uid, partnerId, partnerName, myName }
   const same = pairs.filter((_, i) => mine[i] === theirs[i]).length;
   const pct = Math.round((same / total) * 100);
   const line =
-    pct >= 80 ? 'Aynı kafadasınız!' : pct >= 50 ? 'Gayet uyumlusunuz, ama sürprizler de var.' : 'Zıt kutuplar birbirini çeker 😄';
+    pct >= 80
+      ? l('Aynı kafadasınız!', 'Totally on the same page!')
+      : pct >= 50
+        ? l('Gayet uyumlusunuz, ama sürprizler de var.', 'Pretty in sync, with a few surprises.')
+        : l('Zıt kutuplar birbirini çeker 😄', 'Opposites attract 😄');
 
   return (
     <Done>
-      <ResultHeader big={`%${pct}`} line={`${total} sorunun ${same} tanesinde aynı seçtiniz. ${line}`} game={game} uid={uid} />
+      <ResultHeader
+        big={lang === 'en' ? `${pct}%` : `%${pct}`}
+        line={l(`${total} sorunun ${same} tanesinde aynı seçtiniz. ${line}`, `You picked the same on ${same} of ${total}. ${line}`)}
+        game={game}
+        uid={uid}
+      />
       {pairs.map((p, i) => {
-        const pair = THIS_THAT[p];
+        const pair = thisThatPair(p, lang);
         const match = mine[i] === theirs[i];
         return (
           <Card key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }}>
             <Ionicons name={match ? 'heart' : 'swap-horizontal'} size={20} color={match ? t.colors.primary : t.colors.muted} />
             <View style={{ flex: 1 }}>
               <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontFamily: t.fonts.body, fontSize: 15 }}>
-                {match ? `İkiniz de: ${pair[mine[i]]}` : `${myName}: ${pair[mine[i]]} · ${partnerName}: ${pair[theirs[i]]}`}
+                {match
+                  ? `${l('İkiniz de', 'Both of you')}: ${pair[mine[i]]}`
+                  : `${myName}: ${pair[mine[i]]} · ${partnerName}: ${pair[theirs[i]]}`}
               </Text>
             </View>
           </Card>

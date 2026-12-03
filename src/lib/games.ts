@@ -18,7 +18,9 @@ import { dayKey } from './date';
 import { db } from './firebase';
 import { logActivity } from './bond';
 import { applyMove, newBlocks, type BlocksState } from './blocks';
-import { KNOW_ME, THIS_THAT } from './gameData';
+import { KNOW_ME, THIS_THAT, type KnowMeQuestion } from './gameData';
+import { KNOW_ME_EN, THIS_THAT_EN } from './gameDataEn';
+import type { Lang } from './i18n';
 import { diceOf, flipMove, fromView, legalMoves, newTavla, play, toView, type TavlaState, type View } from './tavla';
 import type { Couple } from './session';
 
@@ -32,6 +34,28 @@ export const GAMES: Record<GameType, { name: string; blurb: string; icon: string
   blocks: { name: 'Birlikte Blok', blurb: 'Parçayı sürükle bırak · ortak tahta, 3’lü setle sıra', icon: 'apps-outline' },
   tavla: { name: 'Tavla', blurb: 'Klasik tavla, sırayla zar · kim kazanacak?', icon: 'dice-outline' },
 };
+
+const GAMES_EN: Record<GameType, { name: string; blurb: string }> = {
+  thisthat: { name: 'This or That?', blurb: '10 quick picks · 2 min' },
+  knowme: { name: 'How well do you know me?', blurb: '5 questions · 3 min' },
+  memory: { name: 'Memory Match', blurb: 'A memory game with your selfies · 3 min' },
+  blocks: { name: 'Blocks Together', blurb: 'Drag and drop pieces · shared board, turns every 3' },
+  tavla: { name: 'Backgammon', blurb: 'Classic backgammon, take turns rolling · who will win?' },
+};
+
+// Oyunun adı ve kısa açıklaması okuyanın dilinde.
+export function gameInfo(type: GameType, lang: Lang): { name: string; blurb: string; icon: string } {
+  return lang === 'en' ? { ...GAMES[type], ...GAMES_EN[type] } : GAMES[type];
+}
+
+// Sorular sıra numarasıyla saklanır; aynı numaranın okuyanın dilindeki hâli (İngilizcesi yoksa Türkçe).
+export function thisThatPair(i: number, lang: Lang): [string, string] {
+  return (lang === 'en' && THIS_THAT_EN[i]) || THIS_THAT[i];
+}
+
+export function knowMeQuestion(i: number, lang: Lang): KnowMeQuestion {
+  return (lang === 'en' && KNOW_ME_EN[i]) || KNOW_ME[i];
+}
 
 export const INVITE_MINUTES = 15;
 export const WEEKLY_PASSES = 3;

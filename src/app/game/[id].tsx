@@ -15,7 +15,7 @@ import {
   abandonGame,
   acceptInvite,
   cancelInvite,
-  GAMES,
+  gameInfo,
   gameOver,
   isExpired,
   partnerJoined,
@@ -23,11 +23,14 @@ import {
   type Game,
   type GameProps,
 } from '../../lib/games';
+import { useL, useLang } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { useTheme } from '../../lib/useTheme';
 
 export default function GameScreen() {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
   const game = useGame(couple?.id, id);
@@ -53,7 +56,7 @@ export default function GameScreen() {
         maxFontSizeMultiplier={1.25}
         style={{ flex: 1, color: t.colors.text, fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}
       >
-        {game ? GAMES[game.type].name : 'Oyun'}
+        {game ? gameInfo(game.type, lang).name : l('Oyun', 'Game')}
       </Text>
       {game && <CallButton where={game.type} color={t.colors.text} />}
     </View>
@@ -63,8 +66,8 @@ export default function GameScreen() {
     return (
       <Screen>
         {header}
-        <Muted>Bu oyun bulunamadı.</Muted>
-        <Button label="Geri dön" onPress={close} />
+        <Muted>{l('Bu oyun bulunamadı.', 'This game wasn’t found.')}</Muted>
+        <Button label={l('Geri dön', 'Go back')} onPress={close} />
       </Screen>
     );
   }
@@ -84,7 +87,7 @@ export default function GameScreen() {
     uid: user.uid,
     partnerId,
     partnerName,
-    myName: profile?.name ?? 'Sen',
+    myName: profile?.name ?? l('Sen', 'You'),
     onExit: exit,
   };
 
@@ -107,8 +110,11 @@ export default function GameScreen() {
       <Ionicons name="person-outline" size={16} color={t.colors.primary} />
       <Muted style={{ flex: 1, fontSize: 12 }}>
         {game.declined?.[partnerId]
-          ? `${partnerName} şimdi müsait değil; yalnız devam ediyorsun.`
-          : `${partnerName}'e haber gitti; katılana kadar yalnız oynuyorsun${game.type === 'tavla' ? ', rakibin Usta' : ''}.`}
+          ? l(`${partnerName} şimdi müsait değil; yalnız devam ediyorsun.`, `${partnerName} isn’t free right now; you’re playing on alone.`)
+          : l(
+              `${partnerName}'e haber gitti; katılana kadar yalnız oynuyorsun${game.type === 'tavla' ? ', rakibin Usta' : ''}.`,
+              `${partnerName} got a heads-up; you’re playing solo until they join${game.type === 'tavla' ? ', against the Master' : ''}.`,
+            )}
       </Muted>
     </View>
   );
@@ -135,18 +141,23 @@ export default function GameScreen() {
             maxFontSizeMultiplier={1.25}
             style={{ color: t.colors.text, fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button, textAlign: 'center' }}
           >
-            Oyundan çıkıyorsun
+            {l('Oyundan çıkıyorsun', 'Leaving the game')}
           </Text>
-          <Muted style={{ textAlign: 'center' }}>Oyun sonlandırılsın mı? Sonlandırırsan yeni bir oyun başlatabilirsin.</Muted>
+          <Muted style={{ textAlign: 'center' }}>
+            {l(
+              'Oyun sonlandırılsın mı? Sonlandırırsan yeni bir oyun başlatabilirsin.',
+              'End the game? If you end it, you can start a new one.',
+            )}
+          </Muted>
           <Button
-            label="Sonra devam et"
+            label={l('Sonra devam et', 'Continue later')}
             onPress={() => {
               setAsking(false);
               close();
             }}
           />
           <Button
-            label="Oyunu sonlandır"
+            label={l('Oyunu sonlandır', 'End game')}
             variant="secondary"
             onPress={async () => {
               setAsking(false);
@@ -156,7 +167,7 @@ export default function GameScreen() {
           />
           <Pressable onPress={() => setAsking(false)} style={{ alignItems: 'center', padding: 6 }}>
             <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted }}>
-              Oyuna dön
+              {l('Oyuna dön', 'Back to game')}
             </Text>
           </Pressable>
         </Pressable>
@@ -174,17 +185,17 @@ export default function GameScreen() {
   // Soru ve kart oyunları: suluboya şerit, altında iki oyuncu ve durumları.
   if (!drag) {
     const their = gameOver(game)
-      ? 'bitti'
+      ? l('bitti', 'done')
       : game.declined?.[partnerId]
-        ? 'şimdi müsait değil'
+        ? l('şimdi müsait değil', 'not free right now')
         : solo
-          ? 'haber gitti, bekleniyor'
-          : 'oyunda';
+          ? l('haber gitti, bekleniyor', 'notified, waiting')
+          : l('oyunda', 'playing');
     return (
       <>
         <SceneScreen
           scene={game.type === 'memory' ? 'ani' : 'oyun'}
-          title={GAMES[game.type].name}
+          title={gameInfo(game.type, lang).name}
           left="close"
           onLeft={exit}
           right={<CallButton where={game.type} color="#fff" />}
@@ -205,10 +216,10 @@ export default function GameScreen() {
             <Avatar p={profile} name={profile?.name ?? ''} size={40} showMood={false} />
             <View style={{ flex: 1 }}>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.text, fontWeight: '700', fontSize: 14 }}>
-                Sen
+                {l('Sen', 'You')}
               </Text>
               <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={{ color: t.colors.primary, fontSize: 12 }}>
-                {gameOver(game) ? 'bitti' : 'oyundasın'}
+                {gameOver(game) ? l('bitti', 'done') : l('oyundasın', 'playing')}
               </Text>
             </View>
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
@@ -246,6 +257,7 @@ export default function GameScreen() {
 
 function Waiting({ game, coupleId, partnerName, onClose }: { game: Game; coupleId: string; partnerName: string; onClose: () => void }) {
   const t = useTheme();
+  const l = useL();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const i = setInterval(() => setNow(Date.now()), 1000);
@@ -265,33 +277,44 @@ function Waiting({ game, coupleId, partnerName, onClose }: { game: Game; coupleI
       {game.status === 'declined' ? (
         <>
           <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: t.fonts.title, fontSize: 30, color: t.colors.text, textAlign: 'center' }}>
-            Şimdi olmaz
+            {l('Şimdi olmaz', 'Not now')}
           </Text>
-          <Muted style={{ textAlign: 'center' }}>{partnerName} şu an müsait değil. Biraz sonra tekrar davet edebilirsin.</Muted>
-          <Button style={{ alignSelf: 'stretch' }} label="Tamam" onPress={onClose} />
+          <Muted style={{ textAlign: 'center' }}>
+            {l(
+              `${partnerName} şu an müsait değil. Biraz sonra tekrar davet edebilirsin.`,
+              `${partnerName} isn’t free right now. You can invite them again a bit later.`,
+            )}
+          </Muted>
+          <Button style={{ alignSelf: 'stretch' }} label={l('Tamam', 'OK')} onPress={onClose} />
         </>
       ) : expired ? (
         <>
           <Muted style={{ textAlign: 'center' }}>
             {game.status === 'cancelled'
-              ? 'Bu oyun sonlandırıldı. Ana ekrandan yenisini başlatabilirsiniz.'
-              : 'Davetin süresi doldu. Belki daha sonra?'}
+              ? l(
+                  'Bu oyun sonlandırıldı. Ana ekrandan yenisini başlatabilirsiniz.',
+                  'This game was ended. You can start a new one from Home.',
+                )
+              : l('Davetin süresi doldu. Belki daha sonra?', 'The invite expired. Maybe later?')}
           </Muted>
-          <Button style={{ alignSelf: 'stretch' }} label="Tamam" onPress={onClose} />
+          <Button style={{ alignSelf: 'stretch' }} label={l('Tamam', 'OK')} onPress={onClose} />
         </>
       ) : (
         <>
           <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: t.fonts.title, fontSize: 30, color: t.colors.text, textAlign: 'center' }}>
-            {partnerName} bekleniyor
+            {l(`${partnerName} bekleniyor`, `Waiting for ${partnerName}`)}
           </Text>
           <ActivityIndicator color={t.colors.primary} />
           <Muted style={{ textAlign: 'center' }}>
-            Davet {partnerName}'in ekranına düştü. Kabul edince oyun burada başlayacak. Kalan süre {mm}:{ss}
+            {l(
+              `Davet ${partnerName}'in ekranına düştü. Kabul edince oyun burada başlayacak. Kalan süre ${mm}:${ss}`,
+              `The invite popped up on ${partnerName}’s screen. Once they accept, the game starts here. Time left ${mm}:${ss}`,
+            )}
           </Muted>
           <Button
             style={{ alignSelf: 'stretch' }}
             variant="secondary"
-            label="Daveti geri al"
+            label={l('Daveti geri al', 'Cancel invite')}
             onPress={async () => {
               await cancelInvite(coupleId, game.id);
               onClose();

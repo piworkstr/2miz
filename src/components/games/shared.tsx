@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { finishGame, GAME_POINTS, type Game } from '../../lib/games';
+import { localeOf, useL, useLang } from '../../lib/i18n';
 import { useTheme } from '../../lib/useTheme';
 import { PAPER, PAPER_INK, WOOD } from '../SceneScreen';
 import { Button, Card, Muted } from '../ui';
@@ -74,10 +75,11 @@ export function Option({ label, selected, onPress }: { label: string; selected?:
 // Soru kâğıdı: krem kartta el yazısıyla soru; üstünde küçük yönerge.
 export function QuestionPaper({ hint, text }: { hint: string; text: string }) {
   const t = useTheme();
+  const { lang } = useLang();
   return (
     <View style={{ backgroundColor: PAPER, borderRadius: 22, paddingVertical: 18, paddingHorizontal: 16, alignItems: 'center', gap: 6 }}>
       <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11, fontWeight: '800', letterSpacing: 0.6, color: WOOD }}>
-        {hint.toLocaleUpperCase('tr-TR')}
+        {hint.toLocaleUpperCase(localeOf(lang))}
       </Text>
       <Text
         maxFontSizeMultiplier={1.15}
@@ -161,6 +163,7 @@ export function Progress({ value, total, label }: { value: number; total: number
 
 export function ResultHeader({ big, line, game, uid }: { big: string; line: string; game: Game; uid: string }) {
   const t = useTheme();
+  const l = useL();
   const both = game.status === 'done';
   return (
     <Card style={{ alignItems: 'center', gap: 6, paddingVertical: 24 }}>
@@ -170,16 +173,24 @@ export function ResultHeader({ big, line, game, uid }: { big: string; line: stri
       <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontSize: 16, textAlign: 'center', fontFamily: t.fonts.body }}>
         {line}
       </Text>
-      {both && game.finished?.[uid] && <Muted style={{ fontSize: 13 }}>Günün ilk oyunuysa ikinize de +{GAME_POINTS} puan</Muted>}
+      {both && game.finished?.[uid] && (
+        <Muted style={{ fontSize: 13 }}>
+          {l(
+            `Günün ilk oyunuysa ikinize de +${GAME_POINTS} puan`,
+            `If it’s the first game of the day, +${GAME_POINTS} points for you both`,
+          )}
+        </Muted>
+      )}
     </Card>
   );
 }
 
 export function Done({ children }: { children?: ReactNode }) {
+  const l = useL();
   return (
     <View style={{ gap: 10 }}>
       {children}
-      <Button label="Bitir" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <Button label={l('Bitir', 'Finish')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
     </View>
   );
 }

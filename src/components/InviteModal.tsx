@@ -3,7 +3,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { acceptInvite, declineInvite, GAMES, JOIN_HOURS, passesLeft, useIncomingInvite } from '../lib/games';
+import { acceptInvite, declineInvite, gameInfo, JOIN_HOURS, passesLeft, useIncomingInvite } from '../lib/games';
+import { useL, useLang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
 import { Button, ErrorText, Muted } from './ui';
@@ -12,6 +13,8 @@ import { Button, ErrorText, Muted } from './ui';
 // (Telefon kilitliyken gelen bildirim, Apple hesabı onaylanınca eklenecek.)
 export function InviteModal() {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const { user, couple, partnerName } = useSession();
   const invite = useIncomingInvite(couple?.id, user?.uid);
   const [busy, setBusy] = useState<'go' | 'no' | null>(null);
@@ -20,7 +23,7 @@ export function InviteModal() {
 
   if (!invite || !user || !couple || later === invite.id) return null;
   const left = passesLeft(couple, user.uid);
-  const game = GAMES[invite.type];
+  const game = gameInfo(invite.type, lang);
 
   async function go() {
     if (!invite || !couple) return;
@@ -40,7 +43,7 @@ export function InviteModal() {
     try {
       await declineInvite(couple.id, invite.id, user.uid);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Olmadı, tekrar dene.');
+      setError(lang === 'tr' && e instanceof Error ? e.message : l('Olmadı, tekrar dene.', 'That didn’t work, try again.'));
     } finally {
       setBusy(null);
     }
@@ -68,27 +71,33 @@ export function InviteModal() {
             maxFontSizeMultiplier={1.25}
             style={{ fontFamily: t.fonts.title, fontSize: 30, lineHeight: 36, color: t.colors.text, textAlign: 'center' }}
           >
-            {partnerName} {game.name} oynuyor
+            {l(`${partnerName} ${game.name} oynuyor`, `${partnerName} is playing ${game.name}`)}
           </Text>
-          <Muted style={{ textAlign: 'center' }}>{game.blurb} · Katılınca sıra sana da gelir; oyun seni bekliyor.</Muted>
-          <Button style={{ alignSelf: 'stretch' }} label="Katıl" onPress={go} busy={busy === 'go'} />
+          <Muted style={{ textAlign: 'center' }}>
+            {game.blurb} ·{' '}
+            {l('Katılınca sıra sana da gelir; oyun seni bekliyor.', 'Join and you’ll get turns too; the game is waiting for you.')}
+          </Muted>
+          <Button style={{ alignSelf: 'stretch' }} label={l('Katıl', 'Join')} onPress={go} busy={busy === 'go'} />
           {left > 0 ? (
             <Button
               style={{ alignSelf: 'stretch' }}
               variant="secondary"
-              label={`Şimdi olmaz (bu hafta ${left} hak)`}
+              label={l(`Şimdi olmaz (bu hafta ${left} hak)`, `Not now (${left} left this week)`)}
               onPress={no}
               busy={busy === 'no'}
             />
           ) : (
             <Muted style={{ textAlign: 'center', fontSize: 13 }}>
-              Bu haftaki "şimdi olmaz" hakların bitti. Çağrı {JOIN_HOURS} saat açık kalır; müsait olunca katıl 😉
+              {l(
+                `Bu haftaki "şimdi olmaz" hakların bitti. Çağrı ${JOIN_HOURS} saat açık kalır; müsait olunca katıl 😉`,
+                `You’re out of "not now" passes this week. The invite stays open for ${JOIN_HOURS} hours; join when you’re free 😉`,
+              )}
             </Muted>
           )}
           <ErrorText>{error}</ErrorText>
           <Pressable onPress={() => setLater(invite.id)} hitSlop={8} style={{ padding: 6 }}>
             <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted, fontSize: 13 }}>
-              Sonra bakarım (ana ekranda "Katıl" olarak kalır)
+              {l('Sonra bakarım (ana ekranda "Katıl" olarak kalır)', 'I’ll look later (it stays on Home as "Join")')}
             </Text>
           </Pressable>
         </View>
