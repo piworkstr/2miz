@@ -735,7 +735,7 @@ function sprites(f: Farm, now: number): Spr[] {
                     : undefined,
         });
     }
-    if (i === giftAt && ART.sepet) out.push({ key: `s${i}`, art: 'sepet', ...up, y: up.y + TH * 0.2, w: TW * 0.95 });
+    if (i === giftAt && ART.sepet) out.push({ key: `s${i}`, art: 'sepet', ...up, y: up.y + TH * 0.2, w: TW * 0.95, flip: !!f.ff?.gift });
     if (t.k === 'fixed') {
       const [ar, ac] = rc(t.item === 'barn' ? barnAt : houseAt);
       if (r === ar && c === ac) {
@@ -750,6 +750,7 @@ function sprites(f: Farm, now: number): Spr[] {
           w: TW * 2.05,
           sh: 0.95,
           glow: t.item === 'house' ? 0.36 : undefined,
+          flip: !!f.ff?.[t.item],
         });
       }
     }
@@ -2614,6 +2615,17 @@ export default function GardenScreen() {
   const multiRef = useRef<{ list: number[] | null; move: boolean }>({ list: null, move: false });
   multiRef.current = { list: multi, move: multiMove };
   const multiTap = useRef<(i: number) => void>(() => {});
+  // Süpürme: düzenleme modunda açıkken tek parmak çiftliği kaydırmaz; üstünden geçtiği süsleri depoya kaldırır.
+  const [sweep, setSweep] = useState(false);
+  const sweepRef = useRef(false);
+  sweepRef.current = sweep && editMode;
+  const sweeping = useRef(false);
+  const sweepSeen = useRef<Set<number>>(new Set());
+  const sweepApi = useRef<{ start: (i: number) => void; over: (i: number) => void; end: () => void }>({
+    start: () => {},
+    over: () => {},
+    end: () => {},
+  });
   const placingRef = useRef<Placing | null>(null);
   placingRef.current = placing;
   // Basılı tutup sürükleme: ağaç/bina/süs/hayvan parmağın altında taşınır, bırakınca boş çimene konur.
@@ -2851,6 +2863,10 @@ export default function GardenScreen() {
         onPanResponderTerminationRequest: () => false,
         onPanResponderTerminate: () => {
           if (quickPaint.current) seedApi.current?.end();
+          if (sweeping.current) {
+            sweeping.current = false;
+            sweepApi.current.end();
+          }
           if (liftTimer.current) clearTimeout(liftTimer.current);
           liftTimer.current = null;
           setLift(null);
@@ -2877,6 +2893,11 @@ export default function GardenScreen() {
           const wy = (e.nativeEvent.locationY - c.ty) / c.s;
           const obj = objectAtRef.current(wx, wy);
           const i = obj >= 0 ? obj : tileAt(wx, wy);
+          if (sweepRef.current && !placingRef.current && e.nativeEvent.touches.length < 2) {
+            sweeping.current = true;
+            sweepApi.current.start(i);
+            return;
+          }
           // Taşıma yalnız düzenleme modunda: normal oyunda basılı tutmak hiçbir şeyi yerinden oynatmaz.
           if (i >= 0 && editRef.current && !placingRef.current && liftableRef.current(i)) {
             liftTimer.current = setTimeout(() => {
@@ -2894,6 +2915,17 @@ export default function GardenScreen() {
             return;
           }
           const t = e.nativeEvent.touches;
+          if (sweeping.current) {
+            if (t.length < 2) {
+              const c = cam.current;
+              sweepApi.current.over(tileAt((e.nativeEvent.locationX - c.tx) / c.s, (e.nativeEvent.locationY - c.ty) / c.s));
+              return;
+            }
+            // İkinci parmak gelince süpürme biter, kaydırma ve yakınlaştırma başlar.
+            sweeping.current = false;
+            sweepApi.current.end();
+            drag.current.moved = true;
+          }
           if (quickPaint.current) {
             if (t.length < 2) {
               seedApi.current?.move(e.nativeEvent.pageX, e.nativeEvent.pageY + 54);
@@ -2938,6 +2970,11 @@ export default function GardenScreen() {
         onPanResponderRelease: (e) => {
           if (quickPaint.current) {
             seedApi.current?.end();
+            return;
+          }
+          if (sweeping.current) {
+            sweeping.current = false;
+            sweepApi.current.end();
             return;
           }
           if (liftTimer.current) {
@@ -3448,7 +3485,14 @@ export default function GardenScreen() {
     else if (a.a === 'store' && t?.k === 'decor') undo = [{ a: 'unstore', i: a.i, key: t.item }];
     else if (a.a === 'unstore') undo = [{ a: 'store', i: a.i }];
     else if (a.a === 'moveBarn') undo = [{ a: 'moveBarn', i: a.what === 'house' ? houseTile(f) : barnTile(f), what: a.what }];
-    else if (a.a === 'storeWalls')
+    else if (a.a === 'storeAll') {
+      const note = noteTile(f);
+      undo = f.tiles.flatMap((x, j): Action[] =>
+        x.k === 'decor' && j !== note && !(DECOR[x.item].station && stationJobs(f, x.item as Station).length)
+          ? [{ a: 'unstore', i: j, key: x.item }]
+          : [],
+      );
+    } else if (a.a === 'storeWalls')
       undo = f.tiles.flatMap((x, j): Action[] => (x.k === 'decor' && DECOR[x.item].wall ? [{ a: 'unstore', i: j, key: x.item }] : []));
     if (!undo) return;
     if (undoGroup.current) {
@@ -3477,6 +3521,7 @@ export default function GardenScreen() {
     setHist({ undo: 0, redo: 0 });
     setMulti(null);
     setMultiMove(false);
+    setSweep(false);
   };
   // Çoklu seçim: dokunulan taşınabilir şeyi seçer ya da bırakır; taşıma bekleniyorsa hepsini aynı kaydırmayla hedefe taşır.
   multiTap.current = (i: number) => {
@@ -3522,6 +3567,33 @@ export default function GardenScreen() {
     }
     setMulti(to);
     setMultiMove(false);
+  };
+  sweepApi.current = {
+    start: (i) => {
+      sweepSeen.current = new Set();
+      undoGroup.current = { undo: [], redo: [] };
+      sweepApi.current.over(i);
+    },
+    over: (i) => {
+      if (i < 0 || sweepSeen.current.has(i)) return;
+      const f = farmRef.current;
+      const tl = f.tiles[i];
+      if (!tl || tl.k !== 'decor') return;
+      sweepSeen.current.add(i);
+      if (i === noteTile(f)) return flash('Not Ağacı yerinde kalır');
+      if (DECOR[tl.item].station && stationJobs(f, tl.item as Station).length) return flash('Çalışan atölye kalkmaz; önce üretimi topla');
+      Haptics.selectionAsync().catch(() => {});
+      void work({ a: 'store', i });
+    },
+    end: () => {
+      const g = undoGroup.current;
+      undoGroup.current = null;
+      if (g?.redo.length) {
+        undoStack.current.push(g);
+        redoStack.current = [];
+        setHist({ undo: undoStack.current.length, redo: 0 });
+      }
+    },
   };
   const multiStore = () => {
     const list = (multi ?? []).filter((j) => farmRef.current.tiles[j]?.k === 'decor');
@@ -4773,7 +4845,9 @@ export default function GardenScreen() {
               paddingVertical: 8,
             }}
           >
-            Düzenleme: taşımak istediğin şeye dokunup sürükle
+            {sweep
+              ? 'Süpürme açık: parmağını süslerin üstünden geçir · gezinmek için iki parmak'
+              : 'Dokun: taşı ya da döndür · basılı tutup sürükle: taşı'}
           </Text>
         </View>
       )}
@@ -5124,9 +5198,19 @@ export default function GardenScreen() {
                     setSel(null);
                     clearEdit();
                   }}
+                  sweep={sweep}
+                  onSweep={() => {
+                    setSel(null);
+                    setPlacing(null);
+                    setMulti(null);
+                    setMultiMove(false);
+                    setSweep((v) => !v);
+                  }}
+                  onStoreAll={() => work({ a: 'storeAll', i: 0 })}
                   multi={multi}
                   multiMove={multiMove}
                   onMulti={() => {
+                    setSweep(false);
                     setSel(null);
                     setPlacing(null);
                     setMultiMove(false);
@@ -5300,6 +5384,9 @@ type SheetProps = {
   onUndo: () => void;
   onRedo: () => void;
   onCancelEdit: () => void;
+  sweep: boolean;
+  onSweep: () => void;
+  onStoreAll: () => void;
   multi: number[] | null;
   multiMove: boolean;
   onMulti: () => void;
@@ -6856,6 +6943,116 @@ function Sheet(p: SheetProps) {
     );
   const GIFT_TILE = giftTile(farm);
   const NOTE_TILE = noteTile(farm);
+  // Düzenleme modunda taşınabilir her şeye (tarla, patika, ev, depo, tezgâh, ağaç, bina, süs, hayvan) dokununca aynı küçük panel açılır:
+  // Döndür · Taşı · (süsse) Depoya kaldır. Basılı tutup sürükleyerek de taşınır.
+  const et: Tile | undefined = sel !== null && sel >= 0 ? farm.tiles[sel] : undefined;
+  if (
+    p.editMode &&
+    sel !== null &&
+    et &&
+    (sel === GIFT_TILE || ['decor', 'tree', 'building', 'animal', 'soil', 'crop', 'path', 'fixed'].includes(et.k))
+  ) {
+    const i = sel;
+    const t = et;
+    const gift = i === GIFT_TILE;
+    const item = t.k === 'decor' || t.k === 'tree' || t.k === 'building' || t.k === 'animal';
+    const def =
+      t.k === 'decor'
+        ? DECOR[t.item]
+        : t.k === 'tree'
+          ? TREES[t.item]
+          : t.k === 'animal'
+            ? ANIMALS[t.item]
+            : t.k === 'building'
+              ? BUILDINGS[t.item]
+              : null;
+    const nm = gift
+      ? 'Sepet tezgâhı'
+      : def
+        ? def.name
+        : t.k === 'fixed'
+          ? t.item === 'house'
+            ? 'Ev'
+            : 'Depo'
+          : t.k === 'path'
+            ? 'Patika'
+            : t.k === 'crop'
+              ? `Tarla · ${CROPS[t.crop].name}`
+              : 'Boş tarla';
+    const back = def ? Math.floor(def.cost / 2) : 0;
+    const wall = t.k === 'decor' && !!DECOR[t.item].wall;
+    const turns = gift || t.k === 'fixed' || ((t.k === 'decor' || t.k === 'tree' || t.k === 'building') && !wall);
+    return (
+      <>
+        <Head title={nm} onClose={p.onClose} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {turns && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
+          <Btn
+            flex
+            kind="soft"
+            label="Taşı"
+            onPress={() =>
+              p.onPlace(
+                t.k === 'fixed' ? { a: 'moveBarn', ...(t.item === 'house' ? { what: 'house' as const } : {}) } : { a: 'move', from: i },
+              )
+            }
+          />
+        </View>
+        {!turns && !item && <Note>Tarla ve patika kare olduğu için dönmez; yalnız taşınır.</Note>}
+        {wall && <Note>Çitler komşularına göre kendiliğinden döner.</Note>}
+        {t.k === 'decor' && i !== NOTE_TILE && (
+          <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />
+        )}
+        {wall &&
+          (() => {
+            const nAll = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
+            return nAll > 1 ? (
+              <Btn
+                kind="soft"
+                label={`Bütün çitleri depoya al (${nAll} parça)`}
+                onPress={() =>
+                  Alert.alert(
+                    'Çitleri depoya al',
+                    `${nAll} çit ve duvar parçası depoya alınsın mı? Silinmez; depodan parasız geri koyarsın.`,
+                    [
+                      { text: 'Vazgeç', style: 'cancel' },
+                      { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i }) },
+                    ],
+                  )
+                }
+              />
+            ) : null;
+          })()}
+        {item && !gift && i !== NOTE_TILE && (
+          <Btn
+            kind="soft"
+            label={`${t.k === 'animal' ? 'Sat' : t.k === 'tree' ? 'Kes' : 'Kaldır'} (+${back} altın)`}
+            onPress={() =>
+              Alert.alert(nm, `${nm} kaldırılsın mı? ${back} altın geri gelir; bu geri alınmaz.`, [
+                { text: 'Vazgeç', style: 'cancel' },
+                { text: 'Kaldır', style: 'destructive', onPress: () => p.onAct({ a: 'remove', i }) },
+              ])
+            }
+          />
+        )}
+        {!gift && (t.k === 'soil' || t.k === 'path') && (
+          <Btn kind="soft" label="Kaldır, çimene çevir" onPress={() => p.onAct({ a: 'remove', i })} />
+        )}
+        {t.k === 'crop' && (
+          <Btn
+            kind="soft"
+            label="Ekini sök, çimene çevir (ekin kaybolur)"
+            onPress={() =>
+              Alert.alert('Tarlayı kaldır', 'Ekin kaybolur ve tarla çimene döner; bu geri alınmaz.', [
+                { text: 'Vazgeç', style: 'cancel' },
+                { text: 'Sök', style: 'destructive', onPress: () => p.onAct({ a: 'remove', i }) },
+              ])
+            }
+          />
+        )}
+      </>
+    );
+  }
   if (sel === GIFT_TILE)
     return (
       <>
@@ -6959,6 +7156,73 @@ function Sheet(p: SheetProps) {
         </Text>
       </Pressable>
     );
+    const keptList = (Object.entries(farm.kept ?? {}) as [DecorId, number][]).filter(([k, n]) => n > 0 && DECOR[k]);
+    // Depoya kaldırılabilecek süsler: Not Ağacı ve içinde üretim olan atölye yerinde kalır.
+    const storable = farm.tiles.filter(
+      (x, j) => x.k === 'decor' && j !== noteTile(farm) && !(DECOR[x.item].station && stationJobs(farm, x.item as Station).length),
+    ).length;
+    const storeAll = () =>
+      Alert.alert(
+        'Hepsini depoya kaldır',
+        `${storable} süs (çitler dahil) depoya kaldırılsın mı? Silinmez; buradan dokunup istediğin yere parasız yeniden koyarsın. Tarlalar, binalar, ağaçlar ve hayvanlar yerinde kalır.`,
+        [
+          { text: 'Vazgeç', style: 'cancel' },
+          { text: 'Depoya kaldır', onPress: p.onStoreAll },
+        ],
+      );
+    // Düzenleme çubuğu düğmesi: simge + ad. round: dolu yuvarlak (İptal/Kaydet); on: açık araç; off: şu an yapılacak iş yok.
+    const tool = (
+      label: string,
+      icon: keyof typeof Ionicons.glyphMap,
+      onPress: () => void,
+      o: { on?: boolean; off?: boolean; tag?: string; round?: string } = {},
+    ) => (
+      <Pressable
+        onPress={onPress}
+        disabled={o.off}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: !!o.on, disabled: !!o.off }}
+        style={({ pressed }) => ({
+          flex: 1,
+          height: 52,
+          borderRadius: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 2,
+          backgroundColor: o.on ? '#E9EFD9' : 'transparent',
+          borderWidth: o.on ? 1.5 : 0,
+          borderColor: '#6C7E43',
+          opacity: o.off ? 0.35 : pressed ? 0.7 : 1,
+        })}
+      >
+        {o.round ? (
+          <View
+            style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: o.round, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Ionicons name={icon} size={20} color="#FFFDF6" />
+          </View>
+        ) : (
+          <Ionicons name={icon} size={22} color={o.on ? '#5A6A36' : '#8A6A4A'} />
+        )}
+        <Text
+          maxFontSizeMultiplier={1.0}
+          numberOfLines={1}
+          style={{ fontFamily: FONT_BOLD, fontSize: 12, color: o.on ? '#5A6A36' : HUD_INK }}
+        >
+          {label}
+        </Text>
+        {!!o.tag && (
+          <View
+            style={{ position: 'absolute', top: -7, backgroundColor: '#6C7E43', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 }}
+          >
+            <Text maxFontSizeMultiplier={1.0} style={{ color: '#FFFDF6', fontFamily: FONT_BOLD, fontSize: 12 }}>
+              {o.tag}
+            </Text>
+          </View>
+        )}
+      </Pressable>
+    );
     return (
       <View pointerEvents="box-none" style={{ alignItems: 'center', gap: 8 }}>
         {!!hint && !p.editMode && (
@@ -6982,38 +7246,31 @@ function Sheet(p: SheetProps) {
           </Text>
         )}
         {p.editMode ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-            {chip('Patika döşe', 'trail-sign', '#8A6A4A', 1, () => p.onPlace({ a: 'pave' }))}
-            {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall) &&
-              chip('Çitleri depoya al', 'cube', '#B4521E', 1, () => {
-                const n = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
-                Alert.alert(
-                  'Çitleri depoya al',
-                  `${n} çit ve duvarın hepsi depoya alınsın mı? Silinmez; buradan dokunup istediğin yere parasız yeniden dizersin.`,
-                  [
-                    { text: 'Vazgeç', style: 'cancel' },
-                    { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i: 0 }) },
-                  ],
-                );
-              })}
-            {(Object.entries(farm.kept ?? {}) as [DecorId, number][])
-              .filter(([k, n]) => n > 0 && DECOR[k])
-              .map(([k, n]) => (
-                <View key={k}>
-                  {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
-                </View>
-              ))}
-            {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall === 'cit') &&
-              chip(`Çit rengi: ${WALL_THEMES[farm.wt ?? 0]?.name ?? 'Doğal ahşap'}`, 'color-palette', '#A97C52', 1, () =>
-                p.onStay({ a: 'wallTheme', i: 0, t: ((farm.wt ?? 0) + 1) % WALL_THEMES.length }),
-              )}
-            {chip(p.multi ? `Çoklu seçim · ${p.multi.length}` : 'Çoklu seç', 'copy', p.multi ? '#6C7E43' : '#8A6A4A', 1, p.onMulti)}
-            {!!p.multi?.length && chip(p.multiMove ? 'Hedef kareye dokun…' : 'Seçilenleri taşı', 'move', '#A97C52', 1, p.onMultiMove)}
-            {!!p.multi?.length && chip('Seçilenleri depoya kaldır', 'cube', '#B4521E', 1, p.onMultiStore)}
-            {p.hist.undo > 0 && chip('Geri al', 'arrow-undo', '#8A6A4A', 1, p.onUndo)}
-            {p.hist.redo > 0 && chip('İleri al', 'arrow-redo', '#8A6A4A', 1, p.onRedo)}
-            {p.hist.undo > 0 && chip('İptal', 'close-circle', '#B5625A', 1, p.onCancelEdit)}
-            {chip(p.hist.undo > 0 ? 'Kaydet' : 'Bitti', 'checkmark-circle', '#6C7E43', 1, p.onEdit)}
+          <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 8 }}>
+            {keptList.length > 0 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ alignSelf: 'stretch', flexGrow: 0 }}
+                contentContainerStyle={{ gap: 8, paddingHorizontal: 2, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }}
+              >
+                {keptList.map(([k, n]) => (
+                  <View key={k}>
+                    {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+              {chip('Patika döşe', 'trail-sign', '#8A6A4A', 1, () => p.onPlace({ a: 'pave' }))}
+              {farm.tiles.some((x) => x.k === 'decor' && DECOR[x.item].wall === 'cit') &&
+                chip(`Çit rengi: ${WALL_THEMES[farm.wt ?? 0]?.name ?? 'Doğal ahşap'}`, 'color-palette', '#A97C52', 1, () =>
+                  p.onStay({ a: 'wallTheme', i: 0, t: ((farm.wt ?? 0) + 1) % WALL_THEMES.length }),
+                )}
+              {chip(p.multi ? `Çoklu seçim · ${p.multi.length}` : 'Çoklu seç', 'copy', p.multi ? '#6C7E43' : '#8A6A4A', 1, p.onMulti)}
+              {!!p.multi?.length && chip(p.multiMove ? 'Hedef kareye dokun…' : 'Seçilenleri taşı', 'move', '#A97C52', 1, p.onMultiMove)}
+              {!!p.multi?.length && chip('Seçilenleri depoya kaldır', 'cube', '#B4521E', 1, p.onMultiStore)}
+            </View>
           </View>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
@@ -7021,122 +7278,93 @@ function Sheet(p: SheetProps) {
             {chip('Topla', 'basket', '#6C7E43', small, p.onAll)}
           </View>
         )}
-        <View
-          style={[
-            HUD_PILL,
-            {
-              height: 52,
-              borderRadius: 22,
-              alignSelf: 'stretch',
-              maxWidth: 440,
-              width: '100%',
-              paddingHorizontal: 6,
-              justifyContent: 'space-between',
-            },
-          ]}
-        >
-          {items.map((it) => (
-            <Pressable
-              key={it.key}
-              onPress={it.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={it.label}
-              accessibilityState={{ selected: !!it.on }}
-              style={({ pressed }) => ({
-                flex: 1,
-                height: 43,
-                borderRadius: 18,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 1,
-                backgroundColor: it.on ? '#F4E4CE' : 'transparent',
-                opacity: pressed ? 0.7 : 1,
-              })}
-            >
-              <Ionicons name={it.icon} size={20} color={it.on ? '#B0703F' : '#8C7468'} />
-              <Text
-                maxFontSizeMultiplier={1.0}
-                numberOfLines={1}
-                style={{ fontFamily: FONT_BOLD, fontSize: 12, color: it.on ? HUD_INK : '#8C7468' }}
+        {p.editMode && (
+          <View
+            style={[
+              HUD_PILL,
+              { height: 62, borderRadius: 22, alignSelf: 'stretch', maxWidth: 440, width: '100%', paddingHorizontal: 6, gap: 2 },
+            ]}
+          >
+            {tool('Süpür', 'brush', p.onSweep, { on: p.sweep, tag: p.sweep ? 'AÇIK' : undefined })}
+            {tool('Hepsi depoya', 'file-tray-full', storeAll, { off: !storable })}
+            {tool('Geri al', 'arrow-undo', p.onUndo, { off: p.hist.undo <= 0 })}
+            {tool('İleri al', 'arrow-redo', p.onRedo, { off: p.hist.redo <= 0 })}
+            <View style={{ width: 1, height: 34, backgroundColor: '#E2D0A8', marginHorizontal: 2 }} />
+            {tool('İptal', 'close', p.onCancelEdit, { round: '#B5625A' })}
+            {tool('Kaydet', 'checkmark', p.onEdit, { round: '#6C7E43' })}
+          </View>
+        )}
+        {!p.editMode && (
+          <View
+            style={[
+              HUD_PILL,
+              {
+                height: 52,
+                borderRadius: 22,
+                alignSelf: 'stretch',
+                maxWidth: 440,
+                width: '100%',
+                paddingHorizontal: 6,
+                justifyContent: 'space-between',
+              },
+            ]}
+          >
+            {items.map((it) => (
+              <Pressable
+                key={it.key}
+                onPress={it.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={it.label}
+                accessibilityState={{ selected: !!it.on }}
+                style={({ pressed }) => ({
+                  flex: 1,
+                  height: 43,
+                  borderRadius: 18,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 1,
+                  backgroundColor: it.on ? '#F4E4CE' : 'transparent',
+                  opacity: pressed ? 0.7 : 1,
+                })}
               >
-                {it.label}
-              </Text>
-              {!!it.n && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 2,
-                    right: '18%',
-                    minWidth: 17,
-                    height: 17,
-                    borderRadius: 9,
-                    paddingHorizontal: 4,
-                    backgroundColor: '#E0607A',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                <Ionicons name={it.icon} size={20} color={it.on ? '#B0703F' : '#8C7468'} />
+                <Text
+                  maxFontSizeMultiplier={1.0}
+                  numberOfLines={1}
+                  style={{ fontFamily: FONT_BOLD, fontSize: 12, color: it.on ? HUD_INK : '#8C7468' }}
                 >
-                  <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 12 }}>
-                    {it.n}
-                  </Text>
-                </View>
-              )}
-            </Pressable>
-          ))}
-        </View>
+                  {it.label}
+                </Text>
+                {!!it.n && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: 2,
+                      right: '18%',
+                      minWidth: 17,
+                      height: 17,
+                      borderRadius: 9,
+                      paddingHorizontal: 4,
+                      backgroundColor: '#E0607A',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontFamily: FONT_BOLD, fontSize: 12 }}>
+                      {it.n}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            ))}
+          </View>
+        )}
       </View>
     );
   }
 
   const i = sel;
   const t: Tile = farm.tiles[i];
-  // Düzenleme modunda bir eşyaya dokununca: döndür, depoya kaldır, taşı. (Basılı tutmadan sürükleyerek de taşınır.)
-  if (p.editMode && (t.k === 'decor' || t.k === 'tree' || t.k === 'building' || t.k === 'animal')) {
-    const def = t.k === 'decor' ? DECOR[t.item] : t.k === 'tree' ? TREES[t.item] : t.k === 'animal' ? ANIMALS[t.item] : BUILDINGS[t.item];
-    const nm = def.name;
-    const back = Math.floor(def.cost / 2);
-    const wall = t.k === 'decor' && !!DECOR[t.item].wall;
-    return (
-      <>
-        <Head title={nm} onClose={p.onClose} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {!wall && t.k !== 'animal' && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
-          <Btn flex kind="soft" label="Taşı" onPress={() => p.onPlace({ a: 'move', from: i })} />
-        </View>
-        {t.k === 'decor' && <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />}
-        {wall &&
-          (() => {
-            const nAll = farm.tiles.filter((x) => x.k === 'decor' && DECOR[x.item].wall).length;
-            return nAll > 1 ? (
-              <Btn
-                kind="soft"
-                label={`Bütün çitleri depoya al (${nAll} parça)`}
-                onPress={() =>
-                  Alert.alert(
-                    'Çitleri depoya al',
-                    `${nAll} çit ve duvar parçası depoya alınsın mı? Silinmez; depodan parasız geri koyarsın.`,
-                    [
-                      { text: 'Vazgeç', style: 'cancel' },
-                      { text: 'Depoya al', onPress: () => p.onAct({ a: 'storeWalls', i }) },
-                    ],
-                  )
-                }
-              />
-            ) : null;
-          })()}
-        <Btn
-          kind="soft"
-          label={`${t.k === 'animal' ? 'Sat' : t.k === 'tree' ? 'Kes' : 'Kaldır'} (+${back} altın)`}
-          onPress={() =>
-            Alert.alert(nm, `${nm} kaldırılsın mı? ${back} altın geri gelir; bu geri alınmaz.`, [
-              { text: 'Vazgeç', style: 'cancel' },
-              { text: 'Kaldır', style: 'destructive', onPress: () => p.onAct({ a: 'remove', i }) },
-            ])
-          }
-        />
-      </>
-    );
-  }
   if (t.k === 'wild') {
     const w = WILD[t.item];
     const tl = TOOLS[w.tool];

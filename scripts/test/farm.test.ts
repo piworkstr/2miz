@@ -474,4 +474,28 @@ test('Sipariş katkısı kişi başı sayılır; sepete not eklenir', () => {
   assert.deepEqual(f.orders[0].gv, { u1: 2, u2: 3 });
 });
 
+test('Düzenleme: ev ve depo döner (taşınınca yön korunur); hepsini depoya kaldır geri alınabilir', () => {
+  const base = newFarm();
+  const ap = (f: Farm, a: unknown) => (applyAction(f, a as Action, 'u1', () => '', 'A', NOW, null) as { farm: Farm }).farm;
+  const house = base.tiles.findIndex((x) => x.k === 'fixed' && x.item === 'house');
+  let f = ap(base, { a: 'flip', i: house });
+  assert.equal(f.ff?.house, 1);
+  assert.deepEqual(f.tiles, base.tiles, 'döndürmek kareleri değiştirmez');
+  f = ap(f, { a: 'flip', i: house });
+  assert.ok(!f.ff?.house);
+  // İki süs koy, hepsini kaldır, aynı yerlere geri koy.
+  const grass = base.tiles.map((x, i) => (x.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const [a, b] = grass;
+  const key = Object.keys(DECOR).find((k) => !DECOR[k as keyof typeof DECOR].station && !DECOR[k as keyof typeof DECOR].wall)!;
+  f = { ...base, tiles: base.tiles.map((x, i) => (i === a || i === b ? ({ k: 'decor', item: key } as Farm['tiles'][number]) : x)) };
+  const coins = f.coins;
+  const stored = ap(f, { a: 'storeAll', i: 0 });
+  assert.ok((stored.kept?.[key as keyof typeof DECOR] ?? 0) >= 2);
+  assert.equal(stored.tiles[a].k, 'grass');
+  let back = ap(stored, { a: 'unstore', i: a, key });
+  back = ap(back, { a: 'unstore', i: b, key });
+  assert.deepEqual([back.tiles[a], back.tiles[b]], [f.tiles[a], f.tiles[b]]);
+  assert.equal(back.coins, coins, 'kaldırıp geri koymak altın harcamaz');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

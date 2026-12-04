@@ -1081,6 +1081,7 @@ export type Farm = {
   depotUp?: number; // depo büyütme sayısı
   big?: BigOrder; // haftalık büyük sipariş (ilk katkıda kaydedilir)
   wt?: number; // çit rengi teması (0 doğal ahşap, 1 beyaz, 2 koyu ceviz, 3 adaçayı); yalnız görünüm
+  ff?: Partial<Record<'house' | 'barn' | 'gift', 1>>; // yatay çevrilmiş sabit yapılar (ev, depo, sepet tezgâhı); yalnız görünüm
   kept?: Partial<Record<DecorId, number>>; // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
@@ -1548,6 +1549,7 @@ export type Action =
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
   | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
+  | { a: 'storeAll'; i: number } // bütün süsleri (çitler dahil) depoya al; çalışan atölye ve Not Ağacı yerinde kalır
   | { a: 'storeWalls'; i: number } // bütün çit ve duvarları depoya al (silinmez, parasız geri konur)
   | { a: 'clearWalls'; i: number } // bütün çit ve duvarları kaldır (yarı fiyatı geri gelir)
   | { a: 'rush'; i: number; job: string } // üretimdeki işi elmasla hemen bitir
@@ -1958,6 +1960,14 @@ export function applyAction(
       break;
     }
     case 'flip': {
+      // Ev, depo ve sepet tezgâhı da döner: yönleri karede değil çiftlikte tutulur (taşınınca korunur).
+      const fx = act.i === giftTile(f) ? 'gift' : t.k === 'fixed' ? t.item : null;
+      if (fx) {
+        const { [fx]: was, ...rest } = f.ff ?? {};
+        f.ff = was ? rest : { ...rest, [fx]: 1 };
+        text = `${name} ${fx === 'house' ? 'evi' : fx === 'barn' ? 'depoyu' : 'sepet tezgâhını'} döndürdü`;
+        break;
+      }
       if (t.k !== 'decor' && t.k !== 'tree' && t.k !== 'building') return 'Bu döndürülemez.';
       if (t.k === 'decor' && DECOR[t.item].wall) return 'Çit ve duvarlar komşularına göre kendiliğinden döner.';
       const { fl, ...rest } = t;
@@ -1988,6 +1998,22 @@ export function applyAction(
       f.kept = kept;
       f.tiles[act.i] = { k: 'decor', item: act.key };
       text = `${name} depodan ${d.name.toLocaleLowerCase('tr-TR')} çıkardı`;
+      break;
+    }
+    case 'storeAll': {
+      const kept = { ...(f.kept ?? {}) };
+      const note = noteTile(f);
+      let n = 0;
+      f.tiles.forEach((x, k) => {
+        if (x.k !== 'decor' || k === note) return;
+        if (DECOR[x.item].station && stationJobs(f, x.item as Station).length) return;
+        kept[x.item] = (kept[x.item] ?? 0) + 1;
+        f.tiles[k] = { k: 'grass' };
+        n++;
+      });
+      if (!n) return 'Depoya kaldırılacak süs yok.';
+      f.kept = kept;
+      text = `${name} ${n} süsü depoya kaldırdı`;
       break;
     }
     case 'storeWalls': {
