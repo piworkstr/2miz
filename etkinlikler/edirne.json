@@ -1,22 +1,25 @@
 {
   "city": "Edirne",
   "items": [
-    {"title":"Pınar Fidan","day":"2026-12-02","time":"20:30","cat":"standup","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletsirasi.com/stand-up/pinar-fidan","price":"750 TL'den başlar"},
-    {"title":"Cem İşçiler - Açık Konuşuyorum","day":"2026-12-03","time":"20:00","cat":"standup","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletsirasi.com/stand-up/cem-isciler-acik-konusuyorum"},
-    {"title":"Lumera - Sezen Aksu Şarkıları","day":"2026-12-03","time":"20:00","cat":"konser","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/konser/lumera-sezen-aksu-sarkilari"},
-    {"title":"Doğu Demirkol","day":"2026-12-04","time":"20:30","cat":"standup","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/stand-up/dogu-demirkol","price":"1500 TL'den başlar"},
     {"title":"Soytarılar","day":"2026-12-07","time":"20:30","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/soytarilar#city=edirne","price":"1100 TL'den başlar"},
+    {"title":"Meşk Zamanı \"Saklı Aşklar\"","day":"2026-12-08","cat":"konser","venue":"Edirne Devlet Türk Müziği ve Rumeli Müzikleri Topluluğu Konser Salonu","url":"https://biletinial.com/tr-tr/muzik/mesk-zamani-sakli-asklar-edtmrmt","price":"100 TL'den başlar"},
     {"title":"Sefa Doğanay – Tek mi Sandınız?","day":"2026-12-09","time":"20:30","cat":"standup","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/stand-up/sefa-doganay-tek-mi-sandiniz#city=edirne","price":"950 TL'den başlar"},
     {"title":"Evgeny Grinko","day":"2026-12-09","time":"20:30","cat":"konser","venue":"Trakya Üniversitesi Balkan Kongre Merkezi","url":"https://biletsirasi.com/konser/evgeny-grinko#city=edirne","price":"2500 TL'den başlar"},
     {"title":"Anlatanadam","day":"2026-12-09","time":"20:30","cat":"gosteri","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/anlatanadam","price":"950 TL'den başlar"},
     {"title":"Kaçamak ya da Kaçamamak","day":"2026-12-10","time":"20:30","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kacamak-ya-da-kacamamak","price":"336 TL'den başlar"},
     {"title":"Frida Kahlo","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"Edirne Halk Eğitim Merkezi","url":"https://iticket.com.tr/etkinlikler/tiyatro/edirne/frida-kahlo-14-aralik-edirne-bilet"},
     {"title":"Beyaz Geceler","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/beyaz-geceler-tiyatro-oyunu","price":"560 TL'den başlar"},
+    {"title":"7 Kocalı Hürmüz - Tiyatro Kafe","day":"2026-12-15","cat":"tiyatro","venue":"Edirne Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/yedikocali-hurmuz-atf","price":"600 TL'den başlar"},
     {"title":"Ayna","day":"2026-12-16","time":"20:30","cat":"konser","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://www.biletix.com/etkinlik/5BZA6/TURKIYE/tr/music-ayna-16-12-2026-edirne","price":"1250 TL'den başlar"},
     {"title":"Ezginin Günlüğü","day":"2026-12-16","time":"20:30","cat":"konser","venue":"Edirne Belediyesi Atatürk Kültür Merkezi (Belediye Konservatuvar Binası)","url":"https://biletsirasi.com/konser/ezginin-gunlugu#city=edirne","price":"1206 TL'den başlar"},
     {"title":"Motive","day":"2026-12-18","time":"20:30","cat":"konser","venue":"Trakya Üniversitesi 75. Yıl Kapalı Spor Salonu","url":"https://biletsirasi.com/konser/motive#city=edirne","price":"1100 TL'den başlar"},
     {"title":"Musti Kusti - Stand Up (Yeni Gösteri)","day":"2026-12-18","time":"20:30","cat":"standup","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/musti-kusti-stand-up-yeni-gosteri","price":"750 TL'den başlar"},
+    {"title":"Simyacı","day":"2026-12-19","cat":"tiyatro","venue":"Uzunköprü Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/simyaci","price":"700 TL'den başlar"},
     {"title":"Bahadır Macit","day":"2026-12-23","time":"22:00","cat":"konser","venue":"Cherry Lounge Edirne","url":"https://www.biletimgo.com/etkinlik/bahadir-macit-edirne-konseri-32014"},
-    {"title":"Taladro","day":"2026-12-24","time":"22:00","cat":"konser","venue":"Cherry Lounge Edirne","url":"https://biletsirasi.com/konser/taladro#city=edirne","price":"650 TL'den başlar"}
+    {"title":"Taladro","day":"2026-12-24","time":"22:00","cat":"konser","venue":"Cherry Lounge Edirne","url":"https://biletsirasi.com/konser/taladro#city=edirne","price":"650 TL'den başlar"},
+    {"title":"Kaç Baba Kaç","day":"2027-01-13","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kac-baba-kac-tiyatro-oyunu","price":"1100 TL'den başlar"},
+    {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-14","cat":"gosteri","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1250 TL'den başlar"},
+    {"title":"Sabahat Akkiraz","day":"2027-01-15","cat":"konser","venue":"Edirne Belediyesi Atatürk Kültür Merkezi (Belediye Konservatuvar Binası)","url":"https://biletinial.com/tr-tr/muzik/sabahat-akkiraz","price":"1200 TL'den başlar"},
+    {"title":"Serdar Nalçakar - Çok Bozdu","day":"2027-01-16","cat":"standup","venue":"22 Station Pub, Edirne","url":"https://biletinial.com/tr-tr/tiyatro/serdar-nalcakar-tek-kisilik-gosteri","price":"600 TL'den başlar"}
   ]
 }

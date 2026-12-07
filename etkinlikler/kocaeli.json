@@ -1,11 +1,6 @@
 {
   "city": "Kocaeli",
   "items": [
-    {"title":"Amadeus - Veda Turnesi","day":"2026-11-30","time":"20:30","cat":"tiyatro","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5PEA4/TURKIYE/tr/amadeus-30-11-2026-kocaeli"},
-    {"title":"Kötü Bir Gün","day":"2026-12-01","cat":"tiyatro","venue":"Gebze Osman Hamdi Bey Kültür Merkezi","url":"https://www.biletix.com/etkinlik/5PD38/TURKIYE/tr/art-kotu-bir-gun-01-12-2026-kocaeli"},
-    {"title":"Ogün Sanlısoy","day":"2026-12-04","time":"21:00","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://www.biletix.com/etkinlik/5W936/TURKIYE/tr/ogun-sanlisoy-04-12-2026-kocaeli","price":"1.100 TL'den başlar"},
-    {"title":"Çirkin","day":"2026-12-05","cat":"tiyatro","venue":"Süleyman Demirel Kültür Merkezi Büyük Salon, İzmit","url":"https://biletinial.com/tr-tr/tiyatro/cirkin-bbt"},
-    {"title":"Kocaeli 2'li Stand-Up Gecesi","day":"2026-12-05","cat":"standup","venue":"Saraka Kültür Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kocaeli-2li-stand-up-gecesi"},
     {"title":"Evgeny Grinko","day":"2026-12-08","time":"20:30","cat":"konser","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5RG90/TURKIYE/tr/evgeny-grinko-08-12-2026-kocaeli","price":"2.500 TL'den başlar"},
     {"title":"Fırat Tanış ile Gelin Tanış Olalım","day":"2026-12-09","cat":"gosteri","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/firat-tanis-ile-gelin-tanis-olalim-donkisot"},
     {"title":"80'ler 90'lar Gülümseten Hatıralar","day":"2026-12-10","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/80ler-90lar-gulumseten-hatiralar"},
@@ -25,6 +20,11 @@
     {"title":"Ersay Üner","day":"2026-12-26","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S589/TURKIYE/tr/ersay-uner-26-12-2026-kocaeli","price":"855 TL'den başlar"},
     {"title":"Dj Ali Taş ile 90'lar 2000'ler Pop Gecesi - Yılbaşı Özel","day":"2026-12-31","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S595/TURKIYE/tr/dj-ali-tas-ile-90-lar-2000ler-pop-gecesi-yilbasi-ozel-31-12-2026-kocaeli","price":"342 TL'den başlar"},
     {"title":"Çok Güzel Hareketler 2","day":"2027-01-09","time":"16:00","cat":"gosteri","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/cok-guzel-hareketler","price":"1600 TL'den başlar"},
-    {"title":"Ölü'n Bizi Ayırana Dek","day":"2027-01-10","time":"20:00","cat":"tiyatro","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/olun-bizi-ayirana-dek-grg","price":"1500 TL'den başlar"}
+    {"title":"Kibariye & Hüsnü Şenlendirici","day":"2027-01-09","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://biletinial.com/tr-tr/muzik/kibariye-husnu-senlendirici-jj","price":"3.500 TL'den başlar"},
+    {"title":"Ölü'n Bizi Ayırana Dek","day":"2027-01-10","time":"20:00","cat":"tiyatro","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/olun-bizi-ayirana-dek-grg","price":"1500 TL'den başlar"},
+    {"title":"Kaç Baba Kaç","day":"2027-01-14","cat":"tiyatro","venue":"Gebze Osman Hamdi Bey Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kac-baba-kac-tiyatro-oyunu","price":"1.150 TL'den başlar"},
+    {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-15","cat":"gosteri","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1.250 TL'den başlar"},
+    {"title":"Cem Adrian","day":"2027-01-16","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://biletinial.com/tr-tr/muzik/cem-adrian-jj","price":"1.350 TL'den başlar"},
+    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-17","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"750 TL'den başlar"}
   ]
 }

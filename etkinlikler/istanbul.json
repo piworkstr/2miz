@@ -1,11 +1,6 @@
 {
   "city": "İstanbul",
   "items": [
-    {"title":"Zorlu Yılbaşı Festivali - Yeni Yıl Köyü (31 Aralık'a kadar)","day":"2026-11-30","cat":"festival","venue":"Zorlu Center Meydan Katı","url":"https://www.oggusto.com/etkinlik-rehberi/zorlu-yilbasi-festivali"},
-    {"title":"Misyon: Küçük Felaketler","day":"2026-12-01","time":"20:30","cat":"tiyatro","venue":"DasDas Sahne","url":"https://www.dasdas.com.tr/"},
-    {"title":"İki Kişilik Oyun","day":"2026-12-02","time":"20:30","cat":"tiyatro","venue":"DasDas Sahne","url":"https://www.dasdas.com.tr/"},
-    {"title":"İstanbul Tiyatro Festivali: Dorian Gray'in Portresi","day":"2026-12-03","cat":"festival","venue":"Zorlu PSM Turkcell Platinum Sahnesi","url":"https://www.oggusto.com/etkinlik-rehberi/istanbul-tiyatro-festivali"},
-    {"title":"Tan Taşçı","day":"2026-12-05","cat":"konser","venue":"Volkswagen Arena","url":"https://www.songkick.com/concerts/43477227-tan-tasci-at-volkswagen-arena"},
     {"title":"Paco Peña Flamenko Dans Topluluğu - Solera","day":"2026-12-09","cat":"gosteri","venue":"İş Sanat","url":"https://tr.euronews.com/2026/10/02/is-sanat-yeni-sezonunda-dunya-muziginin-yildizlarini-agirlayacak"},
     {"title":"Zengin Mutfağı","day":"2026-12-09","time":"20:30","cat":"tiyatro","venue":"Bostancı Gösteri Merkezi","url":"https://pass.paribu.com/tiyatro/zengin-mutfagi","price":"2.000 TL'den başlar"},
     {"title":"Sergen Deveci Stand-Up","day":"2026-12-09","time":"21:00","cat":"standup","venue":"Zorlu PSM Touché by N Kolay","url":"https://www.zorlupsm.com/etkinlikler/sergen-deveci-stand-up"},
@@ -13,6 +8,7 @@
     {"title":"Angelin Preljocaj'dan Kuğu Gölü","day":"2026-12-10","time":"20:30","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.zorlupsm.com/etkinlikler/angelin-preljocaj-dan-kugu-golu?p=edfd3826-7c8c-455f-9fc6-25db692409ef"},
     {"title":"Musti Kusti - Stand Up (Yeni Gösteri)","day":"2026-12-10","time":"20:30","cat":"standup","venue":"Mall of İstanbul Biletinial MOİ Sahne","url":"https://biletinial.com/tr-tr/tiyatro/musti-kusti-stand-up-yeni-gosteri","price":"750 TL'den başlar"},
     {"title":"İstanbul Wonder Village (11-27 Aralık)","day":"2026-12-11","cat":"festival","venue":"Ataköy Marina Arena","url":"https://festtr.com/festival/istanbul-wonder-village/"},
+    {"title":"Yalın","day":"2026-12-11","cat":"konser","venue":"Volkswagen Arena","url":"https://www.songkick.com/concerts/43473117-yalin-at-volkswagen-arena"},
     {"title":"Elizabeth Costello","day":"2026-12-13","time":"20:30","cat":"tiyatro","venue":"Paribu Art","url":"https://pass.paribu.com/tiyatro/elizabeth-costello","price":"765 TL"},
     {"title":"Kirli Sepeti","day":"2026-12-14","time":"20:30","cat":"tiyatro","venue":"DasDas Ataşehir","url":"https://pass.paribu.com/tiyatro/kirli-sepeti","price":"1.100 TL"},
     {"title":"Ayşegül Doğan Stand-Up","day":"2026-12-14","time":"21:00","cat":"standup","venue":"Zorlu PSM Touché by N Kolay","url":"https://www.zorlupsm.com/etkinlikler/stand-up-aysegul-dogan?p=d4ce85a5-3832-4030-a203-9e15336f8c29"},
@@ -26,6 +22,7 @@
     {"title":"Baba","day":"2026-12-21","time":"20:30","cat":"tiyatro","venue":"Leyla Gencer Opera ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/baba-oyunu","price":"2.520 TL'den başlar"},
     {"title":"Tehlikeli Oyun / Deli Dumrul (Opera)","day":"2026-12-22","time":"20:00","cat":"gosteri","venue":"Kadıköy Belediyesi Süreyya Operası","url":"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/tehlikeli-oyun-deli-dumrul-852"},
     {"title":"Özge Özel Yeni Doküman","day":"2026-12-24","time":"21:00","cat":"standup","venue":"Zorlu PSM Touché by N Kolay","url":"https://www.zorlupsm.com/etkinlikler/ozge-ozel-yeni-dokuman?p=aadadec3-9a72-4f5b-9e03-a0d1871df4da"},
+    {"title":"Şebnem Ferah","day":"2026-12-24","cat":"konser","venue":"Volkswagen Arena","url":"https://www.songkick.com/concerts/43525615-sebnem-ferah-at-volkswagen-arena"},
     {"title":"Fındıkkıran Balesi - State Ballet of Georgia","day":"2026-12-25","time":"20:00","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.zorlupsm.com/etkinlikler/the-nutcracker-findikkiran-balesi-state-ballet-of-georgia?p=6d28aa6c-1739-4f64-bb47-8ab7bc840bc8"},
     {"title":"Deliryum (Modern Dans)","day":"2026-12-25","time":"20:00","cat":"gosteri","venue":"Kadıköy Belediyesi Süreyya Operası","url":"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/deliriyum-767"},
     {"title":"Okan Çabalar Stand Up","day":"2026-12-25","time":"20:30","cat":"standup","venue":"Watergarden Performans Merkezi, Ataşehir","url":"https://biletinial.com/tr-tr/tiyatro/okan-cabalar","price":"1.000 TL'den başlar"},
@@ -37,9 +34,12 @@
     {"title":"Fındıkkıran (Bale)","day":"2026-12-30","time":"20:30","cat":"gosteri","venue":"Kadıköy Belediyesi Süreyya Operası","url":"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/findikkiran-pi-caykovski-789"},
     {"title":"90'lar Türkçe Pop - Yılbaşı Özel","day":"2026-12-31","time":"21:00","cat":"konser","venue":"Jolly Joker Kıyı İstanbul","url":"https://konserbilet.com/etkinlikler/90lar-turkce-pop-yilbasi-ozel-jolly-joker-kiyi-istanbul-2026-12-31-bubilet","price":"1.710 TL'den başlar"},
     {"title":"Afife","day":"2027-01-04","time":"20:30","cat":"tiyatro","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/afife-tiyatro-oyunu","price":"1.250 TL'den başlar"},
+    {"title":"Don Quixote (Bale)","day":"2027-01-05","cat":"gosteri","venue":"AKM Türk Telekom Opera Salonu","url":"https://biletinial.com/tr-tr/tiyatro/don-quixote","price":"1.692 TL'den başlar"},
     {"title":"Lucia di Lammermoor (Opera)","day":"2027-01-06","time":"20:00","cat":"gosteri","venue":"AKM Türk Telekom Opera Salonu","url":"https://biletinial.com/tr-tr/opera-bale/lucia-di-lammermoor-idob-akm?cinemaBranchId=1267","price":"290 TL'den başlar"},
     {"title":"Mario Frangoulis: Yeni Yıl Konseri","day":"2027-01-07","time":"21:00","cat":"konser","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.zorlupsm.com/en/events/mario-frangoulis-new-year-s-concert"},
     {"title":"7 Kocalı Hürmüz Müzikali","day":"2027-01-08","time":"20:30","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1.350 TL'den başlar"},
-    {"title":"Bir Baba Hamlet","day":"2027-01-11","time":"20:30","cat":"tiyatro","venue":"Leyla Gencer Opera ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/bir-baba-hamlet","price":"1.261 TL'den başlar"}
+    {"title":"Bir Baba Hamlet","day":"2027-01-11","time":"20:30","cat":"tiyatro","venue":"Leyla Gencer Opera ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/bir-baba-hamlet","price":"1.261 TL'den başlar"},
+    {"title":"Levent Yüksel","day":"2027-01-13","cat":"konser","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/muzik/levent-yuksel","price":"1.350 TL'den başlar"},
+    {"title":"Ajda Pekkan","day":"2027-01-16","cat":"konser","venue":"Ülker Spor ve Etkinlik Alanı","url":"https://biletinial.com/tr-tr/muzik/ajda-pekkan-konseri","price":"1.500 TL'den başlar"}
   ]
 }
