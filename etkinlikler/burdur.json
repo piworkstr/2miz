@@ -1,12 +1,12 @@
 {
   "city": "Burdur",
   "items": [
-    { "title": "Mahşer-i Cümbüş", "day": "2026-11-30", "time": "20:00", "cat": "tiyatro", "venue": "Burdur Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus#city=isparta", "price": "1120 TL'den başlar" },
-    { "title": "Aycey Grand Illusion Show", "day": "2026-12-06", "cat": "gosteri", "venue": "Burdur Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/aycey-grand-illusion-show?cinemaBranchId=16503", "price": "800 TL'den başlar" },
-    { "title": "Tiyatro Kleopatra – Doğaçlama Tiyatro Gösterisi", "day": "2026-12-11", "cat": "tiyatro", "venue": "Burdur Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/tiyatro-kleopatra-dogaclama-tiyatro-gosterisi?cinemaBranchId=16503", "price": "300 TL'den başlar" },
-    { "title": "Günay De Bana Lütfen – Tek Kişilik Gösteri", "day": "2026-12-12", "cat": "standup", "venue": "Burdur Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/gunay-de-bana-lutfen-tek-kisilik-gosteri-stand-up?cinemaBranchId=16503", "price": "500 TL'den başlar" },
-    { "title": "Afara – Bir Arabesk Müzikali | Uğur Aslan'la Bu Kez Baş Başa", "day": "2026-12-23", "time": "20:00", "cat": "tiyatro", "venue": "Burdur Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa#city=isparta", "price": "1000 TL'den başlar" },
-    { "title": "Eser Yenenler ile İtiraf Et", "day": "2026-12-24", "cat": "gosteri", "venue": "Burdur Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et?cinemaBranchId=16503", "price": "1500 TL'den başlar" },
-    { "title": "Hijyenik Aşklar", "day": "2026-12-26", "time": "20:00", "cat": "tiyatro", "venue": "Burdur Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/hijyenik-asklar-tiyatro-oyunu", "price": "850 TL'den başlar" }
+    {"title":"Tiyatro Kleopatra – Doğaçlama Tiyatro Gösterisi","day":"2026-12-11","cat":"tiyatro","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/tiyatro-kleopatra-dogaclama-tiyatro-gosterisi?cinemaBranchId=16503","price":"300 TL'den başlar"},
+    {"title":"Günay De Bana Lütfen – Tek Kişilik Gösteri","day":"2026-12-12","cat":"standup","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/gunay-de-bana-lutfen-tek-kisilik-gosteri-stand-up?cinemaBranchId=16503","price":"500 TL'den başlar"},
+    {"title":"Afara – Bir Arabesk Müzikali | Uğur Aslan'la Bu Kez Baş Başa","day":"2026-12-23","time":"20:00","cat":"tiyatro","venue":"Burdur Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa#city=isparta","price":"1000 TL'den başlar"},
+    {"title":"Eser Yenenler ile İtiraf Et","day":"2026-12-24","cat":"gosteri","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et?cinemaBranchId=16503","price":"1500 TL'den başlar"},
+    {"title":"Hijyenik Aşklar","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/hijyenik-asklar-tiyatro-oyunu","price":"850 TL'den başlar"},
+    {"title":"Suç ve Ceza","day":"2027-01-08","time":"20:00","cat":"tiyatro","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/suc-ve-ceza-sek","price":"560 TL'den başlar"},
+    {"title":"Kuyucaklı Yusuf","day":"2027-01-16","time":"19:00","cat":"tiyatro","venue":"Burdur Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kuyucakli-yusuf-sirius","price":"536 TL'den başlar"}
   ]
 }

@@ -1,19 +1,19 @@
 {
   "items": [
-    { "title": "Çakallarla Dans 8: Şututgart Çıkarması", "genre": "Komedi", "since": "2026-11-06" },
     { "title": "Av. Mahsun: Ben Sana İnanıyorum", "genre": "Komedi", "since": "2026-11-13" },
-    { "title": "Godzilla Minus Zero", "genre": "Aksiyon, bilim kurgu", "since": "2026-11-13" },
     { "title": "Ebenezer: Bir Noel Şarkısı", "genre": "Fantastik, dram", "since": "2026-11-13" },
     { "title": "Aşk Tesadüfleri Sever 3", "genre": "Romantik, dram", "since": "2026-11-20" },
     { "title": "Açlık Oyunları: Hasatta Gündoğumu", "genre": "Aksiyon, fantastik, macera", "since": "2026-11-20" },
-    { "title": "Ben, Rocky", "genre": "Biyografi, dram", "since": "2026-11-20" },
-    { "title": "Artakalan", "genre": "Dram", "since": "2026-11-20" },
     { "title": "Zor Baba 4", "genre": "Komedi", "since": "2026-11-27" },
     { "title": "İdeal Koca", "genre": "Fantastik, romantik komedi", "since": "2026-11-27" },
     { "title": "Kağıttan Kaplan", "genre": "Suç, dram, gerilim", "since": "2026-11-27" },
     { "title": "Örümcek-Adam: Yepyeni Bir Gün", "genre": "Aksiyon, macera", "since": "2026-12-04" },
     { "title": "Vahşi Gece 2", "genre": "Aksiyon, komedi", "since": "2026-12-04" },
     { "title": "2 Aile Arasında", "genre": "Komedi", "since": "2026-12-04" },
-    { "title": "Karanlıkta Islık Çalanlar", "genre": "Dram, komedi", "since": "2026-12-04" }
+    { "title": "Karanlıkta Islık Çalanlar", "genre": "Dram, komedi", "since": "2026-12-04" },
+    { "title": "Seni İstiyorum", "genre": "Romantik, komedi, dram", "since": "2026-12-11" },
+    { "title": "Hayalet Şarkısı", "genre": "Romantik, fantastik, dram", "since": "2026-12-11" },
+    { "title": "Avengers: Doomsday", "genre": "Aksiyon, macera", "since": "2026-12-18" },
+    { "title": "Dune: Çöl Gezegeni Bölüm Üç", "genre": "Bilim kurgu, macera", "since": "2026-12-18" }
   ]
 }
