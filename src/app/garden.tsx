@@ -142,6 +142,7 @@ import {
   orderWho,
   sourceOf,
 } from '../lib/farm';
+import { reportFarm } from '../lib/chat';
 import { randomArt } from '../lib/avatarArt';
 import { liveFresh, overlayFarm, publishLive, usePartnerLive } from '../lib/farmLive';
 import type { Profile } from '../lib/session';
@@ -5728,6 +5729,36 @@ export function FarmVisit({
             Ziyaret · sürükleyerek gez, tezgâha dokunup alışveriş yap
           </Text>
         </View>
+        {!!hostId && !!who && (
+          <Pressable
+            onPress={() =>
+              Alert.alert('Bu çiftliği bildir', 'Çiftliğin adı uygunsuzsa bize bildir; 24 saat içinde inceleriz.', [
+                { text: 'Vazgeç', style: 'cancel' },
+                ...['Uygunsuz ya da hakaret içeren ad', 'Taciz ya da nefret söylemi', 'Başka bir sebep'].map((reason) => ({
+                  text: reason,
+                  onPress: () => {
+                    reportFarm(hostId, title, who.uid, reason)
+                      .then(() => Alert.alert('Teşekkürler', 'Bildirimin bize ulaştı.'))
+                      .catch(() => Alert.alert('Gönderilemedi', 'Bağlantını kontrol edip yeniden dene.'));
+                  },
+                })),
+              ])
+            }
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Bu çiftliği bildir"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: 'rgba(255,255,255,0.92)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name="flag-outline" size={19} color={INK} />
+          </Pressable>
+        )}
       </View>
     </View>
   );

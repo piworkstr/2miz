@@ -241,7 +241,7 @@ function PlusCard() {
       ? `${giver} gifted it to you both${until ? ` · until ${until}` : ''}`
       : `${giver} ikinize hediye etti${until ? ` · ${until}’e kadar` : ''}`
     : plus.beta
-      ? l('Beta boyunca her şey açık', 'Everything is open during the beta')
+      ? l('Şu an her şey ikinize de açık', 'Everything is open to you both right now')
       : l('Sınırsız çark, oyun ve seyahat albümü', 'Unlimited wheel, games and travel albums');
   return (
     <Pressable

@@ -342,6 +342,19 @@ export async function reportMessage(coupleId: string, msg: Message, reporter: st
   await updateDoc(doc(messagesCol(coupleId), msg.id), { [`hiddenFor.${reporter}`]: true });
 }
 
+// Çiftlik ziyaretinde görülen uygunsuz çiftlik adı: aynı şikâyet kutusuna düşer (panelde mesaj şikâyetleriyle birlikte görünür).
+export async function reportFarm(hostId: string, title: string, reporter: string, reason: string) {
+  await addDoc(collection(db, 'reports'), {
+    coupleId: hostId,
+    kind: 'farm',
+    reporter,
+    reason,
+    text: title.slice(0, 200),
+    hasPhoto: false,
+    createdAt: serverTimestamp(),
+  });
+}
+
 export async function markRead(coupleId: string, uid: string) {
   await updateDoc(doc(db, 'couples', coupleId), { [`lastRead.${uid}`]: Date.now() }).catch(() => {});
 }

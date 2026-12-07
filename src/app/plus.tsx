@@ -97,14 +97,15 @@ export default function PlusScreen() {
         <Card style={{ flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: c.successSoft, borderColor: c.successSoft }}>
           <Ionicons name="sparkles-outline" size={22} color={c.success} />
           <T style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
-            Beta boyunca Plus’ın her şeyi size açık. Satışlar mağazada başlayınca buradan abone olabileceksiniz.
+            Şu an Plus’ın her şeyi ikinize de açık ve ücretsiz. İleride bir değişiklik olursa önceden haber veririz.
           </T>
         </Card>
       )}
     </>
   );
 
-  const buy = !plus.paid && (
+  // Ücretsiz dönemde (satış yokken) fiyat, deneme ve satın alma düğmesi hiç gösterilmez: mağazada satılmayan şey vitrine konmaz.
+  const buy = !plus.paid && !plus.beta && (
     <>
       <Pressable
         disabled
@@ -149,7 +150,7 @@ export default function PlusScreen() {
   );
 
   // ---- Sınır anı: kısa teklif ----
-  if (limit && !plus.paid) {
+  if (limit && !plus.paid && !plus.beta) {
     return (
       <Screen>
         {x}
@@ -202,7 +203,9 @@ export default function PlusScreen() {
   return (
     <Screen>
       {x}
-      {head('İkiniz için tek abonelik', 'Biriniz öder, ikinizde de açılır.')}
+      {plus.beta
+        ? head('bir iz Plus', 'Şu an hepsi ikinize de açık.')
+        : head('İkiniz için tek abonelik', 'Biriniz öder, ikinizde de açılır.')}
       {status}
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
@@ -215,7 +218,7 @@ export default function PlusScreen() {
             </Text>
           </View>
         </View>
-        {ROWS.map(([name, free, paid]) => (
+        {ROWS.filter(([name]) => !plus.beta || name !== 'Baskı albüm').map(([name, free, paid]) => (
           <View key={name} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, minHeight: 44 }}>
             <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center', borderTopWidth: 1, borderTopColor: c.border }}>
               <T style={{ fontSize: 13.5, fontWeight: '600' }}>{name}</T>
@@ -241,7 +244,7 @@ export default function PlusScreen() {
         ))}
       </Card>
 
-      {!plus.paid && (
+      {!plus.paid && !plus.beta && (
         <>
           <View style={{ gap: 10 }}>
             <T style={{ fontWeight: '700' }}>7 günlük deneme nasıl işler?</T>
