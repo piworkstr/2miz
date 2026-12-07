@@ -1,10 +1,8 @@
 {
   "city": "Gaziantep",
   "items": [
-    {"title":"Güldür Güldür Show","day":"2026-12-04","time":"20:30","cat":"gosteri","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/55AP0/TURKIYE/tr/guldur-guldur-show-04-12-2026-gaziantep","price":"2970 TL'den başlar"},
-    {"title":"Çelik","day":"2026-12-05","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/5JG34/TURKIYE/tr/celik-05-12-2026-gaziantep","price":"897,75 TL'den başlar"},
-    {"title":"Ceren Sagu Konseri","day":"2026-12-06","time":"20:30","cat":"konser","venue":"Gaziantep Şehitkamil Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/ceren-sagu--konseri","price":"900 TL'den başlar"},
     {"title":"Kel Diva","day":"2026-12-08","time":"20:00","cat":"tiyatro","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/52725/TURKIYE/tr/kel-diva-08-12-2026-gaziantep","price":"2750 TL'den başlar"},
+    {"title":"Anadolu Ateşi","day":"2026-12-10","time":"20:00","cat":"gosteri","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://biletsirasi.com/tiyatro/anadolu-atesi","price":"1750 TL'den başlar"},
     {"title":"Tuğba Yurt Konseri","day":"2026-12-12","time":"20:30","cat":"konser","venue":"Gaziantep Şehitkamil Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/tugba-yurt-konseri","price":"1200 TL'den başlar"},
     {"title":"Gökhan Türkmen","day":"2026-12-12","time":"20:30","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/gokhan-turkmen-konseri","price":"1850 TL'den başlar"},
     {"title":"Zafer Algöz - Loading","day":"2026-12-13","time":"20:00","cat":"standup","venue":"Şahinbey Kongre ve Sanat Merkezi - Ayıntap Salonu","url":"https://biletinial.com/tr-tr/tiyatro/zafer-algoz-loading","price":"1096 TL'den başlar"},
@@ -21,6 +19,8 @@
     {"title":"Çok Güzel Hareketler 2","day":"2026-12-26","time":"15:30","cat":"gosteri","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/5T9O9/TURKIYE/tr/cok-guzel-hareketler-2-26-12-2026-gaziantep","price":"1600 TL'den başlar"},
     {"title":"Serdar Nalçakar - Çok Bozdu","day":"2026-12-28","time":"20:30","cat":"standup","venue":"Raga's Pub","url":"https://biletinial.com/tr-tr/tiyatro/serdar-nalcakar-tek-kisilik-gosteri","price":"475 TL'den başlar"},
     {"title":"Ayçin Asan Yılbaşı Özel","day":"2026-12-31","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/5JG53/TURKIYE/tr/aycin-asan-yilbasi-ozel-after-party-equry-90-lar-turkce-pop-gecesi-31-12-2026-gaziantep","price":"1140 TL'den başlar"},
-    {"title":"Levent Yüksel","day":"2027-01-09","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/6JG04/TURKIYE/tr/levent-yuksel-09-01-2027-gaziantep","price":"1995 TL'den başlar"}
+    {"title":"Levent Yüksel","day":"2027-01-09","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/6JG04/TURKIYE/tr/levent-yuksel-09-01-2027-gaziantep","price":"1995 TL'den başlar"},
+    {"title":"Derya Bedavacı","day":"2027-01-15","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://songkick.com/concerts/43500519-derya-bedavaci-at-jolly-joker-gaziantep"},
+    {"title":"Emre Aydın","day":"2027-01-17","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://songkick.com/concerts/43469510-emre-aydin-at-sahinbey-kongre-ve-sanat-merkezi"}
   ]
 }

@@ -1,8 +1,7 @@
 {
   "city": "Erzincan",
   "items": [
-    {"title":"Gülden","day":"2026-12-06","time":"20:30","cat":"konser","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/konser/gulden","price":"1120 TL'den başlar"},
-    {"title":"Candles and Echoes","day":"2026-12-11","cat":"konser","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/konser/candles-and-echoes-erzincan","price":"699 TL'den başlar"},
+    {"title":"Candles and Echoes","day":"2026-12-11","time":"19:00","cat":"konser","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/konser/candles-and-echoes-erzincan","price":"699 TL'den başlar"},
     {"title":"Hijyenik Aşklar","day":"2026-12-12","time":"20:00","cat":"tiyatro","venue":"Erzincan Belediyesi Kültür Sanat Merkezi","url":"https://biletsirasi.com/tiyatro/hijyenik-asklar","price":"850 TL'den başlar"},
     {"title":"Nazım","day":"2026-12-16","time":"19:00","cat":"tiyatro","venue":"Erzincan Belediyesi Kültür Sanat Merkezi","url":"https://biletsirasi.com/tiyatro/nazim","price":"896 TL'den başlar"},
     {"title":"Zakkum","day":"2026-12-18","time":"20:30","cat":"konser","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/konser/zakkum","price":"500 TL'den başlar"},

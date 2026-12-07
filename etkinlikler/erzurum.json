@@ -1,9 +1,6 @@
 {
   "city": "Erzurum",
   "items": [
-    {"title":"Seferi Ramazan Bey'in Nafile Dünyası","day":"2026-12-04","time":"19:30","cat":"tiyatro","venue":"Erzurum Devlet Tiyatrosu Sahnesi","url":"https://biletsirasi.com/tiyatro/seferi-ramazan-beyin-nafile-dunyasi"},
-    {"title":"NOX Maskeli Balo","day":"2026-12-05","time":"19:00","cat":"diger","venue":"Dedeman Palandöken Ski Lodge","url":"https://www.etkinlinkler.com/etkinlik/nox-maskeli-balo-erzurum/543691","price":"600 TL'den başlar"},
-    {"title":"Doktor Bana Bir Çare","day":"2026-12-05","time":"20:00","cat":"tiyatro","venue":"Necip Fazıl Kısakürek Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/doktor-bana-bir-care","price":"987 TL'den başlar"},
     {"title":"Yalancının Mumu","day":"2026-12-10","time":"19:30","cat":"tiyatro","venue":"Erzurum Devlet Tiyatrosu Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/yalancinin-mumu-erzurum/553672","price":"80 TL'den başlar"},
     {"title":"Çalıkuşu","day":"2026-12-12","time":"18:15","cat":"tiyatro","venue":"Medya Sanat Evi","url":"https://iticket.com.tr/etkinlikler/tiyatro/erzurum/calikusu-12-aralik-erzurum-bilet","price":"300 TL'den başlar"},
     {"title":"İçimizdeki Şeytan","day":"2026-12-12","time":"19:30","cat":"tiyatro","venue":"Medya Sanat Evi","url":"https://iticket.com.tr/etkinlikler/tiyatro/erzurum/icimizdeki-seytan-12-aralik-erzurum-bilet","price":"300 TL'den başlar"},

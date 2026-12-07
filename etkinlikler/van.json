@@ -1,18 +1,20 @@
 {
   "city": "Van",
   "items": [
-    {"title":"Xero Abbas Konseri","day":"2026-12-01","time":"20:00","cat":"konser","venue":"DoubleTree by Hilton Van","url":"https://www.etkinlinkler.com/etkinlik/xero-abbas-van/268964","price":"1000 TL'den başlar"},
-    {"title":"Aryen Kom Konseri","day":"2026-12-05","time":"19:00","cat":"konser","venue":"ŞanoWan Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/aryen-kom-konseri-van/551039","price":"450 TL'den başlar"},
-    {"title":"Sefiller","day":"2026-12-06","time":"20:00","cat":"tiyatro","venue":"Erciş Atakan Çelik Kültür Merkezi","url":"https://www.etkinlinkler.com/etkinlik/sefiller-van/414075","price":"600 TL'den başlar"},
+    {"title":"Mem u Zin","day":"2026-12-09","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/mem-u-zin-van/564362","price":"300 TL'den başlar"},
+    {"title":"Hastalık Hastası","day":"2026-12-12","time":"19:00","cat":"tiyatro","venue":"Van Kent Tiyatrosu - Aziz Saydut Kültür Sanat Merkezi","url":"https://www.etkinlinkler.com/etkinlik/hastalik-hastasi-van/535636","price":"200 TL'den başlar"},
     {"title":"Godot'yu Beklerken","day":"2026-12-12","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/godotyu-beklerken-van/564366","price":"300 TL'den başlar"},
+    {"title":"Doğan Tunçel - Yeni Stand-Up Gösterisi","day":"2026-12-18","time":"20:00","cat":"standup","venue":"Human Sahne","url":"https://www.etkinlinkler.com/etkinlik/dogan-tuncel-yeni-stand-up-gosterisi-van/572068","price":"465 TL'den başlar"},
     {"title":"Kanlı Düğün","day":"2026-12-19","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/kanli-dugun-van/564371","price":"300 TL'den başlar"},
+    {"title":"Pêxwas","day":"2026-12-19","time":"19:30","cat":"standup","venue":"Üvercinka Kültür Sanat Merkezi","url":"https://www.etkinlinkler.com/etkinlik/pexwas-van/570049","price":"300 TL'den başlar"},
     {"title":"Frida Kahlo Esmer Tebessüm","day":"2026-12-20","time":"20:00","cat":"tiyatro","venue":"Van Bil Koleji Konferans Salonu","url":"https://www.etkinlinkler.com/etkinlik/frida-kahlo-esmer-tebessum-van/560096","price":"450 TL'den başlar"},
     {"title":"İki Efendinin Uşağı","day":"2026-12-23","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/iki-efendinin-usagi-van/526050","price":"300 TL'den başlar"},
     {"title":"Dawiya Dawî","day":"2026-12-25","time":"19:00","cat":"standup","venue":"ŞanoWan Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/dawiya-dawi-van/558098","price":"500 TL'den başlar"},
     {"title":"Tahsin Hasoğlu","day":"2026-12-25","time":"20:00","cat":"standup","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/tahsin-hasoglu-van/105776","price":"1250 TL'den başlar"},
     {"title":"Süleyman ve Öbürüsüler","day":"2026-12-26","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/suleyman-ve-oburusuler-van/564357","price":"300 TL'den başlar"},
-    {"title":"Tahsin Hasoğlu","day":"2026-12-26","time":"20:00","cat":"standup","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/tahsin-hasoglu-van/105776"},
     {"title":"Tewşo Mewşo","day":"2026-12-27","time":"19:00","cat":"tiyatro","venue":"ŞanoWan Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/tewso-mewso-van/558096","price":"250 TL'den başlar"},
+    {"title":"Aysel Baydemir ile Yılbaşı Özel Gala","day":"2026-12-31","time":"19:30","cat":"konser","venue":"Tariria Kültür Sanat ve Gastronomi Merkezi","url":"https://biletsirasi.com/konser/aysel-baydemir-ile-yilbasi-ozel-gala#city=van","price":"3324 TL'den başlar"},
+    {"title":"Hayvan Çiftliği","day":"2027-01-02","time":"20:00","cat":"tiyatro","venue":"Erciş Atakan Çelik Kültür Merkezi","url":"https://www.etkinlinkler.com/etkinlik/hayvan-ciftligi-van/562805","price":"750 TL'den başlar"},
     {"title":"Koma Amed Konseri","day":"2027-01-09","time":"20:00","cat":"konser","venue":"DoubleTree by Hilton Van","url":"https://www.etkinlinkler.com/etkinlik/koma-amed-konseri-van/562335","price":"1000 TL'den başlar"}
   ]
 }
