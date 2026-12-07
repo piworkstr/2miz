@@ -1,10 +1,12 @@
 /** @jsxImportSource ../lib/jsx */
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { AlbumPay } from '../components/AlbumPay';
 import { Pressable, Text, View } from 'react-native';
-import { Card, Loading, Muted, Screen, T, Title } from '../components/ui';
+import { Button, Card, Loading, Muted, Screen, T, Title } from '../components/ui';
 import { trDate } from '../lib/date';
-import { STATUS, STEPS, tl, useMyOrders, type Order } from '../lib/orders';
+import { STATUS, STEPS, tl, useAlbumConfig, useMyOrders, type Order } from '../lib/orders';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
 import { useTheme } from '../lib/useTheme';
@@ -16,6 +18,14 @@ export default function Orders() {
   const t = useTheme();
   const { couple } = useSession();
   const mine = useMyOrders(couple?.id);
+  const cfg = useAlbumConfig();
+  const canPay = !!cfg?.open && !!cfg?.pay;
+  // Sipariş formundan gelindiyse ödeme sayfası kendiliğinden açılır; yarım kalan ödeme karttaki düğmeyle sürdürülür.
+  const { pay } = useLocalSearchParams<{ pay?: string }>();
+  const [paying, setPaying] = useState<string | null>(null);
+  useEffect(() => {
+    if (pay && canPay) setPaying(pay);
+  }, [pay, canPay]);
   if (!couple || mine === null) return <Loading />;
 
   return (
@@ -29,10 +39,11 @@ export default function Orders() {
       <Title>Siparişler</Title>
 
       {mine.length ? (
-        mine.map((o) => <MyOrder key={o.id} o={o} />)
+        mine.map((o) => <MyOrder key={o.id} o={o} onPay={canPay ? () => setPaying(o.id) : undefined} />)
       ) : (
         <Muted>Henüz siparişiniz yok. Albüm sekmesinden albümünüzü hazırlayıp bastırabilirsiniz.</Muted>
       )}
+      <AlbumPay coupleId={couple.id} orderId={paying} onClose={() => setPaying(null)} onPaid={() => setPaying(null)} />
     </Screen>
   );
 }
@@ -48,7 +59,7 @@ function Badge({ o }: { o: Order }) {
   );
 }
 
-function MyOrder({ o }: { o: Order }) {
+function MyOrder({ o, onPay }: { o: Order; onPay?: () => void }) {
   const t = useTheme();
   const at = STEPS.findIndex((s) => s.id === o.status);
   return (
@@ -80,7 +91,15 @@ function MyOrder({ o }: { o: Order }) {
           })}
         </View>
       )}
-      {o.status === 'odeme' && <Muted>Ödeme için sizinle iletişime geçeceğiz. Ödeme alınınca albümünüz baskıya girer.</Muted>}
+      {o.status === 'odeme' &&
+        (onPay ? (
+          <>
+            <Muted>Ödeme henüz tamamlanmadı. Ödeme alınınca albümünüz baskıya girer.</Muted>
+            <Button label={`Ödemeyi tamamla${o.price ? ` · ${tl(o.price.total)}` : ''}`} onPress={onPay} />
+          </>
+        ) : (
+          <Muted>Ödeme için sizinle iletişime geçeceğiz. Ödeme alınınca albümünüz baskıya girer.</Muted>
+        ))}
       {!!o.tracking && (
         <Text maxFontSizeMultiplier={1.25} selectable style={{ color: t.colors.text, fontFamily: t.fonts.body }}>
           {`Kargo takip no: ${o.tracking}`}

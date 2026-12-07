@@ -5,13 +5,15 @@ import type { AvatarData } from './avatarArt';
 import { db } from './firebase';
 
 // Baskı albüm siparişi. Fiyatları kurucu çift uygulamadan belirler (config/album); sipariş anındaki tutar siparişe yazılır.
-// Ödeme şimdilik uygulama dışında alınır; kurucu çift "Ödeme alındı" işaretler. Baskı dosyası yalnızca Baskı Merkezi'nde üretilir.
+// Ödeme: config/album.pay açıksa iyzico ile kartla (sunucu doğrular, bkz. functions/index.js); kapalıysa uygulama dışında alınır
+// ve kurucu çift "Ödeme alındı" işaretler. Baskı dosyası yalnızca Baskı Merkezi'nde üretilir.
 
 export type AlbumConfig = {
   prices: Record<AlbumSize, number>; // TL
   shipping: number; // TL
   plusPct: number; // Plus indirimi (%)
   open: boolean; // sipariş alınıyor mu
+  pay?: boolean; // kartla ödeme (iyzico) açık mı; kapalıyken ödeme uygulama dışında alınır
 };
 
 export type OrderStatus = 'talep' | 'odeme' | 'odendi' | 'baski' | 'kargo' | 'teslim' | 'iptal';
@@ -97,7 +99,7 @@ export async function createOrder(
   pageCount: number,
   price: Price,
   ship: Ship,
-) {
+): Promise<string> {
   const ref = doc(collection(db, 'couples', coupleId, 'albumOrders'));
   const batch = writeBatch(db);
   batch.set(ref, {
@@ -119,6 +121,7 @@ export async function createOrder(
   // Baskı işareti: bu alan doluyken yönetim paneli yalnızca bu çiftin albüm fotoğraflarını görebilir (kural böyle).
   batch.update(doc(db, 'couples', coupleId), { printOrder: ref.id });
   await batch.commit();
+  return ref.id;
 }
 
 const sorted = (list: Order[]) => list.sort((a, b) => b.createdAtMs - a.createdAtMs);

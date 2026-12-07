@@ -402,6 +402,7 @@ export function Prices({ cfg }: { cfg: AlbumConfig | null | undefined }) {
   const [ship, setShip] = useState('');
   const [pct, setPct] = useState('15');
   const [open, setOpen] = useState(false);
+  const [pay, setPay] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const costs = useCosts();
@@ -421,6 +422,7 @@ export function Prices({ cfg }: { cfg: AlbumConfig | null | undefined }) {
     setShip(cfg ? String(cfg.shipping ?? 0) : '');
     setPct(String(cfg?.plusPct ?? 15));
     setOpen(cfg?.open ?? false);
+    setPay(cfg?.pay ?? false);
   }, [cfg]);
   if (cfg === undefined) return <p className="muted">Yükleniyor…</p>;
 
@@ -434,7 +436,7 @@ export function Prices({ cfg }: { cfg: AlbumConfig | null | undefined }) {
     if (!(k >= 0) || !(d >= 0 && d <= 90)) return setMsg('Kargo 0 ya da üstü, indirim %0–90 arasında olmalı.');
     setBusy(true);
     try {
-      await saveAlbumConfig({ prices: { '21x21': a, A4: b }, shipping: k, plusPct: d, open });
+      await saveAlbumConfig({ prices: { '21x21': a, A4: b }, shipping: k, plusPct: d, open, pay });
       if (c21 || cA4 || cShip) await saveCosts({ '21x21': num(c21 || '0'), A4: num(cA4 || '0'), shipping: num(cShip || '0') });
       setMsg('Kaydedildi.');
     } catch {
@@ -489,6 +491,10 @@ export function Prices({ cfg }: { cfg: AlbumConfig | null | undefined }) {
         <label className="check">
           <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} />
           Sipariş alınsın (kapalıyken çiftler yalnızca baskı talebi bırakabilir)
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={pay} onChange={(e) => setPay(e.target.checked)} />
+          Kartla ödeme (iyzico) açık · kapalıyken ödeme elle alınır ve buradan “Ödeme alındı” işaretlenir
         </label>
         {example > 0 && <p className="muted small">Örnek: Plus’lı çift 21×21 albüme kargo dahil {tl(example)} öder.</p>}
         {msg && <p className={msg === 'Kaydedildi.' ? 'ok' : 'error'}>{msg}</p>}

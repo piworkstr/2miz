@@ -13,7 +13,7 @@ import { Button, Card, ErrorText, Input, Muted, T, Title } from './ui';
 export function AlbumOrderForm(props: {
   visible: boolean;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (orderId: string) => void;
   opts: AlbumOptions;
   pageCount: number;
   price: Price;
@@ -42,13 +42,13 @@ export function AlbumOrderForm(props: {
         { uid: user.uid, name: profile?.name ?? '', avatar: profile?.avatar },
         { uid: partnerId ?? '', name: partnerName, avatar: partnerProfile?.avatar },
       ];
-      await createOrder(couple.id, user.uid, people, opts, pageCount, price, {
+      const id = await createOrder(couple.id, user.uid, people, opts, pageCount, price, {
         name: name.trim(),
         phone: phone.trim(),
         address: address.trim(),
         city: city.trim(),
       });
-      props.onDone();
+      props.onDone(id);
     } catch {
       setError('Sipariş gönderilemedi; bağlantıyı kontrol edip tekrar deneyin.');
       setBusy(false);

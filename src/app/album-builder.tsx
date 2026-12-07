@@ -239,7 +239,7 @@ export default function AlbumBuilder() {
             >
               <Ionicons name="checkmark-circle" size={22} color={t.colors.success} />
               <Text maxFontSizeMultiplier={1.25} style={{ flex: 1, color: t.colors.text }}>
-                Baskı talebin alındı. Sipariş ve ödeme çok yakında; hazır olunca haber vereceğiz.
+                Baskı talebin alındı. Sipariş açıldığında haber vereceğiz.
               </Text>
             </View>
           ) : price ? (
@@ -254,9 +254,10 @@ export default function AlbumBuilder() {
         <AlbumOrderForm
           visible={form}
           onClose={() => setForm(false)}
-          onDone={() => {
+          onDone={(orderId) => {
             setForm(false);
-            router.replace('/orders');
+            // Kartla ödeme açıksa siparişler ekranı ödeme sayfasıyla açılır.
+            router.replace(cfg?.pay ? { pathname: '/orders', params: { pay: orderId } } : '/orders');
           }}
           opts={opts}
           pageCount={plan.pages.length}

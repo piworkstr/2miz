@@ -209,7 +209,9 @@ service cloud.firestore {
         allow read: if isMember(coupleId) || isAdmin();
         // Uygulama siparişi "ödendi" olarak açamaz; durumu yalnızca kurucu çift ilerletir.
         allow create: if isMember(coupleId) && request.resource.data.by == request.auth.uid
-          && request.resource.data.status in ['talep', 'odeme'];
+          && request.resource.data.status in ['talep', 'odeme']
+          // Ödeme kaydını (pay) yalnızca sunucu yazar; uygulama siparişi bu alanla açamaz.
+          && !('pay' in request.resource.data);
         allow update: if isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAtMs', 'tracking']);
         // Hesap silme ve eşleşmeyi bitirme: adres ve telefon içeren sipariş kayıtları da silinebilsin.
