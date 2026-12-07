@@ -1,9 +1,12 @@
 {
   "city": "Niğde",
   "items": [
-    { "title": "Sefiller", "day": "2026-12-01", "time": "20:00", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/sefiller-sek?cinemaBranchId=16339", "price": "560 TL'den başlar" },
-    { "title": "Eser Yenenler ile İtiraf Et", "day": "2026-12-06", "time": "20:00", "cat": "gosteri", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/eser-yenenler-ile-itiraf-et", "price": "700 TL'den başlar" },
     { "title": "Romeo & Juliet", "day": "2026-12-10", "time": "20:00", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/romeo-juliet-sek?cinemaBranchId=16339", "price": "560 TL'den başlar" },
-    { "title": "Karı Koca İşleri - Yeni Sürüm", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kari-koca-isleri-yeni-surum", "price": "448 TL'den başlar" }
+    { "title": "Adil Yıldırım - Toksik İlişki (Yeni Gösteri)", "day": "2026-12-14", "time": "20:00", "cat": "standup", "venue": "Niğde Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/adil-yildirim-toksik-iliski-yeni-gosteri#city=nigde", "price": "900 TL'den başlar" },
+    { "title": "Ceren Gündoğdu - Candle Session", "day": "2026-12-19", "time": "20:00", "cat": "konser", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/konser/ceren-gundogdu-candle-session#city=nigde", "price": "560 TL'den başlar" },
+    { "title": "Karı Koca İşleri - Yeni Sürüm", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kari-koca-isleri-yeni-surum", "price": "448 TL'den başlar" },
+    { "title": "7 Kocalı Hürmüz", "day": "2027-01-05", "time": "19:30", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/7-kocali-hurmuz-tiyatro-kafe#city=nigde", "price": "672 TL'den başlar" },
+    { "title": "Öldüresiye Sevgili", "day": "2027-01-09", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/olduresiye-sevgili#city=nigde", "price": "672 TL'den başlar" },
+    { "title": "Meçhul Paşa", "day": "2027-01-16", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mechul-pasa#city=nigde", "price": "784 TL'den başlar" }
   ]
 }

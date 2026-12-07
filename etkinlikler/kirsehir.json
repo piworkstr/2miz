@@ -1,4 +1,6 @@
 {
   "city": "Kırşehir",
-  "items": []
+  "items": [
+    { "title": "Zafer Algöz - Loading", "day": "2026-12-08", "time": "20:00", "cat": "standup", "venue": "Kırşehir Neşet Ertaş Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/zafer-algoz-loading?cinemaBranchId=16299", "price": "1.644 TL'den başlar" }
+  ]
 }

@@ -1,17 +1,12 @@
 {
   "city": "Aksaray",
   "items": [
-    { "title": "Meksika Açmazı - İyi Misin?", "day": "2026-11-30", "cat": "gosteri", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/meksika-acmazi-iyi-misin#city=aksaray", "price": "1.250 TL'den başlar" },
-    { "title": "Suç ve Ceza", "day": "2026-12-03", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/suc-ve-ceza#city=aksaray", "price": "500 TL'den başlar" },
-    { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-04", "time": "20:00", "cat": "konser", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/konser/javadoff-we-dont-say-i-love-you#city=aksaray", "price": "1.000 TL'den başlar" },
-    { "title": "Simyacı", "day": "2026-12-05", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/simyaci#city=aksaray", "price": "500 TL'den başlar" },
     { "title": "Romeo & Juliet", "day": "2026-12-09", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/romeo-juliet#city=aksaray", "price": "770 TL'den başlar" },
     { "title": "Adil Yıldırım - Toksik İlişki (Yeni Gösteri)", "day": "2026-12-11", "time": "20:00", "cat": "standup", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/adil-yildirim-toksik-iliski-yeni-gosteri#city=aksaray", "price": "900 TL'den başlar" },
     { "title": "Zakkum", "day": "2026-12-11", "time": "21:00", "cat": "konser", "venue": "Hayal Kahvesi Aksaray", "url": "https://biletsirasi.com/konser/zakkum#city=aksaray", "price": "1.250 TL'den başlar" },
     { "title": "Bir İdam Mahkûmunun Son Günü", "day": "2026-12-12", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bir-idam-mahkumunun-son-gunu#city=aksaray", "price": "448 TL'den başlar" },
     { "title": "Sezer Sarıgöz", "day": "2026-12-12", "time": "21:00", "cat": "konser", "venue": "Hayal Kahvesi Aksaray", "url": "https://biletsirasi.com/konser/sezer-sarigoz#city=aksaray", "price": "500 TL'den başlar" },
     { "title": "Kürk Mantolu Madonna", "day": "2026-12-17", "time": "20:30", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna#city=aksaray", "price": "700 TL'den başlar" },
-    { "title": "Aşk Listesi", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://iticket.com.tr/en/events/theatre/aksaray/ask-listesi-tiyatrosu-19-aralik-aksaray-bilet", "price": "1.413 TL'den başlar" },
     { "title": "Uçmayı Unutanlar", "day": "2026-12-20", "time": "20:00", "cat": "tiyatro", "venue": "Aksaray Somuncu Baba Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/ucmayi-unutanlar#city=aksaray", "price": "560 TL'den başlar" }
   ]
 }

@@ -1,8 +1,6 @@
 {
   "city": "Karaman",
   "items": [
-    { "title": "Tuğkan", "day": "2026-12-04", "time": "22:00", "cat": "konser", "venue": "Lotus Cafe", "url": "https://biletsirasi.com/konser/tugkan", "price": "499 TL'den başlar" },
-    { "title": "ElMusto", "day": "2026-12-05", "time": "18:30", "cat": "konser", "venue": "Lotus Cafe", "url": "https://biletsirasi.com/konser/elmusto", "price": "500 TL'den başlar" },
     { "title": "İkiye On Kala", "day": "2026-12-09", "time": "21:00", "cat": "konser", "venue": "Lotus Performans", "url": "https://biletsirasi.com/konser/ikiye-on-kala", "price": "600 TL'den başlar" },
     { "title": "Karaman Truvafest - Zakkum", "day": "2026-12-12", "time": "19:00", "cat": "konser", "venue": "Truva Park", "url": "https://biletsirasi.com/konser/karaman-truvafest#city=karaman", "price": "750 TL'den başlar" },
     { "title": "Bir 80'ler Hikayesi - Müfit Can Saçıntı", "day": "2026-12-17", "time": "20:00", "cat": "tiyatro", "venue": "Piri Reis Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bir-80ler-hikayesi-mufit-can-sacinti", "price": "1385 TL'den başlar" },
