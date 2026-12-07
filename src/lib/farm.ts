@@ -1082,7 +1082,8 @@ export type Farm = {
   big?: BigOrder; // haftalık büyük sipariş (ilk katkıda kaydedilir)
   wt?: number; // çit rengi teması (0 doğal ahşap, 1 beyaz, 2 koyu ceviz, 3 adaçayı); yalnız görünüm
   ff?: Partial<Record<'house' | 'barn' | 'gift', 1>>; // yatay çevrilmiş sabit yapılar (ev, depo, sepet tezgâhı); yalnız görünüm
-  kept?: Partial<Record<DecorId, number>>; // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
+  kept?: Partial<Record<DecorId, number>>;
+  box?: { t: Tile; from: number }[]; // depoya kaldırılan tarla, patika, ağaç, bina, hayvan: durumlarıyla (ekin süresi, içindeki hayvanlar) saklanır // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
 };
@@ -1548,6 +1549,8 @@ export type Action =
   | { a: 'wallTheme'; i: number; t: number } // bütün çitlerin rengi (yalnız görünüm)
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
+  | { a: 'unbox'; i: number; g: string } // depodaki (box) o türden son kaldırılanı yere koy
+  | { a: 'unboxAll'; i: number } // depodaki her şeyi, eski yeri hâlâ boşsa oraya geri koy
   | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
   | { a: 'storeAll'; i: number } // bütün süsleri (çitler dahil) depoya al; çalışan atölye ve Not Ağacı yerinde kalır
   | { a: 'storeWalls'; i: number } // bütün çit ve duvarları depoya al (silinmez, parasız geri konur)
@@ -1629,6 +1632,19 @@ export const DROP_COINS = 6; // %
 
 // Hayvan, ağaç ve süs yalnız çayıra (çimene) konur; tarla ekin içindir.
 const emptyOk = (t: Tile) => t.k === 'grass';
+// Depoya (box) kaldırılan şeyin türü: aynı türdekiler arayüzde tek düğmede toplanır.
+export const boxKey = (t: Tile): string =>
+  t.k === 'crop' ? `crop:${t.crop}` : t.k === 'tree' || t.k === 'building' || t.k === 'animal' ? `${t.k}:${t.item}` : t.k;
+// Süs dışında depoya kaldırılabilenler: tarla (boş ya da ekili), patika, ağaç, bina, hayvan. Ev, depo, sepet tezgâhı ve Not Ağacı yerinde kalır.
+export const boxable = (f: Farm, i: number): boolean => {
+  const t = f.tiles[i];
+  return (
+    !!t &&
+    i !== noteTile(f) &&
+    i !== giftTile(f) &&
+    (t.k === 'soil' || t.k === 'crop' || t.k === 'path' || t.k === 'tree' || t.k === 'building' || t.k === 'animal')
+  );
+};
 // Sera: çevresindeki SERA_RANGE kare içindeki tarlalara ekilen ekin daha çabuk büyür.
 export const SERA_RANGE = 2;
 export const SERA_FACTOR = 0.75;
@@ -1915,6 +1931,7 @@ export function applyAction(
       if (lv < d.lvl) return `${d.name} ${d.lvl}. seviyede açılır.`;
       if (d.station && f.tiles.some((x) => x.k === 'decor' && x.item === act.item))
         return `Çiftlikte zaten bir ${d.name.toLocaleLowerCase('tr-TR')} var.`;
+      if (d.station && (f.kept?.[act.item] ?? 0) > 0) return `${d.name} depoda duruyor; düzenleme modundan geri koy.`;
       if (f.coins < d.cost) return 'Yeterli altının yok.';
       f.coins -= d.cost;
       f.tiles[act.i] = { k: 'decor', item: act.item };
@@ -1976,13 +1993,47 @@ export function applyAction(
       break;
     }
     case 'store': {
-      if (t.k !== 'decor') return 'Yalnız süsler depoya kaldırılır.';
       if (act.i === noteTile(f)) return 'Not Ağacı kalkmaz; notlarınız orada.';
+      if (boxable(f, act.i)) {
+        // Durumuyla saklanır: ekin büyümeye, bina içindeki hayvanlar beklemeye devam eder.
+        f.box = [...(f.box ?? []), { t, from: act.i }];
+        f.tiles[act.i] = { k: 'grass' };
+        text = `${name} bir şeyi depoya kaldırdı`;
+        break;
+      }
+      if (t.k !== 'decor') return 'Bu depoya kaldırılamaz.';
       const d = DECOR[t.item];
-      if (d.station && stationJobs(f, t.item as Station).length) return 'Önce atölyedeki üretimi topla.';
       f.kept = { ...(f.kept ?? {}), [t.item]: (f.kept?.[t.item] ?? 0) + 1 };
       f.tiles[act.i] = { k: 'grass' };
       text = `${name} ${d.name.toLocaleLowerCase('tr-TR')} depoya kaldırdı`;
+      break;
+    }
+    case 'unbox': {
+      const box = f.box ?? [];
+      let k = -1;
+      box.forEach((e, j) => {
+        if (boxKey(e.t) === act.g) k = j;
+      });
+      if (k < 0) return 'Depoda böyle bir şey yok.';
+      if (!emptyOk(t)) return 'Boş bir çimen seç.';
+      f.tiles[act.i] = box[k].t;
+      f.box = box.filter((_, j) => j !== k);
+      text = `${name} depodan bir şey çıkardı`;
+      break;
+    }
+    case 'unboxAll': {
+      const left: { t: Tile; from: number }[] = [];
+      let n = 0;
+      for (const e of f.box ?? []) {
+        const at = f.tiles[e.from];
+        if (at && emptyOk(at)) {
+          f.tiles[e.from] = e.t;
+          n++;
+        } else left.push(e);
+      }
+      if (!n) return 'Eski yerler dolu; depodakileri tek tek yerleştir.';
+      f.box = left;
+      text = `${name} depodakileri eski yerine koydu`;
       break;
     }
     case 'unstore': {
@@ -2001,19 +2052,24 @@ export function applyAction(
       break;
     }
     case 'storeAll': {
+      // Hepsi: süsler (çit, atölye dahil) sayıyla, diğerleri (tarla, patika, ağaç, bina, hayvan) durumlarıyla depoya girer.
+      // Ev, depo, sepet tezgâhı ve Not Ağacı yerinde kalır. Atölyedeki üretim atölyeye değil çiftliğe bağlıdır; sürer.
       const kept = { ...(f.kept ?? {}) };
+      const box = [...(f.box ?? [])];
       const note = noteTile(f);
       let n = 0;
       f.tiles.forEach((x, k) => {
-        if (x.k !== 'decor' || k === note) return;
-        if (DECOR[x.item].station && stationJobs(f, x.item as Station).length) return;
-        kept[x.item] = (kept[x.item] ?? 0) + 1;
+        if (k === note) return;
+        if (x.k === 'decor') kept[x.item] = (kept[x.item] ?? 0) + 1;
+        else if (boxable(f, k)) box.push({ t: x, from: k });
+        else return;
         f.tiles[k] = { k: 'grass' };
         n++;
       });
-      if (!n) return 'Depoya kaldırılacak süs yok.';
+      if (!n) return 'Depoya kaldırılacak bir şey yok.';
       f.kept = kept;
-      text = `${name} ${n} süsü depoya kaldırdı`;
+      if (box.length) f.box = box;
+      text = `${name} ${n} parçayı depoya kaldırdı`;
       break;
     }
     case 'storeWalls': {

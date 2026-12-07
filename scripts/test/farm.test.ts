@@ -498,4 +498,34 @@ test('Düzenleme: ev ve depo döner (taşınınca yön korunur); hepsini depoya 
   assert.equal(back.coins, coins, 'kaldırıp geri koymak altın harcamaz');
 });
 
+test('Hepsini depoya: tarla, ekin, patika da kalkar; eski yerine aynı durumla döner', () => {
+  const base = newFarm();
+  const ap = (f: Farm, a: unknown, at = NOW) => (applyAction(f, a as Action, 'u1', () => '', 'A', at, null) as { farm: Farm }).farm;
+  const grass = base.tiles.map((x, i) => (x.k === 'grass' ? i : -1)).filter((i) => i >= 0);
+  const [a, b, c, d] = grass;
+  let f = ap(ap(ap({ ...base, coins: 9999 } as Farm, { a: 'till', i: a }), { a: 'till', i: b }), { a: 'pave', i: c });
+  f = ap(f, { a: 'plant', i: a, crop: 'bugday' });
+  const crop = f.tiles[a];
+  const coins = f.coins;
+  const all = ap(f, { a: 'storeAll', i: 0 });
+  assert.ok(!all.tiles.some((x) => x.k === 'soil' || x.k === 'crop' || x.k === 'tree' || x.k === 'building'));
+  assert.ok(
+    all.tiles.some((x) => x.k === 'fixed'),
+    'ev ve depo yerinde kalır',
+  );
+  assert.ok((all.box ?? []).length >= 3);
+  // Tek tek: ekili tarla başka kareye, süresi aynı
+  const one = ap(all, { a: 'unbox', i: d, g: 'crop:bugday' });
+  assert.deepEqual(one.tiles[d], crop);
+  // Hepsi eski yerine
+  const back = ap(all, { a: 'unboxAll', i: 0 });
+  assert.deepEqual([back.tiles[a], back.tiles[b], back.tiles[c]], [f.tiles[a], f.tiles[b], f.tiles[c]]);
+  assert.equal((back.box ?? []).length, 0);
+  assert.equal(back.coins, coins);
+  // Tek parça kaldır / geri koy
+  const s1 = ap(f, { a: 'store', i: b });
+  assert.equal(s1.tiles[b].k, 'grass');
+  assert.equal(ap(s1, { a: 'unbox', i: b, g: 'soil' }).tiles[b].k, 'soil');
+});
+
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

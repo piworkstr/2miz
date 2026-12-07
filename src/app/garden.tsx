@@ -79,6 +79,8 @@ import {
   outerPrice,
   NOTE_MAX,
   noteTile,
+  boxable,
+  boxKey,
   giftTile,
   NOTES_PER_DAY,
   notesToday,
@@ -532,6 +534,7 @@ type Placing =
   | { a: 'decor'; item: DecorId }
   | { a: 'move'; from: number } // yerleştirilmiş bir şeyi taşı
   | { a: 'unstore'; key: DecorId } // depoya kaldırılmış süsü yere koy
+  | { a: 'unbox'; g: string } // depoya kaldırılmış tarla, patika, ağaç, bina ya da hayvanı yere koy (o türden bitene kadar sürer)
   | { a: 'pave' } // patika döşe: kapatılana kadar her dokunuş bir kare döşer
   | { a: 'moveBarn'; what?: 'house' }; // depoyu ya da evi (2x2) taşı
 // Arayüzdeki ekin simgesi: tarla karesi değil, hasat edilmiş ürünün kendisi (başak demeti, havuç…). Diğerleri kendi çizimi.
@@ -3483,15 +3486,17 @@ export default function GardenScreen() {
     if (a.a === 'move') undo = [{ a: 'move', i: a.from, from: a.i }];
     else if (a.a === 'flip') undo = [{ a: 'flip', i: a.i }];
     else if (a.a === 'store' && t?.k === 'decor') undo = [{ a: 'unstore', i: a.i, key: t.item }];
-    else if (a.a === 'unstore') undo = [{ a: 'store', i: a.i }];
+    else if (a.a === 'store' && boxable(f, a.i)) undo = [{ a: 'unbox', i: a.i, g: boxKey(t) }];
+    else if (a.a === 'unstore' || a.a === 'unbox') undo = [{ a: 'store', i: a.i }];
+    else if (a.a === 'unboxAll')
+      undo = (f.box ?? []).flatMap((e): Action[] => (f.tiles[e.from]?.k === 'grass' ? [{ a: 'store', i: e.from }] : []));
     else if (a.a === 'moveBarn') undo = [{ a: 'moveBarn', i: a.what === 'house' ? houseTile(f) : barnTile(f), what: a.what }];
     else if (a.a === 'storeAll') {
       const note = noteTile(f);
-      undo = f.tiles.flatMap((x, j): Action[] =>
-        x.k === 'decor' && j !== note && !(DECOR[x.item].station && stationJobs(f, x.item as Station).length)
-          ? [{ a: 'unstore', i: j, key: x.item }]
-          : [],
-      );
+      undo = [
+        ...f.tiles.flatMap((x, j): Action[] => (x.k === 'decor' && j !== note ? [{ a: 'unstore', i: j, key: x.item }] : [])),
+        { a: 'unboxAll', i: 0 },
+      ];
     } else if (a.a === 'storeWalls')
       undo = f.tiles.flatMap((x, j): Action[] => (x.k === 'decor' && DECOR[x.item].wall ? [{ a: 'unstore', i: j, key: x.item }] : []));
     if (!undo) return;
@@ -3578,10 +3583,9 @@ export default function GardenScreen() {
       if (i < 0 || sweepSeen.current.has(i)) return;
       const f = farmRef.current;
       const tl = f.tiles[i];
-      if (!tl || tl.k !== 'decor') return;
+      if (!tl || (tl.k !== 'decor' && !boxable(f, i))) return;
       sweepSeen.current.add(i);
       if (i === noteTile(f)) return flash('Not Ağacı yerinde kalır');
-      if (DECOR[tl.item].station && stationJobs(f, tl.item as Station).length) return flash('Çalışan atölye kalkmaz; önce üretimi topla');
       Haptics.selectionAsync().catch(() => {});
       void work({ a: 'store', i });
     },
@@ -4334,6 +4338,15 @@ export default function GardenScreen() {
       else work({ ...pl, i });
       return;
     }
+    if (pl.a === 'unbox') {
+      // Depodaki aynı türden parçalar art arda konur; o türden kalmayınca mod kapanır.
+      if (farm.tiles[i]?.k !== 'grass') flash('Boş bir çimene dokun');
+      else {
+        work({ ...pl, i });
+        if ((farm.box ?? []).filter((e) => boxKey(e.t) === pl.g).length <= 1) setPlacing(null);
+      }
+      return;
+    }
     if (pl.a === 'unstore' && DECOR[pl.key].wall) {
       // Depodaki çitler art arda dizilir; depoda kalmayınca mod kapanır.
       if (farm.tiles[i]?.k !== 'grass') flash('Boş bir çimene dokun');
@@ -4819,9 +4832,11 @@ export default function GardenScreen() {
                     ? `Patika: çimenlere dokun (kare ${PAVE} altın) · bitince buraya bas`
                     : placing.a === 'move'
                       ? 'Taşı: boş bir çimene dokun'
-                      : placing.a === 'moveBarn'
-                        ? `${placing.what === 'house' ? 'Ev' : 'Depo'}: 2×2 boş çimenin ön köşesine dokun`
-                        : 'Boş bir çimene dokun'}
+                      : placing.a === 'unbox'
+                        ? 'Boş çimenlere art arda dokun · bitince buraya bas'
+                        : placing.a === 'moveBarn'
+                          ? `${placing.what === 'house' ? 'Ev' : 'Depo'}: 2×2 boş çimenin ön köşesine dokun`
+                          : 'Boş bir çimene dokun'}
             </Text>
             <Ionicons name="close-circle" size={18} color="#fff" />
           </Pressable>
@@ -7000,7 +7015,7 @@ function Sheet(p: SheetProps) {
         </View>
         {!turns && !item && <Note>Tarla ve patika kare olduğu için dönmez; yalnız taşınır.</Note>}
         {wall && <Note>Çitler komşularına göre kendiliğinden döner.</Note>}
-        {t.k === 'decor' && i !== NOTE_TILE && (
+        {(t.k === 'decor' || boxable(farm, i)) && i !== NOTE_TILE && (
           <Btn label="Depoya kaldır · sonra parasız geri koyarsın" onPress={() => p.onAct({ a: 'store', i })} />
         )}
         {wall &&
@@ -7119,17 +7134,20 @@ function Sheet(p: SheetProps) {
       (a, x) => a + (x.k === 'building' ? x.res.filter((r) => needsFeed(r.id) && r.fed === null).length : 0),
       0,
     );
-    const hint = gift
-      ? `${p.partnerName} sana ${BASKETS[gift.kind].name.toLocaleLowerCase('tr-TR')} gönderdi ${BASKETS[gift.kind].emoji}`
-      : big
-        ? `${big} büyük ürün hazır · hasat günüyle ortak hasat 🌾`
-        : p.thirsty
-          ? `${p.partnerName}’in ${p.thirsty} ürünü susuz 💧`
-          : hungryAll
-            ? `${hungryAll} hayvan aç · kümese ya da ağıla dokun, oradan yemle`
-            : farm.harvests < 20
-              ? 'Depoya, posta kutusuna, pazar tezgâhına ya da atölyeye dokun: hepsi oradan açılır'
-              : '';
+    const boxed = (farm.box ?? []).length; // depoda bekleyen tarla, bina, ağaç…: yerde değilken hasat ve bakım yapılamaz
+    const hint = boxed
+      ? `Depoda ${boxed} parça bekliyor · Düzenle’ye dokun, alttaki satırdan geri koy`
+      : gift
+        ? `${p.partnerName} sana ${BASKETS[gift.kind].name.toLocaleLowerCase('tr-TR')} gönderdi ${BASKETS[gift.kind].emoji}`
+        : big
+          ? `${big} büyük ürün hazır · hasat günüyle ortak hasat 🌾`
+          : p.thirsty
+            ? `${p.partnerName}’in ${p.thirsty} ürünü susuz 💧`
+            : hungryAll
+              ? `${hungryAll} hayvan aç · kümese ya da ağıla dokun, oradan yemle`
+              : farm.harvests < 20
+                ? 'Depoya, posta kutusuna, pazar tezgâhına ya da atölyeye dokun: hepsi oradan açılır'
+                : '';
     // Alt menü: Dükkan, Depo, Düzenle, Görevler, Harita. Üstünde toplu sulama/toplama hapları ve (varsa) kısa ipucu.
     const items: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; on?: boolean; n?: number; onPress: () => void }[] = [
       { key: 'shop', label: 'Dükkan', icon: 'storefront', onPress: p.onShop },
@@ -7157,17 +7175,38 @@ function Sheet(p: SheetProps) {
       </Pressable>
     );
     const keptList = (Object.entries(farm.kept ?? {}) as [DecorId, number][]).filter(([k, n]) => n > 0 && DECOR[k]);
-    // Depoya kaldırılabilecek süsler: Not Ağacı ve içinde üretim olan atölye yerinde kalır.
-    const storable = farm.tiles.filter(
-      (x, j) => x.k === 'decor' && j !== noteTile(farm) && !(DECOR[x.item].station && stationJobs(farm, x.item as Station).length),
-    ).length;
+    // Depodaki (box) parçalar türüne göre toplanır: "Boş tarla ×6", "Buğday tarlası ×4", "Kümes"…
+    const boxGroups = Object.entries(
+      (farm.box ?? []).reduce<Record<string, { n: number; name: string }>>((acc, e) => {
+        const g = boxKey(e.t);
+        const t = e.t;
+        const name =
+          t.k === 'crop'
+            ? `${CROPS[t.crop].name} tarlası`
+            : t.k === 'soil'
+              ? 'Boş tarla'
+              : t.k === 'path'
+                ? 'Patika'
+                : t.k === 'tree'
+                  ? TREES[t.item].name
+                  : t.k === 'building'
+                    ? BUILDINGS[t.item].name
+                    : t.k === 'animal'
+                      ? ANIMALS[t.item].name
+                      : 'Parça';
+        acc[g] = { n: (acc[g]?.n ?? 0) + 1, name };
+        return acc;
+      }, {}),
+    );
+    // Depoya kaldırılabilecekler: ev, depo, sepet tezgâhı ve Not Ağacı dışında her şey.
+    const storable = farm.tiles.filter((x, j) => j !== noteTile(farm) && (x.k === 'decor' || boxable(farm, j))).length;
     const storeAll = () =>
       Alert.alert(
         'Hepsini depoya kaldır',
-        `${storable} süs (çitler dahil) depoya kaldırılsın mı? Silinmez; buradan dokunup istediğin yere parasız yeniden koyarsın. Tarlalar, binalar, ağaçlar ve hayvanlar yerinde kalır.`,
+        `${storable} parça depoya kaldırılsın mı? Tarlalar, patikalar, ağaçlar, binalar, hayvanlar, atölyeler, çitler ve süsler kalkar; ev, depo, sepet tezgâhı ve Not Ağacı yerinde kalır.\n\nHiçbir şey silinmez: ekinler büyümeye, atölyeler üretmeye devam eder. Ama yere geri koyana kadar hasat edemez, hayvan besleyemez, ürün toplayamazsın. Geri koymak parasız.`,
         [
           { text: 'Vazgeç', style: 'cancel' },
-          { text: 'Depoya kaldır', onPress: p.onStoreAll },
+          { text: 'Depoya kaldır', style: 'destructive', onPress: p.onStoreAll },
         ],
       );
     // Düzenleme çubuğu düğmesi: simge + ad. round: dolu yuvarlak (İptal/Kaydet); on: açık araç; off: şu an yapılacak iş yok.
@@ -7247,13 +7286,20 @@ function Sheet(p: SheetProps) {
         )}
         {p.editMode ? (
           <View style={{ alignSelf: 'stretch', alignItems: 'center', gap: 8 }}>
-            {keptList.length > 0 && (
+            {keptList.length + boxGroups.length > 0 && (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={{ alignSelf: 'stretch', flexGrow: 0 }}
                 contentContainerStyle={{ gap: 8, paddingHorizontal: 2, alignItems: 'center', flexGrow: 1, justifyContent: 'center' }}
               >
+                {boxGroups.length > 0 &&
+                  chip('Hepsini eski yerine koy', 'arrow-undo-circle', '#6C7E43', 1, () => p.onStay({ a: 'unboxAll', i: 0 }))}
+                {boxGroups.map(([g, v]) => (
+                  <View key={g}>
+                    {chip(`${v.name}${v.n > 1 ? ` ×${v.n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unbox', g }))}
+                  </View>
+                ))}
                 {keptList.map(([k, n]) => (
                   <View key={k}>
                     {chip(`${DECOR[k].name}${n > 1 ? ` ×${n}` : ''}`, 'cube', '#8A6A4A', 1, () => p.onPlace({ a: 'unstore', key: k }))}
