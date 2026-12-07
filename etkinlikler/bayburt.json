@@ -1,4 +1,6 @@
 {
   "city": "Bayburt",
-  "items": []
+  "items": [
+    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-23", "time": "20:00", "cat": "tiyatro", "venue": "Bayburt Belediyesi Çoruh Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask", "price": "560 TL'den başlar" }
+  ]
 }

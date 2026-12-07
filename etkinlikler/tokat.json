@@ -1,12 +1,6 @@
 {
   "city": "Tokat",
   "items": [
-    { "title": "Karanlıkta Kumpas", "day": "2026-11-30", "time": "20:00", "cat": "tiyatro", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/karanlikta-kumpas#city=tokat", "price": "1008 TL'den başlar" },
-    { "title": "Kusursuz", "day": "2026-11-30", "time": "20:30", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/kusursuz-tiyatro-oyunu?cinemaBranchId=16392", "price": "400 TL'den başlar" },
-    { "title": "Doğan Tunçel - Yeni Gösteri", "day": "2026-12-02", "time": "20:00", "cat": "standup", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/dogan-tuncel-yeni-gosteri#city=tokat", "price": "450 TL'den başlar" },
-    { "title": "Suç ve Ceza", "day": "2026-12-03", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/suc-ve-ceza-sek?cinemaBranchId=16392", "price": "1008 TL'den başlar" },
-    { "title": "Ayna 30. Yıl", "day": "2026-12-04", "time": "20:00", "cat": "konser", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://biletsirasi.com/konser/ayna-30-yil#city=tokat", "price": "1400 TL'den başlar" },
-    { "title": "Bir Yaz Gecesi Rüyası", "day": "2026-12-06", "time": "19:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/bir-yaz-gecesi-ruyasi-tiyatro?cinemaBranchId=16392", "price": "1096 TL'den başlar" },
     { "title": "Edi ile Büdü", "day": "2026-12-13", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/edi-ile-budu?cinemaBranchId=16392", "price": "1400 TL'den başlar" },
     { "title": "Mahşer-i Cümbüş", "day": "2026-12-13", "time": "20:00", "cat": "tiyatro", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus#city=tokat", "price": "1120 TL'den başlar" },
     { "title": "Sagopa Kajmer", "day": "2026-12-15", "time": "20:30", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/sagopa-kajmer-15-aralik-2026", "price": "1750 TL'den başlar" },

@@ -1,10 +1,12 @@
 {
   "city": "Giresun",
   "items": [
-    { "title": "Ayna 30. Yıl", "day": "2026-12-01", "time": "20:30", "cat": "konser", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/konser/ayna-30-yil#city=giresun" },
-    { "title": "Kadın Kafası", "day": "2026-12-05", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/tiyatro/kadin-kafasi#city=giresun" },
-    { "title": "Nazım", "day": "2026-12-19", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/nazim?cinemaBranchId=17628", "price": "750 TL'den başlar" },
-    { "title": "Seyfi Bey", "day": "2026-12-21", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/seyfi-bey?cinemaBranchId=17628", "price": "1500 TL'den başlar" },
-    { "title": "Kuyucaklı Yusuf", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/tiyatro/kuyucakli-yusuf#city=giresun", "price": "536 TL'den başlar" }
+    { "title": "Mikenden Kız Kaçırma ya da Troya Faciası", "day": "2026-12-11", "time": "20:00", "cat": "tiyatro", "venue": "Vahit Sütlaş Sahnesi", "url": "https://biletsirasi.com/tiyatro/mikenden-kiz-kacirma-ya-da-troya-faciasi#city=giresun" },
+    { "title": "Nazım", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/nazim?cinemaBranchId=17628", "price": "750 TL'den başlar" },
+    { "title": "Seyfi Bey", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/seyfi-bey?cinemaBranchId=17628", "price": "1500 TL'den başlar" },
+    { "title": "Yaşar Ne Yaşar Ne Yaşamaz", "day": "2026-12-22", "time": "20:00", "cat": "tiyatro", "venue": "Vahit Sütlaş Sahnesi", "url": "https://biletsirasi.com/tiyatro/yasar-ne-yasar-ne-yasamaz#city=giresun" },
+    { "title": "80'ler 90'lar Gülümseten Hatıralar", "day": "2026-12-22", "time": "20:00", "cat": "gosteri", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/tiyatro/80ler-90lar-gulumseten-hatiralar#city=giresun", "price": "1096 TL'den başlar" },
+    { "title": "Kuyucaklı Yusuf", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/tiyatro/kuyucakli-yusuf#city=giresun", "price": "536 TL'den başlar" },
+    { "title": "Sabotaj", "day": "2026-12-26", "time": "20:00", "cat": "tiyatro", "venue": "Giresun Belediyesi Kültür ve Fuar Merkezi", "url": "https://biletsirasi.com/tiyatro/sabotaj#city=giresun", "price": "1090 TL'den başlar" }
   ]
 }

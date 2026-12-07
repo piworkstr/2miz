@@ -1,15 +1,16 @@
 {
   "city": "Bartın",
   "items": [
-    { "title": "Hikayeden Adamlar - Mahalle", "day": "2026-12-05", "time": "20:30", "cat": "standup", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/hikayeden-adamlar-mahalle", "price": "990 TL'den başlar" },
-    { "title": "Sezer Sarıgöz", "day": "2026-12-05", "time": "21:00", "cat": "konser", "venue": "Bartın Villa Park", "url": "https://biletsirasi.com/konser/sezer-sarigoz", "price": "500 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-10", "time": "20:30", "cat": "konser", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari", "price": "800 TL'den başlar" },
     { "title": "Taylan Özgür Ölmez - Bir Tel Bir Ses", "day": "2026-12-11", "time": "20:30", "cat": "konser", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/konser/taylan-ozgur-olmez-bir-tel-bir-ses", "price": "675 TL'den başlar" },
     { "title": "Piraye", "day": "2026-12-13", "time": "17:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/piraye", "price": "574 TL'den başlar" },
     { "title": "Palto", "day": "2026-12-13", "time": "20:00", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/palto", "price": "572 TL'den başlar" },
     { "title": "Seninle Evlenir Miyim?", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/seninle-evlenir-miyim", "price": "650 TL'den başlar" },
     { "title": "Boşanma Teklifi", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/bosanma-teklifi", "price": "800 TL'den başlar" },
-    { "title": "Duyduk Ki", "day": "2026-12-28", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi Küçük Salon", "url": "https://biletinial.com/tr-tr/tiyatro/duyduk-ki", "price": "800 TL'den başlar" },
-    { "title": "İçimizdeki Şeytan", "day": "2026-12-29", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan", "price": "400 TL'den başlar" }
+    { "title": "Morkomedyen", "day": "2026-12-23", "time": "20:00", "cat": "standup", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/morkomedyen#city=bartin", "price": "1299 TL'den başlar" },
+    { "title": "Victor Hugo'dan Bir İdam Mahkumu", "day": "2026-12-28", "time": "18:00", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi Küçük Salon", "url": "https://biletsirasi.com/tiyatro/victor-hugodan-bir-idam-mahkumu#city=bartin", "price": "600 TL'den başlar" },
+    { "title": "Duyduk Ki", "day": "2026-12-28", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi Küçük Salon", "url": "https://biletinial.com/tr-tr/tiyatro/duyduk-ki", "price": "800 TL'den başlar" },
+    { "title": "İçimizdeki Şeytan", "day": "2026-12-29", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan", "price": "400 TL'den başlar" },
+    { "title": "Mahşer-i Cümbüş", "day": "2027-01-20", "time": "20:00", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus#city=bartin", "price": "1100 TL'den başlar" }
   ]
 }

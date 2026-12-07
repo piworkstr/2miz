@@ -1,8 +1,6 @@
 {
   "city": "Zonguldak",
   "items": [
-    { "title": "Sergen Deveci - Ketenpere / Olan", "day": "2026-11-30", "time": "20:30", "cat": "standup", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/stand-up/sergen-deveci-ketenpere-olan", "price": "750 TL'den başlar" },
-    { "title": "Sezer Sarıgöz", "day": "2026-12-04", "time": "21:00", "cat": "konser", "venue": "Pera Performance Hall", "url": "https://biletsirasi.com/konser/sezer-sarigoz", "price": "500 TL'den başlar" },
     { "title": "Bir İdam Mahkûmunun Son Günü", "day": "2026-12-07", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/bir-idam-mahkumunun-son-gunu", "price": "380 TL'den başlar" },
     { "title": "Orhan Veli - Garip", "day": "2026-12-08", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/orhan-veli-garip", "price": "800 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-09", "time": "20:30", "cat": "konser", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari", "price": "500 TL'den başlar" },
@@ -19,6 +17,8 @@
     { "title": "Hayvan Çiftliği", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/hayvan-ciftligi", "price": "658 TL'den başlar" },
     { "title": "Boşanma Teklifi", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletinial.com/tr-tr/tiyatro/bosanma-teklifi", "price": "800 TL'den başlar" },
     { "title": "Palto", "day": "2026-12-23", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/palto", "price": "572 TL'den başlar" },
-    { "title": "Piraye", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/piraye", "price": "640 TL'den başlar" }
+    { "title": "Piraye", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/piraye", "price": "640 TL'den başlar" },
+    { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-12", "time": "20:30", "cat": "standup", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/stand-up/ali-congun-adliye-cayi", "price": "1120 TL'den başlar" },
+    { "title": "Magnifique Concert: Ludovico Einaudi", "day": "2027-01-20", "time": "20:00", "cat": "konser", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/magnifique-concert-ludovico-einaudi", "price": "1370 TL'den başlar" }
   ]
 }

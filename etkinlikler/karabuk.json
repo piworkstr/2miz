@@ -1,14 +1,14 @@
 {
   "city": "Karabük",
   "items": [
-    { "title": "Hikayeden Adamlar - Mahalle", "day": "2026-12-03", "time": "20:30", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/stand-up/hikayeden-adamlar-mahalle", "price": "1490 TL'den başlar" },
-    { "title": "Kahraman Deniz", "day": "2026-12-04", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/kahraman-deniz", "price": "600 TL'den başlar" },
-    { "title": "Taylan Özgür Ölmez - Bir Tel Bir Ses", "day": "2026-12-05", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/taylan-ozgur-olmez-bir-tel-bir-ses", "price": "725 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-08", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari", "price": "500 TL'den başlar" },
     { "title": "Karı Koca İşleri / Yeni Sürüm", "day": "2026-12-13", "time": "20:30", "cat": "tiyatro", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/kari-koca-isleri-yeni-surum", "price": "900 TL'den başlar" },
     { "title": "Çağrı Çelik - Klarnete Kalırsa", "day": "2026-12-16", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/cagri-celik-klarnete-kalirsa", "price": "850 TL'den başlar" },
     { "title": "Gripin", "day": "2026-12-19", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/gripin", "price": "1250 TL'den başlar" },
+    { "title": "Morkomedyen", "day": "2026-12-22", "time": "20:00", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/morkomedyen", "price": "1299 TL'den başlar" },
     { "title": "Hijyenik Aşklar", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/hijyenik-asklar", "price": "820 TL'den başlar" },
-    { "title": "Afara – Bir Arabesk Müzikali", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Karabük İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa", "price": "1000 TL'den başlar" }
+    { "title": "Afara – Bir Arabesk Müzikali", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Karabük İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa", "price": "1000 TL'den başlar" },
+    { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-13", "time": "20:30", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/ali-congun-adliye-cayi", "price": "1120 TL'den başlar" },
+    { "title": "Mahşer-i Cümbüş", "day": "2027-01-19", "time": "20:00", "cat": "tiyatro", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus", "price": "1120 TL'den başlar" }
   ]
 }

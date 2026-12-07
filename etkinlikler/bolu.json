@@ -1,11 +1,6 @@
 {
   "city": "Bolu",
   "items": [
-    { "title": "Hikayeden Adamlar - Mahalle", "day": "2026-12-02", "time": "20:30", "cat": "standup", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/hikayeden-adamlar-mahalle", "price": "1290 TL'den başlar" },
-    { "title": "Çağrı Çelik - Klarnete Kalırsa", "day": "2026-12-02", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/cagri-celik-klarnete-kalirsa#city=bolu", "price": "450 TL'den başlar" },
-    { "title": "İki Şehrin Hikayesi", "day": "2026-12-03", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/iki-sehrin-hikayesi#city=bolu", "price": "500 TL'den başlar" },
-    { "title": "Hüsnü Arkan", "day": "2026-12-04", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/husnu-arkan#city=bolu", "price": "700 TL'den başlar" },
-    { "title": "Hayrettin ile Kaos Night", "day": "2026-12-05", "time": "19:30", "cat": "standup", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/hayrettin-ile-kaos-night", "price": "1710 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-07", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari#city=bolu", "price": "500 TL'den başlar" },
     { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-09", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Necip Fazıl Kısakürek Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=bolu", "price": "540 TL'den başlar" },
     { "title": "Şamhal İsmail & String Quartet", "day": "2026-12-10", "time": "20:00", "cat": "konser", "venue": "Bolu Necip Fazıl Kısakürek Kültür Merkezi", "url": "https://biletsirasi.com/konser/samhal-ismail-string-quartet#city=bolu", "price": "600 TL'den başlar" },
@@ -21,6 +16,7 @@
     { "title": "O.M.G", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/omg#city=bolu", "price": "1000 TL'den başlar" },
     { "title": "İçimizdeki Şeytan", "day": "2026-12-24", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan#city=bolu", "price": "400 TL'den başlar" },
     { "title": "Murat Yılmazyıldırım", "day": "2026-12-25", "time": "21:30", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/murat-yilmazyildirim#city=bolu" },
-    { "title": "Discman 90'lar & 2000'ler Türkçe Pop Gecesi", "day": "2026-12-26", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/discman-90lar-2000ler-turkce-pop-gecesi-bolu#city=bolu", "price": "350 TL'den başlar" }
+    { "title": "Discman 90'lar & 2000'ler Türkçe Pop Gecesi", "day": "2026-12-26", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/discman-90lar-2000ler-turkce-pop-gecesi-bolu#city=bolu", "price": "350 TL'den başlar" },
+    { "title": "Kürk Mantolu Madonna", "day": "2027-01-19", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna", "price": "800 TL'den başlar" }
   ]
 }
