@@ -2,7 +2,7 @@ import { logUse } from './usage';
 import * as Cal from 'expo-calendar/legacy';
 import { addDoc, collection, deleteDoc, doc, documentId, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
-import { dayKey, trMonth } from './date';
+import { dayKey, enMonth, trMonth } from './date';
 import { db } from './firebase';
 import { notifyPartner } from './push';
 
@@ -66,14 +66,16 @@ export function useMonthDocs<T>(coupleId: string | undefined, col: 'dates' | 'da
 export async function addEvent(
   coupleId: string,
   e: Omit<CalEvent, 'id' | 'createdAtMs'>,
-  notify?: { to: string | null; fromName: string },
+  notify?: { to: string | null; fromName: string; en?: boolean }, // en: bildirim partnerin dilinde (İngilizce) yazılır
 ) {
   await addDoc(eventsCol(coupleId), { ...e, title: e.title.trim().slice(0, 60), createdAtMs: Date.now() });
   logUse(coupleId, 'takvim');
   if (notify?.to && e.owner !== e.by) {
     const [y, mo, d] = e.day.split('-').map(Number);
-    const when = `${d} ${trMonth(mo - 1)}${e.time ? ` ${e.time}` : ''}`;
-    const what = e.owner === 'both' ? 'ortak plan ekledi' : 'senin için plan ekledi';
+    const en = !!notify.en;
+    const when = `${en ? `${enMonth(mo - 1)} ${d}` : `${d} ${trMonth(mo - 1)}`}${e.time ? ` ${e.time}` : ''}`;
+    const what =
+      e.owner === 'both' ? (en ? 'added a shared plan' : 'ortak plan ekledi') : en ? 'added a plan for you' : 'senin için plan ekledi';
     notifyPartner(notify.to, `${notify.fromName} ${what} 📅`, `${e.title} · ${when}`, { type: 'message', url: '/' });
   }
 }

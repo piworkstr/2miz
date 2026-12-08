@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 import { botTavla, commitTavla, partnerJoined, rollTavla, sideOf, type GameProps } from '../../lib/games';
 import { setGameOpen } from '../../lib/push';
+import { useL, useLang, type Lang } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { setSfxMuted, sfx, sfxMuted } from '../../lib/sfx';
 import { CallButton } from '../CallButton';
@@ -98,20 +99,41 @@ function dropTarget(g: Geo, x: number, y: number): number | null {
 }
 
 const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
-const DOUBLES = ['', 'Hep yek!', 'Dubara!', 'Dü se!', 'Dört cihar!', 'Dü beş!', 'Düşeş!'];
-const I_HIT = (n: string) =>
-  pick([
-    `Kırdın! ${n} kapıda bekliyor 🚪`,
-    `Oh! ${n} başa döndü, çayını tazelesin ☕`,
-    `Affetmedin! ${n} şimdi düşünsün 😏`,
-    `Bu pul burada yalnız kalmamalıydı 😄`,
-  ]);
-const GOT_HIT = (n: string) =>
-  pick([
-    `Ah! ${n} seni kırdı, intikam soğuk yenir 🥶`,
-    `Pulun misafirliğe gitti… ${n} gülüyor 😅`,
-    `Açık bırakmayacaktın! Kapıdan giriş var 🚪`,
-  ]);
+// Çift zar adları: Türkçede tavla dili, İngilizcede yaygın karşılıkları.
+const DOUBLES: Record<Lang, string[]> = {
+  tr: ['', 'Hep yek!', 'Dubara!', 'Dü se!', 'Dört cihar!', 'Dü beş!', 'Düşeş!'],
+  en: ['', 'Snake eyes!', 'Double twos!', 'Double threes!', 'Double fours!', 'Double fives!', 'Boxcars!'],
+};
+const I_HIT = (n: string, lang: Lang) =>
+  pick(
+    lang === 'en'
+      ? [
+          `Hit! ${n} is waiting on the bar 🚪`,
+          `Oops! ${n} goes back to the start, better refill the tea ☕`,
+          `No mercy! Let ${n} think about that one 😏`,
+          `That checker shouldn’t have been left alone 😄`,
+        ]
+      : [
+          `Kırdın! ${n} kapıda bekliyor 🚪`,
+          `Oh! ${n} başa döndü, çayını tazelesin ☕`,
+          `Affetmedin! ${n} şimdi düşünsün 😏`,
+          `Bu pul burada yalnız kalmamalıydı 😄`,
+        ],
+  );
+const GOT_HIT = (n: string, lang: Lang) =>
+  pick(
+    lang === 'en'
+      ? [
+          `Ouch! ${n} hit you, revenge is a dish best served cold 🥶`,
+          `Your checker went visiting… ${n} is grinning 😅`,
+          `Shouldn’t have left it open! Back in from the bar 🚪`,
+        ]
+      : [
+          `Ah! ${n} seni kırdı, intikam soğuk yenir 🥶`,
+          `Pulun misafirliğe gitti… ${n} gülüyor 😅`,
+          `Açık bırakmayacaktın! Kapıdan giriş var 🚪`,
+        ],
+  );
 
 // Partnerin hamlesini benim açımdan uygular.
 function applyOpp(v: TView, m: { from: number; to: number }): TView {
@@ -295,6 +317,8 @@ function BoardArt({ g }: { g: Geo }) {
 export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onExit }: GameProps) {
   const t = useTheme();
   const { couple } = useSession();
+  const l = useL();
+  const { lang } = useLang();
   const tv = game.tavla!;
   const side = sideOf(game, uid);
   const server = useMemo(() => toView(tv, side), [tv, side]);
@@ -302,7 +326,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
   const rolled = tv.rolled.length > 0;
   // Partner henüz katılmadıysa onun tarafını bilgisayar oynar (kuranın telefonundan, sırası gelince).
   const solo = !partnerJoined(game);
-  const oppName = solo ? 'Usta' : partnerName;
+  const oppName = solo ? l('Usta', 'Pro') : partnerName;
   const botTurn = solo && uid === game.from && tv.turn === partnerId && !tv.rolled.length && !tv.winner;
   const turnKey = `${tv.turn}|${tv.rolled.join(',')}|${tv.pts.join(',')}`;
 
@@ -372,7 +396,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
       // Önce rakibin zarı görünür, sonra pulları tek tek yürür.
       setOppDice(last.dice);
       sfx('zar');
-      const dbl = last.dice[0] === last.dice[1] ? DOUBLES[last.dice[0]] : '';
+      const dbl = last.dice[0] === last.dice[1] ? DOUBLES[lang][last.dice[0]] : '';
       if (dbl) say(`${oppName}: ${dbl}`);
       await new Promise((res) => setTimeout(res, 900));
       let hit = false;
@@ -398,7 +422,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
       }
       setView(server);
       setOppDice(null);
-      if (hit) say(GOT_HIT(oppName));
+      if (hit) say(GOT_HIT(oppName, lang));
       setSeenKey(turnKey);
       setAnimating(false);
     })();
@@ -463,7 +487,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
   function tryMove(from: number, to: number) {
     const route = routesFrom(from).get(to);
     if (!route) {
-      setMsg('Bu zarlarla oraya gidemezsin · parlayan hanelere bırak');
+      setMsg(l('Bu zarlarla oraya gidemezsin · parlayan hanelere bırak', 'Your dice can’t reach there · drop it on a glowing point'));
       setTimeout(() => setMsg(''), 2200);
       return false;
     }
@@ -484,7 +508,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
     setDice(ds);
     sfx(hit ? 'kir' : 'tas');
     setMsg('');
-    if (hit) say(I_HIT(oppName));
+    if (hit) say(I_HIT(oppName, lang));
     return true;
   }
 
@@ -554,13 +578,18 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
       sfx('zar');
       const r = await rollTavla(coupleId, game.id, uid);
       if (r && !r.blocked && r.rolled[0] === r.rolled[1]) {
-        say(DOUBLES[r.rolled[0]]);
+        say(DOUBLES[lang][r.rolled[0]]);
       }
       if (r?.blocked) {
-        setMsg(`${r.rolled.join('-')} attın, oynanacak hamle yok. Sıra ${partnerName}'de.`);
+        setMsg(
+          l(
+            `${r.rolled.join('-')} attın, oynanacak hamle yok. Sıra ${partnerName}'de.`,
+            `You rolled ${r.rolled.join('-')}, no moves to play. ${partnerName}’s turn.`,
+          ),
+        );
       }
     } catch {
-      setMsg('Zar atılamadı, tekrar dene.');
+      setMsg(l('Zar atılamadı, tekrar dene.', 'Couldn’t roll, try again.'));
     }
     setBusy(false);
   }
@@ -572,7 +601,7 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
       // Hamle bildirimi gitmez: sıra, oyun açıkken ekranda ve ana ekrandaki oyun kartında görünür.
       await commitTavla(coupleId, game.id, uid, view, path);
     } catch {
-      setMsg('Kaydedilemedi, tekrar dene.');
+      setMsg(l('Kaydedilemedi, tekrar dene.', 'Couldn’t save, try again.'));
     }
     setBusy(false);
   }
@@ -762,8 +791,14 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
         <Done>
           <View style={{ height: insets.top + 8 }} />
           <ResultHeader
-            big={iWon ? 'Kazandın!' : `${partnerName} kazandı`}
-            line={`${tv.mars ? 'Mars! 2 sayı. ' : ''}Genel skor: Sen ${wins[uid] ?? 0} - ${wins[partnerId] ?? 0} ${partnerName}`}
+            big={iWon ? l('Kazandın!', 'You won!') : l(`${partnerName} kazandı`, `${partnerName} won`)}
+            line={
+              (tv.mars ? l('Mars! 2 sayı. ', 'Gammon! 2 points. ') : '') +
+              l(
+                `Genel skor: Sen ${wins[uid] ?? 0} - ${wins[partnerId] ?? 0} ${partnerName}`,
+                `Overall: You ${wins[uid] ?? 0} - ${wins[partnerId] ?? 0} ${partnerName}`,
+              )
+            }
             game={game}
             uid={uid}
           />
@@ -775,27 +810,28 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
 
   const status =
     msg ||
-    (animating
-      ? `${partnerName} oynuyor…`
-      : !myTurn
-        ? `${partnerName} oynuyor…`
-        : !rolled
-          ? lastOpp
-            ? `${oppName} ${lastOpp.join('-')} oynadı. Sıra sende, zarı at`
-            : 'Sıra sende, zarı at'
-          : turnDone
-            ? dice.length
-              ? 'Kalan zar oynanamıyor, sıra geçiyor…'
-              : 'Hamlen tamam, sıra geçiyor…'
-            : `Kalan zar: ${dice.join(', ')}`);
+    (animating || !myTurn
+      ? l(`${partnerName} oynuyor…`, `${partnerName} is playing…`)
+      : !rolled
+        ? lastOpp
+          ? l(
+              `${oppName} ${lastOpp.join('-')} oynadı. Sıra sende, zarı at`,
+              `${oppName} played ${lastOpp.join('-')}. Your turn, roll the dice`,
+            )
+          : l('Sıra sende, zarı at', 'Your turn, roll the dice')
+        : turnDone
+          ? dice.length
+            ? l('Kalan zar oynanamıyor, sıra geçiyor…', 'The remaining die can’t be played, passing the turn…')
+            : l('Hamlen tamam, sıra geçiyor…', 'Move done, passing the turn…')
+          : l(`Kalan zar: ${dice.join(', ')}`, `Dice left: ${dice.join(', ')}`));
 
   const who = (mine: boolean) => (
     <View style={{ backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 }}>
       <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ color: mine === myTurn ? ROSE : INK, fontWeight: '800', fontSize: 14 }}>
-        {mine ? '🩷 Sen' : `❤️ ${solo ? 'Usta' : partnerName}`}
+        {mine ? `🩷 ${l('Sen', 'You')}` : `❤️ ${oppName}`}
       </Text>
       <Text maxFontSizeMultiplier={1.0} style={{ color: INK, fontSize: 12, opacity: 0.75 }}>
-        {mine ? pipCount(view) : oppPip} pip · {wins[mine ? uid : partnerId] ?? 0} galibiyet
+        {mine ? pipCount(view) : oppPip} pip · {wins[mine ? uid : partnerId] ?? 0} {l('galibiyet', 'wins')}
       </Text>
     </View>
   );
@@ -842,11 +878,11 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
               <Ionicons name="close" size={26} color={INK} />
             </Pressable>
             <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, color: INK, fontWeight: '800', fontSize: 16 }}>
-              Tavla
+              {l('Tavla', 'Backgammon')}
             </Text>
             <Pressable
               hitSlop={10}
-              accessibilityLabel={mute ? 'Sesi aç' : 'Sesi kapat'}
+              accessibilityLabel={mute ? l('Sesi aç', 'Unmute') : l('Sesi kapat', 'Mute')}
               onPress={() => {
                 setSfxMuted(!mute);
                 setMute(!mute);
@@ -861,11 +897,16 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
             <Text maxFontSizeMultiplier={1.0} style={{ textAlign: 'center', color: INK, fontWeight: '700', fontSize: 13 }}>
               {status}
             </Text>
-            {myTurn && !rolled && !animating && seenKey === turnKey && pbtn('Zar at', roll, true)}
-            {myTurn && rolled && !animating && hist.length > 0 && !busy && pbtn(countdown ? 'Geri al (1,5 sn)' : 'Geri al', undo)}
+            {myTurn && !rolled && !animating && seenKey === turnKey && pbtn(l('Zar at', 'Roll'), roll, true)}
+            {myTurn &&
+              rolled &&
+              !animating &&
+              hist.length > 0 &&
+              !busy &&
+              pbtn(countdown ? l('Geri al (1,5 sn)', 'Undo (1.5 s)') : l('Geri al', 'Undo'), undo)}
             {solo && (
               <Text maxFontSizeMultiplier={1.0} style={{ textAlign: 'center', color: INK, opacity: 0.6, fontSize: 10 }}>
-                {partnerName} katılınca Usta’nın yerine geçer
+                {l(`${partnerName} katılınca Usta’nın yerine geçer`, `${partnerName} replaces Pro once they join`)}
               </Text>
             )}
           </View>

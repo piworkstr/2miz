@@ -20,6 +20,7 @@ import { partnerJoined, placeBlock, type GameProps } from '../../lib/games';
 import { setGameOpen } from '../../lib/push';
 import { CallButton } from '../CallButton';
 import { useSession } from '../../lib/session';
+import { useL, useLang, type Lang } from '../../lib/i18n';
 import { useFinishOnce } from './shared';
 
 // Birlikte Blok: Block Blast oynanışı. Parçayı alttan sürükleyip tahtaya bırakırsın; sürüklerken gölgesi ve
@@ -31,7 +32,10 @@ const CELL_BG = '#FFF6EE';
 const GOLD = '#E8516A';
 const INK = '#4A1D2B';
 const SOFT = 'rgba(74,29,43,0.6)';
-const PRAISE = ['', 'Güzel!', 'Harika!', 'Muhteşem!', 'İnanılmaz!'];
+const PRAISE: Record<Lang, string[]> = {
+  tr: ['', 'Güzel!', 'Harika!', 'Muhteşem!', 'İnanılmaz!'],
+  en: ['', 'Nice!', 'Great!', 'Awesome!', 'Incredible!'],
+};
 
 // Küp: logo tonunda dolgu, bir ton koyu kenar, üstte hafif ışık ve ortada beyaz kalp.
 function Cube({ size, col, radius = 6 }: { size: number; col: number; radius?: number }) {
@@ -82,6 +86,8 @@ function PieceView({ p, cell, gap = 2, ghost }: { p: NonNullable<Piece>; cell: n
 
 export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, onExit }: GameProps) {
   const { couple, profile, partnerProfile } = useSession();
+  const l = useL();
+  const { lang } = useLang();
   const b = game.blocks!;
   const myTurn = b.turn === uid && !b.over;
   useFinishOnce(b.over, game, coupleId, uid);
@@ -189,7 +195,7 @@ export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, on
         if (res.lines) {
           const n = res.lines;
           setFlash(
-            `${PRAISE[Math.min(4, n + (res.state.combo > 1 ? 1 : 0))]} +${res.gained}${res.state.combo > 1 ? ` · ${res.state.combo}x kombo` : ''}`,
+            `${PRAISE[lang][Math.min(4, n + (res.state.combo > 1 ? 1 : 0))]} +${res.gained}${res.state.combo > 1 ? ` · ${res.state.combo}x ${l('kombo', 'combo')}` : ''}`,
           );
         } else setFlash(`+${res.gained}`);
         setTimeout(() => setFlash(''), 1500);
@@ -234,7 +240,7 @@ export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, on
           <Ionicons name="close" size={26} color={INK} />
         </Pressable>
         <Text maxFontSizeMultiplier={1.1} style={{ color: INK, fontSize: 17, fontWeight: '700' }}>
-          Birlikte Blok
+          {l('Birlikte Blok', 'Blocks Together')}
         </Text>
       </View>
 
@@ -265,7 +271,11 @@ export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, on
             </View>
           </View>
           <Text maxFontSizeMultiplier={1.1} style={{ color: SOFT, fontSize: 11, fontWeight: '700' }}>
-            {b.over ? 'Oyun bitti' : myTurn ? 'Senin setin' : `${partnerName} oynuyor…`}
+            {b.over
+              ? l('Oyun bitti', 'Game over')
+              : myTurn
+                ? l('Senin setin', 'Your set')
+                : l(`${partnerName} oynuyor…`, `${partnerName} is playing…`)}
           </Text>
         </View>
       </View>
@@ -376,7 +386,7 @@ export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, on
       </View>
 
       <Text maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', color: SOFT, fontSize: 11 }}>
-        {myTurn ? `3 parçanı koyunca set ${partnerName}’a geçer` : ' '}
+        {myTurn ? l(`3 parçanı koyunca set ${partnerName}’a geçer`, `Place your 3 pieces and the set passes to ${partnerName}`) : ' '}
       </Text>
 
       {b.over && <GameOver score={b.score} best={best} />}
@@ -401,6 +411,7 @@ export function Blocks({ game, coupleId, uid, partnerId, partnerName, myName, on
 const winOffset = { current: { x: 0, y: 0 } };
 
 function GameOver({ score, best }: { score: number; best: number }) {
+  const l = useL();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(v, { toValue: 1, useNativeDriver: true, speed: 14 }).start();
@@ -431,17 +442,17 @@ function GameOver({ score, best }: { score: number; best: number }) {
         {score}
       </Text>
       <Text maxFontSizeMultiplier={1.1} style={{ color: INK, fontWeight: '700' }}>
-        {score >= best ? 'Yeni çift rekorunuz!' : `Rekorunuz ${best}`}
+        {score >= best ? l('Yeni çift rekorunuz!', 'New couple record!') : l(`Rekorunuz ${best}`, `Your record: ${best}`)}
       </Text>
       <Text maxFontSizeMultiplier={1.1} style={{ color: SOFT, fontSize: 12 }}>
-        Günün ilk oyunuysa ikinize de +10 puan
+        {l('Günün ilk oyunuysa ikinize de +10 puan', 'First game of the day: +10 points for both of you')}
       </Text>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         style={{ marginTop: 6, backgroundColor: '#E8516A', borderRadius: 999, paddingHorizontal: 22, paddingVertical: 10 }}
       >
         <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontWeight: '800' }}>
-          Bitir
+          {l('Bitir', 'Finish')}
         </Text>
       </Pressable>
     </Animated.View>

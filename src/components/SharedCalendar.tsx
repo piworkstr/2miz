@@ -17,7 +17,8 @@ import {
 } from '../lib/calendar';
 import type { DayDoc } from '../lib/daily';
 import type { DatePlan } from '../lib/dates';
-import { dayKey, trDate } from '../lib/date';
+import { dayKey, enDate, enMonth, trDate } from '../lib/date';
+import { useL, useLang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
 import { useTheme } from '../lib/useTheme';
@@ -27,6 +28,7 @@ const ME = '#5B8DB8';
 const BOTH = '#8C6BC2';
 const SPECIAL = '#E0A43A';
 const WEEK = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const WEEK_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 const key = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -36,6 +38,8 @@ const key = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(
 export function SharedCalendar() {
   const t = useTheme();
   const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
+  const l = useL();
+  const { lang } = useLang();
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [selected, setSelected] = useState<string | null>(null);
@@ -61,17 +65,25 @@ export function SharedCalendar() {
     for (let d = 1; d <= 31; d++) {
       const k = key(ym.y, ym.m, d);
       if (couple?.startDate && mmdd(couple.startDate) === k.slice(5) && k > couple.startDate)
-        add(k, '💝', `${ym.y - Number(couple.startDate.slice(0, 4))}. yıl dönümünüz`);
-      if (partnerProfile?.birthDate && mmdd(partnerProfile.birthDate) === k.slice(5)) add(k, '🎂', `${partnerName}'in doğum günü`);
-      if (profile?.birthDate && mmdd(profile.birthDate) === k.slice(5)) add(k, '🎈', 'Senin doğum günün');
+        add(
+          k,
+          '💝',
+          l(
+            `${ym.y - Number(couple.startDate.slice(0, 4))}. yıl dönümünüz`,
+            `Your anniversary · year ${ym.y - Number(couple.startDate.slice(0, 4))}`,
+          ),
+        );
+      if (partnerProfile?.birthDate && mmdd(partnerProfile.birthDate) === k.slice(5))
+        add(k, '🎂', l(`${partnerName}'in doğum günü`, `${partnerName}’s birthday`));
+      if (profile?.birthDate && mmdd(profile.birthDate) === k.slice(5)) add(k, '🎈', l('Senin doğum günün', 'Your birthday'));
       if (couple?.startDate) {
         const [sy, sm, sd] = couple.startDate.split('-').map(Number);
         const n = Math.round((new Date(ym.y, ym.m, d).getTime() - new Date(sy, sm - 1, sd).getTime()) / 86400000) + 1;
-        if (n > 0 && n % 100 === 0) add(k, '✨', `Birlikteliğinizin ${n}. günü`);
+        if (n > 0 && n % 100 === 0) add(k, '✨', l(`Birlikteliğinizin ${n}. günü`, `Day ${n} together`));
       }
     }
     return out;
-  }, [ym.y, ym.m, couple?.startDate, profile?.birthDate, partnerProfile?.birthDate, partnerName]);
+  }, [ym.y, ym.m, couple?.startDate, profile?.birthDate, partnerProfile?.birthDate, partnerName, l]);
 
   if (!user || !couple || !partnerId) return null;
   const uid = user.uid;
@@ -96,29 +108,31 @@ export function SharedCalendar() {
   return (
     <Card style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <T style={{ flex: 1, fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>{tx(t, 'Ortak takviminiz')}</T>
+        <T style={{ flex: 1, fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>
+          {tx(t, l('Ortak takviminiz', 'Your shared calendar'))}
+        </T>
         <Pressable onPress={() => setShareOpen(true)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name={profile?.calendarShare ? 'sync' : 'phone-portrait-outline'} size={16} color={t.colors.primary} />
           <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: t.colors.primary, fontWeight: '600' }}>
-            Telefon takvimi
+            {l('Telefon takvimi', 'Phone calendar')}
           </Text>
         </Pressable>
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Pressable onPress={() => move(-1)} hitSlop={10} accessibilityLabel="Önceki ay">
+        <Pressable onPress={() => move(-1)} hitSlop={10} accessibilityLabel={l('Önceki ay', 'Previous month')}>
           <Ionicons name="chevron-back" size={22} color={t.colors.text} />
         </Pressable>
         <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 16, fontWeight: '700', color: t.colors.text }}>
-          {MONTHS[ym.m]} {ym.y}
+          {lang === 'en' ? enMonth(ym.m) : MONTHS[ym.m]} {ym.y}
         </Text>
-        <Pressable onPress={() => move(1)} hitSlop={10} accessibilityLabel="Sonraki ay">
+        <Pressable onPress={() => move(1)} hitSlop={10} accessibilityLabel={l('Sonraki ay', 'Next month')}>
           <Ionicons name="chevron-forward" size={22} color={t.colors.text} />
         </Pressable>
       </View>
 
       <View style={{ flexDirection: 'row' }}>
-        {WEEK.map((w) => (
+        {(lang === 'en' ? WEEK_EN : WEEK).map((w) => (
           <Text maxFontSizeMultiplier={1.25} key={w} style={{ flex: 1, textAlign: 'center', fontSize: 11, color: t.colors.muted }}>
             {w}
           </Text>
@@ -189,19 +203,19 @@ export function SharedCalendar() {
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {[
-          [ME, 'Sen'],
+          [ME, l('Sen', 'You')],
           [t.colors.primary, partnerName],
-          [BOTH, 'Birlikte'],
-          [SPECIAL, 'Özel gün'],
-        ].map(([c, l]) => (
-          <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          [BOTH, l('Birlikte', 'Together')],
+          [SPECIAL, l('Özel gün', 'Special day')],
+        ].map(([c, name]) => (
+          <View key={name} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c }} />
-            <Muted style={{ fontSize: 11 }}>{l}</Muted>
+            <Muted style={{ fontSize: 11 }}>{name}</Muted>
           </View>
         ))}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <MaterialCommunityIcons name="glass-wine" size={14} color={BOTH} />
-          <Muted style={{ fontSize: 11 }}>Date (etkinlikse kendi simgesi)</Muted>
+          <Muted style={{ fontSize: 11 }}>{l('Date (etkinlikse kendi simgesi)', 'Date (events show their own icon)')}</Muted>
         </View>
       </View>
 
@@ -243,7 +257,9 @@ function DaySheet({
   colorOf: (owner: string) => string;
 }) {
   const t = useTheme();
-  const { user, couple, partnerId, partnerName, profile } = useSession();
+  const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
+  const l = useL();
+  const { lang } = useLang();
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('');
   const [owner, setOwner] = useState<'me' | 'partner' | 'both'>('both');
@@ -255,12 +271,12 @@ function DaySheet({
   const label = k
     ? (() => {
         const [y, m, d] = k.split('-').map(Number);
-        return trDate(new Date(y, m - 1, d), { weekday: 'long' });
+        return lang === 'en' ? enDate(new Date(y, m - 1, d), { weekday: 'long' }) : trDate(new Date(y, m - 1, d), { weekday: 'long' });
       })()
     : '';
   const bothDone = !!day && couple.members.every((m) => day.completions?.[m]);
   const busyLines = [
-    ...(myBusy?.items.filter((b) => b.day === k).map((b) => ({ who: 'Sen', color: ME, b })) ?? []),
+    ...(myBusy?.items.filter((b) => b.day === k).map((b) => ({ who: l('Sen', 'You'), color: ME, b })) ?? []),
     ...(theirBusy?.items.filter((b) => b.day === k).map((b) => ({ who: partnerName, color: t.colors.primary, b })) ?? []),
   ];
 
@@ -272,19 +288,20 @@ function DaySheet({
   async function save() {
     if (!k || !couple || busy) return;
     setError('');
-    if (!title.trim()) return setError('Ne yapacaksınız? Bir başlık yaz.');
-    if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return setError('Saati 20:30 gibi yaz ya da boş bırak.');
+    if (!title.trim()) return setError(l('Ne yapacaksınız? Bir başlık yaz.', 'What are you doing? Add a title.'));
+    if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+      return setError(l('Saati 20:30 gibi yaz ya da boş bırak.', 'Write the time like 20:30 or leave it blank.'));
     setBusy(true);
     try {
       await addEvent(
         couple.id,
         { day: k, title, ...(time ? { time } : {}), owner: owner === 'both' ? 'both' : owner === 'me' ? uid : partnerId!, by: uid },
-        { to: partnerId, fromName: profile?.name ?? 'Partnerin' },
+        { to: partnerId, fromName: profile?.name ?? l('Partnerin', 'Your partner'), en: partnerProfile?.lang === 'en' },
       );
       setTitle('');
       setTime('');
     } catch {
-      setError('Kaydedilemedi, tekrar dene.');
+      setError(l('Kaydedilemedi, tekrar dene.', 'Couldn’t save, try again.'));
     } finally {
       setBusy(false);
     }
@@ -330,15 +347,16 @@ function DaySheet({
                   'date',
                   BOTH,
                   (date.cat ? (EVENT_CATS[date.cat] ?? DATE_ICON) : DATE_ICON).emoji,
-                  `${date.what ? `${date.what} · ` : ''}${date.status === 'confirmed' ? 'Date günü' : 'Date önerildi, onay bekliyor'}`,
+                  `${date.what ? `${date.what} · ` : ''}${date.status === 'confirmed' ? l('Date günü', 'Date day') : l('Date önerildi, onay bekliyor', 'Date suggested, waiting for a yes')}`,
                 )}
-              {bothDone && line('task', t.colors.primary, '❤️', 'Günün görevini birlikte tamamladınız')}
+              {bothDone &&
+                line('task', t.colors.primary, '❤️', l('Günün görevini birlikte tamamladınız', 'You completed the day’s task together'))}
               {events.map((e) =>
                 line(
                   e.id,
                   colorOf(e.owner),
-                  e.time ?? 'gün',
-                  `${e.title} · ${e.owner === 'both' ? 'Birlikte' : e.owner === uid ? 'Sen' : partnerName}`,
+                  e.time ?? l('gün', 'all day'),
+                  `${e.title} · ${e.owner === 'both' ? l('Birlikte', 'Together') : e.owner === uid ? l('Sen', 'You') : partnerName}`,
                   e.by === uid || e.owner === 'both' || e.owner === uid ? () => deleteEvent(couple.id, e.id).catch(() => {}) : undefined,
                 ),
               )}
@@ -346,25 +364,31 @@ function DaySheet({
                 line(
                   `b${i}`,
                   color,
-                  b.allDay ? 'gün' : (b.start ?? ''),
-                  `${b.title ?? 'Meşgul'}${b.end && !b.allDay ? ` (–${b.end})` : ''} · ${who}`,
+                  b.allDay ? l('gün', 'all day') : (b.start ?? ''),
+                  `${b.title ?? l('Meşgul', 'Busy')}${b.end && !b.allDay ? ` (–${b.end})` : ''} · ${who}`,
                 ),
               )}
-              {empty && <Muted style={{ paddingVertical: 8 }}>Bu gün boş. Birlikte bir şey planlayın!</Muted>}
-              {!!events.length && <Muted style={{ fontSize: 11 }}>Silmek için plana uzun bas.</Muted>}
+              {empty && (
+                <Muted style={{ paddingVertical: 8 }}>
+                  {l('Bu gün boş. Birlikte bir şey planlayın!', 'Nothing planned. Plan something together!')}
+                </Muted>
+              )}
+              {!!events.length && (
+                <Muted style={{ fontSize: 11 }}>{l('Silmek için plana uzun bas.', 'Long-press a plan to delete it.')}</Muted>
+              )}
 
               <View style={{ gap: 10, marginTop: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: t.colors.border }}>
                 <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 15, fontWeight: '600', color: t.colors.text }}>
-                  Plan ekle
+                  {l('Plan ekle', 'Add a plan')}
                 </Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {(
                     [
-                      ['both', 'Birlikte', BOTH],
-                      ['me', 'Ben', ME],
+                      ['both', l('Birlikte', 'Together'), BOTH],
+                      ['me', l('Ben', 'Me'), ME],
                       ['partner', partnerName, t.colors.primary],
                     ] as const
-                  ).map(([v, l, c]) => (
+                  ).map(([v, name, c]) => (
                     <Pressable
                       key={v}
                       onPress={() => setOwner(v)}
@@ -383,7 +407,7 @@ function DaySheet({
                         numberOfLines={1}
                         style={{ fontWeight: '600', color: owner === v ? c : t.colors.text }}
                       >
-                        {l}
+                        {name}
                       </Text>
                     </Pressable>
                   ))}
@@ -392,7 +416,7 @@ function DaySheet({
                   <TextInput
                     value={title}
                     onChangeText={setTitle}
-                    placeholder="Örn. Sinema, annemlere yemek"
+                    placeholder={l('Örn. Sinema, annemlere yemek', 'E.g. Movies, dinner at my parents’')}
                     placeholderTextColor={t.colors.muted}
                     maxLength={60}
                     style={{
@@ -410,7 +434,7 @@ function DaySheet({
                   <TextInput
                     value={time}
                     onChangeText={onTime}
-                    placeholder="Saat"
+                    placeholder={l('Saat', 'Time')}
                     placeholderTextColor={t.colors.muted}
                     keyboardType="number-pad"
                     maxLength={5}
@@ -440,7 +464,7 @@ function DaySheet({
                     <ActivityIndicator color={t.colors.onPrimary} />
                   ) : (
                     <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.onPrimary, fontWeight: '700', fontSize: 15 }}>
-                      Ekle
+                      {l('Ekle', 'Add')}
                     </Text>
                   )}
                 </Pressable>
@@ -457,6 +481,7 @@ function DaySheet({
 function ShareSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTheme();
   const { user, couple, partnerName, profile } = useSession();
+  const l = useL();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   if (!user || !couple) return null;
@@ -473,8 +498,11 @@ function ShareSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     } catch (e) {
       setError(
         (e as Error).message === 'permission'
-          ? 'Takvim izni verilmedi. Ayarlar > bir iz > Takvimler bölümünden açabilirsin.'
-          : 'Olmadı, tekrar dene.',
+          ? l(
+              'Takvim izni verilmedi. Ayarlar > bir iz > Takvimler bölümünden açabilirsin.',
+              'Calendar access wasn’t allowed. You can turn it on in Settings > bir iz > Calendars.',
+            )
+          : l('Olmadı, tekrar dene.', 'That didn’t work, try again.'),
       );
     } finally {
       setBusy(null);
@@ -520,15 +548,29 @@ function ShareSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           }}
         >
           <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 18, fontWeight: '700', color: t.colors.text }}>
-            Telefon takvimini paylaş
+            {l('Telefon takvimini paylaş', 'Share your phone calendar')}
           </Text>
           <Muted style={{ fontSize: 13 }}>
-            iPhone takvimindeki önümüzdeki 5 haftan ortak takvimde {partnerName}'e görünür. Uygulama açıldıkça güncellenir. Takvimine hiçbir
-            şey yazılmaz.
+            {l(
+              `iPhone takvimindeki önümüzdeki 5 haftan ortak takvimde ${partnerName}'e görünür. Uygulama açıldıkça güncellenir. Takvimine hiçbir şey yazılmaz.`,
+              `The next 5 weeks of your iPhone calendar show up for ${partnerName} in the shared calendar. It refreshes whenever the app opens. Nothing is written to your calendar.`,
+            )}
           </Muted>
-          {opt('titles', 'Başlıklarıyla paylaş', '"Diş hekimi 14:00" gibi görünür.')}
-          {opt('busy', 'Sadece "Meşgul" olarak', 'Başlıklar gizli kalır, sadece dolu saatlerin görünür.')}
-          {opt(null, 'Paylaşma', 'Telefon takvimin görünmez; paylaşılmış olanlar silinir.')}
+          {opt(
+            'titles',
+            l('Başlıklarıyla paylaş', 'Share with titles'),
+            l('"Diş hekimi 14:00" gibi görünür.', 'Shows like "Dentist 14:00".'),
+          )}
+          {opt(
+            'busy',
+            l('Sadece "Meşgul" olarak', 'Only as "Busy"'),
+            l('Başlıklar gizli kalır, sadece dolu saatlerin görünür.', 'Titles stay hidden, only your busy hours show.'),
+          )}
+          {opt(
+            null,
+            l('Paylaşma', 'Don’t share'),
+            l('Telefon takvimin görünmez; paylaşılmış olanlar silinir.', 'Your phone calendar stays hidden; anything shared is removed.'),
+          )}
           {!!error && (
             <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary }}>
               {error}
