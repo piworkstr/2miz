@@ -3349,9 +3349,12 @@ export default function GardenScreen() {
             next.i >= 0 &&
             next.i < N * N &&
             next.i !== myTileRef.current;
-          if (far) void walkTo(next.i);
           const left = paceQ.current.length;
-          await sleep(!far ? 120 : left > 20 ? 150 : left > 6 ? 230 : 340);
+          // Ekim beklemez: tohum bırakıldığı anda tarlada görünür (eskiden karakter her kareye yürüyene kadar tarla boş duruyor,
+          // art arda ekimde son kareler saniyelerce ekilmemiş görünüyordu). Karakter yalnız son ekilen kareye yürür.
+          const instant = next.a === 'plant';
+          if (far && !(instant && left > 0)) void walkTo(next.i);
+          if (!instant) await sleep(!far ? 120 : left > 20 ? 150 : left > 6 ? 230 : 340);
           doQuickRef.current(next);
         }
       } finally {
