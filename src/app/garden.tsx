@@ -2699,7 +2699,7 @@ export default function GardenScreen() {
   const partnerHere = liveFresh(partnerLive);
   const partnerHereRef = useRef(partnerHere);
   partnerHereRef.current = partnerHere;
-  const [mine, setMine] = useState<{ a: Action; sent: boolean }[]>([]);
+  const [mine, setMine] = useState<{ a: Action; sent: boolean; seq?: number }[]>([]);
   const savedFarm = farmOf(couple);
   // Kendi işlerim kaydın üstüne uygulanır. Sürüklerken her kare için liste baştan oynatılmasın diye son sonuç saklanır:
   // kayıt aynıysa ve listeye yalnızca yeni iş eklendiyse, yalnız eklenenler uygulanır.
@@ -2719,10 +2719,26 @@ export default function GardenScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [couple, mine, partnerLive, partnerHere],
   );
-  // Kayıt geldi: gönderilmiş işler artık kayıtta, üst katmandan düşer.
+  // Kayıt geldi: kayda GEÇTİĞİ kesin olan işler üst katmandan düşer. Eskiden çift belgesindeki herhangi bir değişiklik
+  // (partnerin işi, puan, başka bir paketin kaydı) gönderilmiş ama henüz kaydı gelmemiş işleri de düşürüyordu; yeni ekilen
+  // tarla kayıt gelene kadar birkaç saniye boş görünüyordu. Artık paket numarası (farmAck) kayıtta görülmeden düşmez.
+  const myAck = couple?.farmAck?.[user?.uid ?? ''] ?? 0;
   useEffect(() => {
-    setMine((m) => (m.some((x) => x.sent) ? m.filter((x) => !x.sent) : m));
-  }, [couple]);
+    setMine((m) => (m.some((x) => x.sent && !!x.seq && x.seq <= myAck) ? m.filter((x) => !(x.sent && !!x.seq && x.seq <= myAck)) : m));
+  }, [couple, myAck]);
+  const seqRef = useRef(0);
+  // Paketi "gönderildi" diye işaretler ve numarasını verir.
+  const markSent = (acts: Action[]) => {
+    const seq = (seqRef.current = Math.max(seqRef.current + 1, Date.now()));
+    setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: true, seq } : x)));
+    return seq;
+  };
+  // Paket sonuçlandı: kaydedilmediyse ekrandaki geçici hâli hemen geri alınır; kaydedildiyse kayıt gelince düşer
+  // (kayıt bir sebeple gelmezse 8 sn sonra yine de düşer ki ekranda asılı kalmasın).
+  const settle = (seq: number, saved: boolean) => {
+    if (!saved) return setMine((m) => m.filter((x) => x.seq !== seq));
+    setTimeout(() => setMine((m) => (m.some((x) => x.seq === seq) ? m.filter((x) => x.seq !== seq) : m)), 8000);
+  };
   const BARN_TILE = barnTile(farm); // depo taşınabilir: yeri kayıttan gelir
   const HOUSE_TILE = houseTile(farm); // ev de taşınabilir
   const GIFT_TILE = giftTile(farm); // hediye sepeti tezgâhı ve Not Ağacı da taşınabilir
@@ -3286,11 +3302,11 @@ export default function GardenScreen() {
           const tl = x.a === 'water' ? farmOf(couple).tiles[x.i] : undefined;
           return tl?.k === 'crop' && tl.by !== uid;
         });
-        setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: true } : x)));
+        const seq = markSent(acts);
         let n = -2;
         // Kayıt isteği: önce 12 sn beklenir; yanıt gelmezse "bağlantı yavaş" denir ama istek bırakılmaz, sonucu beklenir
         // (aynı işi ikinci kez göndermek çift kayda yol açabilirdi).
-        const req = farmFlush(couple.id, uid, myName, partnerName, acts).catch(() => -2);
+        const req = farmFlush(couple.id, uid, myName, partnerName, acts, seq).catch(() => -2);
         n = await Promise.race([req, sleep(12000).then(() => -1)]);
         if (n === -1) {
           setPending(acts.length + batch.current.length);
@@ -3301,7 +3317,7 @@ export default function GardenScreen() {
           retries.current++;
           if (retries.current <= 8) {
             batch.current.unshift(...acts);
-            setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: false } : x)));
+            setMine((m) => m.map((x) => (acts.includes(x.a) ? { a: x.a, sent: false } : x)));
             setPending(batch.current.length);
             retryAt.current = true;
             break;
@@ -3317,8 +3333,8 @@ export default function GardenScreen() {
           // yukarıda bildirildi
         } else if (n < acts.length) flash(n ? `${n} iş yapıldı, ${acts.length - n} olmadı` : 'Olmadı');
         // Hiçbiri kaydedilmediyse kayıt değişmez; ekrandaki geçici hâl elle geri alınır.
-        if (n <= 0) setMine((m) => m.filter((x) => !acts.includes(x.a)));
-        else logActivityCapped(couple.id, uid, together ? 'farmTogether' : 'farm');
+        settle(seq, n > 0);
+        if (n > 0) logActivityCapped(couple.id, uid, together ? 'farmTogether' : 'farm');
       }
       if (!busy.current && !queue.current.length && !paceQ.current.length) {
         const rest = restNear(farmOf(couple), myTileRef.current);
@@ -3728,13 +3744,16 @@ export default function GardenScreen() {
           const acts = batch.current;
           batch.current = [];
           // Gönderilen işler kayıt gelince üst katmandan düşer (bkz. mine).
-          setMine((m) => m.map((x) => (acts.includes(x.a) ? { ...x, sent: true } : x)));
+          const seq = markSent(acts);
           try {
-            const n = await Promise.race([farmFlush(couple.id, uid, myName, partnerName, acts), sleep(12000).then(() => -1)]);
+            const n = await Promise.race([farmFlush(couple.id, uid, myName, partnerName, acts, seq), sleep(12000).then(() => -1)]);
             if (n === -1) flash('Bağlantı yavaş, tekrar dene');
             else if (n < acts.length) flash(n ? `${n} iş yapıldı, ${acts.length - n} olmadı` : 'Olmadı');
+            // Yanıt gecikse de istek sürüyor olabilir: kayda geçerse farmAck ile, geçmezse 8 sn sonra düşer.
+            settle(seq, n !== 0);
           } catch {
             flash('Olmadı, tekrar dene');
+            settle(seq, false);
           }
           if (acts.includes(job)) continue;
         }

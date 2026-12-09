@@ -2591,7 +2591,15 @@ export async function farmAction(coupleId: string, uid: string, name: string, pa
 // Sıradaki işleri tek seferde uygular (animasyonsuz). Ekran kapanırken ya da uygulama arka plana geçerken kullanılır:
 // telefon uygulamayı durdurmadan önce bekleyen ekme, sulama, toplama işleri tek yazmayla kaydedilir.
 // İki kişilik sahne isteyen işler (hasat günü, pazar satışı) burada sahnesiz sayılır ve kendi kuralına göre reddedilebilir.
-export async function farmFlush(coupleId: string, uid: string, name: string, partnerName: string, acts: Action[]): Promise<number> {
+// seq: gönderenin paket numarası; kayıtla birlikte farmAck.{uid} alanına yazılır ki ekran, bu paketin kayda geçtiğini kesin bilsin.
+export async function farmFlush(
+  coupleId: string,
+  uid: string,
+  name: string,
+  partnerName: string,
+  acts: Action[],
+  seq?: number,
+): Promise<number> {
   if (!acts.length) return 0;
   const ref = doc(db, 'couples', coupleId);
   return runTransaction(db, async (tx) => {
@@ -2607,7 +2615,8 @@ export async function farmFlush(coupleId: string, uid: string, name: string, par
       points += r.points ?? 0;
       done++;
     }
-    if (done) tx.update(ref, { ...farmWrite(farm), ...(points ? { points: increment(points) } : {}) });
+    if (done)
+      tx.update(ref, { ...farmWrite(farm), ...(points ? { points: increment(points) } : {}), ...(seq ? { [`farmAck.${uid}`]: seq } : {}) });
     return done;
   });
 }
