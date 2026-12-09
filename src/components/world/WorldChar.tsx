@@ -231,18 +231,15 @@ export function WorldChar({
             </View>
           )}
         </View>
-        {/* şapka: kenarı alın hizasına iner, saçın üstünü örter (baş çizimi kutunun y≈2..29 aralığındadır) */}
-        {!!hat &&
-          (() => {
-            const w = HEAD_W * (hat.h > 1 ? 0.9 : 1.08);
-            return (
-              <Image
-                source={hat.src}
-                style={{ position: 'absolute', top: bob + 10 - w * hat.h, width: w, height: w * hat.h }}
-                resizeMode="contain"
-              />
-            );
-          })()}
+        {/* bere: kenarı kaşların hemen üstüne iner, saçın üstünü sarar. Ölçüler gerçek baş çizimiyle denenerek bulundu
+            (baş karesi kutunun y≈-10..26 aralığında, yüz ortası y≈9). */}
+        {!!hat && (
+          <Image
+            source={hat.src}
+            style={{ position: 'absolute', top: bob + 11 - HEAD_W * 0.93 * hat.h, width: HEAD_W * 0.93, height: HEAD_W * 0.93 * hat.h }}
+            resizeMode="contain"
+          />
+        )}
         {tool}
       </Animated.View>
       {!!tag && (

@@ -4814,7 +4814,7 @@ export default function GardenScreen() {
           <WorldChar
             profile={profile}
             name={myName}
-            hat={FEST_LIVE ? ART.g_noel1 : undefined}
+            hat={FEST_LIVE ? ART.g_bere1 : undefined}
             scarf={FEST_LIVE ? ART.g_atki1 : undefined}
             x={meAt.x}
             y={meAt.y}
