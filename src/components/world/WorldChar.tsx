@@ -231,12 +231,12 @@ export function WorldChar({
             </View>
           )}
         </View>
-        {/* bere: kenarı kaşların hemen üstüne iner, saçın üstünü sarar. Ölçüler gerçek baş çizimiyle denenerek bulundu
+        {/* bere: baştan geniştir, kenarı kaşların hemen üstüne iner; baş berenin içinde kalır. Ölçüler gerçek baş çizimiyle denenerek bulundu
             (baş karesi kutunun y≈-10..26 aralığında, yüz ortası y≈9). */}
         {!!hat && (
           <Image
             source={hat.src}
-            style={{ position: 'absolute', top: bob + 11 - HEAD_W * 0.93 * hat.h, width: HEAD_W * 0.93, height: HEAD_W * 0.93 * hat.h }}
+            style={{ position: 'absolute', top: bob + 11.5 - HEAD_W * 1.12 * hat.h, width: HEAD_W * 1.12, height: HEAD_W * 1.12 * hat.h }}
             resizeMode="contain"
           />
         )}
