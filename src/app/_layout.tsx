@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react';
 import { LogBox, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CrashScreen } from '../components/CrashScreen';
+import { installCrashLog } from '../lib/crashLog';
 import { Loading, Muted, Title } from '../components/ui';
 import { DEMO_COUPLE } from '../lib/demoPersona';
 import { useMaintenance } from '../lib/maintenance';
@@ -22,6 +23,8 @@ import { useTheme } from '../lib/useTheme';
 // Firestore bağlantı kopunca "Could not reach Cloud Firestore backend" diye uyarır ve çevrimdışı sürer;
 // geliştirme modunda bu uyarı kırmızı tam ekran hata gibi açılıyordu. Hata değil, gizlenir; uygulama bağlanınca devam eder.
 LogBox.ignoreLogs([/Could not reach Cloud Firestore backend/, /operate in offline mode/]);
+
+installCrashLog();
 
 // Hesap yokken ilk ekran her zaman hoş geldin; aksi halde çıkış sonrası grup içindeki başka bir ekran (test) açılabiliyordu.
 export const unstable_settings = { anchor: 'welcome' };

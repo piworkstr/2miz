@@ -281,14 +281,14 @@ function BonusForm({ ids, names, onDone }: { ids: string[]; names: string[]; onD
 export type Feedback = {
   id: string;
   name?: string;
-  kind: 'hata' | 'eksik' | 'oneri' | 'olay';
+  kind: 'hata' | 'eksik' | 'oneri' | 'olay' | 'cokme';
   text: string;
   device?: string;
   version?: string;
   status?: 'yeni' | 'yapildi';
   createdAt?: Timestamp | null;
 };
-const KIND: Record<string, string> = { hata: 'Hata', eksik: 'Eksik', oneri: 'Öneri' };
+const KIND: Record<string, string> = { hata: 'Hata', eksik: 'Eksik', oneri: 'Öneri', cokme: 'Otomatik hata kaydı' };
 
 export function FeedbackList({ list }: { list: Feedback[] | null }) {
   const [all, setAll] = useState(false);

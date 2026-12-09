@@ -1,10 +1,13 @@
 import * as Updates from 'expo-updates';
+import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { logCrash } from '../lib/crashLog';
 
 // Beklenmedik bir hatada beyaz ekran yerine bu görünür. Tema ve oturum bilgisine bilerek dokunmaz:
 // hata onlardan kaynaklanıyor olabilir; bu ekranın her koşulda açılması gerekir.
 export function CrashScreen({ error, retry }: { error: Error; retry: () => void }) {
   const restart = () => Updates.reloadAsync().catch(() => retry());
+  useEffect(() => logCrash(error, 'ekran'), [error]);
   return (
     <View style={{ flex: 1, backgroundColor: '#FFF8F3', alignItems: 'center', justifyContent: 'center', padding: 32, gap: 14 }}>
       <Text style={{ fontSize: 44 }}>🩹</Text>

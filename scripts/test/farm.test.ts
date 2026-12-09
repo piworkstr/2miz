@@ -12,6 +12,8 @@ import {
   depotUsed,
   DEPOT_BASE,
   farmOf,
+  farmWrite,
+  TREES,
   levelStart,
   xpOf,
   levelOf,
@@ -526,6 +528,106 @@ test('Hepsini depoya: tarla, ekin, patika da kalkar; eski yerine aynı durumla d
   const s1 = ap(f, { a: 'store', i: b });
   assert.equal(s1.tiles[b].k, 'grass');
   assert.equal(ap(s1, { a: 'unbox', i: b, g: 'soil' }).tiles[b].k, 'soil');
+});
+
+// ---- Uzun ömür: 3 yıl oynamış, her şeyi açmış çiftin çiftliği güncellemelerde bozulmamalı ----
+function fullFarm(): Farm {
+  const base = newFarm();
+  const crops = Object.keys(CROPS) as (keyof typeof CROPS)[];
+  const trees = Object.keys(TREES);
+  const decor = Object.keys(DECOR);
+  const builds = Object.keys(BUILDINGS);
+  let k = 0;
+  const tiles = base.tiles.map((t): Farm['tiles'][number] => {
+    if (t.k === 'fixed') return t;
+    k++;
+    const m = k % 9;
+    if (m < 4) {
+      const crop = crops[k % crops.length];
+      return { k: 'crop', crop, at: NOW - 1000, ready: NOW - 1000 + CROPS[crop].mins * MIN, by: 'u1' } as Farm['tiles'][number];
+    }
+    if (m === 4) return { k: 'tree', item: trees[k % trees.length], at: NOW } as Farm['tiles'][number];
+    if (m === 5)
+      return {
+        k: 'building',
+        item: builds[k % builds.length],
+        res: [
+          { id: 'tavuk', fed: NOW, n: 0 },
+          { id: 'tavuk', fed: null, n: 0 },
+        ],
+      } as unknown as Farm['tiles'][number];
+    if (m === 6) return { k: 'path' };
+    return { k: 'decor', item: decor[k % decor.length], fl: 1 } as Farm['tiles'][number];
+  });
+  const stock = Object.fromEntries([...crops, ...trees].map((c) => [c, 999]));
+  return {
+    ...base,
+    tiles,
+    stock,
+    coins: 25_000_000,
+    xp: 4_000_000,
+    harvests: 90_000,
+    kept: Object.fromEntries(decor.map((d) => [d, 40])),
+    box: tiles.slice(0, 120).map((t, i) => ({ t, from: i })),
+    log: Array.from({ length: 14 }, (_, i) => ({ by: 'u1', text: 'A bir şey yaptı '.repeat(4), at: NOW - i })),
+  } as Farm;
+}
+
+test('Uzun ömür: tamamen dolu çiftlik tek kayda rahat sığar (Firestore sınırı 1 MB)', () => {
+  const kb = Math.round(JSON.stringify(farmWrite(fullFarm())).length / 1024);
+  console.log(`    dolu çiftlik kaydı: ${kb} KB`);
+  assert.ok(kb < 500, `dolu çiftlik ${kb} KB; 500 KB üstü riskli`);
+});
+
+test('Uzun ömür: dolu çiftlik okunup yazılınca hiçbir kare, stok ya da altın değişmez', () => {
+  const f = fullFarm();
+  const back = farmOf({ farm5: farmWrite(f).farm5 } as never);
+  assert.deepEqual(back.tiles, f.tiles);
+  assert.deepEqual(back.stock, f.stock);
+  assert.equal(back.coins, f.coins);
+  assert.equal(back.xp, f.xp);
+  assert.deepEqual(back.kept, f.kept);
+  assert.deepEqual(back.box, f.box);
+});
+
+test('Uzun ömür: bu sürümün tanımadığı (ileride eklenecek) alanlar okuma, işlem ve yazmada korunur', () => {
+  // Partnerin telefonu eski sürümde kalırsa, yeni sürümün yazdığı alanları silmemeli.
+  const f = { ...fullFarm(), gelecek: { sezon: 7, rozetler: ['a', 'b'] } } as Farm & { gelecek: unknown };
+  f.tiles = f.tiles.map((t, i) => (i === 5 && t.k !== 'fixed' ? ({ ...t, yeniAlan: 3 } as never) : t));
+  const read = farmOf({ farm5: farmWrite(f).farm5 } as never) as Farm & { gelecek?: unknown };
+  assert.deepEqual(read.gelecek, f.gelecek, 'okurken korunur');
+  const grassless = read.tiles.findIndex((t) => t.k === 'path');
+  const r = applyAction(read, { a: 'rename', i: 0, name: 'Yeni Ad' } as Action, 'u1', () => '', 'A', NOW, null);
+  assert.ok(typeof r !== 'string', String(r));
+  const after = (r as { farm: Farm }).farm as Farm & { gelecek?: unknown };
+  assert.deepEqual(after.gelecek, f.gelecek, 'işlemden sonra korunur');
+  const written = farmWrite(after).farm5 as unknown as { gelecek?: unknown; tiles: Record<string, unknown>[] };
+  assert.deepEqual(written.gelecek, f.gelecek, 'yazarken korunur');
+  if (f.tiles[5].k !== 'fixed') assert.equal(written.tiles[5].yeniAlan, 3, 'karedeki bilinmeyen alan korunur');
+  assert.ok(grassless >= 0);
+});
+
+test('Uzun ömür: arazi büyütülürken (22x22 → 28x28) dolu çiftliğin her parçası aynı sayıda kalır', () => {
+  const full = fullFarm();
+  const old = 22;
+  const tiles = full.tiles.slice(0, old * old).map((t) => (t.k === 'fixed' ? ({ k: 'grass' } as Farm['tiles'][number]) : t));
+  // ev ve depo eski arazide de vardır
+  [0, 1, old, old + 1].forEach((i) => (tiles[i] = { k: 'fixed', item: 'house' } as Farm['tiles'][number]));
+  [3, 4, old + 3, old + 4].forEach((i) => (tiles[i] = { k: 'fixed', item: 'barn' } as Farm['tiles'][number]));
+  const count = (ts: Farm['tiles']) => {
+    const c: Record<string, number> = {};
+    ts.forEach((t) => {
+      if (t.k === 'grass' || t.k === 'locked' || t.k === 'wild') return;
+      const key = `${t.k}:${'item' in t ? t.item : 'crop' in t ? t.crop : ''}`;
+      c[key] = (c[key] ?? 0) + 1;
+    });
+    return c;
+  };
+  const grown = farmOf({ farm4: { ...full, v: 4, tiles } } as never);
+  assert.equal(grown.tiles.length, 28 * 28);
+  assert.deepEqual(count(grown.tiles), count(tiles));
+  assert.equal(grown.coins, full.coins);
+  assert.deepEqual(grown.stock, full.stock);
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

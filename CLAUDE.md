@@ -41,3 +41,17 @@ Yeni çiftlik ekranı yazarken buradaki parçalar kullanılır; elle renk, yazı
 - Pencere yüksekliği içeriğe göre; sığmazsa içi kayar, güvenli alanlar düşülür (`PanelShell`).
 - Animasyon: açılışta alttan yaylanma, kapanışta kısa süzülme, seçimde hafif büyüme, altın kazanınca `RewardFx`.
 - Depo kategorileri: Ekin · Çiftlik · Mutfak ("Hayvansal" denmez).
+
+## Çiftlik: uzun ömür kuralları (kalıcı)
+
+Bu uygulama yıllarca kullanılacak. Üç yıl oynamış, bütün araziyi almış, her şeyi açmış bir çiftin çiftliği hiçbir güncellemede bozulmamalı.
+
+1. **Mevcut olana dokunulmaz.** Hiçbir güncelleme yerleşimi, envanteri, seviyeyi, altını ya da ilerlemeyi silmez veya yerinden oynatmaz. Zorunlu bir taşıma gerekirse önce Taner'e gösterilir.
+2. **Eklenir, kaldırılmaz.** Oyundan çıkarılacak içerik sahip olanlarda kalır; yalnız satıştan kalkar. Tablolardan (CROPS, TREES, DECOR, BUILDINGS, tarifler) kimlik silinmez, yeniden adlandırılmaz.
+3. **Her yeni veri alanı isteğe bağlıdır** (`alan?:`). Eski kayıt ve eski sürümdeki partner telefonu bozulmadan çalışmalı. Bilinmeyen alanlar okuma, işlem ve yazmada korunur (testi var); bunu bozan değişiklik yapılmaz.
+4. **Fiyat, süre, ödül değişiklikleri Taner'in onayıyla** yapılır ve yalnız yeni başlanan işlere uygulanır; süren ekim ya da üretim eski kuralla biter.
+5. **Arazi yalnız dışa doğru büyür** (`grow`): eski çiftlik yeni arazinin ortasında, kareleriyle aynen kalır. Kare düzenini değiştiren (ızgara boyu, şekil) iş köklü değişikliktir; Taner'le konuşulmadan başlanmaz.
+6. **Her yeni içerik dolu çiftlikte de düşünülür:** tamamen dolu, en yüksek seviyeli çiftlikte yeri var mı, ulaşılabilir mi, anlamlı mı? `scripts/test/farm.test.ts` içindeki "Uzun ömür" testleri (dolu çiftlik boyutu, oku-yaz bütünlüğü, bilinmeyen alan, arazi büyütme) her değişiklikte geçmeli.
+7. **Büyük tasarım değişikliklerinden önce mockup** (PNG) gösterilir, Taner seçer.
+
+Ölçüm (9 Aralık 2026): tamamen dolu çiftlik kaydı yaklaşık 60 KB (Firestore sınırı 1 MB).
