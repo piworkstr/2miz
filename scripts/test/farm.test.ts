@@ -12,6 +12,8 @@ import {
   depotUsed,
   DEPOT_BASE,
   farmOf,
+  FEST,
+  FEST_BOXES,
   farmWrite,
   TREES,
   levelStart,
@@ -628,6 +630,47 @@ test('Uzun ömür: arazi büyütülürken (22x22 → 28x28) dolu çiftliğin her
   assert.deepEqual(count(grown.tiles), count(tiles));
   assert.equal(grown.coins, full.coins);
   assert.deepEqual(grown.stock, full.stock);
+});
+
+test('Kış Şenliği takvimi: günde bir kutu, sırayla; son kutu birlikte; toplam 6.000 altın, 12 elmas, 4 süs', () => {
+  const D = 86400000;
+  const t0 = FEST.from + 3600000;
+  const ap = (f: Farm, uid: string, at: number, tog = false) =>
+    applyAction(f, { a: 'festBox', i: 0, tog } as Action, uid, () => '', 'A', at, null);
+  let f = newFarm();
+  const coins0 = f.coins;
+  assert.equal(typeof ap(f, 'u1', FEST.from - D), 'string', 'şenlikten önce açılmaz');
+  f = (ap(f, 'u1', t0) as { farm: Farm }).farm;
+  assert.equal(typeof ap(f, 'u2', t0 + 3600000), 'string', 'aynı gün ikinci kutu açılmaz');
+  assert.equal(typeof ap(f, 'u1', t0 + D), 'string', 'ertesi gün sıra partnerde');
+  assert.notEqual(typeof ap(f, 'u1', t0 + 2 * D), 'string', 'partner bir gün açmazsa diğeri açabilir');
+  let who = 'u2';
+  for (let k = 1; k < FEST_BOXES.length - 1; k++) {
+    f = (ap(f, who, t0 + k * D) as { farm: Farm }).farm;
+    who = who === 'u1' ? 'u2' : 'u1';
+  }
+  const lastAt = t0 + (FEST_BOXES.length - 1) * D;
+  assert.equal(typeof ap(f, who, lastAt, false), 'string', 'son kutu tek başına açılmaz');
+  f = (ap(f, who, lastAt, true) as { farm: Farm }).farm;
+  assert.equal(f.fest?.n, 12);
+  assert.equal(f.coins - coins0, 6000);
+  assert.equal(f.gemE ?? 0, 12);
+  assert.equal(
+    Object.values(f.kept ?? {}).reduce((x: number, n) => x + (n ?? 0), 0),
+    4,
+  );
+  assert.equal(f.kept?.k_agac, 1);
+  assert.equal(typeof ap(f, 'u1', lastAt + D, true), 'string', 'bitince yeniden açılmaz');
+  // şenlik süsü dönem dışında satılmaz, sahip olunan depodan konur
+  const g = f.tiles.findIndex((x) => x.k === 'grass');
+  assert.equal(
+    typeof applyAction({ ...f, coins: 99999 }, { a: 'decor', i: g, item: 'k_kizak' } as Action, 'u1', () => '', 'A', FEST.to + D, null),
+    'string',
+  );
+  assert.notEqual(
+    typeof applyAction(f, { a: 'unstore', i: g, key: 'k_agac' } as Action, 'u1', () => '', 'A', FEST.to + 400 * D, null),
+    'string',
+  );
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);

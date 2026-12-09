@@ -118,6 +118,11 @@ import {
   STATIONS,
   stationJobs,
   hasStation,
+  FEST,
+  FEST_BOXES,
+  festDay,
+  festDaysLeft,
+  festOn,
   PRICE,
   stationOf,
   stationSlots,
@@ -209,6 +214,13 @@ import { setSfxMuted, sfx, sfxAmbient, sfxMuted } from '../lib/sfx';
 import { hapticsOff, setHapticsOff } from '../lib/haptics';
 import type { FarmBonus } from '../lib/farmBonus';
 import { ANIM, MILL } from '../lib/farmAnim';
+import { ANIM_KIS } from '../lib/farmAnimKis';
+
+// Kış Şenliği açıkken görünüm değişir: binalar karlı ve ışıklı çizimleriyle, hayvanlar atkılı ve bereli kareleriyle çizilir.
+// Yalnız görüntüdür; kayıttaki hiçbir şey değişmez ve şenlik bitince kendiliğinden eski hâline döner.
+const ANIM_FEST = { ...ANIM, ...ANIM_KIS } as unknown as typeof ANIM;
+let FEST_LIVE = festOn(Date.now());
+let LIVE_ANIM: typeof ANIM = FEST_LIVE ? ANIM_FEST : ANIM;
 import { ART, stockArt } from '../lib/farmArt';
 import { finishScene, startScene, useOpenScene, type Scene } from '../lib/scenes';
 import { useSession } from '../lib/session';
@@ -864,7 +876,7 @@ function SwayImg({ s, src, h }: { s: Spr; src: ImageSourcePropType; h: number })
   );
 }
 const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
-  const a = ART[s.art];
+  const a = (FEST_LIVE && ART[`kis_${s.art}`]) || ART[s.art];
   if (s.wall)
     return (
       <View
@@ -1764,7 +1776,7 @@ function Critter({
   off?: { x: number; y: number }; // annenin neresinde durur
   water?: { x: number; y: number }; // yalak: inek ara sıra gidip su içer
 }) {
-  const raw = (ANIM as Record<string, { k: number; ax: number; h: number; f: Record<string, ImageSourcePropType> }>)[art];
+  const raw = (LIVE_ANIM as Record<string, { k: number; ax: number; h: number; f: Record<string, ImageSourcePropType> }>)[art];
   const an = raw?.f.idle ? raw : undefined; // duruş karesi olmayan türler tek çizimle kalır
   const kind = KIND[art] ?? KIND.koyun;
   const pos = useRef(new Animated.ValueXY(home)).current;
@@ -2458,8 +2470,8 @@ function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; frien
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const w = TW * 0.55;
-  const DW = w * ANIM.dog.k;
-  const DH = DW * ANIM.dog.h;
+  const DW = w * LIVE_ANIM.dog.k;
+  const DH = DW * LIVE_ANIM.dog.h;
   return (
     <Animated.View
       pointerEvents="none"
@@ -2468,7 +2480,7 @@ function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; frien
       <Animated.View
         style={{
           position: 'absolute',
-          left: -DW * ANIM.dog.ax,
+          left: -DW * LIVE_ANIM.dog.ax,
           top: -DH - w * 0.02,
           width: DW,
           height: DH,
@@ -2480,10 +2492,10 @@ function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; frien
           ],
         }}
       >
-        {(Object.keys(ANIM.dog.f) as (keyof typeof ANIM.dog.f)[]).map((f) => (
+        {(Object.keys(LIVE_ANIM.dog.f) as (keyof typeof ANIM.dog.f)[]).map((f) => (
           <Image
             key={f}
-            source={ANIM.dog.f[f]}
+            source={LIVE_ANIM.dog.f[f]}
             style={{ position: 'absolute', left: 0, top: 0, width: DW, height: DH, opacity: frame === f ? 1 : 0 }}
           />
         ))}
@@ -2593,7 +2605,14 @@ export default function GardenScreen() {
   const [showLog, setShowLog] = useState(false);
   const [showMarket, setShowMarket] = useState(false);
   // true: sipariş defteri · 'ws': atölye listesi (ikisi de aynı alt tabelada açılır)
-  const [showOrders, setShowOrders] = useState<boolean | 'ws'>(false);
+  const [showOrders, setShowOrders] = useState<boolean | 'ws' | 'fest'>(false);
+  // Kış Şenliği: kar yağışı tercihi telefonda saklanır (varsayılan açık).
+  const [snow, setSnow] = useState(true);
+  useEffect(() => {
+    AsyncStorage.getItem('farm.snow')
+      .then((v) => v === '0' && setSnow(false))
+      .catch(() => {});
+  }, []);
   const [showShop, setShowShop] = useState(false);
   const [placing, setPlacing] = useState<Placing | null>(null);
   // Hızlı ekim paneli (boş tarlaya dokununca açılır). crop seçiliyken tek parmak tarlaların üstünde gezdikçe eker.
@@ -3361,7 +3380,20 @@ export default function GardenScreen() {
         while (paceQ.current.length) {
           const next = paceQ.current.shift()!;
           const far =
-            !['skipOrder', 'bigGive', 'rename', 'nameDog', 'depotUp', 'colClaim', 'visitOpen', 'plusBox'].includes(next.a) &&
+            ![
+              'skipOrder',
+              'bigGive',
+              'rename',
+              'nameDog',
+              'depotUp',
+              'colClaim',
+              'visitOpen',
+              'plusBox',
+              'festBox',
+              'storeAll',
+              'unboxAll',
+              'wallTheme',
+            ].includes(next.a) &&
             next.i >= 0 &&
             next.i < N * N &&
             next.i !== myTileRef.current;
@@ -4102,6 +4134,8 @@ export default function GardenScreen() {
       }
     : farm;
   // 5 saniyede bir yenilenir (büyüme aşamaları için yeterli); kaydırma ve sürüklemede yeniden hesaplanmaz.
+  FEST_LIVE = festOn(now);
+  LIVE_ANIM = FEST_LIVE ? ANIM_FEST : ANIM;
   const sprTick = Math.floor(now / 5000);
   if (!sprCache.current || sprCache.current.f !== farmView || sprCache.current.tick !== sprTick)
     sprCache.current = { f: farmView, tick: sprTick, list: [...SCENERY, ...sprites(farmView, now)].sort((a, b) => a.z - b.z) };
@@ -4595,13 +4629,13 @@ export default function GardenScreen() {
               <Fragment key={sp.key}>
                 {trough && firstCow && (
                   <Image
-                    source={ANIM.yalak.f.idle}
+                    source={LIVE_ANIM.yalak.f.idle}
                     style={{
                       position: 'absolute',
                       left: trough.x - tw / 2,
-                      top: trough.y - tw * ANIM.yalak.h,
+                      top: trough.y - tw * LIVE_ANIM.yalak.h,
                       width: tw,
-                      height: tw * ANIM.yalak.h,
+                      height: tw * LIVE_ANIM.yalak.h,
                       zIndex: Math.floor(sp.z),
                     }}
                   />
@@ -4702,6 +4736,8 @@ export default function GardenScreen() {
           <WorldChar
             profile={partnerProfile}
             name={partnerName}
+            hat={FEST_LIVE ? ART.g_bere2.src : undefined}
+            scarf={FEST_LIVE ? ART.g_atki2.src : undefined}
             x={pAt.x}
             y={pAt.y}
             z={pAt.z}
@@ -4733,6 +4769,8 @@ export default function GardenScreen() {
           <WorldChar
             profile={profile}
             name={myName}
+            hat={FEST_LIVE ? ART.g_noel1.src : undefined}
+            scarf={FEST_LIVE ? ART.g_atki1.src : undefined}
             x={meAt.x}
             y={meAt.y}
             z={meAt.z + 1}
@@ -4778,6 +4816,40 @@ export default function GardenScreen() {
             <FloatText key={f.id} x={f.x} y={f.y} text={f.text} art={f.art} to={f.to} />
           ))}
         </Animated.View>
+      )}
+      {FEST_LIVE && snow && box.w > 0 && <Snow w={box.w} h={box.h} />}
+      {FEST_LIVE && !editMode && !placing && !panelOn && !showShop && (
+        <Pressable
+          onPress={() => {
+            setSel(null);
+            setShowOrders('fest');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={`${FEST.name}, ${festDaysLeft(now)} gün kaldı`}
+          style={({ pressed }) => ({
+            position: 'absolute',
+            left: 12,
+            top: insets.top + 118,
+            zIndex: 30,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: '#FBF5E8',
+            borderWidth: 2,
+            borderColor: '#A97C52',
+            borderRadius: 16,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            opacity: pressed ? 0.8 : 1,
+            ...G_SHADOW,
+          })}
+        >
+          <Image source={ART.k_hediye.src} style={{ width: 24, height: 24 * ART.k_hediye.h }} resizeMode="contain" />
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: '#5B3A26' }}>
+            {FEST.name} · {festDaysLeft(now)} gün
+          </Text>
+          {festBoxReady(farm, now, uid) && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#B5625A' }} />}
+        </Pressable>
       )}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} {...pr.panHandlers} />
 
@@ -5240,6 +5312,14 @@ export default function GardenScreen() {
                   setPlantAll={setPlantAll}
                   showLog={showLog}
                   showOrders={showOrders}
+                  together={partnerHere}
+                  snow={snow}
+                  onSnow={() =>
+                    setSnow((v) => {
+                      AsyncStorage.setItem('farm.snow', v ? '0' : '1').catch(() => {});
+                      return !v;
+                    })
+                  }
                   showShop={showShop}
                   onShop={() => setShowShop(true)}
                   onPlace={(pl) => {
@@ -5250,7 +5330,13 @@ export default function GardenScreen() {
                   onOrders={() => setShowOrders(true)}
                   onWorkshop={(tile) => {
                     // -2: atölye listesi · -1: dükkânın atölye sekmesi · diğer: o atölyenin paneli
-                    if (tile === -2) {
+                    if (tile === -3) {
+                      // şenlik panelinden: dükkânın süs sekmesi
+                      setShowOrders(false);
+                      setSel(null);
+                      setShop('decor');
+                      setShowShop(true);
+                    } else if (tile === -2) {
                       setSel(null);
                       setShowOrders('ws');
                     } else if (tile >= 0) {
@@ -5455,7 +5541,10 @@ type SheetProps = {
   plantAll: boolean;
   setPlantAll: (v: boolean) => void;
   showLog: boolean;
-  showOrders: boolean | 'ws';
+  showOrders: boolean | 'ws' | 'fest';
+  together: boolean; // partner de şu an çiftlikte
+  snow: boolean;
+  onSnow: () => void;
   showShop: boolean;
   onShop: () => void;
   onPlace: (pl: Placing) => void;
@@ -7040,6 +7129,21 @@ function Sheet(p: SheetProps) {
 
   if (p.showShop) return null; // dükkân yandan açılan ayrı bir paneldir
   if (p.showOrders === 'ws') return <Workshops farm={farm} now={now} onClose={p.onClose} onPick={p.onWorkshop} />;
+  if (p.showOrders === 'fest')
+    return (
+      <FestPanel
+        farm={farm}
+        now={now}
+        uid={p.uid}
+        partnerName={p.partnerName}
+        together={p.together}
+        snow={p.snow}
+        onSnow={p.onSnow}
+        onOpen={() => p.onStay({ a: 'festBox', i: 0, tog: p.together })}
+        onShop={() => p.onWorkshop(-3)}
+        onClose={p.onClose}
+      />
+    );
   if (p.showOrders)
     return (
       <Orders
@@ -8305,7 +8409,11 @@ function ShopPanel({
             : (Object.keys(DECOR) as DecorId[])
                 // Atölyeler kendi sekmesinde durur; süslerin arasında aranmaz.
                 .filter((id) => !DECOR[id].hidden && !!DECOR[id].station === (shop === 'workshop'))
-                .sort((x, y) => (shop === 'workshop' ? DECOR[x].lvl - DECOR[y].lvl : DECOR[x].cost - DECOR[y].cost))
+                // Şenlik süsleri yalnız şenlik açıkken satılır ve listenin başında durur.
+                .filter((id) => !DECOR[id].fest || (DECOR[id].fest === FEST.id && festOn(srvNow())))
+                .sort((x, y) =>
+                  shop === 'workshop' ? DECOR[x].lvl - DECOR[y].lvl : +!!DECOR[y].fest - +!!DECOR[x].fest || DECOR[x].cost - DECOR[y].cost,
+                )
                 .map((id) => ({
                   id,
                   wall: DECOR[id].wall,
@@ -8873,6 +8981,168 @@ function Orders({
 // Not Ağacı: evin yanındaki ağaç. Kısa notlar; yalnız ikiniz görürsünüz.
 // Mutfak: depodaki ürünlerden tarif işe konur, süresi dolunca buradan toplanır. Aynı anda birkaç iş (seviyeyle artar).
 // Atölye listesi: kurulu atölyeler ve durumları; dokununca o atölyenin üretim paneli açılır.
+// ---------- Kış Şenliği ----------
+// Sıradaki kutuyu bu kişi şu an açabilir mi (çubuktaki kırmızı nokta için; kurallar farm.ts festBox ile aynı).
+function festBoxReady(farm: Farm, now: number, uid: string) {
+  const st = farm.fest?.id === FEST.id ? farm.fest : null;
+  if (!festOn(now) || (st?.n ?? 0) >= FEST_BOXES.length) return false;
+  const day = festDay(now);
+  if (st?.last === day) return false;
+  return !(st && st.by === uid && Date.parse(day) - Date.parse(st.last) < 2 * 86400000);
+}
+const festBoxText = (b: (typeof FEST_BOXES)[number]) =>
+  [
+    b.coins ? `${b.coins.toLocaleString('tr-TR')} altın` : '',
+    b.gems ? `${b.gems} elmas` : '',
+    b.decor ? `${DECOR[b.decor].name} (depoda)` : '',
+  ]
+    .filter(Boolean)
+    .join(' + ');
+
+// Kar taneleri: ekran katmanında, yerel sürücüyle düşer; çiftliğin çizimine ve dokunuşlara karışmaz.
+const FLAKES = Array.from({ length: 26 }, (_, i) => ({
+  x: ((i * 37) % 100) / 100,
+  s: 3 + ((i * 7) % 4),
+  d: 7000 + ((i * 911) % 6000),
+  delay: (i * 433) % 5000,
+  sway: 10 + ((i * 13) % 18),
+  o: 0.55 + (i % 3) * 0.2,
+}));
+function Flake({ f, w, h }: { f: (typeof FLAKES)[number]; w: number; h: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: f.d, easing: Easing.linear, useNativeDriver: true }));
+    const t = setTimeout(() => a.start(), f.delay);
+    return () => {
+      clearTimeout(t);
+      a.stop();
+    };
+  }, [v, f]);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: f.x * w,
+        top: -12,
+        width: f.s,
+        height: f.s,
+        borderRadius: f.s / 2,
+        backgroundColor: '#FFFFFF',
+        opacity: f.o,
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, h + 24] }) },
+          { translateX: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, f.sway, 0] }) },
+        ],
+      }}
+    />
+  );
+}
+const Snow = memo(function Snow({ w, h }: { w: number; h: number }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, zIndex: 5 }}>
+      {FLAKES.map((f, i) => (
+        <Flake key={i} f={f} w={w} h={h} />
+      ))}
+    </View>
+  );
+});
+
+function FestPanel(p: {
+  farm: Farm;
+  now: number;
+  uid: string;
+  partnerName: string;
+  together: boolean;
+  snow: boolean;
+  onSnow: () => void;
+  onOpen: () => void;
+  onShop: () => void;
+  onClose: () => void;
+}) {
+  const st = p.farm.fest?.id === FEST.id ? p.farm.fest : { id: FEST.id, n: 0, last: '', by: '' };
+  const total = FEST_BOXES.length;
+  const done = st.n >= total;
+  const day = festDay(p.now);
+  const today = st.last === day;
+  const partnerTurn = !today && !!st.last && st.by === p.uid && Date.parse(day) - Date.parse(st.last) < 2 * 86400000;
+  const lastBox = st.n === total - 1;
+  const can = !done && !today && !partnerTurn && (!lastBox || p.together);
+  const info = done
+    ? 'Bütün kutuları açtınız. Süsleriniz depoda; Düzenle’den çiftliğe koyabilirsiniz.'
+    : today
+      ? 'Bugünün kutusu açıldı. Yarın yeni kutu var.'
+      : partnerTurn
+        ? `Bu kutunun sırası ${p.partnerName}’de. Yarına kadar açmazsa sen açabilirsin.`
+        : lastBox && !p.together
+          ? `Son kutu, ${p.partnerName} de çiftlikteyken açılır. İçinde yılbaşı ağacı var.`
+          : lastBox
+            ? 'Son kutu: ikiniz de buradasınız, birlikte açın.'
+            : 'Bugünün kutusu seni bekliyor.';
+  return (
+    <>
+      <Head art="k_hediye" title={`${FEST.name} · ${festDaysLeft(p.now)} gün`} onClose={p.onClose} />
+      <Note>Her gün bir kutu; bir gün sen açarsın, bir gün partnerin. Kaçırılan gün yanmaz.</Note>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {FEST_BOXES.map((b, k) => {
+          const open = k < st.n;
+          const next = k === st.n;
+          return (
+            <View
+              key={k}
+              style={{
+                width: '15.4%',
+                aspectRatio: 1,
+                borderRadius: 10,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: open ? '#E9EFD9' : next ? '#FBF0CF' : '#FFFDF6',
+                borderWidth: next ? 2 : 1,
+                borderColor: open ? '#6C7E43' : next ? '#D2AD57' : '#E2D0A8',
+                opacity: open || next ? 1 : 0.55,
+              }}
+            >
+              {open ? (
+                <Ionicons name="checkmark" size={18} color="#5A6A36" />
+              ) : (
+                <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_TITLE, fontSize: 17, color: '#5B3A26' }}>
+                  {k + 1}
+                </Text>
+              )}
+            </View>
+          );
+        })}
+      </View>
+      <View
+        style={{
+          backgroundColor: '#FFFDF6',
+          borderWidth: 1,
+          borderColor: can ? '#D2AD57' : '#E2D0A8',
+          borderRadius: 14,
+          padding: 12,
+          gap: 8,
+        }}
+      >
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 15, color: INK }}>
+          {done ? 'Takvim tamamlandı' : `${st.n + 1}. kutu`}
+        </Text>
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 13, color: MUTED }}>
+          {info}
+        </Text>
+        {st.n > 0 && (
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 13, color: '#5A6A36' }}>
+            Son açılan kutudan çıkan: {festBoxText(FEST_BOXES[st.n - 1])}
+          </Text>
+        )}
+        {can && <Btn label="Kutuyu aç" onPress={p.onOpen} />}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Btn flex kind="soft" label="Şenlik süsleri" onPress={p.onShop} />
+        <Btn flex kind="soft" label={p.snow ? 'Kar yağışı: açık' : 'Kar yağışı: kapalı'} onPress={p.onSnow} />
+      </View>
+    </>
+  );
+}
+
 function Workshops({ farm, now, onClose, onPick }: { farm: Farm; now: number; onClose: () => void; onPick: (tile: number) => void }) {
   const level = levelOf(xpOf(farm)).level;
   const rows = farm.tiles

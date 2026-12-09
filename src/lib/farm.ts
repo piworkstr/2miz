@@ -51,6 +51,14 @@ export type AnimalId = 'tavuk' | 'koyun' | 'inek' | 'ari' | 'keci';
 export type TreeId = 'elma' | 'kiraz' | 'armut' | 'zeytin' | 'avokado' | 'kakao' | 'limon' | 'hcevizi' | 'findik';
 export type BuildingId = 'kumes' | 'agil' | 'kovan' | 'inekahiri' | 'keciagili';
 export type DecorId =
+  | 'k_agac'
+  | 'k_kardanadam'
+  | 'k_hediye'
+  | 'k_kizak'
+  | 'k_tezgah'
+  | 'k_lamba'
+  | 'k_kemer'
+  | 'k_cam'
   | 'piknikortu'
   | 'cicekbahce'
   | 'iskele'
@@ -788,8 +796,18 @@ export const DECOR: Record<
     flowers?: boolean;
     hidden?: boolean;
     station?: boolean;
+    fest?: string; // yalnız bu şenlik açıkken dükkânda görünür ve alınır; sahip olunan hep kalır
   }
 > = {
+  // Kış Şenliği süsleri. Yılbaşı ağacı satılmaz; takvimin son kutusundan çıkar.
+  k_agac: { name: 'Yılbaşı ağacı', sp: 'k_agac', cost: 5000, xp: 10, lvl: 1, w: 1.2, hidden: true, fest: 'kis26' },
+  k_kardanadam: { name: 'Kardan adam', sp: 'k_kardanadam', cost: 1200, xp: 5, lvl: 1, w: 0.8, fest: 'kis26' },
+  k_hediye: { name: 'Hediye yığını', sp: 'k_hediye', cost: 800, xp: 5, lvl: 1, w: 0.9, fest: 'kis26' },
+  k_kizak: { name: 'Kızak', sp: 'k_kizak', cost: 2500, xp: 8, lvl: 1, w: 1.1, fest: 'kis26' },
+  k_tezgah: { name: 'Sıcak çikolata tezgâhı', sp: 'k_tezgah', cost: 3000, xp: 8, lvl: 1, w: 1.05, fest: 'kis26' },
+  k_lamba: { name: 'Çelenkli lamba', sp: 'k_lamba', cost: 600, xp: 4, lvl: 1, w: 0.5, fest: 'kis26' },
+  k_kemer: { name: 'Işıklı kemer', sp: 'k_kemer', cost: 1500, xp: 6, lvl: 1, w: 1.05, fest: 'kis26' },
+  k_cam: { name: 'Karlı çam', sp: 'k_cam', cost: 400, xp: 4, lvl: 1, w: 0.9, fest: 'kis26' },
   cicek: { name: 'Çiçeklik', sp: 'planter', cost: 15, xp: 1, lvl: 1, w: 0.92 },
   // Üretim atölyesi: çiftlikte bir tane olur; dokununca üretim paneli açılır.
   mandira: {
@@ -1084,6 +1102,7 @@ export type Farm = {
   ff?: Partial<Record<'house' | 'barn' | 'gift', 1>>; // yatay çevrilmiş sabit yapılar (ev, depo, sepet tezgâhı); yalnız görünüm
   kept?: Partial<Record<DecorId, number>>;
   box?: { t: Tile; from: number }[]; // depoya kaldırılan tarla, patika, ağaç, bina, hayvan: durumlarıyla (ekin süresi, içindeki hayvanlar) saklanır // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
+  fest?: { id: string; n: number; last: string; by: string }; // şenlik takvimi: açılan kutu sayısı, son açılan gün (TR) ve açan
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
 };
@@ -1549,6 +1568,7 @@ export type Action =
   | { a: 'wallTheme'; i: number; t: number } // bütün çitlerin rengi (yalnız görünüm)
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
+  | { a: 'festBox'; i: number; tog?: boolean } // şenlik takviminin sıradaki kutusunu aç (tog: partner de çiftlikte)
   | { a: 'unbox'; i: number; g: string } // depodaki (box) o türden son kaldırılanı yere koy
   | { a: 'unboxAll'; i: number } // depodaki her şeyi, eski yeri hâlâ boşsa oraya geri koy
   | { a: 'unstore'; i: number; key: DecorId } // depodaki süsü yere koy
@@ -1632,6 +1652,29 @@ export const DROP_COINS = 6; // %
 
 // Hayvan, ağaç ve süs yalnız çayıra (çimene) konur; tarla ekin içindir.
 const emptyOk = (t: Tile) => t.k === 'grass';
+// ---------- Kış Şenliği (yılbaşı) ----------
+// Kendiliğinden başlayıp biten dönem. Çiftliğin düzenine dokunmaz: yalnız görünüm (kar, ışıklı binalar, atkılı hayvanlar),
+// 12 kutuluk takvim ve o döneme özel süsler. Kazanılan süsler şenlik bitince de çiftte kalır.
+export const FEST = { id: 'kis26', name: 'Kış Şenliği', from: Date.UTC(2026, 11, 8, 21), to: Date.UTC(2027, 0, 15, 21) }; // 9 Aralık 00:00 – 16 Ocak 00:00 (TR)
+export const festOn = (now: number) => now >= FEST.from && now < FEST.to;
+export const festDaysLeft = (now: number) => Math.max(0, Math.ceil((FEST.to - now) / 86400000));
+// Gün, telefonun değil Türkiye saatinin günüdür (sunucu saatinden).
+export const festDay = (now: number) => new Date(now + 3 * 3600000).toISOString().slice(0, 10);
+// Takvim ödülleri (Taner onayı, 9 Aralık 2026): toplam 6.000 altın, 12 elmas, 4 süs. Son kutu birlikte açılır.
+export const FEST_BOXES: { coins?: number; gems?: number; decor?: DecorId }[] = [
+  { coins: 300 },
+  { gems: 2 },
+  { decor: 'k_hediye' },
+  { coins: 500 },
+  { gems: 2 },
+  { decor: 'k_kardanadam' },
+  { coins: 700 },
+  { gems: 3 },
+  { decor: 'k_kemer' },
+  { coins: 1500 },
+  { coins: 3000, gems: 5 },
+  { decor: 'k_agac' },
+];
 // Depoya (box) kaldırılan şeyin türü: aynı türdekiler arayüzde tek düğmede toplanır.
 export const boxKey = (t: Tile): string =>
   t.k === 'crop' ? `crop:${t.crop}` : t.k === 'tree' || t.k === 'building' || t.k === 'animal' ? `${t.k}:${t.item}` : t.k;
@@ -1925,9 +1968,28 @@ export function applyAction(
       const an = ANIMALS[act.item];
       return `${an.name} ${BUILDINGS[buildingFor(act.item)].name.toLowerCase()}te yaşar; dükkândan önce bina kur.`;
     }
+    case 'festBox': {
+      if (!festOn(now)) return 'Şenlik şu an açık değil.';
+      const st = f.fest?.id === FEST.id ? f.fest : { id: FEST.id, n: 0, last: '', by: '' };
+      if (st.n >= FEST_BOXES.length) return 'Bütün kutular açıldı.';
+      const day = festDay(now);
+      if (st.last === day) return 'Bugünün kutusu açıldı; yarın yeni kutu var.';
+      // Sırayla açılır. Sırası gelen bir gün boyunca açmazsa diğeri de açabilir (takvim kilitlenmesin).
+      if (st.by === uid && st.last && Date.parse(day) - Date.parse(st.last) < 2 * 86400000)
+        return 'Bu kutunun sırası partnerinde. Yarına kadar açmazsa sen açabilirsin.';
+      if (st.n === FEST_BOXES.length - 1 && !act.tog) return 'Son kutu, ikiniz birlikte çiftlikteyken açılır.';
+      const box = FEST_BOXES[st.n];
+      if (box.coins) f.coins += box.coins;
+      if (box.gems) f.gemE = (f.gemE ?? 0) + box.gems;
+      if (box.decor) f.kept = { ...(f.kept ?? {}), [box.decor]: (f.kept?.[box.decor] ?? 0) + 1 };
+      f.fest = { id: FEST.id, n: st.n + 1, last: day, by: uid };
+      text = `${name} şenlik takviminin ${st.n + 1}. kutusunu açtı`;
+      break;
+    }
     case 'decor': {
       const d = DECOR[act.item];
       if (!emptyOk(t)) return 'Süsler çimene konur; boş bir çimen seç.';
+      if (d.fest && !(d.fest === FEST.id && festOn(now))) return `${d.name} yalnız şenlik döneminde alınır.`;
       if (lv < d.lvl) return `${d.name} ${d.lvl}. seviyede açılır.`;
       if (d.station && f.tiles.some((x) => x.k === 'decor' && x.item === act.item))
         return `Çiftlikte zaten bir ${d.name.toLocaleLowerCase('tr-TR')} var.`;

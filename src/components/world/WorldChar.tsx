@@ -68,6 +68,8 @@ export function WorldChar({
   tool,
   hop,
   onArrive,
+  hat,
+  scarf,
 }: {
   profile: Profile | null | undefined;
   name: string;
@@ -79,6 +81,8 @@ export function WorldChar({
   tool?: React.ReactNode;
   hop?: boolean; // sevinçle zıplar (teslim alan çift)
   onArrive?: () => void;
+  hat?: ImageSourcePropType; // şenlik: başa bere ya da şapka (yalnız çiftlikte görünür, profile dokunmaz)
+  scarf?: ImageSourcePropType; // şenlik: boyna atkı
 }) {
   const pos = useRef(new Animated.ValueXY({ x, y })).current;
   const cur = useRef({ x, y });
@@ -219,6 +223,20 @@ export function WorldChar({
             </View>
           )}
         </View>
+        {!!scarf && (
+          <Image
+            source={scarf}
+            style={{ position: 'absolute', top: bob + HEAD_H - 2, width: HEAD_W * 0.55, height: HEAD_W * 0.69 }}
+            resizeMode="contain"
+          />
+        )}
+        {!!hat && (
+          <Image
+            source={hat}
+            style={{ position: 'absolute', top: bob - HEAD_H, width: HEAD_W * 0.98, height: HEAD_W * 0.78 }}
+            resizeMode="contain"
+          />
+        )}
         {tool}
       </Animated.View>
       {!!tag && (
