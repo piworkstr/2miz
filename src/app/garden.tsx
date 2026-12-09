@@ -12,6 +12,7 @@ import {
   useImperativeHandle,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -2641,8 +2642,16 @@ export default function GardenScreen() {
   // Dokunulan noktadaki nesne (çizim kutusuna göre): ağaç/bina gövdesine basınca arkadaki kare değil, nesnenin karesi gelir.
   const objectAtRef = useRef<(wx: number, wy: number) => number>(() => -1);
   const liftDropRef = useRef<(from: number, to: number) => void>(() => {});
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  // Kamera: dururken durumdan (state) okunur. Parmak ekrandayken (kaydırma, yakınlaştırma) durum HİÇ değişmez; değerler
+  // camLive'da tutulur ve dünya görünümü Animated değerleriyle doğrudan taşınır. Eskiden her parmak hareketi bütün çiftlik
+  // ekranını (yüzlerce parça, rozet hesabı) yeniden çizdiriyordu; kasmanın asıl sebebi buydu. Parmak kalkınca tek sefer işlenir.
+  const [zoomS, setZoom] = useState(1);
+  const [panS, setPan] = useState({ x: 0, y: 0 });
+  const camLive = useRef<{ zoom: number; pan: { x: number; y: number } } | null>(null);
+  const zoom = camLive.current?.zoom ?? zoomS;
+  const pan = camLive.current?.pan ?? panS;
+  const camAnim = useRef({ s: new Animated.Value(0.5), tx: new Animated.Value(0), ty: new Animated.Value(0) }).current;
+  const touching = useRef(false);
   const [toast, setToast] = useState('');
   // Sürüklenen tohum: ekran konumu (pencereye göre) ve bu sürüklemede ekilen kareler.
   // Sürüklenen şey. Konumu Animated ile taşınır (her parmak hareketinde bütün çiftlik yeniden çizilmesin diye);
@@ -2766,7 +2775,10 @@ export default function GardenScreen() {
   const heartsRef = useRef<(tile: number) => void>(() => {});
 
   useEffect(() => {
-    const id = setInterval(() => setNow(srvNow()), 1000);
+    // Parmak ekrandayken saat ilerletilmez: saniyelik yeniden çizim kaydırmayı takıltmasın (parmak kalkınca devam eder).
+    const id = setInterval(() => {
+      if (!touching.current) setNow(srvNow());
+    }, 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -2825,6 +2837,33 @@ export default function GardenScreen() {
   const cy = (OWN.y0 + OWN.y1) / 2;
   const cam = useRef({ s, tx, ty, zoom, pan, fit, ox, oy, cx, cy });
   cam.current = { s, tx, ty, zoom, pan, fit, ox, oy, cx, cy };
+  useLayoutEffect(() => {
+    camAnim.s.setValue(s);
+    camAnim.tx.setValue(tx);
+    camAnim.ty.setValue(ty);
+  }, [camAnim, s, tx, ty]);
+  // Parmak hareketinde çağrılır: yeniden çizim olmadan kamerayı taşır (yukarıdaki s/tx/ty hesabının aynısı).
+  const camMove = useRef<(z: number, p: { x: number; y: number }) => void>(() => {});
+  camMove.current = (z, p) => {
+    const s2 = Math.max(cover, fit * z);
+    const tx2 = clampT(box.w / 2 - ((OWN.x0 + OWN.x1) / 2) * s2 + p.x, box.w - (BG.x + BG.w) * s2, -BG.x * s2);
+    const ty2 = clampT(top + (box.h - top - bottom) / 2 - ((OWN.y0 + OWN.y1) / 2) * s2 + p.y, box.h - (BG.y + BG.h) * s2, -BG.y * s2);
+    camLive.current = { zoom: z, pan: p };
+    cam.current = { ...cam.current, s: s2, tx: tx2, ty: ty2, zoom: z, pan: p };
+    camAnim.s.setValue(s2);
+    camAnim.tx.setValue(tx2);
+    camAnim.ty.setValue(ty2);
+  };
+  // Parmak kalkınca: canlı kamera değerleri duruma işlenir (tek yeniden çizim; rozet boyu, ayrıntı düzeyi, görünürlük güncellenir).
+  const camCommit = useRef(() => {});
+  camCommit.current = () => {
+    touching.current = false;
+    const l = camLive.current;
+    if (!l) return;
+    camLive.current = null;
+    setZoom(l.zoom);
+    setPan(l.pan);
+  };
   const drag = useRef({ x: 0, y: 0, moved: false });
   // İki parmakla yakınlaştırma (fotoğraf gibi): parmakların ortasındaki nokta yerinde kalır.
   const pinch = useRef<{ d0: number; z0: number; wx: number; wy: number } | null>(null);
@@ -2866,6 +2905,7 @@ export default function GardenScreen() {
         onMoveShouldSetPanResponder: () => true,
         onPanResponderTerminationRequest: () => false,
         onPanResponderTerminate: () => {
+          camCommit.current();
           if (quickPaint.current) seedApi.current?.end();
           if (sweeping.current) {
             sweeping.current = false;
@@ -2876,6 +2916,7 @@ export default function GardenScreen() {
           setLift(null);
         },
         onPanResponderGrant: (e) => {
+          touching.current = true;
           drag.current = { ...cam.current.pan, moved: false };
           pinch.current = null;
           // Hızlı ekim: ürün seçiliyken tek parmak çiftliği kaydırmaz, dokunduğu ve üstünden geçtiği boş tarlalara eker.
@@ -2956,9 +2997,12 @@ export default function GardenScreen() {
             }
             const z = Math.min(maxZoomRef.current, Math.max(minZoomRef.current, (pinch.current.z0 * d) / pinch.current.d0));
             const s2 = c.fit * z;
-            setZoom(z);
-            if (z === 1 && Math.abs(c.pan.x) + Math.abs(c.pan.y) < 1) setPan({ x: 0, y: 0 });
-            else setPan(clampRef.current(mx - c.ox - (pinch.current.wx - c.cx) * s2, my - c.oy - (pinch.current.wy - c.cy) * s2, s2));
+            camMove.current(
+              z,
+              z === 1 && Math.abs(c.pan.x) + Math.abs(c.pan.y) < 1
+                ? { x: 0, y: 0 }
+                : clampRef.current(mx - c.ox - (pinch.current.wx - c.cx) * s2, my - c.oy - (pinch.current.wy - c.cy) * s2, s2),
+            );
             return;
           }
           if (pinch.current) return; // iki parmaktan tek parmağa düşünce sürükleme başlamasın
@@ -2968,10 +3012,11 @@ export default function GardenScreen() {
             const c = cam.current;
             const x = Math.min((c.cx - FULL.x0) * c.s, Math.max((c.cx - FULL.x1) * c.s, drag.current.x + g.dx));
             const y = Math.min((c.cy - FULL.y0) * c.s, Math.max((c.cy - FULL.y1) * c.s, drag.current.y + g.dy));
-            setPan(clampRef.current(x, y, c.s));
+            camMove.current(c.zoom, clampRef.current(x, y, c.s));
           }
         },
         onPanResponderRelease: (e) => {
+          camCommit.current();
           if (quickPaint.current) {
             seedApi.current?.end();
             return;
@@ -4495,7 +4540,7 @@ export default function GardenScreen() {
         <Rect x={0} y={0} width="100%" height="100%" fill="url(#skyfar)" />
       </Svg>
       {box.w > 0 && (
-        <View
+        <Animated.View
           style={{
             position: 'absolute',
             left: 0,
@@ -4503,7 +4548,7 @@ export default function GardenScreen() {
             width: WW,
             height: WH,
             transformOrigin: 'left top',
-            transform: [{ translateX: tx }, { translateY: ty }, { scale: s }],
+            transform: [{ translateX: camAnim.tx }, { translateY: camAnim.ty }, { scale: camAnim.s }],
           }}
         >
           <Image source={ART.manzara.src} style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }} />
@@ -4710,7 +4755,7 @@ export default function GardenScreen() {
           {floats.map((f) => (
             <FloatText key={f.id} x={f.x} y={f.y} text={f.text} art={f.art} to={f.to} />
           ))}
-        </View>
+        </Animated.View>
       )}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} {...pr.panHandlers} />
 
