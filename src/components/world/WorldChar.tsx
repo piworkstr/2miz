@@ -81,8 +81,8 @@ export function WorldChar({
   tool?: React.ReactNode;
   hop?: boolean; // sevinçle zıplar (teslim alan çift)
   onArrive?: () => void;
-  hat?: ImageSourcePropType; // şenlik: başa bere ya da şapka (yalnız çiftlikte görünür, profile dokunmaz)
-  scarf?: ImageSourcePropType; // şenlik: boyna atkı
+  hat?: { src: ImageSourcePropType; h: number }; // şenlik: başa bere ya da şapka (h: yükseklik/genişlik). Yalnız çiftlikte görünür.
+  scarf?: { src: ImageSourcePropType; h: number }; // şenlik: boyna atkı
 }) {
   const pos = useRef(new Animated.ValueXY({ x, y })).current;
   const cur = useRef({ x, y });
@@ -193,6 +193,14 @@ export function WorldChar({
       >
         {/* gövde: ayaklar (x, y) noktasında */}
         <Image source={src} style={{ position: 'absolute', bottom: 0, width: bodyW, height: BODY_H }} resizeMode="contain" />
+        {/* atkı: başın altında, gövdenin üstünde; boyna sarılı durur (çene ucunu baş örter) */}
+        {!!scarf && (
+          <Image
+            source={scarf.src}
+            style={{ position: 'absolute', top: bob + HEAD_H + 2, width: HEAD_W * 0.44, height: HEAD_W * 0.44 * scarf.h }}
+            resizeMode="contain"
+          />
+        )}
         {/* baş: boyun kütüğünün üstüne oturur */}
         <View style={{ position: 'absolute', top: bob, width: HEAD_W, height: HEAD_H, alignItems: 'center', justifyContent: 'flex-end' }}>
           {a?.kind === 'art' ? (
@@ -223,20 +231,18 @@ export function WorldChar({
             </View>
           )}
         </View>
-        {!!scarf && (
-          <Image
-            source={scarf}
-            style={{ position: 'absolute', top: bob + HEAD_H - 2, width: HEAD_W * 0.55, height: HEAD_W * 0.69 }}
-            resizeMode="contain"
-          />
-        )}
-        {!!hat && (
-          <Image
-            source={hat}
-            style={{ position: 'absolute', top: bob - HEAD_H, width: HEAD_W * 0.98, height: HEAD_W * 0.78 }}
-            resizeMode="contain"
-          />
-        )}
+        {/* şapka: kenarı alın hizasına iner, saçın üstünü örter (baş çizimi kutunun y≈2..29 aralığındadır) */}
+        {!!hat &&
+          (() => {
+            const w = HEAD_W * (hat.h > 1 ? 0.9 : 1.08);
+            return (
+              <Image
+                source={hat.src}
+                style={{ position: 'absolute', top: bob + 10 - w * hat.h, width: w, height: w * hat.h }}
+                resizeMode="contain"
+              />
+            );
+          })()}
         {tool}
       </Animated.View>
       {!!tag && (

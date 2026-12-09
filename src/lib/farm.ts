@@ -1989,7 +1989,7 @@ export function applyAction(
     case 'decor': {
       const d = DECOR[act.item];
       if (!emptyOk(t)) return 'Süsler çimene konur; boş bir çimen seç.';
-      if (d.fest && !(d.fest === FEST.id && festOn(now))) return `${d.name} yalnız şenlik döneminde alınır.`;
+      if (d.fest) return `${d.name} satılmaz; şenlik takviminden çıkar.`;
       if (lv < d.lvl) return `${d.name} ${d.lvl}. seviyede açılır.`;
       if (d.station && f.tiles.some((x) => x.k === 'decor' && x.item === act.item))
         return `Çiftlikte zaten bir ${d.name.toLocaleLowerCase('tr-TR')} var.`;

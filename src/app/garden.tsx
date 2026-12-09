@@ -772,6 +772,51 @@ function sprites(f: Farm, now: number): Spr[] {
       }
     }
   });
+  // Kış Şenliği: süsler kendiliğinden gelir. Evin çevresindeki BOŞ çimenlere çizilir; kayda yazılmaz, hiçbir kareyi doldurmaz,
+  // yerleşimi değiştirmez ve şenlik bitince kendiliğinden kalkar. Boş çimen yoksa o süs çizilmez.
+  if (festOn(now)) {
+    const [hr, hc] = rc(houseAt);
+    const free = (i: number) => f.tiles[i]?.k === 'grass' && i !== giftAt;
+    const taken = new Set<number>();
+    const ring: number[] = [];
+    for (let d = 1; d <= 4; d++)
+      for (let r = hr - 1 - d; r <= hr + d; r++)
+        for (let c = hc - 1 - d; c <= hc + d; c++) {
+          if (r < 0 || c < 0 || r >= N || c >= N) continue;
+          if (Math.max(r < hr - 1 ? hr - 1 - r : r - hr, c < hc - 1 ? hc - 1 - c : c - hc) !== d) continue;
+          ring.push(r * N + c);
+        }
+    // Öndeki (r + c büyük) kareler önce: süsler evin önünde ve yanında görünür.
+    ring.sort((a, b) => {
+      const [ar, ac] = rc(a);
+      const [br, bc] = rc(b);
+      const da = Math.max(ar < hr - 1 ? hr - 1 - ar : ar - hr, ac < hc - 1 ? hc - 1 - ac : ac - hc);
+      const db = Math.max(br < hr - 1 ? hr - 1 - br : br - hr, bc < hc - 1 ? hc - 1 - bc : bc - hc);
+      return da - db || br + bc - (ar + ac);
+    });
+    (['k_agac', 'k_hediye', 'k_kardanadam', 'k_kizak', 'k_lamba'] as DecorId[]).forEach((item) => {
+      // Birbirine yapışmasınlar: komşu karesi dolu olmayan ilk boş çimen.
+      const at = ring.find((i) => {
+        if (!free(i) || taken.has(i)) return false;
+        const [r, c] = rc(i);
+        return ![(r - 1) * N + c, (r + 1) * N + c, r * N + c - 1, r * N + c + 1].some((j) => taken.has(j));
+      });
+      if (at === undefined) return;
+      taken.add(at);
+      const [r, c] = rc(at);
+      const p = center(r, c);
+      out.push({
+        key: `kis${item}`,
+        art: DECOR[item].sp,
+        x: p.x,
+        y: p.y + TH * 0.32,
+        z: zOf(r, c) + 6,
+        w: TW * Math.min(DECOR[item].w, 1.4),
+        sh: 0.85,
+        glow: item === 'k_lamba' ? 0.82 : item === 'k_agac' ? 0.5 : undefined,
+      });
+    });
+  }
   return out;
 }
 
@@ -4736,8 +4781,8 @@ export default function GardenScreen() {
           <WorldChar
             profile={partnerProfile}
             name={partnerName}
-            hat={FEST_LIVE ? ART.g_bere2.src : undefined}
-            scarf={FEST_LIVE ? ART.g_atki2.src : undefined}
+            hat={FEST_LIVE ? ART.g_bere2 : undefined}
+            scarf={FEST_LIVE ? ART.g_atki2 : undefined}
             x={pAt.x}
             y={pAt.y}
             z={pAt.z}
@@ -4769,8 +4814,8 @@ export default function GardenScreen() {
           <WorldChar
             profile={profile}
             name={myName}
-            hat={FEST_LIVE ? ART.g_noel1.src : undefined}
-            scarf={FEST_LIVE ? ART.g_atki1.src : undefined}
+            hat={FEST_LIVE ? ART.g_noel1 : undefined}
+            scarf={FEST_LIVE ? ART.g_atki1 : undefined}
             x={meAt.x}
             y={meAt.y}
             z={meAt.z + 1}
@@ -7140,7 +7185,6 @@ function Sheet(p: SheetProps) {
         snow={p.snow}
         onSnow={p.onSnow}
         onOpen={() => p.onStay({ a: 'festBox', i: 0, tog: p.together })}
-        onShop={() => p.onWorkshop(-3)}
         onClose={p.onClose}
       />
     );
@@ -8409,11 +8453,9 @@ function ShopPanel({
             : (Object.keys(DECOR) as DecorId[])
                 // Atölyeler kendi sekmesinde durur; süslerin arasında aranmaz.
                 .filter((id) => !DECOR[id].hidden && !!DECOR[id].station === (shop === 'workshop'))
-                // Şenlik süsleri yalnız şenlik açıkken satılır ve listenin başında durur.
-                .filter((id) => !DECOR[id].fest || (DECOR[id].fest === FEST.id && festOn(srvNow())))
-                .sort((x, y) =>
-                  shop === 'workshop' ? DECOR[x].lvl - DECOR[y].lvl : +!!DECOR[y].fest - +!!DECOR[x].fest || DECOR[x].cost - DECOR[y].cost,
-                )
+                // Şenlik süsleri satılmaz: şenlikte kendiliğinden gelir, kalıcı olanlar takvim kutularından çıkar.
+                .filter((id) => !DECOR[id].fest)
+                .sort((x, y) => (shop === 'workshop' ? DECOR[x].lvl - DECOR[y].lvl : DECOR[x].cost - DECOR[y].cost))
                 .map((id) => ({
                   id,
                   wall: DECOR[id].wall,
@@ -9056,7 +9098,6 @@ function FestPanel(p: {
   snow: boolean;
   onSnow: () => void;
   onOpen: () => void;
-  onShop: () => void;
   onClose: () => void;
 }) {
   const st = p.farm.fest?.id === FEST.id ? p.farm.fest : { id: FEST.id, n: 0, last: '', by: '' };
@@ -9135,10 +9176,8 @@ function FestPanel(p: {
         )}
         {can && <Btn label="Kutuyu aç" onPress={p.onOpen} />}
       </View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Btn flex kind="soft" label="Şenlik süsleri" onPress={p.onShop} />
-        <Btn flex kind="soft" label={p.snow ? 'Kar yağışı: açık' : 'Kar yağışı: kapalı'} onPress={p.onSnow} />
-      </View>
+      <Note>Şenlik süsleri evinizin çevresine kendiliğinden gelir, şenlik bitince kalkar. Kutulardan çıkan süsler kalıcıdır.</Note>
+      <Btn kind="soft" label={p.snow ? 'Kar yağışı: açık' : 'Kar yağışı: kapalı'} onPress={p.onSnow} />
     </>
   );
 }
