@@ -1,6 +1,7 @@
 /** @jsxImportSource ../lib/jsx */
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useL } from '../lib/i18n';
 import { approveDelete, cancelDelete, delKey, requestDelete, type DelKind } from '../lib/delreq';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
@@ -20,7 +21,7 @@ export function DeleteRequest({
 }: {
   kind: DelKind;
   id: string;
-  label: string;
+  label: string | { tr: string; en: string }; // partnere giden bildirimde görünür; ikili verilirse partnerin dilinde
   url: string;
   open: boolean;
   onClose: () => void;
@@ -28,7 +29,8 @@ export function DeleteRequest({
   dark?: boolean; // koyu zemin (seyahat ekranı)
 }) {
   const t = useTheme();
-  const { user, couple, partnerId, partnerName, profile } = useSession();
+  const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
+  const l = useL();
   const [busy, setBusy] = useState(false);
   if (!user || !couple) return null;
   const req = couple.delReq?.[delKey(kind, id)];
@@ -68,24 +70,38 @@ export function DeleteRequest({
   let text: string;
   let buttons;
   if (!req) {
-    text = `Ortak albümden silmek için ${partnerName}'in onayı gerekir.`;
+    const en = partnerProfile?.lang === 'en';
+    const text0 = typeof label === 'string' ? label : en ? label.en : label.tr;
+    text = l(`Ortak albümden silmek için ${partnerName}'in onayı gerekir.`, `Deleting from your shared album needs ${partnerName}’s okay.`);
     buttons = [
       btn(
-        'Silmeyi iste',
+        l('Silmeyi iste', 'Ask to delete'),
         () =>
-          run(() => requestDelete(couple.id, { kind, id, by: user.uid, label }, partnerId ?? undefined, profile?.name ?? 'Partnerin', url)),
+          run(() =>
+            requestDelete(
+              couple.id,
+              { kind, id, by: user.uid, label: text0 },
+              partnerId ?? undefined,
+              profile?.name ?? (en ? 'Your partner' : 'Partnerin'),
+              url,
+              en,
+            ),
+          ),
         true,
       ),
-      btn('Vazgeç', onClose),
+      btn(l('Vazgeç', 'Cancel'), onClose),
     ];
   } else if (req.by === user.uid) {
-    text = `Silme isteği gönderildi. ${partnerName} onaylayınca silinecek.`;
-    buttons = [btn('İsteği geri al', () => run(() => cancelDelete(couple.id, kind, id)))];
+    text = l(
+      `Silme isteği gönderildi. ${partnerName} onaylayınca silinecek.`,
+      `Request sent. It will be deleted once ${partnerName} approves.`,
+    );
+    buttons = [btn(l('İsteği geri al', 'Withdraw request'), () => run(() => cancelDelete(couple.id, kind, id)))];
   } else {
-    text = `${partnerName} bunu silmek istiyor. Onaylıyor musun?`;
+    text = l(`${partnerName} bunu silmek istiyor. Onaylıyor musun?`, `${partnerName} wants to delete this. Do you agree?`);
     buttons = [
-      btn('Sil', () => run(() => approveDelete(couple.id, kind, id, doDelete)), true),
-      btn('Kalsın', () => run(() => cancelDelete(couple.id, kind, id))),
+      btn(l('Sil', 'Delete'), () => run(() => approveDelete(couple.id, kind, id, doDelete)), true),
+      btn(l('Kalsın', 'Keep it'), () => run(() => cancelDelete(couple.id, kind, id))),
     ];
   }
   return (

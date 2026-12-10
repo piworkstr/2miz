@@ -9,13 +9,23 @@ export type DelReq = { kind: DelKind; id: string; by: string; at: number; label:
 
 export const delKey = (kind: DelKind, id: string) => `${kind}_${id}`;
 
-export async function requestDelete(coupleId: string, req: Omit<DelReq, 'at'>, partnerId: string | undefined, myName: string, url: string) {
+// en: bildirim partnerin dilinde (İngilizce) yazılsın.
+export async function requestDelete(
+  coupleId: string,
+  req: Omit<DelReq, 'at'>,
+  partnerId: string | undefined,
+  myName: string,
+  url: string,
+  en?: boolean,
+) {
   await updateDoc(doc(db, 'couples', coupleId), new FieldPath('delReq', delKey(req.kind, req.id)), { ...req, at: Date.now() });
   if (partnerId)
-    notifyPartner(partnerId, `${myName} albümden bir şey silmek istiyor`, `${req.label} — sen onaylayınca silinecek.`, {
-      type: 'trip',
-      url,
-    });
+    notifyPartner(
+      partnerId,
+      en ? `${myName} wants to delete something from your album` : `${myName} albümden bir şey silmek istiyor`,
+      en ? `${req.label} — it will be deleted once you approve.` : `${req.label} — sen onaylayınca silinecek.`,
+      { type: 'trip', url },
+    );
 }
 
 export async function cancelDelete(coupleId: string, kind: DelKind, id: string) {

@@ -292,7 +292,7 @@ export default function Album() {
                   <DeleteRequest
                     kind="moment"
                     id={page.photo.messageId ?? page.photo.id.replace(/^moment_/, '')}
-                    label="Albümdeki bir anı"
+                    label={{ tr: 'Albümdeki bir anı', en: 'A memory in your album' }}
                     url="/album"
                     open={removing === page.photo.id}
                     onClose={() => setRemoving(null)}

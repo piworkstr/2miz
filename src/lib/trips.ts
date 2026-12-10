@@ -115,6 +115,7 @@ export async function addTripPhotos(
   uris: { uri: string; meta?: PhotoMeta }[],
   max: number,
   onProgress?: (done: number) => void,
+  lang: 'tr' | 'en' = 'tr',
 ) {
   const room = Math.max(0, max - trip.count);
   const list = uris.slice(0, room);
@@ -140,7 +141,11 @@ export async function addTripPhotos(
     }
   }
   if (done) logActivity(coupleId, uid, 'trip', Math.min(done, 5));
-  if (done < list.length) throw new Error(`${list.length - done} fotoğraf eklenemedi${lastError ? ` (${lastError.slice(0, 80)})` : ''}`);
+  if (done < list.length) {
+    const n = list.length - done;
+    const why = lastError ? ` (${lastError.slice(0, 80)})` : '';
+    throw new Error(lang === 'en' ? `${n} photo${n === 1 ? '' : 's'} couldn’t be added${why}` : `${n} fotoğraf eklenemedi${why}`);
+  }
   return done;
 }
 
@@ -162,10 +167,18 @@ export async function deleteTrip(coupleId: string, tripId: string) {
 }
 
 const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-// "12–18 Ağu 2026", "28 Tem – 3 Ağu 2026"
-export function tripDates(t: Pick<Trip, 'start' | 'end'>) {
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// "12–18 Ağu 2026", "28 Tem – 3 Ağu 2026"; İngilizcede "Aug 12–18, 2026", "Jul 28 – Aug 3, 2026"
+export function tripDates(t: Pick<Trip, 'start' | 'end'>, lang: 'tr' | 'en' = 'tr') {
   const [y1, m1, d1] = t.start.split('-').map(Number);
   const [y2, m2, d2] = t.end.split('-').map(Number);
+  if (lang === 'en') {
+    const M = MONTHS_EN;
+    if (t.start === t.end) return `${M[m1 - 1]} ${d1}, ${y1}`;
+    if (y1 === y2 && m1 === m2) return `${M[m1 - 1]} ${d1}–${d2}, ${y1}`;
+    if (y1 === y2) return `${M[m1 - 1]} ${d1} – ${M[m2 - 1]} ${d2}, ${y1}`;
+    return `${M[m1 - 1]} ${d1}, ${y1} – ${M[m2 - 1]} ${d2}, ${y2}`;
+  }
   if (t.start === t.end) return `${d1} ${MONTHS[m1 - 1]} ${y1}`;
   if (y1 === y2 && m1 === m2) return `${d1}–${d2} ${MONTHS[m1 - 1]} ${y1}`;
   if (y1 === y2) return `${d1} ${MONTHS[m1 - 1]} – ${d2} ${MONTHS[m2 - 1]} ${y1}`;

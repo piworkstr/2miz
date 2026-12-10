@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
+import { useL, useLang } from '../lib/i18n';
 import { tripDates, useTripPhotos, type Trip } from '../lib/trips';
 import { handFont, inkColor } from './Polaroid';
 
@@ -9,6 +10,8 @@ export const KRAFT = '#EADCC4';
 // Seyahatin albümdeki kapağı: kraft kağıt, el yazısı başlık, pul ve yelpaze gibi açılmış üç küçük polaroid.
 export function TripCover({ trip, coupleId }: { trip: Trip; coupleId: string }) {
   const photos = useTripPhotos(coupleId, trip.id, 3);
+  const l = useL();
+  const { lang } = useLang();
   const tilts = [-8, 3, 10];
   return (
     <Pressable
@@ -33,7 +36,7 @@ export function TripCover({ trip, coupleId }: { trip: Trip; coupleId: string }) 
         </Text>
         <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 13, color: '#7A6650' }}>
           {trip.place ? `${trip.place} · ` : ''}
-          {tripDates(trip)}
+          {tripDates(trip, lang)}
         </Text>
       </View>
 
@@ -64,14 +67,14 @@ export function TripCover({ trip, coupleId }: { trip: Trip; coupleId: string }) 
           ))
         ) : (
           <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 20, color: '#9A8468' }}>
-            Fotoğraflarınızı ekleyin
+            {l('Fotoğraflarınızı ekleyin', 'Add your photos')}
           </Text>
         )}
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#7A6650' }}>
-          {trip.count} fotoğraf
+          {l(`${trip.count} fotoğraf`, `${trip.count} photo${trip.count === 1 ? '' : 's'}`)}
         </Text>
         <Ionicons name="chevron-forward" size={18} color="#7A6650" />
       </View>

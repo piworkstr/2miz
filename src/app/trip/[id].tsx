@@ -21,6 +21,7 @@ import { handFont, inkColor } from '../../components/Polaroid';
 import { KRAFT, Stamp } from '../../components/TripCover';
 import { Loading } from '../../components/ui';
 import { delKey } from '../../lib/delreq';
+import { useL, useLang } from '../../lib/i18n';
 import { openPlus, tripPhotoLimit, usePlus } from '../../lib/plus';
 import { notifyPartner } from '../../lib/push';
 import { useSession } from '../../lib/session';
@@ -39,7 +40,9 @@ const TILTS = [-3, 2.5, 1.5, -2, -1, 3];
 
 export default function TripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user, couple, partnerId, partnerName, profile } = useSession();
+  const { user, couple, partnerId, partnerName, profile, partnerProfile } = useSession();
+  const l = useL();
+  const { lang } = useLang();
   const trip = useTrip(couple?.id, id);
   const photos = useTripPhotos(couple?.id, id);
   const [adding, setAdding] = useState<{ done: number; total: number } | null>(null);
@@ -56,11 +59,11 @@ export default function TripScreen() {
     return (
       <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: KRAFT }}>
         <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: handFont, fontSize: 24, color: inkColor }}>
-          Bu seyahat artık yok.
+          {l('Bu seyahat artık yok.', 'This trip is gone.')}
         </Text>
         <Pressable onPress={() => router.back()}>
           <Text maxFontSizeMultiplier={1.25} style={{ color: '#C0566A', fontWeight: '600' }}>
-            Albüme dön
+            {l('Albüme dön', 'Back to album')}
           </Text>
         </Pressable>
       </SafeAreaView>
@@ -68,7 +71,7 @@ export default function TripScreen() {
   }
   if (!trip || !photos || !user || !couple) return <Loading />;
 
-  const myName = profile?.name ?? 'Sen';
+  const myName = profile?.name ?? l('Sen', 'You');
   const room = LIMIT - trip.count;
 
   async function pick() {
@@ -76,7 +79,7 @@ export default function TripScreen() {
     setError('');
     if (room <= 0) {
       if (!plus.active) return openPlus('tripPhotos');
-      return setError(`Bir seyahate en fazla ${LIMIT} fotoğraf eklenebiliyor.`);
+      return setError(l(`Bir seyahate en fazla ${LIMIT} fotoğraf eklenebiliyor.`, `A trip can hold up to ${LIMIT} photos.`));
     }
     // iPhone'un kendi seçicisi: tüm galeriye erişim istemez, yalnızca seçilen fotoğraflar gelir.
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -93,15 +96,22 @@ export default function TripScreen() {
       .slice(0, room);
     setAdding({ done: 0, total: uris.length });
     try {
-      const n = await addTripPhotos(couple.id, trip, user.uid, uris, LIMIT, (done) => setAdding({ done, total: uris.length }));
+      const n = await addTripPhotos(couple.id, trip, user.uid, uris, LIMIT, (done) => setAdding({ done, total: uris.length }), lang);
       if (n > 0 && partnerId) {
-        notifyPartner(partnerId, `${myName} seyahat albümünüze ekledi ✈️`, `${trip.name}: ${n} yeni fotoğraf`, {
-          type: 'trip',
-          url: `/trip/${trip.id}`,
-        });
+        // Bildirim partnerin dilinde.
+        const en = partnerProfile?.lang === 'en';
+        const from = profile?.name ?? (en ? 'Your partner' : 'Partnerin');
+        notifyPartner(
+          partnerId,
+          en ? `${from} added to your trip album ✈️` : `${from} seyahat albümünüze ekledi ✈️`,
+          en ? `${trip.name}: ${n} new photo${n === 1 ? '' : 's'}` : `${trip.name}: ${n} yeni fotoğraf`,
+          { type: 'trip', url: `/trip/${trip.id}` },
+        );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Bazı fotoğraflar eklenemedi, tekrar dene.');
+      setError(
+        e instanceof Error ? e.message : l('Bazı fotoğraflar eklenemedi, tekrar dene.', 'Some photos couldn’t be added, please try again.'),
+      );
     } finally {
       setAdding(null);
     }
@@ -113,7 +123,7 @@ export default function TripScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name="chevron-back" size={22} color={inkColor} />
           <Text maxFontSizeMultiplier={1.25} style={{ color: inkColor, fontSize: 15 }}>
-            Albüm
+            {l('Albüm', 'Album')}
           </Text>
         </Pressable>
 
@@ -127,7 +137,7 @@ export default function TripScreen() {
           </Text>
           <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 14, color: '#7A6650' }}>
             {trip.place ? `${trip.place} · ` : ''}
-            {tripDates(trip)}
+            {tripDates(trip, lang)}
           </Text>
         </View>
 
@@ -148,20 +158,27 @@ export default function TripScreen() {
             <>
               <ActivityIndicator color="#fff" />
               <Text maxFontSizeMultiplier={1.25} style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>
-                Ekleniyor {adding.done}/{adding.total}
+                {l('Ekleniyor', 'Adding')} {adding.done}/{adding.total}
               </Text>
             </>
           ) : (
             <>
               <Ionicons name="images-outline" size={20} color="#fff" />
               <Text maxFontSizeMultiplier={1.25} style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>
-                {room > 0 ? 'Galeriden fotoğraf ekle' : plus.active ? 'Sınır doldu' : "Plus'la 100 fotoğrafa çıkar"}
+                {room > 0
+                  ? l('Galeriden fotoğraf ekle', 'Add photos from gallery')
+                  : plus.active
+                    ? l('Sınır doldu', 'Limit reached')
+                    : l("Plus'la 100 fotoğrafa çıkar", 'Go up to 100 photos with Plus')}
               </Text>
             </>
           )}
         </Pressable>
         <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 12, color: '#7A6650', textAlign: 'center', marginTop: -10 }}>
-          {trip.count}/{LIMIT} fotoğraf · Uzun basarak not yazabilir ya da silmeyi isteyebilirsiniz
+          {l(
+            `${trip.count}/${LIMIT} fotoğraf · Uzun basarak not yazabilir ya da silmeyi isteyebilirsiniz`,
+            `${trip.count}/${LIMIT} photos · Long-press a photo to add a note or ask to delete it`,
+          )}
         </Text>
         {!!error && (
           <Text maxFontSizeMultiplier={1.25} style={{ color: '#A93246', textAlign: 'center' }}>
@@ -181,7 +198,7 @@ export default function TripScreen() {
                 <DeleteRequest
                   kind="tripPhoto"
                   id={p.id}
-                  label={`${trip.name} albümünden bir fotoğraf`}
+                  label={{ tr: `${trip.name} albümünden bir fotoğraf`, en: `A photo from your ${trip.name} album` }}
                   url={`/trip/${trip.id}`}
                   open={delPhoto === p.id}
                   onClose={() => setDelPhoto(null)}
@@ -196,7 +213,10 @@ export default function TripScreen() {
             maxFontSizeMultiplier={1.25}
             style={{ fontFamily: handFont, fontSize: 22, color: '#9A8468', textAlign: 'center', paddingVertical: 30 }}
           >
-            İlk fotoğrafı ekleyin, {partnerName} da kendi çektiklerini ekleyebilir.
+            {l(
+              `İlk fotoğrafı ekleyin, ${partnerName} da kendi çektiklerini ekleyebilir.`,
+              `Add the first photo — ${partnerName} can add theirs too.`,
+            )}
           </Text>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18 }}>
@@ -251,7 +271,10 @@ export default function TripScreen() {
           <DeleteRequest
             kind="trip"
             id={trip.id}
-            label={`${trip.name} seyahat albümü (${trip.count} fotoğraf)`}
+            label={{
+              tr: `${trip.name} seyahat albümü (${trip.count} fotoğraf)`,
+              en: `Your ${trip.name} trip album (${trip.count} photo${trip.count === 1 ? '' : 's'})`,
+            }}
             url={`/trip/${trip.id}`}
             open={confirmDelete}
             onClose={() => setConfirmDelete(false)}
@@ -263,7 +286,7 @@ export default function TripScreen() {
           {!confirmDelete && !couple.delReq?.[delKey('trip', trip.id)] && (
             <Pressable onPress={() => setConfirmDelete(true)}>
               <Text maxFontSizeMultiplier={1.25} style={{ color: '#A93246', fontSize: 14 }}>
-                Seyahati sil
+                {l('Seyahati sil', 'Delete trip')}
               </Text>
             </Pressable>
           )}
@@ -310,6 +333,7 @@ function PhotoMenu({
 }) {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const l = useL();
 
   function close() {
     setNote(null);
@@ -338,12 +362,12 @@ function PhotoMenu({
             {note !== null ? (
               <View style={{ padding: 20, gap: 12 }}>
                 <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 17, fontWeight: '600', color: inkColor }}>
-                  Polaroidin altına not
+                  {l('Polaroidin altına not', 'Note under the polaroid')}
                 </Text>
                 <TextInput
                   value={note}
                   onChangeText={setNote}
-                  placeholder="Örn. Kaputaş'ta ilk dalış"
+                  placeholder={l("Örn. Kaputaş'ta ilk dalış", 'E.g. Our first swim of the trip')}
                   placeholderTextColor="#B9A9A3"
                   maxLength={80}
                   autoFocus
@@ -371,24 +395,24 @@ function PhotoMenu({
                     <ActivityIndicator color="#fff" />
                   ) : (
                     <Text maxFontSizeMultiplier={1.25} style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>
-                      Kaydet
+                      {l('Kaydet', 'Save')}
                     </Text>
                   )}
                 </Pressable>
-                {row('Vazgeç', close)}
+                {row(l('Vazgeç', 'Cancel'), close)}
               </View>
             ) : (
               <>
-                {row(photo?.note ? 'Notu düzenle' : 'Not yaz', () => setNote(photo?.note ?? ''))}
+                {row(photo?.note ? l('Notu düzenle', 'Edit note') : l('Not yaz', 'Write a note'), () => setNote(photo?.note ?? ''))}
                 {row(
-                  'Fotoğrafı sil',
+                  l('Fotoğrafı sil', 'Delete photo'),
                   () => {
                     if (photo) onDelete(photo.id); // partner onaylayınca silinir
                     close();
                   },
                   true,
                 )}
-                {row('Vazgeç', close)}
+                {row(l('Vazgeç', 'Cancel'), close)}
               </>
             )}
           </Pressable>
