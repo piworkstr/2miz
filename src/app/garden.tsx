@@ -246,8 +246,8 @@ const zOf = (r: number, c: number) => (r + c) * 10;
 const stand = (i: number, side: number) => {
   const [r, c] = rc(i);
   const { x, y } = center(r, c);
-  // Karakter, önündeki iki sıradaki bina ve ağaçların da üstünde çizilir: arkalarında kaybolmaz.
-  return { x: x + side * TW * 0.32, y: y + TH * 0.36, z: zOf(r, c) + 28 };
+  // Katman sırası durduğu kareye göredir: önündeki bina ve ağaç onu örter, arkasındakinin önünde durur (binanın üstünde görünmez).
+  return { x: x + side * TW * 0.32, y: y + TH * 0.36, z: zOf(r, c) + 8 };
 };
 function tileAt(px: number, py: number) {
   const dx = (px - OX) / (TW / 2);
@@ -1574,8 +1574,8 @@ const Ind = memo(function Ind({
           height: lod === 0 ? 18 : 28,
           borderRadius: 14,
           backgroundColor: '#FFE9A0',
-          opacity: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.6] }),
-          transform: [{ scale: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.12] }) }],
+          opacity: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.3] }),
+          transform: [{ scale: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.06] }) }],
         }}
       />
       {lod === 0 ? (
@@ -4588,15 +4588,38 @@ export default function GardenScreen() {
       spots: h.spots,
     }));
   });
-  const meAt = stand(sceneTile ?? myTile, together ? -1.75 : -1);
-  const pAt = stand(sceneTile ?? partnerTile, together ? 1.75 : 1);
+  // Karakter bir binanın, atölyenin ya da ağacın karesinde iş yaptıysa onun ÜSTÜNDE değil, önündeki boş karede durur.
+  const footTile = (i: number) => {
+    const tall = (j: number) => {
+      const t = farm.tiles[j];
+      return !!t && (t.k === 'building' || t.k === 'fixed' || t.k === 'tree' || t.k === 'wild' || (t.k === 'decor' && !DECOR[t.item].wall));
+    };
+    if (i < 0 || !tall(i)) return i;
+    const [r, c] = rc(i);
+    const open = (rr: number, cc: number) =>
+      rr >= 0 && cc >= 0 && rr < N && cc < N && !tall(rr * N + cc) && farm.tiles[rr * N + cc]?.k !== 'locked';
+    // önce öndeki kareler (ekranda aşağıda), sonra yanlar, en son arka
+    for (const [dr, dc] of [
+      [1, 0],
+      [0, 1],
+      [1, 1],
+      [2, 0],
+      [0, 2],
+      [0, -1],
+      [-1, 0],
+    ])
+      if (open(r + dr, c + dc)) return (r + dr) * N + c + dc;
+    return i;
+  };
+  const meAt = stand(footTile(sceneTile ?? myTile), together ? -1.75 : -1);
+  const pAt = stand(footTile(sceneTile ?? partnerTile), together ? 1.75 : 1);
   // Öpücük balonu: ikiniz ayrı yerlerdeyken aranızda çıkar. Dokunan, partnerin yanındaki boş kareye yürür ve öper.
   const [mr, mc] = rc(myTile);
   const [qr, qc] = rc(partnerTile);
   const apart = sceneTile === null && !placing && Math.abs(mr - qr) + Math.abs(mc - qc) >= 2;
   const kissAtPos = apart ? { x: (meAt.x + pAt.x) / 2, y: (meAt.y + pAt.y) / 2 - TW * 0.9 } : null;
   kissRef.current = (wx, wy) => {
-    if (!kissAtPos || Math.hypot(wx - kissAtPos.x, wy - kissAtPos.y) > 30) return false;
+    if (!kissAtPos || Math.hypot(wx - kissAtPos.x, wy - kissAtPos.y) > 24) return false;
     const walkable = (j: number) => j >= 0 && j < N * N && (farm.tiles[j]?.k === 'path' || farm.tiles[j]?.k === 'grass');
     const near = [qc > 0 ? partnerTile - 1 : -1, qc < N - 1 ? partnerTile + 1 : -1, partnerTile - N, partnerTile + N]
       .filter(walkable)
@@ -4833,26 +4856,27 @@ export default function GardenScreen() {
             }
           />
           {kissAtPos && !stSel && !panelMid && (
+            // Öpücük düğmesi: küçük, krem zeminli, gül çerçeveli (çiftlik arayüz takımıyla aynı dil). Yakınlaştırınca büyümez.
             <View
               pointerEvents="none"
               style={{
                 position: 'absolute',
-                left: kissAtPos.x - 23,
-                top: kissAtPos.y - 23,
-                width: 46,
-                height: 46,
-                borderRadius: 23,
-                backgroundColor: '#FFE3EA',
-                borderWidth: 2,
-                borderColor: '#E8516A',
+                left: kissAtPos.x - 15,
+                top: kissAtPos.y - 15,
+                width: 30,
+                height: 30,
+                borderRadius: 15,
+                backgroundColor: '#FBF5E8',
+                borderWidth: 1.5,
+                borderColor: '#B5625A',
                 alignItems: 'center',
                 justifyContent: 'center',
                 zIndex: 9000,
+                transform: [{ scale: uiK }],
+                ...G_SHADOW,
               }}
             >
-              <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 24 }}>
-                💋
-              </Text>
+              <Ionicons name="heart" size={16} color="#B5625A" />
             </View>
           )}
           {floats.map((f) => (
@@ -4860,7 +4884,8 @@ export default function GardenScreen() {
           ))}
         </Animated.View>
       )}
-      {FEST_LIVE && snow && box.w > 0 && <Snow w={box.w} h={box.h} />}
+      {/* Kar yalnız çiftlik görünürken yağar: pencere, dükkân ya da düzenleme açıkken çizilmez (menülerin üstüne düşmesin). */}
+      {FEST_LIVE && snow && box.w > 0 && !panelOn && !showShop && <Snow w={box.w} h={box.h} />}
       {FEST_LIVE && !editMode && !placing && !panelOn && !showShop && (
         <Pressable
           onPress={() => {
@@ -4872,7 +4897,7 @@ export default function GardenScreen() {
           style={({ pressed }) => ({
             position: 'absolute',
             left: 12,
-            top: insets.top + 118,
+            top: insets.top + 132,
             zIndex: 30,
             flexDirection: 'row',
             alignItems: 'center',
@@ -9040,14 +9065,20 @@ const festBoxText = (b: (typeof FEST_BOXES)[number]) =>
     .join(' + ');
 
 // Kar taneleri: ekran katmanında, yerel sürücüyle düşer; çiftliğin çizimine ve dokunuşlara karışmaz.
-const FLAKES = Array.from({ length: 26 }, (_, i) => ({
-  x: ((i * 37) % 100) / 100,
-  s: 3 + ((i * 7) % 4),
-  d: 7000 + ((i * 911) % 6000),
-  delay: (i * 433) % 5000,
-  sway: 10 + ((i * 13) % 18),
-  o: 0.55 + (i % 3) * 0.2,
-}));
+// Üç derinlik: uzaktaki taneler küçük, soluk ve yavaş; yakındakiler iri ve hızlıdır. Hepsi hafif rüzgârla yana sürüklenir,
+// düşerken sağa sola salınır; aynı hizada ve aynı anda düşmesinler diye başlangıçları dağıtılmıştır.
+const FLAKES = Array.from({ length: 36 }, (_, i) => {
+  const depth = i % 3; // 0 uzak, 2 yakın
+  return {
+    x: ((i * 53 + 17) % 100) / 100,
+    s: [2, 3.5, 5][depth] + ((i * 7) % 2),
+    d: [15000, 11000, 8000][depth] + ((i * 911) % 3500),
+    delay: (i * 677) % 9000,
+    sway: 8 + ((i * 13) % 14),
+    wind: 26 + depth * 16,
+    o: [0.45, 0.7, 0.92][depth],
+  };
+});
 function Flake({ f, w, h }: { f: (typeof FLAKES)[number]; w: number; h: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -9062,16 +9093,22 @@ function Flake({ f, w, h }: { f: (typeof FLAKES)[number]; w: number; h: number }
     <Animated.View
       style={{
         position: 'absolute',
-        left: f.x * w,
+        left: f.x * (w + f.wind) - f.wind,
         top: -12,
         width: f.s,
         height: f.s,
         borderRadius: f.s / 2,
         backgroundColor: '#FFFFFF',
-        opacity: f.o,
+        // düşmeye başlarken belirir, yere yaklaşırken söner (ekranın kenarında birden kaybolmaz)
+        opacity: v.interpolate({ inputRange: [0, 0.06, 0.9, 1], outputRange: [0, f.o, f.o, 0] }),
         transform: [
           { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, h + 24] }) },
-          { translateX: v.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, f.sway, 0] }) },
+          {
+            translateX: v.interpolate({
+              inputRange: [0, 0.25, 0.5, 0.75, 1],
+              outputRange: [0, f.wind * 0.25 + f.sway, f.wind * 0.5, f.wind * 0.75 + f.sway, f.wind],
+            }),
+          },
         ],
       }}
     />
