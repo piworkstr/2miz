@@ -235,10 +235,17 @@ export function WorldChar({
             (DİKKAT: baş karesi kutudan yukarı taşmaz; üstü y≈-3,7'de başlar, y≈32'ye iner, kaşlar y≈15, çene y≈29.
             Ekran görüntülerinden ölçüldü; önizleme betiği scripts/ciftlik/char.py bu yerleşimi kullanır). */}
         {!!hat && (
+          // Bere başa TAKILI durur: genişliği başla aynı, kenarı alında (kaşların üstünde), saç altından görünür.
+          // Çizim biraz basıktır (0.86) ki uzun külah gibi değil, başa oturan bere gibi dursun.
           <Image
             source={hat.src}
-            style={{ position: 'absolute', top: bob + 17.6 - HEAD_W * 1.12 * hat.h, width: HEAD_W * 1.12, height: HEAD_W * 1.12 * hat.h }}
-            resizeMode="contain"
+            style={{
+              position: 'absolute',
+              top: bob + 14 - HEAD_W * 1.02 * hat.h * 0.86,
+              width: HEAD_W * 1.02,
+              height: HEAD_W * 1.02 * hat.h * 0.86,
+            }}
+            resizeMode="stretch"
           />
         )}
         {tool}
