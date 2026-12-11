@@ -232,13 +232,13 @@ export function WorldChar({
         {/* bere: baştan geniştir, kenarı kaşların hemen üstüne iner; baş berenin içinde kalır. Ölçüler gerçek baş çizimiyle denenerek bulundu
             (DİKKAT: baş karesi kutudan yukarı taşmaz; üstü y≈-3,7'de başlar, y≈32'ye iner, kaşlar y≈15, çene y≈29.
             Ekran görüntülerinden ölçüldü; önizleme betiği scripts/ciftlik/char.py bu yerleşimi kullanır). */}
-        {/* atkı: boyna sarılı durur. Başın ÖNÜNDE çizilir ve çenenin hemen altını örter (bu çizimde boyun başın arkasında kalır;
+        {/* atkı: boyna sarılıdır, uçları göğüsten aşağı sarkar. Başın ÖNÜNDE çizilir ve çenenin hemen altını örter (bu çizimde boyun başın arkasında kalır;
             atkı başla gövdenin birleştiği yere oturmazsa aşağıda, gövdede asılı görünür). */}
         {!!scarf && (
           <Image
             source={scarf.src}
-            style={{ position: 'absolute', top: bob + 27, width: HEAD_W * 0.6, height: HEAD_W * 0.6 * scarf.h }}
-            resizeMode="contain"
+            style={{ position: 'absolute', top: bob + 26.5, width: HEAD_W * 0.6, height: HEAD_W * 0.6 * scarf.h * 0.84 }}
+            resizeMode="stretch"
           />
         )}
         {tool}
