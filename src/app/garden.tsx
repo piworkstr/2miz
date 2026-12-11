@@ -1398,7 +1398,13 @@ const SeedCount = forwardRef<CountApi, { cost: number; tool: boolean; top: numbe
         borderColor: '#EADBBB',
       }}
     >
-      <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: INK }}>
+      <Text
+        maxFontSizeMultiplier={1.0}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.85}
+        style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: INK }}
+      >
         {tool ? n : `${n} · ${(n * cost).toLocaleString('tr-TR')} altın`}
       </Text>
     </View>
@@ -2610,6 +2616,8 @@ function Dog({ name, walk, friends }: { name?: string; walk?: Set<number>; frien
           <Text
             maxFontSizeMultiplier={1.0}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             style={{
               fontSize: 11,
               fontFamily: FONT_BOLD,
@@ -5099,7 +5107,13 @@ export default function GardenScreen() {
               accessibilityLabel="Çiftlik ayarları: çiftliğin ve köpeğin adı, sesler"
               style={{ flex: 1, gap: 3 }}
             >
-              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ color: HUD_INK, fontFamily: FONT_BOLD, fontSize: 11.5 }}>
+              <Text
+                maxFontSizeMultiplier={1.0}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={{ color: HUD_INK, fontFamily: FONT_BOLD, fontSize: 11.5 }}
+              >
                 {farm.name || 'Çiftliğe ad ver'}
               </Text>
               <View style={{ height: 5, borderRadius: 3, backgroundColor: '#E8DCC8', overflow: 'hidden' }}>
@@ -5243,6 +5257,8 @@ export default function GardenScreen() {
                 key={i}
                 maxFontSizeMultiplier={1.0}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
                 style={{ color: '#fff', fontFamily: FONT_BODY, fontSize: 12, fontWeight: '600' }}
               >
                 · {l.text.replace(`${partnerName} `, '')}
@@ -6092,7 +6108,13 @@ export function FarmVisit({
           <Ionicons name="chevron-back" size={22} color={INK} />
         </Pressable>
         <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
-          <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
+          <Text
+            maxFontSizeMultiplier={1.1}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+            style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}
+          >
             {title}
           </Text>
           <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: FONT_BODY, fontSize: 11, color: MUTED }}>
@@ -6661,7 +6683,13 @@ function ToolPop({
   const info = crop && (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ flex: 1, fontFamily: 'DMSans_700Bold', fontSize: 14, color: INK }}>
+        <Text
+          maxFontSizeMultiplier={1.0}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          style={{ flex: 1, fontFamily: 'DMSans_700Bold', fontSize: 14, color: INK }}
+        >
           {CROPS[crop.crop].name}
         </Text>
         <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: cropReady(crop, now) ? '#5A6A36' : MUTED }}>
@@ -6750,7 +6778,13 @@ function ToolPop({
                 })}
               >
                 {ART[k] && <Image source={iconArt(k).src} style={{ width: 38, height: 32 }} resizeMode="contain" />}
-                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}>
+                <Text
+                  maxFontSizeMultiplier={1.0}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}
+                >
                   {c.name}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
@@ -6991,13 +7025,25 @@ function Items({ list, level, coins, onPick }: { list: Item[]; level: number; co
               ) : (
                 <Image source={iconArt(it.art).src} style={{ width: 54, height: 44 }} resizeMode="contain" />
               )}
-              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}>
+              <Text
+                maxFontSizeMultiplier={1.0}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}
+              >
                 {it.name}
               </Text>
               <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: '#7A5A00' }}>
                 {level < it.lvl ? `Seviye ${it.lvl}` : `${it.cost} altın`}
               </Text>
-              <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
+              <Text
+                maxFontSizeMultiplier={1.0}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}
+              >
                 {it.sub}
               </Text>
             </Pressable>
@@ -7082,7 +7128,13 @@ function DepotBar({ farm, onUp, onClaim }: { farm: Farm; onUp: () => void; onCla
                 }}
               >
                 {has ? <StockIcon k={k} w={26} h={26} /> : <Ionicons name="help" size={22} color={MUTED} />}
-                <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontSize: 12, fontFamily: FONT_BOLD, color: INK }}>
+                <Text
+                  maxFontSizeMultiplier={1.0}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  style={{ fontSize: 12, fontFamily: FONT_BOLD, color: INK }}
+                >
                   {has ? (PRODUCT_NAME[k] ?? k) : '?'}
                 </Text>
               </View>
@@ -7304,7 +7356,13 @@ function DepotItems({ items, onSell }: { items: [string, number][]; onSell: (key
             <GText size={15} lines={1}>
               {PRODUCT_NAME[pick.key] ?? pick.key}
             </GText>
-            <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED }}>
+            <Text
+              maxFontSizeMultiplier={1.0}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED }}
+            >
               {`depoda ${have.toLocaleString('tr-TR')} · tanesi ${PRICE[pick.key] ?? 0}`}
             </Text>
           </View>
@@ -7660,6 +7718,8 @@ function Sheet(p: SheetProps) {
         <Text
           maxFontSizeMultiplier={1.0}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
           style={{ fontFamily: FONT_BOLD, fontSize: 12, color: o.on ? '#5A6A36' : HUD_INK }}
         >
           {label}
@@ -7790,6 +7850,8 @@ function Sheet(p: SheetProps) {
                 <Text
                   maxFontSizeMultiplier={1.0}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
                   style={{ fontFamily: FONT_BOLD, fontSize: 12, color: it.on ? HUD_INK : '#8C7468' }}
                 >
                   {it.label}
@@ -8832,6 +8894,37 @@ function BigOrderCard({
   const rest = days >= 1 ? `${days} gün` : timeLeft(ms);
   const mine = o.by[uid] ?? 0;
   const theirs = Object.entries(o.by).reduce((a, [k, n]) => (k === uid ? a : a + n), 0);
+  // Tamamlanan sipariş yer kaplamaz: tek satıra iner, dokununca ayrıntısı açılır.
+  const [open, setOpen] = useState(false);
+  if (o.done && !open)
+    return (
+      <Pressable
+        onPress={() => setOpen(true)}
+        style={{
+          borderWidth: 1.5,
+          borderColor: '#EADBBB',
+          backgroundColor: '#FFFFFF',
+          borderRadius: 14,
+          paddingHorizontal: 10,
+          minHeight: 44,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
+        <Image source={ART.pazar.src} style={{ width: 26, height: 26 }} resizeMode="contain" />
+        <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 13, color: INK }}>
+          Haftalık sipariş tamamlandı
+          <Text style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}> · yenisi pazartesi</Text>
+        </Text>
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: GREEN }}>
+          ✓ {got}/{total}
+        </Text>
+        <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 14, color: MUTED }}>
+          ⌄
+        </Text>
+      </Pressable>
+    );
   return (
     <View style={{ borderWidth: 1.5, borderColor: '#EADBBB', backgroundColor: '#FFFFFF', borderRadius: 18, padding: 10, gap: 7 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -8845,6 +8938,13 @@ function BigOrderCard({
         <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_700Bold', fontSize: 13, color: o.done ? GREEN : INK }}>
           {got}/{total}
         </Text>
+        {o.done && (
+          <Pressable onPress={() => setOpen(false)} hitSlop={10}>
+            <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 14, color: MUTED }}>
+              ⌃
+            </Text>
+          </Pressable>
+        )}
       </View>
       <SoftBar value={got / Math.max(1, total)} height={10} style={{ alignSelf: 'stretch' }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
@@ -9074,6 +9174,8 @@ function Orders({
                                 <Text
                                   maxFontSizeMultiplier={1.0}
                                   numberOfLines={1}
+                                  adjustsFontSizeToFit
+                                  minimumFontScale={0.85}
                                   style={{ fontFamily: FONT_BODY, fontSize: 12, color: SOFT_MUTED, marginTop: 2, maxWidth: 68 }}
                                 >
                                   {given >= q ? (PRODUCT_NAME[k] ?? k) : `depoda ${inStock}`}
@@ -9122,6 +9224,8 @@ function Orders({
                               <Text
                                 maxFontSizeMultiplier={1.0}
                                 numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.85}
                                 style={{ fontFamily: GAME_FONT, fontSize: 12.5, color: c.on ? '#FFFFFF' : SOFT_INK, flexShrink: 1 }}
                               >
                                 {c.on ? (c.n ? `${c.text} · ${c.n} ürün` : `${c.text} verdi`) : `${c.text} bekleniyor`}
