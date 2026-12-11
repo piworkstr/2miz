@@ -11,13 +11,13 @@ import { seasonOf, type Season } from './farm';
 
 export const SEASON_SKIN: Partial<Record<Season, Record<string, ImageSourcePropType>>> = {
   kis: {
-    house: require('../../assets/farm/kis_house.webp'),
-    barn: require('../../assets/farm/kis_barn.webp'),
-    kumes: require('../../assets/farm/kis_kumes.webp'),
-    inekahiri: require('../../assets/farm/kis_inekahiri.webp'),
-    agil: require('../../assets/farm/kis_agil.webp'),
-    keciagili: require('../../assets/farm/kis_keciagili.webp'),
-    kovan: require('../../assets/farm/kis_kovan.webp'),
+    house: require('../../assets/farm/kisd_house.webp'),
+    barn: require('../../assets/farm/kisd_barn.webp'),
+    kumes: require('../../assets/farm/kisd_kumes.webp'),
+    inekahiri: require('../../assets/farm/kisd_inekahiri.webp'),
+    agil: require('../../assets/farm/kisd_agil.webp'),
+    keciagili: require('../../assets/farm/kisd_keciagili.webp'),
+    kovan: require('../../assets/farm/kisd_kovan.webp'),
     asci: require('../../assets/farm/kis_asci.webp'),
     atolye: require('../../assets/farm/kis_atolye.webp'),
     bench: require('../../assets/farm/kis_bench.webp'),
@@ -138,6 +138,15 @@ export const seasonLook = (now: number): Season | null => {
 // Kış Şenliği ışıkları: yalnız şenlik süresince kış çiziminin yerine geçer (ağaçlarda renkli ampul dizileri).
 // Üretim: scripts/ciftlik/senlik_auto.py
 export const FEST_SKIN: Record<string, ImageSourcePropType> = {
+  // ışıklı, çelenkli binalar (şenlik dışındaki kışta sade karlı hâlleri görünür: kisd_)
+  house: require('../../assets/farm/kis_house.webp'),
+  barn: require('../../assets/farm/kis_barn.webp'),
+  kumes: require('../../assets/farm/kis_kumes.webp'),
+  inekahiri: require('../../assets/farm/kis_inekahiri.webp'),
+  agil: require('../../assets/farm/kis_agil.webp'),
+  keciagili: require('../../assets/farm/kis_keciagili.webp'),
+  kovan: require('../../assets/farm/kis_kovan.webp'),
+  // ışıklı ağaç ve çalılar
   elma: require('../../assets/farm/sen_elma.webp'),
   kiraz: require('../../assets/farm/sen_kiraz.webp'),
   armut: require('../../assets/farm/sen_armut.webp'),
@@ -149,4 +158,9 @@ export const FEST_SKIN: Record<string, ImageSourcePropType> = {
   tree: require('../../assets/farm/sen_tree.webp'),
   sus_cam: require('../../assets/farm/sen_sus_cam.webp'),
   sus_sogut: require('../../assets/farm/sen_sus_sogut.webp'),
+  y_mese: require('../../assets/farm/sen_y_mese.webp'),
+  y_hus: require('../../assets/farm/sen_y_hus.webp'),
+  y_cali: require('../../assets/farm/sen_y_cali.webp'),
+  sus_gulcali: require('../../assets/farm/sen_sus_gulcali.webp'),
+  sus_kalpcali: require('../../assets/farm/sen_sus_kalpcali.webp'),
 };

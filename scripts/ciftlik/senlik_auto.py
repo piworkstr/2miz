@@ -3,7 +3,7 @@
 import numpy as np, cv2, json
 from PIL import Image
 A='/home/claude/2miz/assets/farm/'
-TREES=['elma','kiraz','armut','zeytin','avokado','kakao','limon','findik','tree','sus_cam','sus_sogut']
+TREES=['elma','kiraz','armut','zeytin','avokado','kakao','limon','findik','tree','sus_cam','sus_sogut','y_mese','y_hus','y_cali','sus_gulcali','sus_kalpcali']
 COL=[(255,214,120),(235,70,60),(255,214,120),(80,190,110),(255,214,120),(90,150,240)]
 def lights(n):
     im=np.array(Image.open(A+'kis_'+n+'.webp').convert('RGBA')); h,w=im.shape[:2]
@@ -38,7 +38,7 @@ def lights(n):
 if __name__=='__main__':
     meta={n:lights(n) for n in TREES}
     json.dump(meta,open('senlik_meta.json','w')); print(meta)
-    W=Image.new('RGB',(6*260,2*270),(222,230,238))
-    for i,n in enumerate(TREES+['tree']):
+    W=Image.new('RGB',(6*260,3*270),(222,230,238))
+    for i,n in enumerate(TREES):
         im=Image.open(A+'sen_'+n+'.webp'); im.thumbnail((250,260)); W.paste(im,((i%6)*260+5,(i//6)*270+5),im)
     W.save('prev_senlik.jpg',quality=88)
