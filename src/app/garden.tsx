@@ -1459,7 +1459,7 @@ function startGlow() {
     ]),
   ).start();
 }
-type IndKind = 'ready' | 'prog' | 'water';
+type IndKind = 'ready' | 'prog' | 'water' | 'mail';
 const Ind = memo(function Ind({
   x,
   y,
@@ -1529,6 +1529,30 @@ const Ind = memo(function Ind({
           }}
         >
           <Ionicons name="water" size={10} color="#4A9BD0" />
+        </View>
+      </View>
+    );
+  if (kind === 'mail')
+    return (
+      <View pointerEvents="none" style={wrap}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 3,
+            height: 18,
+            paddingHorizontal: 6,
+            borderRadius: 9,
+            backgroundColor: 'rgba(255,253,246,0.94)',
+            borderWidth: 1,
+            borderColor: v ? '#6C7E43' : '#D9BE7C',
+          }}
+        >
+          <Ionicons name="mail" size={11} color="#A97C52" />
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 10.5, color: '#4A2E1C' }}>
+            {n}
+          </Text>
+          {!!v && lod > 0 && check(11)}
         </View>
       </View>
     );
@@ -4296,9 +4320,21 @@ export default function GardenScreen() {
   };
   {
     // Posta kutusu: verilebilecek sipariş varsa.
-    const giv = farm.orders.filter((o) => o.openAt <= now && canGive(farm, o) > 0).length;
-    if (giv)
-      badges.push({ key: 'siparis', i: -1, x: MAIL.x, y: MAIL.y - TW * 1.15, z: MAIL.z + 400, kind: 'ready', art: 'sepet_dolu', n: giv });
+    // Zarf + bekleyen sipariş sayısı; içlerinden verilebilecek olan varsa yeşil onay da görünür.
+    const open = farm.orders.filter((o) => o.openAt <= now);
+    const giv = open.filter((o) => canGive(farm, o) > 0).length;
+    if (open.length)
+      badges.push({
+        key: 'siparis',
+        i: -1,
+        x: MAIL.x,
+        y: MAIL.y - TW * 1.15,
+        z: MAIL.z + 400,
+        kind: 'mail',
+        art: 'posta',
+        n: open.length,
+        v: giv ? 1 : 0,
+      });
   }
   // Hasat: bitişik tarlaların oluşturduğu her tarla için tek gösterge (hazır ürün sayısıyla).
   {
