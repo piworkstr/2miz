@@ -68,7 +68,7 @@ export function WorldChar({
   tool,
   hop,
   onArrive,
-  hat,
+  beanie,
   scarf,
 }: {
   profile: Profile | null | undefined;
@@ -81,7 +81,7 @@ export function WorldChar({
   tool?: React.ReactNode;
   hop?: boolean; // sevinçle zıplar (teslim alan çift)
   onArrive?: () => void;
-  hat?: { src: ImageSourcePropType; h: number }; // şenlik: başa bere ya da şapka (h: yükseklik/genişlik). Yalnız çiftlikte görünür.
+  beanie?: string; // şenlik: avatarın kendi bere katmanı bu renkte takılır (başa oturan çizim). Yalnız çiftlikte; profile dokunmaz.
   scarf?: { src: ImageSourcePropType; h: number }; // şenlik: boyna atkı
 }) {
   const pos = useRef(new Animated.ValueXY({ x, y })).current;
@@ -204,7 +204,13 @@ export function WorldChar({
         {/* baş: boyun kütüğünün üstüne oturur */}
         <View style={{ position: 'absolute', top: bob, width: HEAD_W, height: HEAD_H, alignItems: 'center', justifyContent: 'flex-end' }}>
           {a?.kind === 'art' ? (
-            <ArtAvatar opts={a.opts} size={HEAD_W * 1.15} variant="head" style={{ marginBottom: -HEAD_W * 0.12 }} />
+            <ArtAvatar
+              // Bere, avatarın başa göre çizilmiş kendi katmanıdır; üstüne yapıştırma değil. Başörtüsü olan değiştirilmez.
+              opts={beanie && a.opts.head !== 'k_basortu' ? { ...a.opts, head: 'k_bere', clothColor: beanie } : a.opts}
+              size={HEAD_W * 1.15}
+              variant="head"
+              style={{ marginBottom: -HEAD_W * 0.12 }}
+            />
           ) : a?.kind === 'drawn' ? (
             <SvgXml xml={avatarHeadSvg(a.opts)} width={HEAD_W} height={HEAD_H} />
           ) : a?.kind === 'photo' ? (
@@ -234,20 +240,6 @@ export function WorldChar({
         {/* bere: baştan geniştir, kenarı kaşların hemen üstüne iner; baş berenin içinde kalır. Ölçüler gerçek baş çizimiyle denenerek bulundu
             (DİKKAT: baş karesi kutudan yukarı taşmaz; üstü y≈-3,7'de başlar, y≈32'ye iner, kaşlar y≈15, çene y≈29.
             Ekran görüntülerinden ölçüldü; önizleme betiği scripts/ciftlik/char.py bu yerleşimi kullanır). */}
-        {!!hat && (
-          // Bere başa TAKILI durur: genişliği başla aynı, kenarı alında (kaşların üstünde), saç altından görünür.
-          // Çizim biraz basıktır (0.86) ki uzun külah gibi değil, başa oturan bere gibi dursun.
-          <Image
-            source={hat.src}
-            style={{
-              position: 'absolute',
-              top: bob + 14 - HEAD_W * 1.02 * hat.h * 0.86,
-              width: HEAD_W * 1.02,
-              height: HEAD_W * 1.02 * hat.h * 0.86,
-            }}
-            resizeMode="stretch"
-          />
-        )}
         {tool}
       </Animated.View>
       {!!tag && (

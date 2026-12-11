@@ -4781,7 +4781,7 @@ export default function GardenScreen() {
           <WorldChar
             profile={partnerProfile}
             name={partnerName}
-            hat={FEST_LIVE ? ART.g_bere2 : undefined}
+            beanie={FEST_LIVE ? '#2F6B46' : undefined}
             scarf={FEST_LIVE ? ART.g_atki2 : undefined}
             x={pAt.x}
             y={pAt.y}
@@ -4814,7 +4814,7 @@ export default function GardenScreen() {
           <WorldChar
             profile={profile}
             name={myName}
-            hat={FEST_LIVE ? ART.g_bere1 : undefined}
+            beanie={FEST_LIVE ? '#C8323C' : undefined}
             scarf={FEST_LIVE ? ART.g_atki1 : undefined}
             x={meAt.x}
             y={meAt.y}
