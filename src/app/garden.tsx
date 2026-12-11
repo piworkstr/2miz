@@ -4782,7 +4782,6 @@ export default function GardenScreen() {
             profile={partnerProfile}
             name={partnerName}
             beanie={FEST_LIVE ? '#2F6B46' : undefined}
-            scarf={FEST_LIVE ? ART.g_atki2 : undefined}
             x={pAt.x}
             y={pAt.y}
             z={pAt.z}
@@ -4815,7 +4814,6 @@ export default function GardenScreen() {
             profile={profile}
             name={myName}
             beanie={FEST_LIVE ? '#C8323C' : undefined}
-            scarf={FEST_LIVE ? ART.g_atki1 : undefined}
             x={meAt.x}
             y={meAt.y}
             z={meAt.z + 1}
