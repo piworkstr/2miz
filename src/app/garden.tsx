@@ -4915,7 +4915,9 @@ export default function GardenScreen() {
                 ...G_SHADOW,
               }}
             >
-              <Ionicons name="heart" size={16} color="#B5625A" />
+              <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 15, lineHeight: 19 }}>
+                💋
+              </Text>
             </View>
           )}
           {floats.map((f) => (
