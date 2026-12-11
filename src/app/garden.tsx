@@ -215,11 +215,14 @@ import { hapticsOff, setHapticsOff } from '../lib/haptics';
 import type { FarmBonus } from '../lib/farmBonus';
 import { ANIM, MILL } from '../lib/farmAnim';
 import { ANIM_KIS } from '../lib/farmAnimKis';
+import { SEASON_BG, SEASON_SKIN, seasonLook } from '../lib/season';
 
 // Kış Şenliği açıkken görünüm değişir: binalar karlı ve ışıklı çizimleriyle, hayvanlar atkılı ve bereli kareleriyle çizilir.
 // Yalnız görüntüdür; kayıttaki hiçbir şey değişmez ve şenlik bitince kendiliğinden eski hâline döner.
 const ANIM_FEST = { ...ANIM, ...ANIM_KIS } as unknown as typeof ANIM;
 let FEST_LIVE = festOn(Date.now());
+// Geçerli mevsim görünümü (yaz = null): çizimler SEASON_SKIN'den, manzara SEASON_BG'den seçilir.
+let LOOK: Season | null = seasonLook(Date.now());
 let LIVE_ANIM: typeof ANIM = FEST_LIVE ? ANIM_FEST : ANIM;
 import { ART, stockArt } from '../lib/farmArt';
 import { finishScene, startScene, useOpenScene, type Scene } from '../lib/scenes';
@@ -921,7 +924,8 @@ function SwayImg({ s, src, h }: { s: Spr; src: ImageSourcePropType; h: number })
   );
 }
 const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
-  const a = (FEST_LIVE && ART[`kis_${s.art}`]) || ART[s.art];
+  const a = ART[s.art];
+  const skin = LOOK ? SEASON_SKIN[LOOK]?.[s.art] : undefined;
   if (s.wall)
     return (
       <View
@@ -935,7 +939,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
   const h = s.w * a.h;
   const img = (
     <Image
-      source={a.src}
+      source={skin ?? a.src}
       style={{
         position: 'absolute',
         left: s.x - s.w / 2,
@@ -950,11 +954,11 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
   );
   if (!s.sh) return img;
   const body = s.sway ? (
-    <SwayImg s={s} src={a.src} h={h} />
+    <SwayImg s={s} src={skin ?? a.src} h={h} />
   ) : s.busy ? (
     // Çalışan atölye: çok hafif, yavaş bir kabarıp inme (boşta duran bina kıpırdamaz)
     <Animated.Image
-      source={a.src}
+      source={skin ?? a.src}
       style={{
         position: 'absolute',
         left: s.x - s.w / 2,
@@ -1221,6 +1225,8 @@ const GroundBase = memo(
 const DECALS = ['z_papatya', 'z_kircicegi', 'z_dugun', 'z_cakil', 'z_gelincik', 'z_papatya', 'z_yosun', 'z_dugun'];
 const GroundDecor = memo(
   function GroundDecor({ f }: { f: Farm }) {
+    // Kışta çayır karla kaplıdır: yeşil yamalar, çiçek öbekleri ve otlar çizilmez (karın üstünde yapay yeşil parça kalmasın).
+    if (LOOK === 'kis') return null;
     const out: ReactNode[] = [];
     f.tiles.forEach((t, i) => {
       if (t.k !== 'grass' && t.k !== 'locked') return;
@@ -1459,7 +1465,7 @@ function startGlow() {
     ]),
   ).start();
 }
-type IndKind = 'ready' | 'prog' | 'water' | 'mail';
+type IndKind = 'ready' | 'prog' | 'water' | 'mail' | 'feed';
 const Ind = memo(function Ind({
   x,
   y,
@@ -1532,6 +1538,29 @@ const Ind = memo(function Ind({
         </View>
       </View>
     );
+  if (kind === 'feed')
+    return (
+      <View pointerEvents="none" style={wrap}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 2,
+            height: 18,
+            paddingHorizontal: 5,
+            borderRadius: 9,
+            backgroundColor: 'rgba(255,253,246,0.94)',
+            borderWidth: 1,
+            borderColor: '#B5625A',
+          }}
+        >
+          {!!a && <Image source={a.src} style={{ width: 12, height: 12 }} resizeMode="contain" />}
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 10.5, color: '#B5625A' }}>
+            {n}
+          </Text>
+        </View>
+      </View>
+    );
   if (kind === 'mail')
     return (
       <View pointerEvents="none" style={wrap}>
@@ -1589,19 +1618,6 @@ const Ind = memo(function Ind({
   // hazır
   return (
     <View pointerEvents="none" style={wrap}>
-      {/* hafif parıltı: göstergenin arkasında yavaşça açılıp kapanan altın hale */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          bottom: lod === 0 ? -3 : -4,
-          width: lod === 0 ? 18 : 44,
-          height: lod === 0 ? 18 : 28,
-          borderRadius: 14,
-          backgroundColor: '#FFE9A0',
-          opacity: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.3] }),
-          transform: [{ scale: GLOW.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.06] }) }],
-        }}
-      />
       {lod === 0 ? (
         check(12)
       ) : (
@@ -4204,6 +4220,7 @@ export default function GardenScreen() {
     : farm;
   // 5 saniyede bir yenilenir (büyüme aşamaları için yeterli); kaydırma ve sürüklemede yeniden hesaplanmaz.
   FEST_LIVE = festOn(now);
+  LOOK = seasonLook(now);
   LIVE_ANIM = FEST_LIVE ? ANIM_FEST : ANIM;
   const sprTick = Math.floor(now / 5000);
   if (!sprCache.current || sprCache.current.f !== farmView || sprCache.current.tick !== sprTick)
@@ -4271,7 +4288,9 @@ export default function GardenScreen() {
     doneSeen.current = doneN;
   }
   const lod: 0 | 1 | 2 = zoom < 0.85 ? 0 : zoom > 1.5 ? 2 : 1;
-  const indK = s ? Math.min(2.4, Math.max(0.8, 1 / s)) : 1; // ekranda sabit boy
+  // Ekranda sabit boy. Alt sınır yok: yakınlaştırınca gösterge dünyayla birlikte büyütülmez (büyütülen yazı bulanır);
+  // her zaman kendi çözünürlüğünde çizilir.
+  const indK = s ? Math.min(2.4, 1 / s) : 1;
   startGlow();
   {
     const [ar, ac] = rc(BARN_TILE);
@@ -4403,6 +4422,19 @@ export default function GardenScreen() {
     if (tl.k === 'decor' && DECOR[tl.item].station) prodBadge(`b${i}`, i, x, y - TW * 1.05, z, stationJobs(farm, tl.item as Station));
     if (tl.k === 'building') {
       const ready = tl.res.filter((q) => residentReady(q, now));
+      // Aç hayvan: barınağın üstünde küçük yem simgesi (hazır ürün varsa onun yanında durur).
+      const hungry = tl.res.filter((q) => needsFeed(q.id) && q.fed === null).length;
+      if (hungry && lod > 0)
+        badges.push({
+          key: `f${i}`,
+          i,
+          x: x + (ready.length ? 20 * indK : 0),
+          y: y - TW * 0.95,
+          z,
+          kind: 'feed',
+          art: 'bugday',
+          n: hungry,
+        });
       if (ready.length)
         badges.push({
           key: `b${i}`,
@@ -4712,7 +4744,7 @@ export default function GardenScreen() {
           }}
         >
           <Image
-            source={(FEST_LIVE ? ART.kis_manzara : ART.manzara).src}
+            source={(LOOK && SEASON_BG[LOOK]) || ART.manzara.src}
             style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }}
           />
           {/* Mevsim örtüsü kaldırıldı: kışın manzaranın üstüne binen beyaz örtü renkleri solduruyordu. */}
@@ -5852,7 +5884,7 @@ export function FarmVisit({
           }}
         >
           <Image
-            source={(FEST_LIVE ? ART.kis_manzara : ART.manzara).src}
+            source={(LOOK && SEASON_BG[LOOK]) || ART.manzara.src}
             style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }}
           />
           <Ground f={farm} sel={null} grid={false} />
@@ -7456,11 +7488,9 @@ function Sheet(p: SheetProps) {
           ? `${big} büyük ürün hazır · hasat günüyle ortak hasat 🌾`
           : p.thirsty
             ? `${p.partnerName}’in ${p.thirsty} ürünü susuz 💧`
-            : hungryAll
-              ? `${hungryAll} hayvan aç · kümese ya da ağıla dokun, oradan yemle`
-              : farm.harvests < 20
-                ? 'Depoya, posta kutusuna, pazar tezgâhına ya da atölyeye dokun: hepsi oradan açılır'
-                : '';
+            : farm.harvests < 20
+              ? 'Depoya, posta kutusuna, pazar tezgâhına ya da atölyeye dokun: hepsi oradan açılır'
+              : '';
     // Alt menü: Dükkan, Depo, Düzenle, Görevler, Harita. Üstünde toplu sulama/toplama hapları ve (varsa) kısa ipucu.
     const items: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; on?: boolean; n?: number; onPress: () => void }[] = [
       { key: 'shop', label: 'Dükkan', icon: 'storefront', onPress: p.onShop },
@@ -9111,16 +9141,18 @@ const festBoxText = (b: (typeof FEST_BOXES)[number]) =>
 // Kar taneleri: ekran katmanında, yerel sürücüyle düşer; çiftliğin çizimine ve dokunuşlara karışmaz.
 // Üç derinlik: uzaktaki taneler küçük, soluk ve yavaş; yakındakiler iri ve hızlıdır. Hepsi hafif rüzgârla yana sürüklenir,
 // düşerken sağa sola salınır; aynı hizada ve aynı anda düşmesinler diye başlangıçları dağıtılmıştır.
-const FLAKES = Array.from({ length: 36 }, (_, i) => {
-  const depth = i % 3; // 0 uzak, 2 yakın
+const FLAKES = Array.from({ length: 54 }, (_, i) => {
+  const depth = i % 3; // 0 uzak, 1 orta, 2 yakın
+  const big = i % 9 === 4; // arada iri, yumuşak lapa taneler
   return {
     x: ((i * 53 + 17) % 100) / 100,
-    s: [2, 3.5, 5][depth] + ((i * 7) % 2),
-    d: [15000, 11000, 8000][depth] + ((i * 911) % 3500),
-    delay: (i * 677) % 9000,
-    sway: 8 + ((i * 13) % 14),
-    wind: 26 + depth * 16,
-    o: [0.45, 0.7, 0.92][depth],
+    s: big ? 9 + (i % 3) : [1.6, 3, 4.6][depth] + ((i * 7) % 3) * 0.6,
+    d: (big ? 9500 : [17000, 12000, 7800][depth]) + ((i * 911) % 4200),
+    delay: (i * 677) % 11000,
+    sway: 6 + ((i * 13) % 18),
+    // rüzgâr hep aynı yöne eser ama her tane farklı sürüklenir; yakındakiler daha çok savrulur
+    wind: 18 + depth * 22 + ((i * 29) % 26),
+    o: big ? 0.5 : [0.38, 0.66, 0.95][depth],
   };
 });
 function Flake({ f, w, h }: { f: (typeof FLAKES)[number]; w: number; h: number }) {
