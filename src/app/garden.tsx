@@ -4711,7 +4711,10 @@ export default function GardenScreen() {
             transform: [{ translateX: camAnim.tx }, { translateY: camAnim.ty }, { scale: camAnim.s }],
           }}
         >
-          <Image source={ART.manzara.src} style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }} />
+          <Image
+            source={(FEST_LIVE ? ART.kis_manzara : ART.manzara).src}
+            style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }}
+          />
           {/* Mevsim örtüsü kaldırıldı: kışın manzaranın üstüne binen beyaz örtü renkleri solduruyordu. */}
           <Ground f={farmView} sel={lift ? liftTarget : seed ? seedTarget : sel} grid={editMode || !!placing || !!lift} />
           <FieldFrame f={farmView} />
@@ -5846,7 +5849,10 @@ export function FarmVisit({
             transform: [{ translateX: cam.x }, { translateY: cam.y }, { scale: cam.s }],
           }}
         >
-          <Image source={ART.manzara.src} style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }} />
+          <Image
+            source={(FEST_LIVE ? ART.kis_manzara : ART.manzara).src}
+            style={{ position: 'absolute', left: BG.x, top: BG.y, width: BG.w, height: BG.h }}
+          />
           <Ground f={farm} sel={null} grid={false} />
           <FieldFrame f={farm} />
           {list.map((sp) => (

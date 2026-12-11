@@ -246,6 +246,8 @@ export const ART: Record<string, { src: ImageSourcePropType; h: number }> = {
   kiraz: { src: require('../../assets/farm/kiraz.webp'), h: 0.985 },
   armut: { src: require('../../assets/farm/armut.webp'), h: 1.004 },
   manzara: { src: require('../../assets/farm/manzara.webp'), h: 2880 / 2040 }, // çiftliğin oturduğu vadi: ortada çayır, çevresinde orman (2040×2880)
+  // Kış Şenliği: aynı vadinin karlı hâli (manzarayla birebir hizalı; şenlikte onun yerine çizilir)
+  kis_manzara: { src: require('../../assets/farm/kis_manzara.webp'), h: 1.412 },
   kumes: { src: require('../../assets/farm/kumes.webp'), h: 1.029 },
   agil: { src: require('../../assets/farm/agil.webp'), h: 0.781 },
   // Yeni görünüm: zemin dokuları, simgeler ve yeni süsler
