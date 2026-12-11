@@ -1102,7 +1102,11 @@ export type Farm = {
   ff?: Partial<Record<'house' | 'barn' | 'gift', 1>>; // yatay çevrilmiş sabit yapılar (ev, depo, sepet tezgâhı); yalnız görünüm
   kept?: Partial<Record<DecorId, number>>;
   box?: { t: Tile; from: number }[]; // depoya kaldırılan tarla, patika, ağaç, bina, hayvan: durumlarıyla (ekin süresi, içindeki hayvanlar) saklanır // depoya kaldırılan süsler: istenince parasız yeniden yerleştirilir
-  fest?: { id: string; n: number; last: string; by: string }; // şenlik takvimi: açılan kutu sayısı, son açılan gün (TR) ve açan
+  fest?: { id: string; n: number; last: string; by: string; kit?: 1 }; // şenlik takvimi: açılan kutu sayısı, son açılan gün (TR) ve açan; kit: şenlik süsleri verildi
+  cnt?: { ord?: number; big?: number; made?: number; gift?: number }; // rozet sayaçları: teslim edilen sipariş, büyük sipariş, üretilen ürün, not ve hediye
+  hv?: Record<string, number>; // ustalık: ürün başına toplam hasat/üretim
+  bdg?: Record<string, number>; // rozet albümü: ailede alınan basamak (1 bronz … 4 elmas)
+  mst?: Record<string, number>; // ustalık: üründe alınan yıldız (1–3)
   gemE?: number; // elmas: seviye dışında kazanılan (büyük sipariş)
   gemS?: number; // elmas: harcanan
 };
@@ -1568,6 +1572,9 @@ export type Action =
   | { a: 'wallTheme'; i: number; t: number } // bütün çitlerin rengi (yalnız görünüm)
   | { a: 'flip'; i: number } // süsü, ağacı ya da binayı yatay çevir
   | { a: 'store'; i: number } // süsü depoya kaldır
+  | { a: 'festKit'; i: number } // şenlik süslerini bir kez ver: evin çevresindeki boş çimenlere konur, sığmayan depoya gider
+  | { a: 'badge'; i: number; fam: BadgeFam } // rozet albümünde sıradaki basamağı al
+  | { a: 'master'; i: number; key: string } // üründe sıradaki ustalık yıldızını al
   | { a: 'festBox'; i: number; tog?: boolean } // şenlik takviminin sıradaki kutusunu aç (tog: partner de çiftlikte)
   | { a: 'unbox'; i: number; g: string } // depodaki (box) o türden son kaldırılanı yere koy
   | { a: 'unboxAll'; i: number } // depodaki her şeyi, eski yeri hâlâ boşsa oraya geri koy
@@ -1661,6 +1668,97 @@ export const festDaysLeft = (now: number) => Math.max(0, Math.ceil((FEST.to - no
 // Gün, telefonun değil Türkiye saatinin günüdür (sunucu saatinden).
 export const festDay = (now: number) => new Date(now + 3 * 3600000).toISOString().slice(0, 10);
 // Takvim ödülleri (Taner onayı, 9 Aralık 2026): toplam 6.000 altın, 12 elmas, 4 süs. Son kutu birlikte açılır.
+// Şenlik süs takımı: şenlikte bir kez, kendiliğinden verilir (satılmaz). Gerçek süslerdir; istenen yere taşınır.
+export const FEST_KIT: DecorId[] = [
+  'k_agac',
+  'k_hediye',
+  'k_kardanadam',
+  'k_lamba',
+  'k_kizak',
+  'k_lamba',
+  'k_tezgah',
+  'k_cam',
+  'k_kemer',
+  'k_lamba',
+  'k_hediye',
+  'k_cam',
+  'k_lamba',
+  'k_cam',
+];
+// Süslerin ilk yeri: evin çevresindeki boş çimenler, yakından uzağa ve önce öndekiler; birbirine yapışmazlar.
+export function festSpots(f: Farm, n: number): number[] {
+  const house = houseTile(f);
+  const hr = Math.floor(house / N);
+  const hc = house % N;
+  const gift = giftTile(f);
+  const note = noteTile(f);
+  const dist = (i: number) => {
+    const r = Math.floor(i / N);
+    const c = i % N;
+    return Math.max(r < hr - 1 ? hr - 1 - r : r - hr, c < hc - 1 ? hc - 1 - c : c - hc);
+  };
+  const ring: number[] = [];
+  f.tiles.forEach((t, i) => {
+    const d = dist(i);
+    if (t.k === 'grass' && i !== gift && i !== note && d >= 1 && d <= 7) ring.push(i);
+  });
+  ring.sort((a, b) => dist(a) - dist(b) || Math.floor(b / N) + (b % N) - (Math.floor(a / N) + (a % N)) || a - b);
+  const taken = new Set<number>();
+  const out: number[] = [];
+  for (const i of ring) {
+    if (out.length >= n) break;
+    const r = Math.floor(i / N);
+    const c = i % N;
+    if ([(r - 1) * N + c, (r + 1) * N + c, c > 0 ? i - 1 : -1, c < N - 1 ? i + 1 : -1].some((j) => taken.has(j))) continue;
+    taken.add(i);
+    out.push(i);
+  }
+  return out;
+}
+
+// ---------- Rozet Albümü ve Ustalık (uzun vade) ----------
+// Yalnız ekler: fiyat, süre, seviye ve yerleşime dokunmaz. Ödüller bir kez alınır.
+export type BadgeFam = 'hasat' | 'siparis' | 'buyuk' | 'uretim' | 'hediye' | 'arazi';
+export const BADGE_TIER = ['Bronz', 'Gümüş', 'Altın', 'Elmas'];
+export const BADGE_REWARD: { coins: number; gems?: number }[] = [
+  { coins: 200 },
+  { coins: 500 },
+  { coins: 1500, gems: 1 },
+  { coins: 5000, gems: 3 },
+];
+export const BADGES: Record<BadgeFam, { name: string; sub: string; art: string; at: number[] }> = {
+  hasat: { name: 'Ortak hasat', sub: 'biri eker, diğeri sular', art: 'bugday', at: [50, 250, 1000, 5000] },
+  siparis: { name: 'Sipariş defteri', sub: 'teslim edilen sipariş', art: 'pazar', at: [10, 50, 200, 1000] },
+  buyuk: { name: 'Haftalık büyük sipariş', sub: 'tamamlanan hafta', art: 'sepet_dolu', at: [1, 5, 20, 52] },
+  uretim: { name: 'Mutfak ve atölye', sub: 'üretilen ürün', art: 'ekmek', at: [25, 200, 1000, 5000] },
+  hediye: { name: 'Birbirine not ve hediye', sub: 'asılan not, gönderilen sepet', art: 'sevgilikutusu', at: [5, 25, 100, 365] },
+  arazi: { name: 'Arazi', sub: 'açılan ve satın alınan parsel', art: 'balta', at: [1, 5, 15, 216] }, // 216: bugünkü arazinin tamamı (16 iç + 200 dış parsel)
+};
+export const badgeCount = (f: Farm, fam: BadgeFam): number =>
+  fam === 'hasat'
+    ? (f.harvests ?? 0)
+    : fam === 'siparis'
+      ? (f.cnt?.ord ?? 0)
+      : fam === 'buyuk'
+        ? (f.cnt?.big ?? 0)
+        : fam === 'uretim'
+          ? (f.cnt?.made ?? 0)
+          : fam === 'hediye'
+            ? (f.cnt?.gift ?? 0)
+            : (f.bought ?? 0) + (f.outer ?? 0);
+// Alınmayı bekleyen rozet var mı (ailede sıradaki basamağın eşiği geçildi)
+export const badgeReady = (f: Farm, fam: BadgeFam) => {
+  const got = f.bdg?.[fam] ?? 0;
+  return got < BADGES[fam].at.length && badgeCount(f, fam) >= BADGES[fam].at[got];
+};
+export const MASTER_AT = [100, 500, 2000];
+export const MASTER_REWARD: { coins: number; gems?: number }[] = [{ coins: 100 }, { coins: 300 }, { coins: 0, gems: 1 }];
+export const masterReady = (f: Farm, key: string) => {
+  const got = f.mst?.[key] ?? 0;
+  return got < MASTER_AT.length && (f.hv?.[key] ?? 0) >= MASTER_AT[got];
+};
+export const starsOf = (f: Farm) => Object.values(f.mst ?? {}).reduce((a, b) => a + b, 0);
+
 export const FEST_BOXES: { coins?: number; gems?: number; decor?: DecorId }[] = [
   { coins: 300 },
   { gems: 2 },
@@ -1769,6 +1867,14 @@ export function applyAction(
     f.stock[k] = (f.stock[k] ?? 0) + n;
     if (!f.seen?.[k]) f.seen = { ...f.seen, [k]: 1 }; // koleksiyona işlenir
   };
+  // Kendi emeğiyle elde edilen ürün (hasat, hayvan ürünü, meyve, üretim): depoya girer ve ustalık sayacına işlenir.
+  const grow = (k: string, n = 1) => {
+    put(k, n);
+    f.hv = { ...(f.hv ?? {}), [k]: (f.hv?.[k] ?? 0) + n };
+  };
+  const bump = (k: 'ord' | 'big' | 'made' | 'gift', n = 1) => {
+    f.cnt = { ...(f.cnt ?? {}), [k]: (f.cnt?.[k] ?? 0) + n };
+  };
   fillOrders(f, now);
   const t = f.tiles[act.i];
   if (!t) return 'Böyle bir yer yok.';
@@ -1810,7 +1916,7 @@ export function applyAction(
       if (!cropReady(t, now)) return 'Henüz olmadı.';
       const c = CROPS[t.crop];
       f.xp += c.xp;
-      put(t.crop);
+      grow(t.crop);
       if (t.watered) f.harvests += 1; // biri ekti, diğeri suladı: ortak hasat
       f.tiles[act.i] = { k: 'soil' };
       const roll = hashOf(`${act.i}:${t.at}:${t.crop}`) % 100;
@@ -1831,7 +1937,7 @@ export function applyAction(
       if (!animalReady(t, now)) return 'Henüz hazır değil.';
       const an = ANIMALS[t.item];
       f.xp += an.xp;
-      for (const k of an.products) put(k);
+      for (const k of an.products) grow(k);
       f.tiles[act.i] = { ...t, last: now };
       text = `${name} ${productNames(t.item)} topladı`;
       break;
@@ -1968,9 +2074,62 @@ export function applyAction(
       const an = ANIMALS[act.item];
       return `${an.name} ${BUILDINGS[buildingFor(act.item)].name.toLowerCase()}te yaşar; dükkândan önce bina kur.`;
     }
+    case 'festKit': {
+      if (!festOn(now)) return 'Şenlik şu an açık değil.';
+      const st: NonNullable<Farm['fest']> = f.fest?.id === FEST.id ? f.fest : { id: FEST.id, n: 0, last: '', by: '' };
+      if (st.kit) return 'Şenlik süsleri zaten verildi.';
+      // Süsler gerçek süs olarak gelir (taşınır, döndürülür, depoya kalkar). Yalnız BOŞ çimene konur: mevcut hiçbir şey
+      // yerinden oynamaz. Evin çevresinde yer bulamayan süs depoya (düzenleme modundaki süs deposu) gider.
+      const spots = festSpots(f, FEST_KIT.length);
+      const kept = { ...(f.kept ?? {}) };
+      let placed = 0;
+      FEST_KIT.forEach((item, k) => {
+        const at = spots[k];
+        if (at === undefined) kept[item] = (kept[item] ?? 0) + 1;
+        else {
+          f.tiles[at] = { k: 'decor', item };
+          placed++;
+        }
+      });
+      f.kept = kept;
+      f.fest = { ...st, kit: 1 };
+      text = `Kış Şenliği süsleri geldi: ${placed} süs çiftliğe kondu${placed < FEST_KIT.length ? `, ${FEST_KIT.length - placed} süs depoda` : ''} 🎄`;
+      break;
+    }
+    case 'badge': {
+      const b = BADGES[act.fam];
+      if (!b) return 'Böyle bir rozet yok.';
+      const got = f.bdg?.[act.fam] ?? 0;
+      if (got >= b.at.length) return 'Bu ailenin bütün rozetleri alındı.';
+      const have = badgeCount(f, act.fam);
+      if (have < b.at[got])
+        return `${BADGE_TIER[got]} rozet ${b.at[got].toLocaleString('tr-TR')} olunca açılır; şu an ${have.toLocaleString('tr-TR')}.`;
+      const rw = BADGE_REWARD[got];
+      f.coins += rw.coins;
+      if (rw.gems) f.gemE = (f.gemE ?? 0) + rw.gems;
+      f.bdg = { ...(f.bdg ?? {}), [act.fam]: got + 1 };
+      gained = rw.coins;
+      text = `${name} ${b.name.toLocaleLowerCase('tr-TR')} ${BADGE_TIER[got].toLocaleLowerCase('tr-TR')} rozetini aldı: +${rw.coins} altın${rw.gems ? `, ${rw.gems} elmas` : ''} 🏅`;
+      break;
+    }
+    case 'master': {
+      if (!PRODUCT_NAME[act.key]) return 'Böyle bir ürün yok.';
+      const got = f.mst?.[act.key] ?? 0;
+      if (got >= MASTER_AT.length) return 'Bu ürünün bütün yıldızları alındı.';
+      const have = f.hv?.[act.key] ?? 0;
+      if (have < MASTER_AT[got])
+        return `${got + 1}. yıldız ${MASTER_AT[got].toLocaleString('tr-TR')} hasatta; şu an ${have.toLocaleString('tr-TR')}.`;
+      const rw = MASTER_REWARD[got];
+      f.coins += rw.coins;
+      if (rw.gems) f.gemE = (f.gemE ?? 0) + rw.gems;
+      f.mst = { ...(f.mst ?? {}), [act.key]: got + 1 };
+      gained = rw.coins;
+      text = `${name} ${PRODUCT_NAME[act.key].toLocaleLowerCase('tr-TR')} ustalığında ${got + 1}. yıldızı aldı ⭐`;
+      break;
+    }
     case 'festBox': {
       if (!festOn(now)) return 'Şenlik şu an açık değil.';
-      const st = f.fest?.id === FEST.id ? f.fest : { id: FEST.id, n: 0, last: '', by: '' };
+      const st: NonNullable<Farm['fest']> = f.fest?.id === FEST.id ? f.fest : { id: FEST.id, n: 0, last: '', by: '' };
       if (st.n >= FEST_BOXES.length) return 'Bütün kutular açıldı.';
       const day = festDay(now);
       if (st.last === day) return 'Bugünün kutusu açıldı; yarın yeni kutu var.';
@@ -1982,7 +2141,7 @@ export function applyAction(
       if (box.coins) f.coins += box.coins;
       if (box.gems) f.gemE = (f.gemE ?? 0) + box.gems;
       if (box.decor) f.kept = { ...(f.kept ?? {}), [box.decor]: (f.kept?.[box.decor] ?? 0) + 1 };
-      f.fest = { id: FEST.id, n: st.n + 1, last: day, by: uid };
+      f.fest = { ...st, n: st.n + 1, last: day, by: uid };
       text = `${name} şenlik takviminin ${st.n + 1}. kutusunu açtı`;
       break;
     }
@@ -2177,6 +2336,7 @@ export function applyAction(
       if (t.k !== 'animal' && t.k !== 'decor' && t.k !== 'tree' && t.k !== 'building') return 'Kaldırılacak bir şey yok.';
       if (act.i === noteTile(f)) return 'Not Ağacı kalkmaz; notlarınız orada.';
       if (t.k === 'building' && t.res.length) return 'İçinde hayvan varken bina kaldırılmaz.';
+      if (t.k === 'decor' && DECOR[t.item].fest) return 'Şenlik süsleri satılmaz; depoya kaldırabilirsin.';
       const cost =
         t.k === 'animal'
           ? ANIMALS[t.item].cost
@@ -2245,7 +2405,7 @@ export function applyAction(
       if (t.k !== 'tree') return 'Burada ağaç yok.';
       if (!treeReady(t, now)) return 'Meyveler henüz olmadı.';
       const tr = TREES[t.item];
-      put(t.item, tr.yieldN);
+      grow(t.item, tr.yieldN);
       f.xp += tr.xp;
       f.tiles[act.i] = { ...t, last: now };
       text = `${name} ${tr.yieldN} ${tr.fruit.toLowerCase()} topladı`;
@@ -2317,7 +2477,7 @@ export function applyAction(
       if (!ready.length) return 'Henüz hazır ürün yok.';
       const names = new Set<string>();
       for (const r of ready) {
-        for (const k of ANIMALS[r.id].products) put(k);
+        for (const k of ANIMALS[r.id].products) grow(k);
         f.xp += ANIMALS[r.id].xp;
         names.add(productNames(r.id));
       }
@@ -2333,7 +2493,7 @@ export function applyAction(
       for (const j of ids) {
         const tj = f0.tiles[j];
         if (tj.k !== 'crop') continue;
-        put(tj.crop);
+        grow(tj.crop);
         f.xp += CROPS[tj.crop].xp;
         names.add(CROPS[tj.crop].name.toLowerCase());
         f.tiles[j] = { k: 'soil' };
@@ -2484,6 +2644,7 @@ export function applyAction(
         f.tools = { ...toolsOf(f), balta: toolsOf(f).balta + 2, kazma: toolsOf(f).kazma + 1 };
         if (both) f.harvests += 2;
         o.done = now;
+        bump('big');
         f.gemE = (f.gemE ?? 0) + BIG_GEMS;
         text = `${name} haftalık büyük siparişi tamamladı: +${coins} altın, ${BIG_GEMS} elmas, 2 balta, 1 kazma${both ? ' · birlikte doldurdunuz 💛' : ''}`;
       } else text = `${name} büyük siparişe ${moved} ürün verdi; ${left} ürün kaldı`;
@@ -2501,6 +2662,7 @@ export function applyAction(
       if (o.tool) f.tools = { ...toolsOf(f), [o.tool]: toolsOf(f)[o.tool] + 1 };
       const both = o.by.length >= 2;
       if (both) f.harvests += 1;
+      bump('ord');
       f.orders[k] = makeOrder(f, now, now + ORDER_REFILL);
       text = `${name}, ${orderWho(o)} siparişini teslim etti: +${o.coins} altın${o.tool ? ` ve 1 ${TOOLS[o.tool].name.toLocaleLowerCase('tr-TR')}` : ''}${both ? ' · ikiniz katkı verdiniz, ortak hasat sayıldı 💛' : ''}`;
       break;
@@ -2535,7 +2697,8 @@ export function applyAction(
       const done = mine.filter((j) => j.ready <= now && (!act.job || j.id === act.job));
       if (!done.length) return 'Henüz hazır olan yok.';
       for (const j of done) {
-        put(j.recipe, j.n);
+        grow(j.recipe, j.n);
+        bump('made', j.n);
         f.xp += RECIPES[j.recipe]?.xp ?? 0;
         gained += j.n;
       }
@@ -2553,6 +2716,7 @@ export function applyAction(
       if (wait === 'day') return 'Günde bir sepet gönderebilirsin.';
       if (!hasAll(f, b.needs)) return `${b.name} için depoda ${needsText(b.needs)} gerek.`;
       take(b.needs);
+      bump('gift');
       f.gifts = [
         ...(f.gifts ?? []),
         {
@@ -2608,6 +2772,7 @@ export function applyAction(
       if (!txt) return 'Boş not olmaz.';
       if (notesToday(f0, uid, now) >= NOTES_PER_DAY) return 'Bugünlük notlar doldu.';
       f.notes = [{ by: uid, text: txt, at: now }, ...f.notes].slice(0, 40);
+      bump('gift');
       text = `${name} Not Ağacı’na bir not astı 🍃`;
       break;
     }

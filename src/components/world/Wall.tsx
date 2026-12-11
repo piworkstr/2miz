@@ -1,6 +1,6 @@
 import Svg, { Path } from 'react-native-svg';
 
-import { WALL_BOX, wallShapes, wallSnow, type WallKind } from '../../lib/wallArt';
+import { WALL_BOX, wallShapes, wallLights, wallSnow, type WallKind } from '../../lib/wallArt';
 
 // Çit rengi temaları: ahşabın koyu, açık ve orta tonu değişir; taş duvar ve çiçekler aynı kalır.
 export const WALL_THEMES = [
@@ -18,6 +18,7 @@ export function Wall({
   flowers,
   theme = 0,
   snow,
+  lights,
 }: {
   kind: WallKind;
   mask: number;
@@ -25,6 +26,7 @@ export function Wall({
   flowers?: boolean;
   theme?: number;
   snow?: boolean; // kış görünümü: üstünde ince kar
+  lights?: boolean; // şenlik: renkli ampul dizisi
 }) {
   const map = (kind === 'cit' ? WALL_THEMES[theme]?.map : null) as Record<string, string> | null | undefined;
   const c = (v?: string) => (v && map?.[v]) || v || 'none';
@@ -36,6 +38,10 @@ export function Wall({
       {snow &&
         wallSnow(kind, mask).map((s, k) => (
           <Path key={`k${k}`} d={s.d} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw ?? 0} strokeLinejoin="round" />
+        ))}
+      {lights &&
+        wallLights(mask).map((s, k) => (
+          <Path key={`l${k}`} d={s.d} fill={s.fill ?? 'none'} stroke={s.stroke ?? 'none'} strokeWidth={s.sw ?? 0} strokeLinecap="round" />
         ))}
     </Svg>
   );

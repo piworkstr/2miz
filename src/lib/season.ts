@@ -134,3 +134,19 @@ export const seasonLook = (now: number): Season | null => {
   const s = seasonOf(now);
   return s === 'yaz' ? null : s;
 };
+
+// Kış Şenliği ışıkları: yalnız şenlik süresince kış çiziminin yerine geçer (ağaçlarda renkli ampul dizileri).
+// Üretim: scripts/ciftlik/senlik_auto.py
+export const FEST_SKIN: Record<string, ImageSourcePropType> = {
+  elma: require('../../assets/farm/sen_elma.webp'),
+  kiraz: require('../../assets/farm/sen_kiraz.webp'),
+  armut: require('../../assets/farm/sen_armut.webp'),
+  zeytin: require('../../assets/farm/sen_zeytin.webp'),
+  avokado: require('../../assets/farm/sen_avokado.webp'),
+  kakao: require('../../assets/farm/sen_kakao.webp'),
+  limon: require('../../assets/farm/sen_limon.webp'),
+  findik: require('../../assets/farm/sen_findik.webp'),
+  tree: require('../../assets/farm/sen_tree.webp'),
+  sus_cam: require('../../assets/farm/sen_sus_cam.webp'),
+  sus_sogut: require('../../assets/farm/sen_sus_sogut.webp'),
+};

@@ -171,3 +171,29 @@ export function wallSnow(kind: WallKind, mask: number): Shape[] {
   if (kind === 'cit') d += `M${cx - 4},${cy - 24.4} L${cx},${cy - 31.2} L${cx + 4},${cy - 24.4} Z`;
   return [{ d, fill: '#F8FBFF', stroke: 'rgba(150,170,205,0.55)', sw: 0.5 }];
 }
+
+// Şenlik ışıkları: çit ve duvar boyunca sarkan renkli ampuller (yalnız Kış Şenliği'nde, yalnız görünüm).
+const BULBS = ['#FFD678', '#EB463C', '#50BE6E', '#5A96F0'];
+export function wallLights(mask: number): Shape[] {
+  const { cx, cy } = WALL_BOX;
+  const m = mask || 10;
+  const out: Shape[] = [];
+  const dot = (x: number, y: number, r: number) => `M${n1(x - r)},${n1(y)} a${r},${r} 0 1,0 ${r * 2},0 a${r},${r} 0 1,0 ${-r * 2},0 Z `;
+  let wire = '';
+  const by: string[] = BULBS.map(() => '');
+  let glow = '';
+  DIRS.filter(([b]) => m & b).forEach(([b, dx, dy]) => {
+    const y0 = cy - 14.5;
+    wire += `M${cx},${y0} Q${n1(cx + dx * 0.5)},${n1(y0 + dy * 0.5 + 3.2)} ${cx + dx},${y0 + dy} `;
+    [0.2, 0.5, 0.8].forEach((t, k) => {
+      const x = cx + dx * t;
+      const y = y0 + dy * t + 3.2 * 2 * t * (1 - t) + 1.2;
+      glow += dot(x, y, 3.4);
+      by[(k + b) % BULBS.length] += dot(x, y, 1.7);
+    });
+  });
+  out.push({ d: wire, stroke: 'rgba(40,60,40,0.7)', sw: 0.6 });
+  out.push({ d: glow, fill: 'rgba(255,225,150,0.28)' });
+  by.forEach((d, k) => d && out.push({ d, fill: BULBS[k], stroke: 'rgba(60,30,10,0.35)', sw: 0.3 }));
+  return out;
+}

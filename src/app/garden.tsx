@@ -120,6 +120,15 @@ import {
   hasStation,
   FEST,
   FEST_BOXES,
+  BADGES,
+  BADGE_REWARD,
+  BADGE_TIER,
+  MASTER_AT,
+  badgeCount,
+  badgeReady,
+  masterReady,
+  starsOf,
+  type BadgeFam,
   festDay,
   festDaysLeft,
   festOn,
@@ -215,7 +224,7 @@ import { hapticsOff, setHapticsOff } from '../lib/haptics';
 import type { FarmBonus } from '../lib/farmBonus';
 import { ANIM, MILL } from '../lib/farmAnim';
 import { ANIM_KIS } from '../lib/farmAnimKis';
-import { SEASON_BG, SEASON_SKIN, seasonLook } from '../lib/season';
+import { FEST_SKIN, SEASON_BG, SEASON_SKIN, seasonLook } from '../lib/season';
 
 // Kış Şenliği açıkken görünüm değişir: binalar karlı ve ışıklı çizimleriyle, hayvanlar atkılı ve bereli kareleriyle çizilir.
 // Yalnız görüntüdür; kayıttaki hiçbir şey değişmez ve şenlik bitince kendiliğinden eski hâline döner.
@@ -775,51 +784,6 @@ function sprites(f: Farm, now: number): Spr[] {
       }
     }
   });
-  // Kış Şenliği: süsler kendiliğinden gelir. Evin çevresindeki BOŞ çimenlere çizilir; kayda yazılmaz, hiçbir kareyi doldurmaz,
-  // yerleşimi değiştirmez ve şenlik bitince kendiliğinden kalkar. Boş çimen yoksa o süs çizilmez.
-  if (festOn(now)) {
-    const [hr, hc] = rc(houseAt);
-    const free = (i: number) => f.tiles[i]?.k === 'grass' && i !== giftAt;
-    const taken = new Set<number>();
-    const ring: number[] = [];
-    for (let d = 1; d <= 4; d++)
-      for (let r = hr - 1 - d; r <= hr + d; r++)
-        for (let c = hc - 1 - d; c <= hc + d; c++) {
-          if (r < 0 || c < 0 || r >= N || c >= N) continue;
-          if (Math.max(r < hr - 1 ? hr - 1 - r : r - hr, c < hc - 1 ? hc - 1 - c : c - hc) !== d) continue;
-          ring.push(r * N + c);
-        }
-    // Öndeki (r + c büyük) kareler önce: süsler evin önünde ve yanında görünür.
-    ring.sort((a, b) => {
-      const [ar, ac] = rc(a);
-      const [br, bc] = rc(b);
-      const da = Math.max(ar < hr - 1 ? hr - 1 - ar : ar - hr, ac < hc - 1 ? hc - 1 - ac : ac - hc);
-      const db = Math.max(br < hr - 1 ? hr - 1 - br : br - hr, bc < hc - 1 ? hc - 1 - bc : bc - hc);
-      return da - db || br + bc - (ar + ac);
-    });
-    (['k_agac', 'k_hediye', 'k_kardanadam', 'k_kizak', 'k_lamba'] as DecorId[]).forEach((item) => {
-      // Birbirine yapışmasınlar: komşu karesi dolu olmayan ilk boş çimen.
-      const at = ring.find((i) => {
-        if (!free(i) || taken.has(i)) return false;
-        const [r, c] = rc(i);
-        return ![(r - 1) * N + c, (r + 1) * N + c, r * N + c - 1, r * N + c + 1].some((j) => taken.has(j));
-      });
-      if (at === undefined) return;
-      taken.add(at);
-      const [r, c] = rc(at);
-      const p = center(r, c);
-      out.push({
-        key: `kis${item}`,
-        art: DECOR[item].sp,
-        x: p.x,
-        y: p.y + TH * 0.32,
-        z: zOf(r, c) + 6,
-        w: TW * Math.min(DECOR[item].w, 1.4),
-        sh: 0.85,
-        glow: item === 'k_lamba' ? 0.82 : item === 'k_agac' ? 0.5 : undefined,
-      });
-    });
-  }
   return out;
 }
 
@@ -925,14 +889,21 @@ function SwayImg({ s, src, h }: { s: Spr; src: ImageSourcePropType; h: number })
 }
 const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
   const a = ART[s.art];
-  const skin = LOOK ? SEASON_SKIN[LOOK]?.[s.art] : undefined;
+  const skin = (FEST_LIVE && FEST_SKIN[s.art]) || (LOOK ? SEASON_SKIN[LOOK]?.[s.art] : undefined);
   if (s.wall)
     return (
       <View
         pointerEvents="none"
         style={{ position: 'absolute', left: s.x - WALL_BOX.cx, top: s.y - WALL_BOX.cy, zIndex: Math.floor(s.z), opacity: s.o ?? 1 }}
       >
-        <Wall kind={s.wall.kind} mask={s.wall.mask} flowers={s.wall.flowers} theme={s.wall.theme} snow={LOOK === 'kis'} />
+        <Wall
+          kind={s.wall.kind}
+          mask={s.wall.mask}
+          flowers={s.wall.flowers}
+          theme={s.wall.theme}
+          snow={LOOK === 'kis'}
+          lights={FEST_LIVE}
+        />
       </View>
     );
   if (!a) return null;
@@ -2698,7 +2669,7 @@ export default function GardenScreen() {
   const [showLog, setShowLog] = useState(false);
   const [showMarket, setShowMarket] = useState(false);
   // true: sipariş defteri · 'ws': atölye listesi (ikisi de aynı alt tabelada açılır)
-  const [showOrders, setShowOrders] = useState<boolean | 'ws' | 'fest'>(false);
+  const [showOrders, setShowOrders] = useState<boolean | 'ws' | 'fest' | 'album'>(false);
   // Kış Şenliği: kar yağışı tercihi telefonda saklanır (varsayılan açık).
   const [snow, setSnow] = useState(true);
   useEffect(() => {
@@ -3493,6 +3464,9 @@ export default function GardenScreen() {
               'visitOpen',
               'plusBox',
               'festBox',
+              'festKit',
+              'badge',
+              'master',
               'storeAll',
               'unboxAll',
               'wallTheme',
@@ -3989,6 +3963,16 @@ export default function GardenScreen() {
 
   // Ziyaret için herkese açık kopya (yalnızca görünüm; altın, depo ve notlar yok).
   usePublishFarm(couple?.id, couple ? farm : null, [profile, partnerProfile]);
+
+  // Kış Şenliği süsleri bir kez, kendiliğinden gelir: gerçek süs olarak evin çevresindeki boş çimenlere konur (taşınabilir).
+  const kitAsked = useRef(false);
+  const kitDue = !!couple && !!partnerId && !!user && festOn(Date.now()) && !(farm.fest?.id === FEST.id && farm.fest.kit);
+  useEffect(() => {
+    if (!kitDue || kitAsked.current) return;
+    kitAsked.current = true;
+    const id = setTimeout(() => work({ a: 'festKit', i: 0 }), 1500);
+    return () => clearTimeout(id);
+  }, [kitDue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Partner eski sürümdeyse (22x22 araziye yazmaya devam ediyorsa) yaptıkları bu çiftliğe yansımaz: bir kez uyar.
   const staleWarned = useRef(false);
@@ -5070,6 +5054,41 @@ export default function GardenScreen() {
           {festBoxReady(farm, now, uid) && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#B5625A' }} />}
         </Pressable>
       )}
+      {!editMode && !placing && !panelOn && !showShop && (
+        <Pressable
+          onPress={() => {
+            setSel(null);
+            setShowOrders('album');
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Rozet albümü ve ustalık"
+          style={({ pressed }) => ({
+            position: 'absolute',
+            left: 12,
+            top: insets.top + 132 + (FEST_LIVE ? 44 : 0),
+            zIndex: 30,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: '#FBF5E8',
+            borderWidth: 2,
+            borderColor: '#A97C52',
+            borderRadius: 16,
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            opacity: pressed ? 0.8 : 1,
+            ...G_SHADOW,
+          })}
+        >
+          <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 15, lineHeight: 20 }}>
+            🏅
+          </Text>
+          <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 13, color: '#5B3A26' }}>
+            Albüm
+          </Text>
+          {albumReady(farm) && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#B5625A' }} />}
+        </Pressable>
+      )}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} {...pr.panHandlers} />
 
       {/* üst bilgi: krem haplar. Geri, seviye + çiftlik adı + tecrübe (ayarlar); altında altın, elmas ve kalp puanı. */}
@@ -5768,7 +5787,7 @@ type SheetProps = {
   plantAll: boolean;
   setPlantAll: (v: boolean) => void;
   showLog: boolean;
-  showOrders: boolean | 'ws' | 'fest';
+  showOrders: boolean | 'ws' | 'fest' | 'album';
   together: boolean; // partner de şu an çiftlikte
   snow: boolean;
   onSnow: () => void;
@@ -7415,6 +7434,15 @@ function Sheet(p: SheetProps) {
         onClose={p.onClose}
       />
     );
+  if (p.showOrders === 'album')
+    return (
+      <AlbumPanel
+        farm={farm}
+        onBadge={(fam) => p.onStay({ a: 'badge', i: 0, fam })}
+        onMaster={(key) => p.onStay({ a: 'master', i: 0, key })}
+        onClose={p.onClose}
+      />
+    );
   if (p.showOrders)
     return (
       <Orders
@@ -7473,6 +7501,49 @@ function Sheet(p: SheetProps) {
     return (
       <>
         <Head title={nm} onClose={p.onClose} />
+        {turns &&
+          (() => {
+            // Pencere çiftliği örttüğü için dönüşün sonucu burada görünür: nesnenin şu anki yönü.
+            const key = gift
+              ? 'sepet'
+              : t.k === 'fixed'
+                ? t.item
+                : t.k === 'decor'
+                  ? DECOR[t.item].sp
+                  : t.k === 'tree'
+                    ? ART[t.item]
+                      ? t.item
+                      : 'tree'
+                    : t.k === 'building'
+                      ? t.item
+                      : '';
+            const a = ART[key];
+            if (!a) return null;
+            const fl = gift ? !!farm.ff?.gift : t.k === 'fixed' ? !!farm.ff?.[t.item] : 'fl' in t && !!t.fl;
+            const skin = (FEST_LIVE && FEST_SKIN[key]) || (LOOK ? SEASON_SKIN[LOOK]?.[key] : undefined) || a.src;
+            const ph = Math.min(120, 110 * a.h);
+            return (
+              <Pressable
+                onPress={() => p.onStay({ a: 'flip', i })}
+                accessibilityRole="button"
+                accessibilityLabel="Döndür"
+                style={{
+                  alignItems: 'center',
+                  backgroundColor: G.white,
+                  borderWidth: 1,
+                  borderColor: G.line,
+                  borderRadius: 14,
+                  padding: 8,
+                  gap: 2,
+                }}
+              >
+                <Image source={skin} style={{ width: ph / a.h, height: ph, transform: [{ scaleX: fl ? -1 : 1 }] }} resizeMode="contain" />
+                <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
+                  Çiftlikte böyle duruyor · {fl ? 'çevrilmiş' : 'ilk yönü'}
+                </Text>
+              </Pressable>
+            );
+          })()}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {turns && <Btn flex kind="soft" label="Döndür" onPress={() => p.onStay({ a: 'flip', i })} />}
           <Btn
@@ -7511,7 +7582,7 @@ function Sheet(p: SheetProps) {
               />
             ) : null;
           })()}
-        {item && !gift && i !== NOTE_TILE && (
+        {item && !gift && i !== NOTE_TILE && !(t.k === 'decor' && DECOR[t.item].fest) && (
           <Btn
             kind="soft"
             label={`${t.k === 'animal' ? 'Sat' : t.k === 'tree' ? 'Kes' : 'Kaldır'} (+${back} altın)`}
@@ -9296,6 +9367,207 @@ function Orders({
 // Atölye listesi: kurulu atölyeler ve durumları; dokununca o atölyenin üretim paneli açılır.
 // ---------- Kış Şenliği ----------
 // Sıradaki kutuyu bu kişi şu an açabilir mi (çubuktaki kırmızı nokta için; kurallar farm.ts festBox ile aynı).
+// Albümde alınmayı bekleyen rozet ya da yıldız var mı (düğmedeki nokta)
+function albumReady(farm: Farm) {
+  return (
+    (Object.keys(BADGES) as BadgeFam[]).some((k) => badgeReady(farm, k)) || Object.keys(farm.hv ?? {}).some((k) => masterReady(farm, k))
+  );
+}
+const TIER_COLOR = [
+  ['#B9825A', '#F6E3D2'],
+  ['#A9B0B6', '#EEF1F3'],
+  ['#D2AD57', '#FFF1C4'],
+  ['#7FB8C9', '#E4F5FA'],
+];
+// Rozet Albümü ve Ustalık: uzun vadeli hedefler. Rozetler ortak işlerin sayısıyla, yıldızlar ürün başına hasatla dolar.
+function AlbumPanel(p: { farm: Farm; onBadge: (fam: BadgeFam) => void; onMaster: (key: string) => void; onClose: () => void }) {
+  const { farm } = p;
+  const [tab, setTab] = useState<'rozet' | 'ekin' | 'ciftlik' | 'mutfak'>('rozet');
+  const fams = Object.keys(BADGES) as BadgeFam[];
+  const got = fams.reduce((a, k) => a + (farm.bdg?.[k] ?? 0), 0);
+  const catOf = (k: string) => (k in RECIPES ? 'mutfak' : k in CROPS || k in TREES ? 'ekin' : 'ciftlik');
+  const list = tab === 'rozet' ? [] : COLLECTION.filter((k) => catOf(k) === tab);
+  // alınabilir olanlar üstte, sonra en çok ilerleyenler
+  list.sort((a, b) => Number(masterReady(farm, b)) - Number(masterReady(farm, a)) || (farm.hv?.[b] ?? 0) - (farm.hv?.[a] ?? 0));
+  const tabs: [typeof tab, string][] = [
+    ['rozet', 'Rozetler'],
+    ['ekin', 'Ekin'],
+    ['ciftlik', 'Çiftlik'],
+    ['mutfak', 'Mutfak'],
+  ];
+  return (
+    <>
+      <Head title="Albüm" onClose={p.onClose} />
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <StatPill text={`🏅 ${got}/${fams.length * 4} rozet`} size={12.5} />
+        <StatPill text={`★ ${starsOf(farm)}/${COLLECTION.length * 3} yıldız`} size={12.5} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 5 }}>
+        {tabs.map(([id, title]) => {
+          const on = id === tab;
+          return (
+            <Pressable
+              key={id}
+              onPress={() => setTab(id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              style={{
+                flex: 1,
+                minHeight: 40,
+                justifyContent: 'center',
+                borderRadius: 11,
+                borderWidth: on ? 1.5 : 1,
+                borderColor: on ? G.gold : G.line,
+                backgroundColor: on ? '#FFF4CF' : G.white,
+                alignItems: 'center',
+              }}
+            >
+              <Text
+                maxFontSizeMultiplier={1.0}
+                style={{ fontFamily: on ? FONT_BOLD : FONT_BODY, fontSize: 13, color: on ? SOFT_INK : SOFT_MUTED }}
+              >
+                {title}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {tab === 'rozet' ? (
+        fams.map((fam) => {
+          const b = BADGES[fam];
+          const tier = farm.bdg?.[fam] ?? 0;
+          const have = badgeCount(farm, fam);
+          const ready = badgeReady(farm, fam);
+          const next = b.at[Math.min(tier, b.at.length - 1)];
+          const rw = BADGE_REWARD[Math.min(tier, 3)];
+          return (
+            <View
+              key={fam}
+              style={{
+                backgroundColor: G.white,
+                borderWidth: 1,
+                borderColor: ready ? G.gold : G.line,
+                borderRadius: 16,
+                padding: 10,
+                gap: 8,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Text maxFontSizeMultiplier={1.0} style={{ flex: 1, fontFamily: FONT_BOLD, fontSize: 14, color: INK }}>
+                  {b.name}
+                  <Text style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}> · {b.sub}</Text>
+                </Text>
+                <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
+                  {tier >= 4 ? 'tamam' : `${have.toLocaleString('tr-TR')} / ${next.toLocaleString('tr-TR')}`}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                {b.at.map((n, k) => {
+                  const on = k < tier;
+                  return (
+                    <View key={k} style={{ flex: 1, alignItems: 'center', gap: 1, opacity: on || (k === tier && ready) ? 1 : 0.42 }}>
+                      <View
+                        style={{
+                          width: 50,
+                          height: 50,
+                          borderRadius: 25,
+                          borderWidth: 3,
+                          borderColor: TIER_COLOR[k][0],
+                          backgroundColor: on ? TIER_COLOR[k][1] : '#F4EEDF',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {on ? (
+                          <Image source={iconArt(b.art).src} style={{ width: 30, height: 30 }} resizeMode="contain" />
+                        ) : (
+                          <Ionicons name="lock-closed" size={16} color="#A99A80" />
+                        )}
+                      </View>
+                      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BOLD, fontSize: 12, color: INK }}>
+                        {n.toLocaleString('tr-TR')}
+                      </Text>
+                      <Text maxFontSizeMultiplier={1.0} style={{ fontFamily: FONT_BODY, fontSize: 12, color: MUTED }}>
+                        {BADGE_TIER[k]}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+              {ready ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <StatPill art="coin" text={`+${rw.coins.toLocaleString('tr-TR')}`} size={12.5} />
+                  {!!rw.gems && <StatPill art="elmas" text={`+${rw.gems}`} size={12.5} />}
+                  <View style={{ flex: 1 }} />
+                  <Btn kind="green" label={`${BADGE_TIER[tier]} rozeti al`} onPress={() => p.onBadge(fam)} />
+                </View>
+              ) : (
+                tier < 4 && <SoftBar value={Math.min(1, have / Math.max(1, next))} height={8} style={{ alignSelf: 'stretch' }} />
+              )}
+            </View>
+          );
+        })
+      ) : (
+        <>
+          <Note>
+            Her ürün {MASTER_AT.map((n) => n.toLocaleString('tr-TR')).join(' / ')} hasatta bir yıldız alır: +100 altın, +300 altın, +1
+            elmas. Sayaç bugünden itibaren işler; fiyat ve süreler değişmez.
+          </Note>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {list.map((k) => {
+              const st = farm.mst?.[k] ?? 0;
+              const have = farm.hv?.[k] ?? 0;
+              const ready = masterReady(farm, k);
+              return (
+                <Pressable
+                  key={k}
+                  disabled={!ready}
+                  onPress={() => p.onMaster(k)}
+                  style={{
+                    width: '31.8%',
+                    backgroundColor: ready ? '#FFF4CF' : G.white,
+                    borderWidth: ready || st >= 3 ? 1.5 : 1,
+                    borderColor: ready || st >= 3 ? G.gold : G.line,
+                    borderRadius: 14,
+                    paddingVertical: 7,
+                    paddingHorizontal: 3,
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  <StockIcon k={k} w={44} h={38} />
+                  <Text
+                    maxFontSizeMultiplier={1.0}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    style={{ fontFamily: FONT_BOLD, fontSize: 13, color: INK }}
+                  >
+                    {PRODUCT_NAME[k] ?? k}
+                  </Text>
+                  <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 14, letterSpacing: 1, color: '#E2D0A8' }}>
+                    <Text style={{ color: G.gold }}>{'★'.repeat(st)}</Text>
+                    {'★'.repeat(3 - st)}
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={1.0}
+                    style={{ fontFamily: ready ? FONT_BOLD : FONT_BODY, fontSize: 12, color: ready ? '#5A6A36' : MUTED }}
+                  >
+                    {ready
+                      ? 'Yıldızı al'
+                      : st >= 3
+                        ? `${have.toLocaleString('tr-TR')} hasat`
+                        : `${have.toLocaleString('tr-TR')} / ${MASTER_AT[st].toLocaleString('tr-TR')}`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      )}
+    </>
+  );
+}
 function festBoxReady(farm: Farm, now: number, uid: string) {
   const st = farm.fest?.id === FEST.id ? farm.fest : null;
   if (!festOn(now) || (st?.n ?? 0) >= FEST_BOXES.length) return false;

@@ -1,5 +1,9 @@
 // Çiftlik kuralları ve date planlayıcı için otomatik testler.  Çalıştır: npm run test
 import {
+  BADGE_REWARD,
+  FEST_KIT,
+  gemsOf,
+  MASTER_AT,
   RECIPES,
   DECOR,
   BUILDINGS,
@@ -24,7 +28,6 @@ import {
   newFarm,
   type Action,
   type Farm,
-  gemsOf,
   rushCost,
 } from '../../src/lib/farm';
 import { BUDGETS, makePlan, swapStep } from '../../src/lib/datePlan';
@@ -671,6 +674,59 @@ test('Kış Şenliği takvimi: günde bir kutu, sırayla; son kutu birlikte; top
     typeof applyAction(f, { a: 'unstore', i: g, key: 'k_agac' } as Action, 'u1', () => '', 'A', FEST.to + 400 * D, null),
     'string',
   );
+});
+
+test('Şenlik süsleri: bir kez gelir, yalnız boş çimene konur, taşınır, satılmaz; takvim kutusu bunu silmez', () => {
+  const t0 = FEST.from + 3600000;
+  const f0 = newFarm();
+  const r = ok(f0, { a: 'festKit', i: 0 } as Action, t0);
+  const f = r.farm;
+  let placed = 0;
+  f.tiles.forEach((t, i) => {
+    if (t.k === 'decor' && DECOR[t.item].fest && !(f0.tiles[i].k === 'decor')) {
+      assert.equal(f0.tiles[i].k, 'grass', 'süs yalnız boş çimene konur');
+      placed++;
+    } else if (!(t.k === 'decor' && DECOR[t.item].fest)) assert.deepEqual(t, f0.tiles[i], 'mevcut kareler değişmez');
+  });
+  const kept = Object.values(f.kept ?? {}).reduce((a, b) => a + (b ?? 0), 0);
+  assert.equal(placed + kept, FEST_KIT.length);
+  assert.ok(placed > 0);
+  assert.equal(f.coins, f0.coins);
+  assert.equal(typeof act(f, { a: 'festKit', i: 0 } as Action, t0), 'string', 'ikinci kez verilmez');
+  const at = f.tiles.findIndex((t) => t.k === 'decor' && !!DECOR[t.item].fest);
+  assert.equal(typeof act(f, { a: 'remove', i: at } as Action, t0), 'string', 'şenlik süsü satılmaz');
+  const to = f.tiles.findIndex((t, i) => t.k === 'grass' && i !== at);
+  assert.equal(ok(f, { a: 'move', from: at, i: to } as Action, t0).farm.tiles[to].k, 'decor', 'taşınır');
+  const g = ok(f, { a: 'festBox', i: 0 } as Action, t0).farm;
+  assert.equal(g.fest?.kit, 1);
+  assert.equal(typeof act(newFarm(), { a: 'festKit', i: 0 } as Action, FEST.to + 86400000), 'string', 'şenlik dışında verilmez');
+});
+
+test('Rozet ve ustalık: eşik dolmadan alınmaz, bir kez alınır, ödül doğru; sayaçlar hasatla artar', () => {
+  let f = newFarm();
+  assert.equal(typeof act(f, { a: 'badge', i: 0, fam: 'hasat' } as Action), 'string');
+  f = { ...f, harvests: 260 };
+  const c0 = f.coins;
+  f = ok(f, { a: 'badge', i: 0, fam: 'hasat' } as Action).farm;
+  f = ok(f, { a: 'badge', i: 0, fam: 'hasat' } as Action).farm;
+  assert.equal(f.coins, c0 + BADGE_REWARD[0].coins + BADGE_REWARD[1].coins);
+  assert.equal(f.bdg?.hasat, 2);
+  assert.equal(typeof act(f, { a: 'badge', i: 0, fam: 'hasat' } as Action), 'string', 'altın rozet için 1.000 gerek');
+  // ustalık
+  assert.equal(typeof act(f, { a: 'master', i: 0, key: 'bugday' } as Action), 'string');
+  f = { ...f, hv: { bugday: MASTER_AT[2] } };
+  const gems0 = gemsOf(f);
+  const c1 = f.coins;
+  for (let k = 0; k < 3; k++) f = ok(f, { a: 'master', i: 0, key: 'bugday' } as Action).farm;
+  assert.equal(f.coins, c1 + 400);
+  assert.equal(gemsOf(f), gems0 + 1);
+  assert.equal(typeof act(f, { a: 'master', i: 0, key: 'bugday' } as Action), 'string', 'üç yıldızdan fazlası yok');
+  // hasat sayacı
+  let h = newFarm();
+  const i = soil(h);
+  h = ok(h, { a: 'plant', i, crop: 'bugday' }).farm;
+  h = ok(h, { a: 'harvest', i } as Action, NOW + CROPS.bugday.mins * 60000 * 2).farm;
+  assert.equal(h.hv?.bugday, 1);
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);
