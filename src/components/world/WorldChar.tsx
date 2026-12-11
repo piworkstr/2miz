@@ -193,14 +193,6 @@ export function WorldChar({
       >
         {/* gövde: ayaklar (x, y) noktasında */}
         <Image source={src} style={{ position: 'absolute', bottom: 0, width: bodyW, height: BODY_H }} resizeMode="contain" />
-        {/* atkı: başın altında, gövdenin üstünde; boyna sarılı durur (çene ucunu baş örter) */}
-        {!!scarf && (
-          <Image
-            source={scarf.src}
-            style={{ position: 'absolute', top: bob + 29, width: HEAD_W * 0.44, height: HEAD_W * 0.44 * scarf.h }}
-            resizeMode="contain"
-          />
-        )}
         {/* baş: boyun kütüğünün üstüne oturur */}
         <View style={{ position: 'absolute', top: bob, width: HEAD_W, height: HEAD_H, alignItems: 'center', justifyContent: 'flex-end' }}>
           {a?.kind === 'art' ? (
@@ -240,6 +232,15 @@ export function WorldChar({
         {/* bere: baştan geniştir, kenarı kaşların hemen üstüne iner; baş berenin içinde kalır. Ölçüler gerçek baş çizimiyle denenerek bulundu
             (DİKKAT: baş karesi kutudan yukarı taşmaz; üstü y≈-3,7'de başlar, y≈32'ye iner, kaşlar y≈15, çene y≈29.
             Ekran görüntülerinden ölçüldü; önizleme betiği scripts/ciftlik/char.py bu yerleşimi kullanır). */}
+        {/* atkı: boyna sarılı durur. Başın ÖNÜNDE çizilir ve çenenin hemen altını örter (bu çizimde boyun başın arkasında kalır;
+            atkı başla gövdenin birleştiği yere oturmazsa aşağıda, gövdede asılı görünür). */}
+        {!!scarf && (
+          <Image
+            source={scarf.src}
+            style={{ position: 'absolute', top: bob + 27, width: HEAD_W * 0.6, height: HEAD_W * 0.6 * scarf.h }}
+            resizeMode="contain"
+          />
+        )}
         {tool}
       </Animated.View>
       {!!tag && (

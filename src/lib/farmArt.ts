@@ -51,6 +51,9 @@ export const ART: Record<string, { src: ImageSourcePropType; h: number }> = {
   g_bere1: { src: require('../../assets/farm/g_bere1.webp'), h: 1.128 },
   g_bere2: { src: require('../../assets/farm/g_bere2.webp'), h: 1.099 },
   g_atki1: { src: require('../../assets/farm/g_atki1.webp'), h: 1.261 },
+  // atkının yalnız boyna sarılı kısmı (uçları kesik): karakterin boynunda durur
+  g_atki1s: { src: require('../../assets/farm/g_atki1s.webp'), h: 0.782 },
+  g_atki2s: { src: require('../../assets/farm/g_atki2s.webp'), h: 0.823 },
   g_atki2: { src: require('../../assets/farm/g_atki2.webp'), h: 1.299 },
   g_kulaklik: { src: require('../../assets/farm/g_kulaklik.webp'), h: 0.797 },
   g_geyik: { src: require('../../assets/farm/g_geyik.webp'), h: 0.983 },
