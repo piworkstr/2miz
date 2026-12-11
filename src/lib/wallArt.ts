@@ -141,3 +141,33 @@ export function wallShapes(kind: WallKind, mask: number, flowers = false): Shape
   out.push(...flowerShapes(frontBeds.sort(byY)));
   return out;
 }
+
+// Kış: çitin ve duvarın üstünde ince kar. Yalnız görüntüdür; parçanın türü, rengi ve komşu bağlantısı değişmez.
+// Telefonda ağır olmasın diye bir parçanın bütün karı tek yolda birleştirilir.
+export function wallSnow(kind: WallKind, mask: number): Shape[] {
+  const { cx, cy } = WALL_BOX;
+  const m = mask || 10;
+  const arms = DIRS.filter(([b]) => m & b);
+  let d = '';
+  for (const [, dx, dy] of arms) {
+    if (kind === 'cit') {
+      // tahta uçlarında küçük kar başlıkları
+      for (const t of [0.34, 0.67, 1]) {
+        const x = cx + dx * t;
+        const y = cy + dy * t;
+        d += `M${n1(x - 2.6)},${n1(y - 21.4)} L${n1(x)},${n1(y - 26.6)} L${n1(x + 2.6)},${n1(y - 21.4)} Z `;
+      }
+    } else {
+      // taş duvarın üst yüzü karla kaplı
+      const H = 17;
+      const T = 4;
+      const px = dx > 0 === dy > 0 ? -T : T;
+      const py = T / 2;
+      const x1 = cx + dx;
+      const y1 = cy + dy;
+      d += `M${cx - px},${cy - py - H - 1.4} L${x1 - px},${y1 - py - H - 1.4} L${x1 + px},${y1 + py - H - 0.6} L${cx + px},${cy + py - H - 0.6} Z `;
+    }
+  }
+  if (kind === 'cit') d += `M${cx - 4},${cy - 24.4} L${cx},${cy - 31.2} L${cx + 4},${cy - 24.4} Z`;
+  return [{ d, fill: '#F8FBFF', stroke: 'rgba(150,170,205,0.55)', sw: 0.5 }];
+}

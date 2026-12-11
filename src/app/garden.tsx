@@ -932,7 +932,7 @@ const SpriteImg = memo(function SpriteImg({ s }: { s: Spr }) {
         pointerEvents="none"
         style={{ position: 'absolute', left: s.x - WALL_BOX.cx, top: s.y - WALL_BOX.cy, zIndex: Math.floor(s.z), opacity: s.o ?? 1 }}
       >
-        <Wall kind={s.wall.kind} mask={s.wall.mask} flowers={s.wall.flowers} theme={s.wall.theme} />
+        <Wall kind={s.wall.kind} mask={s.wall.mask} flowers={s.wall.flowers} theme={s.wall.theme} snow={LOOK === 'kis'} />
       </View>
     );
   if (!a) return null;
@@ -2730,6 +2730,16 @@ export default function GardenScreen() {
   sweepRef.current = sweep && editMode;
   const sweeping = useRef(false);
   const sweepSeen = useRef<Set<number>>(new Set());
+  // Karakterlerin son durduğu kareler ve oraya giderken izlenecek ara noktalar (yol bulma).
+  const routeRef = useRef<{
+    my: number;
+    p: number;
+    myVia?: { x: number; y: number; z: number }[];
+    pVia?: { x: number; y: number; z: number }[];
+  }>({
+    my: -1,
+    p: -1,
+  });
   const sweepApi = useRef<{ start: (i: number) => void; over: (i: number) => void; end: () => void }>({
     start: () => {},
     over: () => {},
@@ -4679,8 +4689,66 @@ export default function GardenScreen() {
       if (open(r + dr, c + dc)) return (r + dr) * N + c + dc;
     return i;
   };
-  const meAt = stand(footTile(sceneTile ?? myTile), together ? -1.75 : -1);
-  const pAt = stand(footTile(sceneTile ?? partnerTile), together ? 1.75 : 1);
+  const myFoot = footTile(sceneTile ?? myTile);
+  const pFoot = footTile(sceneTile ?? partnerTile);
+  const meAt = stand(myFoot, together ? -1.75 : -1);
+  const pAt = stand(pFoot, together ? 1.75 : 1);
+  // Yürüyüş yolu: bina, atölye, ağaç ve kayaların içinden değil çevresinden geçer. Çit üstünden atlanır (tarlalar çitle
+  // çevrili olabilir). Yol bulunamazsa ya da çok uzunsa eskisi gibi düz yürür.
+  const routeOf = (from: number, to: number, side: number) => {
+    if (from < 0 || to < 0 || from === to) return undefined;
+    const walk = new Set<number>();
+    farm.tiles.forEach((t, j) => {
+      const ok = t.k === 'grass' || t.k === 'path' || t.k === 'soil' || t.k === 'crop' || t.k === 'animal';
+      if (ok || (t.k === 'decor' && !!DECOR[t.item].wall)) walk.add(j);
+    });
+    walk.add(from);
+    walk.add(to);
+    // iki kare arası düz çizgi engelsiz mi (çizgi boyunca sık örnekleme)
+    const clear = (a: number, b: number) => {
+      const [ar, ac] = rc(a);
+      const [br, bc] = rc(b);
+      const n = Math.max(Math.abs(br - ar), Math.abs(bc - ac)) * 3;
+      for (let k = 1; k < n; k++) {
+        const j = Math.round(ar + ((br - ar) * k) / n) * N + Math.round(ac + ((bc - ac) * k) / n);
+        if (!walk.has(j)) return false;
+      }
+      return true;
+    };
+    if (clear(from, to)) return undefined; // önü açık: eskisi gibi dümdüz
+    const path = dogPath(walk, from, to);
+    if (path.length < 2 || path.length > 80) return undefined;
+    // yolu sadeleştir: görülebilen en uzak kareye doğrudan git (basamak basamak değil, doğal bir dolanma)
+    const pts: { x: number; y: number; z: number }[] = [];
+    let at = from;
+    let k = 0;
+    while (k < path.length - 1 && pts.length < 12) {
+      let far = k;
+      for (let m = path.length - 1; m > k; m--) {
+        if (clear(at, path[m])) {
+          far = m;
+          break;
+        }
+      }
+      if (far === path.length - 1) break;
+      at = path[far];
+      pts.push(stand(at, side));
+      k = far + 1;
+    }
+    return pts.length ? pts : undefined;
+  };
+  // (Bu noktada kanca kullanılamaz: yukarıda erken dönüş var. Önceki kareler baştaki routeRef'te tutulur.)
+  const rt = routeRef.current;
+  if (rt.my !== myFoot) {
+    rt.myVia = rt.my < 0 ? undefined : routeOf(rt.my, myFoot, together ? -1.75 : -1);
+    rt.my = myFoot;
+  }
+  if (rt.p !== pFoot) {
+    rt.pVia = rt.p < 0 ? undefined : routeOf(rt.p, pFoot, together ? 1.75 : 1);
+    rt.p = pFoot;
+  }
+  const myVia = rt.myVia;
+  const pVia = rt.pVia;
   // Öpücük balonu: ikiniz ayrı yerlerdeyken aranızda çıkar. Dokunan, partnerin yanındaki boş kareye yürür ve öper.
   const [mr, mc] = rc(myTile);
   const [qr, qc] = rc(partnerTile);
@@ -4876,6 +4944,7 @@ export default function GardenScreen() {
             profile={partnerProfile}
             name={partnerName}
             beanie={FEST_LIVE ? '#2F6B46' : undefined}
+            via={pVia}
             x={pAt.x}
             y={pAt.y}
             z={pAt.z}
@@ -4908,6 +4977,7 @@ export default function GardenScreen() {
             profile={profile}
             name={myName}
             beanie={FEST_LIVE ? '#C8323C' : undefined}
+            via={myVia}
             x={meAt.x}
             y={meAt.y}
             z={meAt.z + 1}
@@ -4958,7 +5028,7 @@ export default function GardenScreen() {
         </Animated.View>
       )}
       {/* Kar yalnız çiftlik görünürken yağar: pencere, dükkân ya da düzenleme açıkken çizilmez (menülerin üstüne düşmesin). */}
-      {FEST_LIVE && snow && box.w > 0 && !panelOn && !showShop && <Snow w={box.w} h={box.h} />}
+      {LOOK === 'kis' && snow && box.w > 0 && !panelOn && !showShop && <Snow w={box.w} h={box.h} />}
       {FEST_LIVE && !editMode && !placing && !panelOn && !showShop && (
         <Pressable
           onPress={() => {

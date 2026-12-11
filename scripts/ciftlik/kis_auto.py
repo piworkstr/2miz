@@ -10,9 +10,10 @@ decor=sorted(set(re.findall(r"sp: '([a-z_0-9]+)'",farm)))
 trees=re.findall(r"^  ([a-z_0-9]+): \{ name: '[^']*', fruit",farm,re.M)
 wild=sorted(set(re.findall(r"art: '(y_[a-z]+)'",farm)))
 KEEP={'house','barn','kumes','inekahiri','agil','keciagili','kovan','manzara'}
-names=[n for n in dict.fromkeys(decor+trees+wild+['tree','posta','pazar','sepet','degirmen']) if os.path.exists(A+n+'.webp') and not n.startswith('k_') and n not in KEEP]
+names=[n for n in dict.fromkeys(decor+trees+wild+['tree','posta','pazar','sepet','degirmen','yol_tas']) if os.path.exists(A+n+'.webp') and not n.startswith('k_') and n not in KEEP]
 FRUIT=set(trees)
 rng=np.random.default_rng(7)
+PRE='kis_'
 def winter(n):
     im=np.array(Image.open(A+n+'.webp').convert('RGBA')); h,w=im.shape[:2]
     al=im[...,3].astype(np.float32); m=al>110
@@ -50,7 +51,7 @@ def winter(n):
     grey=np.stack([lum*225+12,lum*232+14,lum*228+16],-1)
     rgb=rgb*(1-g2)+grey*g2
     out=np.dstack([np.clip(rgb,0,255),al]).astype(np.uint8)
-    Image.fromarray(out).save(A+'kis_'+n+'.webp',quality=88,method=4)
+    Image.fromarray(out).save(A+PRE+n+'.webp',quality=88,method=4)
     return h/w
 if __name__=='__main__':
     meta={n:round(winter(n),3) for n in names}

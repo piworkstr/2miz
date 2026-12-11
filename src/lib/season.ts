@@ -1,12 +1,13 @@
-// Mevsim görünümü: çiftliğin TAMAMI (manzara, binalar, ağaçlar, süsler, yabani bitkiler) aynı atmosferi yansıtır.
+// Mevsim görünümü: çiftliğin TAMAMI (manzara, binalar, ağaçlar, süsler, yabani bitkiler, çitler) aynı atmosferi yansıtır.
 // Yalnız görüntüdür: kayıttaki hiçbir nesne, konum, süre ya da fiyat değişmez. Her nesnenin mevsim çizimi asıl çizimle aynı
 // ölçü ve hizadadır ("<mevsim>_<ad>.webp"); oyun, o mevsimde asıl çizimin yerine onu gösterir. Mevsim çizimi olmayan nesne
-// asıl çizimiyle görünür. Yeni mevsim eklemek = aşağıya bir tablo ve bir manzara eklemek.
-// Kış çizimleri: binalar elle çizdirildi; geri kalanı scripts/ciftlik/kis_auto.py asıl çizimden üretir (kar birikintisi,
-// karla bütünleşen taban, hafif kırağı; meyveler ve çiçekler açıkta kalır).
+// asıl çizimiyle görünür. Yeni mevsim çizimi eklemek = ilgili tabloya satır eklemek.
+// Üretim: kış binaları ve kış manzarası elle çizdirildi; geri kalan her şey asıl çizimden betikle üretilir
+// (scripts/ciftlik/kis_auto.py: kar; mevsim_auto.py: güz yaprakları, bahar çiçekleri, güz manzarası).
+// Bu dosya betik çıktısıdır; elle düzenleme yerine betiği çalıştırıp yeniden üretin.
 /* eslint-disable @typescript-eslint/no-require-imports */
 import { type ImageSourcePropType } from 'react-native';
-import { festOn, type Season } from './farm';
+import { seasonOf, type Season } from './farm';
 
 export const SEASON_SKIN: Partial<Record<Season, Record<string, ImageSourcePropType>>> = {
   kis: {
@@ -79,14 +80,57 @@ export const SEASON_SKIN: Partial<Record<Season, Record<string, ImageSourcePropT
     y_mese: require('../../assets/farm/kis_y_mese.webp'),
     pazar: require('../../assets/farm/kis_pazar.webp'),
     sepet: require('../../assets/farm/kis_sepet.webp'),
+    yol_tas: require('../../assets/farm/kis_yol_tas.webp'),
+  },
+  guz: {
+    golet: require('../../assets/farm/guz_golet.webp'),
+    lamba: require('../../assets/farm/guz_lamba.webp'),
+    sus_cicekbahce: require('../../assets/farm/guz_sus_cicekbahce.webp'),
+    sus_gulcali: require('../../assets/farm/guz_sus_gulcali.webp'),
+    sus_kalpcali: require('../../assets/farm/guz_sus_kalpcali.webp'),
+    sus_kemer: require('../../assets/farm/guz_sus_kemer.webp'),
+    sus_lavanta: require('../../assets/farm/guz_sus_lavanta.webp'),
+    sus_piknikortu: require('../../assets/farm/guz_sus_piknikortu.webp'),
+    sus_sogut: require('../../assets/farm/guz_sus_sogut.webp'),
+    tree: require('../../assets/farm/guz_tree.webp'),
+    elma: require('../../assets/farm/guz_elma.webp'),
+    kiraz: require('../../assets/farm/guz_kiraz.webp'),
+    armut: require('../../assets/farm/guz_armut.webp'),
+    avokado: require('../../assets/farm/guz_avokado.webp'),
+    kakao: require('../../assets/farm/guz_kakao.webp'),
+    limon: require('../../assets/farm/guz_limon.webp'),
+    findik: require('../../assets/farm/guz_findik.webp'),
+    y_cali: require('../../assets/farm/guz_y_cali.webp'),
+    y_hus: require('../../assets/farm/guz_y_hus.webp'),
+    y_kaya: require('../../assets/farm/guz_y_kaya.webp'),
+    y_mese: require('../../assets/farm/guz_y_mese.webp'),
+    kovan: require('../../assets/farm/guz_kovan.webp'),
+  },
+  bahar: {
+    sus_sogut: require('../../assets/farm/bahar_sus_sogut.webp'),
+    tree: require('../../assets/farm/bahar_tree.webp'),
+    elma: require('../../assets/farm/bahar_elma.webp'),
+    kiraz: require('../../assets/farm/bahar_kiraz.webp'),
+    armut: require('../../assets/farm/bahar_armut.webp'),
+    zeytin: require('../../assets/farm/bahar_zeytin.webp'),
+    avokado: require('../../assets/farm/bahar_avokado.webp'),
+    kakao: require('../../assets/farm/bahar_kakao.webp'),
+    limon: require('../../assets/farm/bahar_limon.webp'),
+    findik: require('../../assets/farm/bahar_findik.webp'),
+    y_hus: require('../../assets/farm/bahar_y_hus.webp'),
+    y_mese: require('../../assets/farm/bahar_y_mese.webp'),
   },
 };
 
-// Manzaranın mevsim hâli (asıl manzarayla birebir hizalı).
+// Manzaranın mevsim hâli (asıl manzarayla birebir hizalı). Bahar ve yaz asıl manzarayı kullanır.
 export const SEASON_BG: Partial<Record<Season, ImageSourcePropType>> = {
   kis: require('../../assets/farm/kis_manzara.webp'),
+  guz: require('../../assets/farm/guz_manzara.webp'),
 };
 
-// Şu an hangi mevsim görünümü geçerli? Yaz, asıl çizimlerdir (null). Şimdilik yalnız kış var ve Kış Şenliği boyunca açık.
-// Bahar ve güz çizimleri eklendiğinde buraya tarih aralıkları yazılır.
-export const seasonLook = (now: number): Season | null => (festOn(now) ? 'kis' : null);
+// Geçerli mevsim görünümü takvimden gelir (Aralık–Şubat kış, Mart–Mayıs bahar, Haziran–Ağustos yaz, Eylül–Kasım güz).
+// Yaz asıl çizimlerdir (null).
+export const seasonLook = (now: number): Season | null => {
+  const s = seasonOf(now);
+  return s === 'yaz' ? null : s;
+};

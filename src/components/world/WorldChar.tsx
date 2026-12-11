@@ -68,6 +68,7 @@ export function WorldChar({
   tool,
   hop,
   onArrive,
+  via,
   beanie,
   scarf,
 }: {
@@ -81,6 +82,7 @@ export function WorldChar({
   tool?: React.ReactNode;
   hop?: boolean; // sevinçle zıplar (teslim alan çift)
   onArrive?: () => void;
+  via?: { x: number; y: number; z?: number }[]; // hedefe giderken uğranacak ara noktalar (binaların çevresinden dolaşmak için); yoksa düz yürür
   beanie?: string; // şenlik: avatarın kendi bere katmanı bu renkte takılır (başa oturan çizim). Yalnız çiftlikte; profile dokunmaz.
   scarf?: { src: ImageSourcePropType; h: number }; // şenlik: boyna atkı
 }) {
@@ -96,6 +98,8 @@ export function WorldChar({
   const zSettled = useRef(z);
   const zNow = useRef(z);
   zNow.current = z;
+  const viaRef = useRef(via);
+  viaRef.current = via;
   const [zWalk, setZWalk] = useState<number | null>(null);
 
   useEffect(() => {
@@ -105,23 +109,47 @@ export function WorldChar({
       arrive.current?.();
       return;
     }
-    setFlip(x < cur.current.x);
     setWalking(true);
-    setZWalk(Math.max(zSettled.current, zNow.current));
-    const anim = Animated.timing(pos, {
-      toValue: { x, y },
-      duration: Math.max(250, d / WALK_SPEED),
-      easing: Easing.linear,
-      useNativeDriver: true,
-    });
-    anim.start(({ finished }) => {
-      cur.current = { x, y };
+    // Ara noktalar varsa sırayla onlardan geçer (binanın içinden değil çevresinden); her parçada yüzünü gidiş yönüne çevirir.
+    const pts: { x: number; y: number; z?: number }[] = [...(viaRef.current ?? []), { x, y, z: zNow.current }];
+    let zAt = zSettled.current;
+    let stopped = false;
+    let anim: Animated.CompositeAnimation | null = null;
+    const done = (finished: boolean) => {
+      cur.current = finished ? { x, y } : cur.current;
       setWalking(false);
       zSettled.current = zNow.current;
       setZWalk(null);
       if (finished) arrive.current?.();
-    });
-    return () => anim.stop();
+    };
+    const go = (k: number) => {
+      const p = pts[k];
+      const seg = Math.hypot(p.x - cur.current.x, p.y - cur.current.y);
+      if (seg > 1) setFlip(p.x < cur.current.x);
+      // katman: parçanın iki ucundan öndeki (binanın arkasından geçerken arkada, önünden geçerken önde görünür)
+      const zTo = p.z ?? zNow.current;
+      setZWalk(Math.max(zAt, zTo));
+      zAt = zTo;
+      anim = Animated.timing(pos, {
+        toValue: p,
+        duration: Math.max(k === pts.length - 1 && pts.length === 1 ? 250 : 60, seg / WALK_SPEED),
+        easing: Easing.linear,
+        useNativeDriver: true,
+      });
+      anim.start(({ finished }) => {
+        if (stopped) return;
+        if (!finished) return done(false);
+        cur.current = p;
+        if (k < pts.length - 1) go(k + 1);
+        else done(true);
+      });
+    };
+    go(0);
+    return () => {
+      stopped = true;
+      anim?.stop();
+      // yarıda kesildiyse bulunduğu yer tam bilinmez; son varılan ara nokta esas alınır
+    };
   }, [x, y, pos]);
 
   // Adım kareleri: yürürken sol/sağ adım dönüşümlü
