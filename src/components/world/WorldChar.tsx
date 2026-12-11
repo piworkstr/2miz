@@ -197,7 +197,7 @@ export function WorldChar({
         {!!scarf && (
           <Image
             source={scarf.src}
-            style={{ position: 'absolute', top: bob + HEAD_H + 2, width: HEAD_W * 0.44, height: HEAD_W * 0.44 * scarf.h }}
+            style={{ position: 'absolute', top: bob + 29, width: HEAD_W * 0.44, height: HEAD_W * 0.44 * scarf.h }}
             resizeMode="contain"
           />
         )}
@@ -232,11 +232,12 @@ export function WorldChar({
           )}
         </View>
         {/* bere: baştan geniştir, kenarı kaşların hemen üstüne iner; baş berenin içinde kalır. Ölçüler gerçek baş çizimiyle denenerek bulundu
-            (baş karesi kutunun y≈-10..26 aralığında, yüz ortası y≈9). */}
+            (DİKKAT: baş karesi kutudan yukarı taşmaz; üstü y≈-3,7'de başlar, y≈32'ye iner, kaşlar y≈15, çene y≈29.
+            Ekran görüntülerinden ölçüldü; önizleme betiği scripts/ciftlik/char.py bu yerleşimi kullanır). */}
         {!!hat && (
           <Image
             source={hat.src}
-            style={{ position: 'absolute', top: bob + 11.5 - HEAD_W * 1.12 * hat.h, width: HEAD_W * 1.12, height: HEAD_W * 1.12 * hat.h }}
+            style={{ position: 'absolute', top: bob + 17.6 - HEAD_W * 1.12 * hat.h, width: HEAD_W * 1.12, height: HEAD_W * 1.12 * hat.h }}
             resizeMode="contain"
           />
         )}
