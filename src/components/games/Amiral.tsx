@@ -6,12 +6,13 @@ import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'reac
 import { Animated, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { SIZE, cellOf, deadWater, fits, isSunk, markOf, randomFleet, shipAt, validFleet, type Ship } from '../../lib/amiral';
+import { SIZE, cellOf, deadWater, fits, hitsOn, isSunk, markOf, randomFleet, shipAt, validFleet, type Ship } from '../../lib/amiral';
 import { shipShapes, silhouette, U } from '../../lib/amiralArt';
-import { botAmiral, fireAmiral, partnerJoined, pingAmiral, placeFleet, type GameProps } from '../../lib/games';
+import { botAmiral, fireAmiral, gameInfo, partnerJoined, pingAmiral, placeFleet, sendInvite, type GameProps } from '../../lib/games';
 import * as Haptics from '../../lib/haptics';
 import { useL } from '../../lib/i18n';
-import { setGameOpen } from '../../lib/push';
+import { countGame, FREE, gamesToday, openPlus, usePlus } from '../../lib/plus';
+import { notifyPartner, setGameOpen } from '../../lib/push';
 import { useSession } from '../../lib/session';
 import { setSfxMuted, sfx, sfxMuted } from '../../lib/sfx';
 import { useTheme } from '../../lib/useTheme';
@@ -71,6 +72,40 @@ const ShipArt = memo(function ShipArt({ len, cell, v, tint }: { len: number; cel
   );
 });
 
+// Geminin çevresinde yavaşça açılıp kaybolan su halkası.
+const Ripple = memo(function Ripple({ ship, cell, delay }: { ship: Ship; cell: number; delay: number }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const lp = Animated.loop(
+      Animated.timing(a, { toValue: 1, duration: 3800, delay, easing: Easing.out(Easing.quad), useNativeDriver: ND }),
+    );
+    lp.start();
+    return () => lp.stop();
+  }, [a, delay]);
+  const w = (ship.v ? 1 : ship.len) * cell;
+  const h = (ship.v ? ship.len : 1) * cell;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: ship.c * cell + 1,
+        top: ship.r * cell + 1,
+        width: w - 2,
+        height: h - 2,
+        borderRadius: cell * 0.5,
+        borderWidth: 1.5,
+        borderColor: 'rgba(255,255,255,0.55)',
+        opacity: a.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.5, 0] }),
+        transform: [
+          { scaleX: a.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1 + (cell * 0.5) / w] }) },
+          { scaleY: a.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1 + (cell * 0.5) / h] }) },
+        ],
+      }}
+    />
+  );
+});
+
 // ---------- Deniz ----------
 
 // Hafif dalgalı, derinlik hissi veren yüzey: koyulaşan zemin + iki yöne kayan dalga çizgileri + ızgara.
@@ -102,7 +137,7 @@ const Sea = memo(function Sea({ size }: { size: number }) {
   }, [size]);
   const grid = [];
   const cell = size / SIZE;
-  const ln = 'rgba(255,255,255,0.13)';
+  const ln = 'rgba(255,255,255,0.07)'; // koordinat okunur, deniz bozulmaz
   for (let k = 1; k < SIZE; k++) {
     grid.push(
       <View key={`v${k}`} style={{ position: 'absolute', left: k * cell - 0.5, top: 0, width: 1, height: size, backgroundColor: ln }} />,
@@ -166,7 +201,7 @@ const Sea = memo(function Sea({ size }: { size: number }) {
 const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: boolean }) {
   const a = useRef(new Animated.Value(fresh ? 0 : 1)).current;
   useEffect(() => {
-    if (fresh) Animated.timing(a, { toValue: 1, duration: 750, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
+    if (fresh) Animated.timing(a, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
   }, [fresh, a]);
   const drops = [0, 1, 2, 3, 4, 5];
   return (
@@ -183,6 +218,18 @@ const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: 
               borderColor: 'rgba(255,255,255,0.9)',
               opacity: a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
               transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1.7] }) }],
+            }}
+          />
+          <Animated.View
+            style={{
+              position: 'absolute',
+              width: cell * 0.9,
+              height: cell * 0.9,
+              borderRadius: cell,
+              borderWidth: 1.5,
+              borderColor: 'rgba(255,255,255,0.7)',
+              opacity: a.interpolate({ inputRange: [0, 0.35, 0.5, 1], outputRange: [0, 0, 0.8, 0] }),
+              transform: [{ scale: a.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.2, 0.2, 1.3] }) }],
             }}
           />
           {drops.map((k) => {
@@ -261,7 +308,7 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
   const flick = useRef(new Animated.Value(0)).current;
   const ms = useRef(1900 + Math.random() * 700).current;
   useEffect(() => {
-    if (fresh) Animated.timing(boom, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: ND }).start();
+    if (fresh) Animated.timing(boom, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: ND }).start();
     const d = 250 + Math.random() * 170;
     const lf = Animated.loop(
       Animated.sequence([
@@ -305,6 +352,34 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
           transform: [{ scale: flick.interpolate({ inputRange: [0, 1], outputRange: [1.1, 0.8] }) }],
         }}
       />
+      {/* kıvılcımlar */}
+      {fresh &&
+        [0, 1, 2, 3, 4, 5, 6].map((k) => {
+          const ang = (k / 7) * Math.PI * 2 + 0.3;
+          const far = cell * (0.9 + (k % 3) * 0.25);
+          return (
+            <Animated.View
+              key={k}
+              style={{
+                position: 'absolute',
+                width: cell * 0.09,
+                height: cell * 0.09,
+                borderRadius: cell,
+                backgroundColor: k % 2 ? '#FFE27A' : '#FF9A3D',
+                opacity: boom.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 0.9, 0] }),
+                transform: [
+                  { translateX: boom.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(ang) * far] }) },
+                  {
+                    translateY: boom.interpolate({
+                      inputRange: [0, 0.6, 1],
+                      outputRange: [0, Math.sin(ang) * far - cell * 0.3, Math.sin(ang) * far + cell * 0.15],
+                    }),
+                  },
+                ],
+              }}
+            />
+          );
+        })}
       {/* patlama parlaması */}
       {fresh && (
         <Animated.View
@@ -351,7 +426,7 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
       />
       <Animated.View
         style={{
-          opacity: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.62] }),
+          opacity: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }), // battıktan sonra su yüzeyinin altında
           transform: [
             { rotate: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', '-5deg', '4deg'] }) },
             { scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) },
@@ -359,7 +434,7 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
           ],
         }}
       >
-        <ShipArt len={ship.len} cell={cell} v={ship.v} tint="rgba(10,18,30,0.55)" />
+        <ShipArt len={ship.len} cell={cell} v={ship.v} tint="rgba(8,40,66,0.7)" />
       </Animated.View>
       {/* enkazdan tüten duman */}
       <View
@@ -700,40 +775,53 @@ function Banner({ top, title, onClose, right }: { top: number; title: string; on
   );
 }
 
-// Kazanma / kaybetme perdesi.
+// Kazanma / kaybetme perdesi: zaferde gün batımında ilerleyen filo ve kutlama; yenilgide sisli deniz ve hasarlı gemi.
+// Altında maçın özeti (toplam atış, isabet oranı, batırılan gemi) ve rövanş.
+type Stat = { shots: number; rate: number; sunk: number; total: number };
 function EndScene({
   won,
   rival,
   score,
+  stat,
+  rematch,
   onPeek,
   onDone,
 }: {
   won: boolean;
   rival: string;
   score: string;
+  stat: Stat;
+  rematch?: { label: string; onPress: () => void };
   onPeek: () => void;
   onDone: () => void;
 }) {
   const l = useL();
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const pop = useRef(new Animated.Value(0)).current;
   const loop = useRef(new Animated.Value(0)).current;
+  const drift = useRef(new Animated.Value(0)).current;
   const sink = useRef(new Animated.Value(0)).current;
   const grow = pop.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }); // yazılar hiç görünmez kalmasın
   useEffect(() => {
     Animated.spring(pop, { toValue: 1, useNativeDriver: ND, friction: 6, tension: 60 }).start();
     const lp = Animated.loop(
-      Animated.timing(loop, { toValue: 1, duration: won ? 9000 : 3200, easing: Easing.linear, useNativeDriver: ND }),
+      Animated.timing(loop, { toValue: 1, duration: won ? 7000 : 3200, easing: Easing.linear, useNativeDriver: ND }),
     );
+    const dr = Animated.loop(Animated.timing(drift, { toValue: 1, duration: 26000, easing: Easing.linear, useNativeDriver: ND }));
     lp.start();
+    dr.start();
     if (!won)
       Animated.timing(sink, { toValue: 1, duration: 2600, delay: 300, easing: Easing.inOut(Easing.cubic), useNativeDriver: ND }).start();
-    return () => lp.stop();
-  }, [won, pop, loop, sink]);
+    return () => {
+      lp.stop();
+      dr.stop();
+    };
+  }, [won, pop, loop, drift, sink]);
   const bits = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, k) => ({
+      Array.from({ length: 18 }, (_, k) => ({
         x: Math.random() * width,
         d: Math.random(),
         s: 5 + Math.random() * 6,
@@ -741,44 +829,74 @@ function EndScene({
       })),
     [width],
   );
-  const R = width * 0.9;
-  let rays = '';
-  for (let k = 0; k < 12; k++) {
-    const a0 = (k / 12) * Math.PI * 2;
-    const a1 = a0 + Math.PI / 12;
-    rays += `M${R},${R} L${R + Math.cos(a0) * R},${R + Math.sin(a0) * R} L${R + Math.cos(a1) * R},${R + Math.sin(a1) * R} Z `;
-  }
+  const hor = height * 0.3; // ufuk
+  const bob = loop.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -3, 0, 3, 0] });
+  const big = Math.min(60, width / 6.5);
+  const cells: [string, string][] = [
+    [String(stat.shots), l('atış', 'shots')],
+    [`%${stat.rate}`, l('isabet', 'accuracy')],
+    [`${stat.sunk}/${stat.total}`, l('batan gemi', 'ships sunk')],
+  ];
   return (
-    <View
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        right: 0,
-        bottom: 0,
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-      }}
-    >
+    <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
       <LinearGradient
-        colors={won ? ['#F4B860', '#2A86A6', '#0E4263'] : ['#1B2B3D', '#0C1826', '#060D16']}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+        colors={won ? ['#27457A', '#C8684F', '#F6BE63'] : ['#2A3644', '#56616C', '#7C8790']}
+        locations={[0, 0.7, 1]}
+        style={{ position: 'absolute', left: 0, top: 0, right: 0, height: hor }}
+      />
+      <LinearGradient
+        colors={won ? ['#E59A55', '#1F6E8C', '#0C344F'] : ['#5E6B76', '#24333F', '#0B141C']}
+        locations={[0, 0.25, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, top: hor, bottom: 0 }}
       />
       {won ? (
         <>
+          {/* güneş ve sudaki yansıması */}
+          <View
+            style={{
+              position: 'absolute',
+              left: width / 2 - 70,
+              top: hor - 70,
+              width: 140,
+              height: 70,
+              borderTopLeftRadius: 70,
+              borderTopRightRadius: 70,
+              backgroundColor: 'rgba(255,230,160,0.28)',
+            }}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              left: width / 2 - 34,
+              top: hor - 34,
+              width: 68,
+              height: 34,
+              borderTopLeftRadius: 34,
+              borderTopRightRadius: 34,
+              backgroundColor: '#FFE7A6',
+            }}
+          />
+          <LinearGradient
+            colors={['rgba(255,226,150,0.55)', 'rgba(255,226,150,0)']}
+            style={{ position: 'absolute', left: width / 2 - 26, top: hor, width: 52, height: height * 0.3 }}
+          />
+          {/* ufukta ilerleyen filo */}
           <Animated.View
             pointerEvents="none"
             style={{
               position: 'absolute',
-              top: height * 0.3 - R,
-              left: width / 2 - R,
-              opacity: 0.22,
-              transform: [{ rotate: loop.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
+              top: hor - 31,
+              left: 0,
+              transform: [
+                { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-width * 0.9, width] }) },
+                { translateY: bob },
+              ],
             }}
           >
-            <Svg width={R * 2} height={R * 2}>
-              <Path d={rays} fill="#FFF3C4" />
+            <Svg width={width * 0.9} height={(width * 0.9 * 34) / 300} viewBox="0 0 300 34">
+              <Path d={silhouette(4)} fill="rgba(20,30,52,0.92)" transform="translate(150,4) scale(2.3)" />
+              <Path d={silhouette(3)} fill="rgba(20,30,52,0.85)" transform="translate(74,12) scale(1.7)" />
+              <Path d={silhouette(2)} fill="rgba(20,30,52,0.78)" transform="translate(18,17) scale(1.3)" />
             </Svg>
           </Animated.View>
           {bits.map((b, k) => (
@@ -802,46 +920,97 @@ function EndScene({
           ))}
         </>
       ) : (
-        [0, 1, 2, 3, 4].map((k) => (
-          <Animated.View
-            key={k}
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              left: width / 2 - 50 + k * 22,
-              top: height * 0.36,
-              width: 8 + (k % 3) * 4,
-              height: 8 + (k % 3) * 4,
-              borderRadius: 20,
-              borderWidth: 1.5,
-              borderColor: 'rgba(170,220,240,0.6)',
-              opacity: loop.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.9, 0] }),
-              transform: [{ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [20 + k * 6, -110 - k * 14] }) }],
-            }}
-          />
-        ))
+        <>
+          {/* sis katmanları */}
+          {[0, 1, 2].map((k) => (
+            <Animated.View
+              key={k}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: hor - 46 + k * 34,
+                left: -width,
+                width: width * 3,
+                height: 70,
+                transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: k % 2 ? [0, width] : [width, 0] }) }],
+              }}
+            >
+              <LinearGradient
+                colors={['rgba(200,208,214,0)', 'rgba(200,208,214,0.34)', 'rgba(200,208,214,0)']}
+                style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
+              />
+            </Animated.View>
+          ))}
+          {[0, 1, 2, 3, 4].map((k) => (
+            <Animated.View
+              key={`b${k}`}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: width / 2 - 50 + k * 22,
+                top: hor + 40,
+                width: 8 + (k % 3) * 4,
+                height: 8 + (k % 3) * 4,
+                borderRadius: 20,
+                borderWidth: 1.5,
+                borderColor: 'rgba(190,225,240,0.6)',
+                opacity: loop.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.9, 0] }),
+                transform: [{ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [20 + k * 6, -70 - k * 12] }) }],
+              }}
+            />
+          ))}
+        </>
       )}
+      {/* öndeki gemi: zaferde süzülür, yenilgide yana yatıp batar */}
       <Animated.View
         style={{
-          marginBottom: 18,
-          opacity: won ? 1 : sink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
+          position: 'absolute',
+          top: hor + 20,
+          left: width / 2 - big * 2,
+          opacity: won ? 1 : sink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }),
           transform: won
-            ? [{ translateY: loop.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -5, 0, 5, 0] }) }, { scale: grow }]
+            ? [{ translateY: bob }]
             : [
-                { translateY: sink.interpolate({ inputRange: [0, 1], outputRange: [0, 46] }) },
-                { rotate: sink.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '24deg'] }) },
+                { translateY: sink.interpolate({ inputRange: [0, 1], outputRange: [0, 30] }) },
+                { rotate: sink.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '18deg'] }) },
               ],
         }}
       >
-        <ShipArt len={4} cell={Math.min(64, width / 6)} tint={won ? undefined : 'rgba(6,12,20,0.5)'} />
+        <ShipArt len={4} cell={big} tint={won ? undefined : 'rgba(8,40,66,0.6)'} />
+        {!won && (
+          <View
+            style={{
+              position: 'absolute',
+              left: big * 1.5,
+              top: 0,
+              width: big,
+              height: big,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Smoke cell={big * 1.4} ms={2400} />
+          </View>
+        )}
       </Animated.View>
-      <Animated.View style={{ alignItems: 'center', gap: 6, paddingHorizontal: 24, transform: [{ scale: grow }] }}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: hor + 20 + big + 44,
+          alignItems: 'center',
+          gap: 6,
+          paddingHorizontal: 20,
+          transform: [{ scale: grow }],
+        }}
+      >
         <Text
           maxFontSizeMultiplier={1.1}
           style={{
             color: '#fff',
             fontFamily: t.fonts.title,
-            fontSize: 46,
+            fontSize: 44,
             textAlign: 'center',
             textShadowColor: 'rgba(0,0,0,0.5)',
             textShadowRadius: 10,
@@ -849,30 +1018,50 @@ function EndScene({
         >
           {won ? l('Zafer!', 'Victory!') : l('Filon battı', 'Your fleet sank')}
         </Text>
-        <Text maxFontSizeMultiplier={1.2} style={{ color: C.text, fontSize: 16, textAlign: 'center' }}>
+        <Text maxFontSizeMultiplier={1.2} style={{ color: C.text, fontSize: 15, textAlign: 'center' }}>
           {won
             ? l(`Amiral battı: ${rival} filosunu kaybetti.`, `${rival}’s fleet is sunk.`)
             : l(`Bu sefer ${rival} kazandı. Rövanş senin.`, `${rival} won this time. Rematch is yours.`)}
         </Text>
-        <View
-          style={{
-            marginTop: 8,
-            paddingHorizontal: 18,
-            paddingVertical: 8,
-            borderRadius: 999,
-            backgroundColor: 'rgba(8,24,40,0.45)',
-            borderWidth: 1,
-            borderColor: C.line,
-          }}
-        >
-          <Text maxFontSizeMultiplier={1.1} style={{ color: C.gold, fontWeight: '800', fontSize: 20 }}>
-            {score}
-          </Text>
+        <View style={{ flexDirection: 'row', alignSelf: 'stretch', gap: 8, marginTop: 10 }}>
+          {cells.map(([v, k]) => (
+            <View
+              key={k}
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                paddingVertical: 9,
+                borderRadius: 14,
+                backgroundColor: 'rgba(8,24,40,0.5)',
+                borderWidth: 1,
+                borderColor: C.line,
+              }}
+            >
+              <Text maxFontSizeMultiplier={1.1} style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>
+                {v}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.1}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={{ color: C.dim, fontSize: 12 }}
+              >
+                {k}
+              </Text>
+            </View>
+          ))}
         </View>
+        <Text maxFontSizeMultiplier={1.1} style={{ color: C.gold, fontWeight: '800', fontSize: 15, marginTop: 4 }}>
+          {l(`Skor ${score}`, `Score ${score}`)}
+        </Text>
       </Animated.View>
-      <View style={{ position: 'absolute', left: 20, right: 20, bottom: 36, flexDirection: 'row', gap: 10 }}>
-        <Btn flex kind="ghost" icon="map-outline" label={l('Denizlere bak', 'See the boards')} onPress={onPeek} />
-        <Btn flex label={l('Bitir', 'Finish')} onPress={onDone} />
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 14, gap: 8 }}>
+        {rematch && <Btn icon="reload" label={rematch.label} onPress={rematch.onPress} />}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Btn flex kind="ghost" icon="map-outline" label={l('Denizlere bak', 'See the boards')} onPress={onPeek} />
+          <Btn flex kind="ghost" label={l('Bitir', 'Finish')} onPress={onDone} />
+        </View>
       </View>
     </View>
   );
@@ -885,6 +1074,7 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { couple, profile, partnerProfile } = useSession();
+  const plus = usePlus();
   const am = game.amiral!;
   const other = uid === game.from ? game.to : game.from;
   const solo = !partnerJoined(game);
@@ -1108,6 +1298,34 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
     setBusy(false);
   }
 
+  // Rövanş: yeni bir Amiral Battı kurar (ana ekrandaki "oyun başlat" ile aynı akış ve aynı günlük sınır).
+  const [rebusy, setRebusy] = useState(false);
+  async function rematch() {
+    if (rebusy || !couple) return;
+    if (!plus.active && gamesToday(couple) >= FREE.gamesPerDay) return openPlus('game');
+    setRebusy(true);
+    try {
+      const id = await sendInvite(coupleId, uid, partnerId, 'amiral');
+      countGame(coupleId, couple).catch(() => {});
+      const en = partnerProfile?.lang === 'en';
+      notifyPartner(
+        partnerId,
+        en ? `${myName} wants a ${gameInfo('amiral', 'en').name} rematch ⚓` : `${myName} Amiral Battı rövanşı istiyor ⚓`,
+        en ? 'Join when you’re free; the game is waiting for you.' : 'Müsait olunca katıl; oyun seni bekliyor.',
+        { type: 'game', url: '/' },
+      );
+      router.replace({ pathname: '/game/[id]', params: { id } });
+    } catch {
+      setRebusy(false);
+    }
+  }
+  const stat: Stat = {
+    shots: myShots.length,
+    rate: myShots.length ? Math.round((hitsOn(theirFleet, myShots) / myShots.length) * 100) : 0,
+    sunk: theirFleet.filter((s) => isSunk(s, myShots)).length,
+    total: theirFleet.length,
+  };
+
   const wins = couple?.amiralWins ?? {};
   const score = `${wins[uid] ?? 0} – ${wins[partnerId] ?? 0}`;
   const left = (fleet: Ship[], shots: number[]) => fleet.filter((s) => !isSunk(s, shots)).length;
@@ -1175,7 +1393,7 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
       }}
     >
       <View style={ring(true)}>
-        <Avatar p={profile} name={myName} size={34} showMood={false} />
+        <Avatar p={profile} name={myName} size={40} showMood={false} />
       </View>
       <View style={{ flex: 1 }}>
         <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ color: C.text, fontWeight: '700', fontSize: 13 }}>
@@ -1213,13 +1431,13 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
       <View style={ring(false)}>
         {vsBot ? (
           <View
-            style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#2B4C7E', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#2B4C7E', alignItems: 'center', justifyContent: 'center' }}
           >
             <Ionicons name="hardware-chip-outline" size={19} color="#fff" />
           </View>
         ) : (
           <View style={{ opacity: solo ? 0.55 : 1 }}>
-            <Avatar p={partnerProfile} name={partnerName} size={34} showMood={false} />
+            <Avatar p={partnerProfile} name={partnerName} size={40} showMood={false} />
           </View>
         )}
       </View>
@@ -1469,6 +1687,11 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
             {(myFleet ?? [])
               .filter((s) => !isSunk(s, theirShots))
               .map((s, k) => (
+                <Ripple key={`r${k}`} ship={s} cell={cell} delay={k * 420} />
+              ))}
+            {(myFleet ?? [])
+              .filter((s) => !isSunk(s, theirShots))
+              .map((s, k) => (
                 <View key={k} pointerEvents="none" style={{ position: 'absolute', left: s.c * cell, top: s.r * cell }}>
                   <ShipArt len={s.len} cell={cell} v={s.v} />
                 </View>
@@ -1532,6 +1755,8 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
           won={am.winner === uid}
           rival={rival}
           score={score}
+          stat={stat}
+          rematch={{ label: rebusy ? l('Kuruluyor…', 'Setting up…') : l('Rövanş', 'Rematch'), onPress: rematch }}
           onPeek={() => setEndOn(false)}
           onDone={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         />
