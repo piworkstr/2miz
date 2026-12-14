@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { dayKey } from './date';
 import { db } from './firebase';
 import { logActivity } from './bond';
+import { botShot, fire, newAmiral, validFleet, type AmiralState, type Ship } from './amiral';
 import { applyMove, newBlocks, type BlocksState } from './blocks';
 import { KNOW_ME, THIS_THAT, type KnowMeQuestion } from './gameData';
 import { KNOW_ME_EN, THIS_THAT_EN } from './gameDataEn';
@@ -24,7 +25,7 @@ import type { Lang } from './i18n';
 import { diceOf, flipMove, fromView, legalMoves, newTavla, play, toView, type TavlaState, type View } from './tavla';
 import type { Couple } from './session';
 
-export type GameType = 'thisthat' | 'knowme' | 'memory' | 'blocks' | 'tavla';
+export type GameType = 'thisthat' | 'knowme' | 'memory' | 'blocks' | 'tavla' | 'amiral';
 export type GameStatus = 'invited' | 'declined' | 'playing' | 'done' | 'cancelled';
 
 export const GAMES: Record<GameType, { name: string; blurb: string; icon: string }> = {
@@ -33,6 +34,7 @@ export const GAMES: Record<GameType, { name: string; blurb: string; icon: string
   memory: { name: 'Anı eşleştirme', blurb: 'Selfielerinizle hafıza oyunu · 3 dk', icon: 'grid-outline' },
   blocks: { name: 'Birlikte Blok', blurb: 'Parçayı sürükle bırak · ortak tahta, 3’lü setle sıra', icon: 'apps-outline' },
   tavla: { name: 'Tavla', blurb: 'Klasik tavla, sırayla zar · kim kazanacak?', icon: 'dice-outline' },
+  amiral: { name: 'Amiral Battı', blurb: 'Filonu diz, sırayla atış yap · isabet eden tekrar atar', icon: 'boat-outline' },
 };
 
 const GAMES_EN: Record<GameType, { name: string; blurb: string }> = {
@@ -41,6 +43,7 @@ const GAMES_EN: Record<GameType, { name: string; blurb: string }> = {
   memory: { name: 'Memory Match', blurb: 'A memory game with your selfies · 3 min' },
   blocks: { name: 'Blocks Together', blurb: 'Drag and drop pieces · shared board, turns every 3' },
   tavla: { name: 'Backgammon', blurb: 'Classic backgammon, take turns rolling · who will win?' },
+  amiral: { name: 'Battleship', blurb: 'Place your fleet, take turns firing · a hit shoots again' },
 };
 
 // Oyunun adı ve kısa açıklaması okuyanın dilinde.
@@ -86,6 +89,7 @@ export type Game = {
   memory?: MemoryState;
   blocks?: BlocksState;
   tavla?: TavlaState;
+  amiral?: AmiralState;
   finished?: Record<string, boolean>;
   // Oyun kuran hemen oynar; partner katılınca joined[to] = true. Eski kayıtlarda alan yok: katılmış sayılır.
   joined?: Record<string, boolean>;
@@ -202,6 +206,7 @@ export async function sendInvite(coupleId: string, from: string, to: string, typ
   if (type === 'memory') extra = { memory: newMemory(await recentPhotoIds(coupleId), from, to) };
   if (type === 'blocks') extra = { blocks: newBlocks(from) };
   if (type === 'tavla') extra = { tavla: newTavla(from) };
+  if (type === 'amiral') extra = { amiral: newAmiral(from, to) };
   const ref = await addDoc(gamesCol(coupleId), { ...base, ...extra, finished: {} });
   return ref.id;
 }
@@ -265,6 +270,7 @@ export function gameOver(g: Game) {
   if (g.status === 'done' || g.status === 'cancelled') return true;
   if (g.blocks) return g.blocks.over;
   if (g.tavla) return !!g.tavla.winner;
+  if (g.amiral) return !!g.amiral.winner;
   if (g.memory) return g.memory.matched.length >= g.memory.deck.length;
   return false;
 }
@@ -432,7 +438,7 @@ export async function placeBlock(coupleId: string, id: string, uid: string, slot
 
 // Devam eden sıralı oyun (Birlikte Blok, Tavla): bildirim kaçarsa ana ekrandan geri dönülsün.
 export function turnOf(g: Game) {
-  return g.blocks?.turn ?? g.tavla?.turn ?? g.memory?.turn ?? '';
+  return g.blocks?.turn ?? g.tavla?.turn ?? g.amiral?.turn ?? g.memory?.turn ?? '';
 }
 
 export function useActiveTurnGame(coupleId: string | undefined) {
@@ -445,7 +451,7 @@ export function useActiveTurnGame(coupleId: string | undefined) {
       (snap) => {
         const list = snap.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<Game, 'id'>) }))
-          .filter((g) => (g.blocks || g.tavla || g.memory) && !gameOver(g));
+          .filter((g) => (g.blocks || g.tavla || g.amiral || g.memory) && !gameOver(g));
         list.sort((a, b) => b.expiresAt - a.expiresAt);
         setGame(list[0] ?? null);
       },
@@ -553,5 +559,67 @@ export async function botTavla(coupleId: string, id: string) {
     };
     tx.update(ref, { tavla: state });
     return state;
+  });
+}
+
+// ---------- Amiral Battı ----------
+
+// Filoyu kaydeder ("Hazırım"). Rakip bu oyuncuya atış yaptıysa filo artık değişmez.
+export async function placeFleet(coupleId: string, id: string, uid: string, ships: Ship[]) {
+  if (!validFleet(ships)) return false;
+  const ref = doc(gamesCol(coupleId), id);
+  return runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists()) return false;
+    const game = s.data() as Game;
+    const am = game.amiral;
+    if (!am || am.winner) return false;
+    const other = uid === game.from ? game.to : game.from;
+    if ((am.shots[other] ?? []).length) return false;
+    tx.update(ref, {
+      [`amiral.fleets.${uid}`]: ships.map((x) => ({ r: x.r, c: x.c, len: x.len, ...(x.v ? { v: true } : {}) })),
+      [`amiral.ready.${uid}`]: true,
+    });
+    return true;
+  });
+}
+
+// Atış: isabette sıra atanda kalır, ıskada geçer. Son gemi batınca kazanan yazılır ve çiftin skor tablosu güncellenir.
+export async function fireAmiral(coupleId: string, id: string, uid: string, cell: number) {
+  const ref = doc(gamesCol(coupleId), id);
+  const coupleRef = doc(db, 'couples', coupleId);
+  return runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    const cs = await tx.get(coupleRef);
+    if (!s.exists()) return null;
+    const game = s.data() as Game;
+    if (!game.amiral) return null;
+    const other = uid === game.from ? game.to : game.from; // partner yoksa karşı tarafı Usta oynar
+    const r = fire(game.amiral, uid, other, cell);
+    if (!r) return null;
+    tx.update(ref, { amiral: r.state });
+    if (r.state.winner) {
+      const wins = (cs.data() as Couple | undefined)?.amiralWins ?? {};
+      tx.update(coupleRef, { [`amiralWins.${uid}`]: (wins[uid] ?? 0) + 1 });
+    }
+    return r.res;
+  });
+}
+
+// Partner katılana kadar "to" tarafını Usta oynar: kuranın telefonu, sıra Usta'dayken her atış için bir kez çağırır.
+// Usta'nın galibiyeti skor tablosuna yazılmaz. Partner katılınca devreye girmez.
+export async function botAmiral(coupleId: string, id: string) {
+  const ref = doc(gamesCol(coupleId), id);
+  return runTransaction(db, async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists()) return null;
+    const game = { id, ...(s.data() as Omit<Game, 'id'>) };
+    const am = game.amiral;
+    if (!am || am.winner || am.turn !== game.to || partnerJoined(game) || !am.ready[game.from]) return null;
+    const cell = botShot(am.fleets[game.from] ?? [], am.shots[game.to] ?? []);
+    const r = fire(am, game.to, game.from, cell);
+    if (!r) return null;
+    tx.update(ref, { amiral: r.state });
+    return r.res;
   });
 }

@@ -11,6 +11,7 @@ export const FEATURES = {
   ruhhali: 'Ruh hali',
   oyun: 'Oyunlar (hepsi)',
   oyun_tavla: 'Oyun: Tavla',
+  oyun_amiral: 'Oyun: Amiral Battı',
   oyun_memory: 'Oyun: Hafıza',
   oyun_blocks: 'Oyun: Bloklar',
   oyun_knowme: 'Oyun: Beni tanı',

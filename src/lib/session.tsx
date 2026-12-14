@@ -48,6 +48,7 @@ export type Couple = {
   askedQ?: string[]; // sorulan hayal soruları
   sceneCount?: number; // birlikte yaşanan sahne sayısı (tekne ve arazi bununla büyür)
   tavlaWins?: Record<string, number>; // tavla skor tablosu (mars 2 sayılır)
+  amiralWins?: Record<string, number>; // Amiral Battı skor tablosu
   blocksBest?: number; // Birlikte Blok çift rekoru
   lastGameDay?: string; // günün oyun puanı bir kez verilsin
   bestStreak?: number;

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { Blocks } from '../../components/games/Blocks';
+import { Amiral } from '../../components/games/Amiral';
 import { Tavla } from '../../components/games/Tavla';
 import { KnowMe } from '../../components/games/KnowMe';
 import { Memory } from '../../components/games/Memory';
@@ -189,7 +190,9 @@ export default function GameScreen() {
       : game.declined?.[partnerId]
         ? l('şimdi müsait değil', 'not free right now')
         : solo
-          ? l('haber gitti, bekleniyor', 'notified, waiting')
+          ? game.type === 'amiral'
+            ? l('haber gitti · yerine Usta oynuyor', 'notified · the Master plays for now')
+            : l('haber gitti, bekleniyor', 'notified, waiting')
           : l('oyunda', 'playing');
     return (
       <>
@@ -237,6 +240,7 @@ export default function GameScreen() {
           {game.type === 'thisthat' && <ThisThat {...props} />}
           {game.type === 'knowme' && <KnowMe {...props} />}
           {game.type === 'memory' && <Memory {...props} />}
+          {game.type === 'amiral' && <Amiral {...props} />}
         </SceneScreen>
         {exitModal}
       </>
@@ -250,6 +254,7 @@ export default function GameScreen() {
       {game.type === 'knowme' && <KnowMe {...props} />}
       {game.type === 'memory' && <Memory {...props} />}
       {game.type === 'blocks' && <Blocks {...props} />}
+      {game.type === 'amiral' && <Amiral {...props} />}
       {exitModal}
     </Screen>
   );
