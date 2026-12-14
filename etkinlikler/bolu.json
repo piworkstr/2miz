@@ -1,22 +1,26 @@
 {
   "city": "Bolu",
   "items": [
-    { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-07", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari#city=bolu", "price": "500 TL'den başlar" },
-    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-09", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Necip Fazıl Kısakürek Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=bolu", "price": "540 TL'den başlar" },
-    { "title": "Şamhal İsmail & String Quartet", "day": "2026-12-10", "time": "20:00", "cat": "konser", "venue": "Bolu Necip Fazıl Kısakürek Kültür Merkezi", "url": "https://biletsirasi.com/konser/samhal-ismail-string-quartet#city=bolu", "price": "600 TL'den başlar" },
-    { "title": "Yung Ouzo", "day": "2026-12-12", "time": "21:45", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/yung-ouzo#city=bolu", "price": "599 TL'den başlar" },
     { "title": "Aşk Listesi", "day": "2026-12-14", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/ask-listesi#city=bolu", "price": "1148 TL'den başlar" },
     { "title": "Gülden Karaböcek - Bir Ömürlük Nostalji", "day": "2026-12-15", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/konser/gulden-karabocek-bir-omurluk-nostalji#city=bolu", "price": "990 TL'den başlar" },
     { "title": "7 Kocalı Hürmüz", "day": "2026-12-16", "time": "19:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/7-kocali-hurmuz#city=bolu", "price": "684 TL'den başlar" },
     { "title": "Üstün Dökmen ile 'Küçük Şeyler'", "day": "2026-12-17", "time": "20:00", "cat": "gosteri", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/ustun-dokmen-ile-kucuk-seyler#city=bolu", "price": "720 TL'den başlar" },
     { "title": "Cem Adrian", "day": "2026-12-17", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/cem-adrian#city=bolu", "price": "1200 TL'den başlar" },
     { "title": "Ayı", "day": "2026-12-18", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/ayi#city=bolu", "price": "1000 TL'den başlar" },
-    { "title": "Motive", "day": "2026-12-19", "time": "20:30", "cat": "konser", "venue": "Bolu Hampton by Hilton Pasha Convention Center", "url": "https://biletsirasi.com/konser/motive#city=bolu", "price": "1100 TL'den başlar" },
+    { "title": "Sefiller", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/sefiller-oyunu-19-aralik-2026", "price": "880 TL'den başlar" },
     { "title": "Kobra Murat ile Roman Gecesi", "day": "2026-12-19", "time": "21:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://www.biletix.com/etkinlik/5EN06/TURKIYE/tr/kobra-murat-ile-roman-gecesi-19-12-2026-bolu", "price": "250 TL'den başlar" },
+    { "title": "Motive", "day": "2026-12-20", "time": "20:30", "cat": "konser", "venue": "Koru Hotel Bolu Spa & Convention", "url": "https://bilettakvimi.com/bolu/motive-20-aralik-2026-bolu", "price": "1400 TL'den başlar" },
     { "title": "O.M.G", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/omg#city=bolu", "price": "1000 TL'den başlar" },
+    { "title": "Serdar Ortaç", "day": "2026-12-23", "time": "21:00", "cat": "konser", "venue": "Bolu Hampton by Hilton Pasha Convention Center", "url": "https://bilettakvimi.com/bolu/serdar-ortac-23-aralik-2026", "price": "2500 TL'den başlar" },
     { "title": "İçimizdeki Şeytan", "day": "2026-12-24", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan#city=bolu", "price": "400 TL'den başlar" },
     { "title": "Murat Yılmazyıldırım", "day": "2026-12-25", "time": "21:30", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/murat-yilmazyildirim#city=bolu" },
     { "title": "Discman 90'lar & 2000'ler Türkçe Pop Gecesi", "day": "2026-12-26", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/discman-90lar-2000ler-turkce-pop-gecesi-bolu#city=bolu", "price": "350 TL'den başlar" },
-    { "title": "Kürk Mantolu Madonna", "day": "2027-01-19", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna", "price": "800 TL'den başlar" }
+    { "title": "Başar Keklik", "day": "2027-01-09", "time": "21:45", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://bilettakvimi.com/bolu/basar-keklik-09-ocak-2027", "price": "449 TL'den başlar" },
+    { "title": "Simyacı", "day": "2027-01-13", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/simyaci-13-ocak-2027", "price": "300 TL'den başlar" },
+    { "title": "HiraiZerdüş", "day": "2027-01-16", "time": "20:30", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/hiraizerdus-16-ocak-2027", "price": "1000 TL'den başlar" },
+    { "title": "Ayna", "day": "2027-01-17", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/ayna-17-ocak-2027", "price": "1150 TL'den başlar" },
+    { "title": "Kürk Mantolu Madonna", "day": "2027-01-19", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna", "price": "800 TL'den başlar" },
+    { "title": "Mahşer-i Cümbüş", "day": "2027-01-21", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/mahser-i-cumbus-oyunu-21-ocak-2027", "price": "1120 TL'den başlar" },
+    { "title": "Çelik", "day": "2027-01-25", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/celik-25-ocak-2027", "price": "1550 TL'den başlar" }
   ]
 }

@@ -1,8 +1,6 @@
 {
   "city": "Tokat",
   "items": [
-    { "title": "Edi ile Büdü", "day": "2026-12-13", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/edi-ile-budu?cinemaBranchId=16392", "price": "1400 TL'den başlar" },
-    { "title": "Mahşer-i Cümbüş", "day": "2026-12-13", "time": "20:00", "cat": "tiyatro", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus#city=tokat", "price": "1120 TL'den başlar" },
     { "title": "Sagopa Kajmer", "day": "2026-12-15", "time": "20:30", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/sagopa-kajmer-15-aralik-2026", "price": "1750 TL'den başlar" },
     { "title": "Mahşer-i Cümbüş", "day": "2026-12-16", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/mahseri-cumbus-sanart?cinemaBranchId=16392", "price": "1120 TL'den başlar" },
     { "title": "Taylan Özgür Ölmez | Bir Tel Bir Ses", "day": "2026-12-17", "time": "20:00", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://konserbilet.com/sehirler/tokat/konserler", "price": "525 TL'den başlar" },
@@ -10,7 +8,11 @@
     { "title": "Romeo & Juliet", "day": "2026-12-18", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/romeo-juliet-sek?cinemaBranchId=16392", "price": "1008 TL'den başlar" },
     { "title": "Cafer Üvenç Sıra Gezmesi", "day": "2026-12-19", "time": "19:00", "cat": "konser", "venue": "Tokat İncipark", "url": "https://bilettakvimi.com/tokat/konser" },
     { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb?cinemaBranchId=16392", "price": "920 TL'den başlar" },
+    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-20", "time": "20:00", "cat": "tiyatro", "venue": "Turhal Prof. Dr. Necmettin Erbakan Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/haybeden-gercekustu-ask-20-aralik-2026-tokat", "price": "780 TL'den başlar" },
+    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/haybeden-gercekustu-ask-21-aralik-2026", "price": "760 TL'den başlar" },
     { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-23", "time": "20:00", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://konserbilet.com/etkinlikler/javadoff-we-dont-say-i-love-you-26-haziran-ataturk-kultur-merkezi-2026-12-23-bubilet", "price": "1250 TL'den başlar" },
-    { "title": "Nazım", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/nazim?cinemaBranchId=16392", "price": "840 TL'den başlar" }
+    { "title": "Nazım", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/nazim?cinemaBranchId=16392", "price": "840 TL'den başlar" },
+    { "title": "İlyas Yalçıntaş", "day": "2027-01-12", "time": "20:00", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/ilyas-yalcintas-12-ocak-2027", "price": "990 TL'den başlar" },
+    { "title": "Vedat Gündoğdu", "day": "2027-01-19", "time": "20:30", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/vedat-gundogdu-19-ocak-2027", "price": "900 TL'den başlar" }
   ]
 }

@@ -1,8 +1,6 @@
 {
   "city": "Karabük",
   "items": [
-    { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-08", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari", "price": "500 TL'den başlar" },
-    { "title": "Karı Koca İşleri / Yeni Sürüm", "day": "2026-12-13", "time": "20:30", "cat": "tiyatro", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/kari-koca-isleri-yeni-surum", "price": "900 TL'den başlar" },
     { "title": "Çağrı Çelik - Klarnete Kalırsa", "day": "2026-12-16", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/cagri-celik-klarnete-kalirsa", "price": "850 TL'den başlar" },
     { "title": "Gripin", "day": "2026-12-19", "time": "20:30", "cat": "konser", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/konser/gripin", "price": "1250 TL'den başlar" },
     { "title": "Morkomedyen", "day": "2026-12-22", "time": "20:00", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/morkomedyen", "price": "1299 TL'den başlar" },
