@@ -183,6 +183,14 @@ export default function GameScreen() {
         {exitModal}
       </View>
     );
+  // Amiral Battı da kendi tam ekranını çizer (deniz temalı başlık, oyuncu paneli, ortada tahta).
+  if (game.type === 'amiral')
+    return (
+      <View style={{ flex: 1 }}>
+        <Amiral {...props} />
+        {exitModal}
+      </View>
+    );
   // Soru ve kart oyunları: suluboya şerit, altında iki oyuncu ve durumları.
   if (!drag) {
     const their = gameOver(game)
@@ -190,9 +198,7 @@ export default function GameScreen() {
       : game.declined?.[partnerId]
         ? l('şimdi müsait değil', 'not free right now')
         : solo
-          ? game.type === 'amiral'
-            ? l('haber gitti · yerine Usta oynuyor', 'notified · the Master plays for now')
-            : l('haber gitti, bekleniyor', 'notified, waiting')
+          ? l('haber gitti, bekleniyor', 'notified, waiting')
           : l('oyunda', 'playing');
     return (
       <>
@@ -240,7 +246,6 @@ export default function GameScreen() {
           {game.type === 'thisthat' && <ThisThat {...props} />}
           {game.type === 'knowme' && <KnowMe {...props} />}
           {game.type === 'memory' && <Memory {...props} />}
-          {game.type === 'amiral' && <Amiral {...props} />}
         </SceneScreen>
         {exitModal}
       </>
@@ -254,7 +259,6 @@ export default function GameScreen() {
       {game.type === 'knowme' && <KnowMe {...props} />}
       {game.type === 'memory' && <Memory {...props} />}
       {game.type === 'blocks' && <Blocks {...props} />}
-      {game.type === 'amiral' && <Amiral {...props} />}
       {exitModal}
     </Screen>
   );

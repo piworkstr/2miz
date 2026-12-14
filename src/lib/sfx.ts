@@ -23,6 +23,13 @@ const SRC = {
   keci: require('../../assets/sfx/c_keci.mp3'),
   kopek: require('../../assets/sfx/c_kopek.mp3'),
   kus: require('../../assets/sfx/c_kus.mp3'),
+  // Amiral Battı
+  a_top: require('../../assets/sfx/a_top.wav'),
+  a_su: require('../../assets/sfx/a_su.wav'),
+  a_isabet: require('../../assets/sfx/a_isabet.wav'),
+  a_batis: require('../../assets/sfx/a_batis.wav'),
+  a_zafer: require('../../assets/sfx/a_zafer.wav'),
+  a_yenilgi: require('../../assets/sfx/a_yenilgi.wav'),
 } as const;
 export type Sfx = keyof typeof SRC;
 
@@ -52,6 +59,12 @@ const VOL: Partial<Record<Sfx, number>> = {
   uretim: 0.55,
   hazir: 0.6,
   satinal: 0.6,
+  a_top: 0.7,
+  a_su: 0.6,
+  a_isabet: 0.75,
+  a_batis: 0.8,
+  a_zafer: 0.7,
+  a_yenilgi: 0.6,
 };
 let lastAmbient = 0;
 // Ara sıra çalan ortam sesi: en az gap ms arayla, o da şansa bağlı. Çalındıysa true döner.

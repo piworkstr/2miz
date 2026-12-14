@@ -623,3 +623,8 @@ export async function botAmiral(coupleId: string, id: string) {
     return r.res;
   });
 }
+
+// Oyun ekranı açıkken ara ara çağrılır: partner "şu an oyunda mı" bunu okuyarak anlar.
+export async function pingAmiral(coupleId: string, id: string, uid: string) {
+  await updateDoc(doc(gamesCol(coupleId), id), { [`amiral.seen.${uid}`]: Date.now() });
+}

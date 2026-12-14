@@ -15,6 +15,7 @@ export type AmiralState = {
   turn: string;
   winner?: string;
   last?: { by: string; cell: number; res: ShotResult };
+  seen?: Record<string, number>; // oyun ekranı açıkken atılan kalp atışı (ms): partner şu an oyunda mı
 };
 
 export const cellOf = (r: number, c: number) => r * SIZE + c;
