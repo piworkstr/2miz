@@ -1,22 +1,22 @@
 {
   "city": "Sivas",
   "items": [
-    { "title": "Simyacı", "day": "2026-12-08", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/simyaci#city=sivas", "price": "700 TL'den başlar" },
-    { "title": "Çelik", "day": "2026-12-09", "time": "20:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/konser/celik#city=sivas", "price": "1.358 TL'den başlar" },
-    { "title": "Şark Dişçisi", "day": "2026-12-10", "time": "19:30", "cat": "tiyatro", "venue": "Sivas Devlet Tiyatrosu AKM Sahnesi", "url": "https://biletsirasi.com/tiyatro/sark-discisi#city=sivas" },
-    { "title": "Mum Işığında Piyano ile Unutulmaz Dizi Müzikleri", "day": "2026-12-10", "time": "20:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://www.bubilet.com.tr/sivas/etkinlik/mum-isiginda-piyano-ile-unutulmaz-dizi-muzikleri", "price": "700 TL'den başlar" },
-    { "title": "Edi ile Büdü", "day": "2026-12-12", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/edi-ile-budu#city=sivas", "price": "1.400 TL'den başlar" },
     { "title": "Hayrettin ile Kaos Night", "day": "2026-12-16", "time": "20:00", "cat": "standup", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://www.bubilet.com.tr/sivas/etkinlik/hayrettin-ile-kaos-show-", "price": "1.710 TL'den başlar" },
-    { "title": "Neon Çiçekleri", "day": "2026-12-17", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/neon-cicekleri#city=sivas", "price": "784 TL'den başlar" },
+    { "title": "Beyaz - Sivas Devlet Tiyatrosu", "day": "2026-12-17", "time": "19:30", "cat": "tiyatro", "venue": "Sivas Devlet Tiyatrosu AKM Sahnesi", "url": "https://biletsirasi.com/tiyatro/beyaz-sivas-dt#city=sivas" },
     { "title": "Seksendört", "day": "2026-12-18", "time": "20:30", "cat": "konser", "venue": "4 Eylül Kültür Merkezi - Keykavus Salonu", "url": "https://www.bubilet.com.tr/sivas/etkinlik/seksendort-konseri", "price": "900 TL'den başlar" },
-    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=sivas", "price": "780 TL'den başlar" },
     { "title": "Romeo & Juliet", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/romeo-juliet#city=sivas", "price": "400 TL'den başlar" },
+    { "title": "Davetli Misafir", "day": "2026-12-23", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/davetli-misafir#city=sivas", "price": "987 TL'den başlar" },
+    { "title": "Berlin Berlin (Duvarın Gölgesinde Bir Komedi)", "day": "2026-12-24", "time": "19:30", "cat": "tiyatro", "venue": "Sivas Devlet Tiyatrosu AKM Sahnesi", "url": "https://biletsirasi.com/tiyatro/berlin-berlin-duvarin-golgesinde-bir-komedi#city=sivas" },
     { "title": "Dil Tengi ile Alican Özveren - Deyişler Türküler", "day": "2026-12-25", "time": "20:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/konser/dil-tengi-ile-alican-ozveren-ile-deyisler-turkuler#city=sivas", "price": "600 TL'den başlar" },
     { "title": "Gökhan Türkmen", "day": "2026-12-25", "time": "20:30", "cat": "konser", "venue": "4 Eylül Kültür Merkezi - Keykavus Salonu", "url": "https://biletsirasi.com/konser/gokhan-turkmen#city=sivas" },
     { "title": "1984", "day": "2026-12-27", "time": "18:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/1984#city=sivas", "price": "700 TL'den başlar" },
     { "title": "Hayvan Çiftliği", "day": "2026-12-27", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/hayvan-ciftligi#city=sivas", "price": "750 TL'den başlar" },
+    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-28", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=sivas", "price": "780 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-30", "time": "20:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://www.bubilet.com.tr/sivas/etkinlik/lumera-trio-sezen-aksu-sarkilari-", "price": "900 TL'den başlar" },
     { "title": "Hidayet Tılı - Stand-Up", "day": "2027-01-08", "time": "19:00", "cat": "standup", "venue": "Brother's Cocktail Bar", "url": "https://biletsirasi.com/stand-up/hidayet-tili-standup#city=sivas", "price": "560 TL'den başlar" },
-    { "title": "Suç ve Ceza", "day": "2027-01-18", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/suc-ve-ceza#city=sivas", "price": "560 TL'den başlar" }
+    { "title": "Çelik", "day": "2027-01-09", "time": "20:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/konser/celik#city=sivas", "price": "2.192 TL'den başlar" },
+    { "title": "Suç ve Ceza", "day": "2027-01-18", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/suc-ve-ceza#city=sivas", "price": "560 TL'den başlar" },
+    { "title": "Sefiller", "day": "2027-01-19", "time": "20:00", "cat": "tiyatro", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/sefiller#city=sivas", "price": "560 TL'den başlar" },
+    { "title": "Pınar Dağdelen", "day": "2027-01-23", "time": "19:00", "cat": "konser", "venue": "Sivas Muhsin Yazıcıoğlu Kültür Merkezi", "url": "https://biletsirasi.com/konser/pinar-dagdelen#city=sivas", "price": "1.084 TL'den başlar" }
   ]
 }

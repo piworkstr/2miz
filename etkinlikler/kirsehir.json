@@ -1,6 +1,7 @@
 {
   "city": "Kırşehir",
   "items": [
-    { "title": "Zafer Algöz - Loading", "day": "2026-12-08", "time": "20:00", "cat": "standup", "venue": "Kırşehir Neşet Ertaş Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/zafer-algoz-loading?cinemaBranchId=16299", "price": "1.644 TL'den başlar" }
+    { "title": "Yoshi Enomoto - Stand-Up", "day": "2026-12-14", "time": "21:00", "cat": "standup", "venue": "Back Street", "url": "https://biletsirasi.com/stand-up/yoshi-enomoto#city=kirsehir", "price": "750 TL'den başlar" },
+    { "title": "İhsan Görgülü - Acayip Duygular", "day": "2026-12-20", "time": "19:00", "cat": "standup", "venue": "Back Street", "url": "https://biletsirasi.com/stand-up/ihsan-gorgulu-stand-up-acayip-duygular#city=kirsehir", "price": "570 TL'den başlar" }
   ]
 }

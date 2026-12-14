@@ -1,11 +1,11 @@
 {
   "city": "Karaman",
   "items": [
-    { "title": "İkiye On Kala", "day": "2026-12-09", "time": "21:00", "cat": "konser", "venue": "Lotus Performans", "url": "https://biletsirasi.com/konser/ikiye-on-kala", "price": "600 TL'den başlar" },
-    { "title": "Karaman Truvafest - Zakkum", "day": "2026-12-12", "time": "19:00", "cat": "konser", "venue": "Truva Park", "url": "https://biletsirasi.com/konser/karaman-truvafest#city=karaman", "price": "750 TL'den başlar" },
     { "title": "Bir 80'ler Hikayesi - Müfit Can Saçıntı", "day": "2026-12-17", "time": "20:00", "cat": "tiyatro", "venue": "Piri Reis Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bir-80ler-hikayesi-mufit-can-sacinti", "price": "1385 TL'den başlar" },
     { "title": "Ceren Gündoğdu Candle Session", "day": "2026-12-18", "time": "20:30", "cat": "konser", "venue": "Piri Reis Kültür Merkezi", "url": "https://www.biletix.com/etkinlik/5UC01/TURKIYE/tr/ceren-gundogdu-candle-session-18-12-2026-karaman" },
     { "title": "Kumarbaz", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Piri Reis Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kumarbaz", "price": "572 TL'den başlar" },
-    { "title": "Yung Ouzo", "day": "2026-12-25", "time": "21:00", "cat": "konser", "venue": "Lotus Performans", "url": "https://biletsirasi.com/konser/yung-ouzo", "price": "500 TL'den başlar" }
+    { "title": "Yung Ouzo", "day": "2026-12-25", "time": "21:00", "cat": "konser", "venue": "Lotus Performans", "url": "https://biletsirasi.com/konser/yung-ouzo", "price": "500 TL'den başlar" },
+    { "title": "Emre Nalbantoğlu", "day": "2026-12-26", "time": "21:00", "cat": "konser", "venue": "Lotus Performance Hall", "url": "https://biletsirasi.com/konser/emre-nalbantoglu#city=karaman", "price": "599 TL'den başlar" },
+    { "title": "Etekler ve Pantolonlar", "day": "2027-01-16", "time": "19:00", "cat": "tiyatro", "venue": "Piri Reis Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/etekler-ve-pantolonlar#city=karaman", "price": "1.680 TL'den başlar" }
   ]
 }
