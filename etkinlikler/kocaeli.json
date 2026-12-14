@@ -1,20 +1,16 @@
 {
   "city": "Kocaeli",
   "items": [
-    {"title":"Evgeny Grinko","day":"2026-12-08","time":"20:30","cat":"konser","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5RG90/TURKIYE/tr/evgeny-grinko-08-12-2026-kocaeli","price":"2.500 TL'den başlar"},
-    {"title":"Fırat Tanış ile Gelin Tanış Olalım","day":"2026-12-09","cat":"gosteri","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/firat-tanis-ile-gelin-tanis-olalim-donkisot"},
-    {"title":"80'ler 90'lar Gülümseten Hatıralar","day":"2026-12-10","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/80ler-90lar-gulumseten-hatiralar"},
-    {"title":"Shirley Valentine - Sumru Yavrucuk","day":"2026-12-12","cat":"tiyatro","venue":"Kocaeli Marmara Koleji Salonu Hasan Ali Yücel Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/shirley-valetine-ozkyorg"},
-    {"title":"Yunus Emre Gündüz - 4. Gösteri Stand Up","day":"2026-12-12","cat":"standup","venue":"Saraka Kültür Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/yunus-emre-gunduz-stand-up","price":"300 TL'den başlar"},
-    {"title":"Demet Akalın","day":"2026-12-12","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S586/TURKIYE/tr/demet-akalin-12-12-2026-kocaeli","price":"1.425 TL'den başlar"},
-    {"title":"Yüksek Sadakat","day":"2026-12-12","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://www.biletix.com/etkinlik/5ERKG/TURKIYE/tr/yuksek-sadakat-12-12-2026-kocaeli","price":"800 TL'den başlar"},
     {"title":"Doğu Ekspresinde Cinayet","day":"2026-12-14","cat":"tiyatro","venue":"Gebze Osman Hamdi Bey Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/dogu-ekspresinde-cinayet-"},
     {"title":"Mahşer-i Cümbüş","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5NL70/TURKIYE/tr/mahser-i-cumbus-18-12-2026-kocaeli","price":"550 TL'den başlar"},
     {"title":"Madrigal","day":"2026-12-18","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://www.biletix.com/etkinlik/5PSLG/TURKIYE/tr/madrigal-18-12-2026-kocaeli","price":"600 TL'den başlar"},
     {"title":"Soner Arıca","day":"2026-12-19","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://songkick.com/concerts/43331083-soner-arica-at-jolly-joker-kocaeli"},
     {"title":"Yeni Türkü","day":"2026-12-19","time":"20:00","cat":"konser","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5BYOW/TURKIYE/tr/yeni-turku-19-12-2026-kocaeli","price":"1.250 TL'den başlar"},
+    {"title":"Ozbi","day":"2026-12-19","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2026-12-19-ozbi-live-in-koesekoey-12109002"},
     {"title":"Fazıl Say - Çılgın Nar Ağacı","day":"2026-12-20","time":"20:00","cat":"konser","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5UVAB/TURKIYE/tr/fazil-say-cilgin-nar-agaci-20-12-2026-kocaeli","price":"1.650 TL'den başlar"},
     {"title":"4'lü Stand-Up Gecesi","day":"2026-12-20","time":"20:00","cat":"standup","venue":"Saraka Kültür Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/4-lu-stand-up-gecesi"},
+    {"title":"Kalben","day":"2026-12-20","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://songkick.com/concerts/43503304-kalben-at-hayal-kahvesi-kocaeli"},
+    {"title":"Kurtuluş Kuş","day":"2026-12-23","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2026-12-23-kurtulus-kus-live-in-koesekoey-12078470"},
     {"title":"Anadolu Ateşi","day":"2026-12-24","time":"20:30","cat":"gosteri","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5RG88/TURKIYE/tr/anadolu-atesi-24-12-2026-kocaeli","price":"2.500 TL'den başlar"},
     {"title":"Sergen Deveci - Ketenpere / Olan Stand Up","day":"2026-12-26","time":"20:30","cat":"standup","venue":"Alternaif Tiyatro, İzmit","url":"https://biletinial.com/tr-tr/tiyatro/sergen-deveci-ketenpere-olan-stand-up","price":"950 TL'den başlar"},
     {"title":"Ersay Üner","day":"2026-12-26","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S589/TURKIYE/tr/ersay-uner-26-12-2026-kocaeli","price":"855 TL'den başlar"},
@@ -25,6 +21,10 @@
     {"title":"Kaç Baba Kaç","day":"2027-01-14","cat":"tiyatro","venue":"Gebze Osman Hamdi Bey Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kac-baba-kac-tiyatro-oyunu","price":"1.150 TL'den başlar"},
     {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-15","cat":"gosteri","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1.250 TL'den başlar"},
     {"title":"Cem Adrian","day":"2027-01-16","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://biletinial.com/tr-tr/muzik/cem-adrian-jj","price":"1.350 TL'den başlar"},
-    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-17","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"750 TL'den başlar"}
+    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-17","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"750 TL'den başlar"},
+    {"title":"Oğuzhan Koç","day":"2027-01-23","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://concerty.com/tickets/2027-01-23-oguzhan-koc-live-in-koesekoey-10951844"},
+    {"title":"Pinhani","day":"2027-01-24","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2027-01-24-pinhani-live-in-koesekoey-12109015"},
+    {"title":"Rubato","day":"2027-01-29","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2027-01-29-rubato-live-in-koesekoey-12028245"},
+    {"title":"Koray Avcı","day":"2027-01-30","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://concerty.com/tickets/2027-01-30-koray-avci-live-in-koesekoey-12049380"}
   ]
 }

@@ -1,10 +1,6 @@
 {
   "city": "Balıkesir",
   "items": [
-    {"title":"Morkomedyen Stand Up","day":"2026-12-08","cat":"standup","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1299 TL'den başlar"},
-    {"title":"Hadi Öldürsene Canikom","day":"2026-12-11","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/hadi-oldursene-canikom-tiyatro-etkinligi","price":"1045 TL'den başlar"},
-    {"title":"Hayatım Yalan - Mehmet Ali Erbil","day":"2026-12-12","time":"19:00","cat":"gosteri","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/hayatim-yalan-mehmet-ali-erbil","price":"2000 TL'den başlar"},
-    {"title":"Plastik Aşklar / Oya Başar & Begüm Birgören","day":"2026-12-13","cat":"tiyatro","venue":"Edremit Şükrü Tunar Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/plastik-asklar","price":"1100 TL'den başlar"},
     {"title":"Neşe-i Muhabbet (Nurseli İdiz)","day":"2026-12-14","cat":"gosteri","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/nese-i-muhabbet","price":"1250 TL'den başlar"},
     {"title":"Teklif","day":"2026-12-15","time":"20:30","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/teklif","price":"1100 TL'den başlar"},
     {"title":"Destanların Dansı","day":"2026-12-16","cat":"gosteri","venue":"Balıkesir Avlu Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/destanlarin-dansi?cinemaBranchId=15124","price":"900 TL'den başlar"},

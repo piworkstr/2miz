@@ -1,12 +1,6 @@
 {
   "city": "Çanakkale",
   "items": [
-    {"title":"Candles and Echoes","day":"2026-12-09","time":"20:15","cat":"konser","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://jollin.com.tr/etkinlik/candles-and-echoes-comu-icdas-uccutc/"},
-    {"title":"Tahsin Hasoğlu","day":"2026-12-09","time":"20:30","cat":"standup","venue":"Çanakkale Belediyesi Kültür Merkezi Salonu (Yeni Hizmet Binası)","url":"https://biletsirasi.com/stand-up/tahsin-hasoglu#city=canakkale","price":"1000 TL'den başlar"},
-    {"title":"Sagopa Kajmer","day":"2026-12-10","time":"21:00","cat":"konser","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/konser/sagopa-kajmer","price":"1350 TL'den başlar"},
-    {"title":"Yeraltından Notlar","day":"2026-12-11","time":"20:00","cat":"tiyatro","venue":"Kepez Turhan Mildon Kültür ve Sanat Merkezi","url":"https://jollin.com.tr/etkinlik/yeraltindan-notlar-hh7dha/"},
-    {"title":"Ayna","day":"2026-12-11","time":"20:30","cat":"konser","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/konser/ayna","price":"750 TL'den başlar"},
-    {"title":"Hadi Öldürsene Canikom","day":"2026-12-12","time":"20:30","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://jollin.com.tr/etkinlik/hadi-oldursene-canikom-4wyyt5/","price":"1118 TL'den başlar"},
     {"title":"Evgeny Grinko","day":"2026-12-15","time":"20:30","cat":"konser","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/konser/evgeny-grinko","price":"2250 TL'den başlar"},
     {"title":"Utku Ergin - Yeni Gösteri","day":"2026-12-15","time":"20:30","cat":"standup","venue":"Kepez Belediyesi Turhan Mildon Kültür Merkezi","url":"https://jollin.com.tr/etkinlik/utku-ergin-yeni-gosteri-ry24kj/","price":"1050 TL'den başlar"},
     {"title":"Dönüşüm - Franz Kafka","day":"2026-12-16","time":"20:00","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://etkinlikrehberim.com/canakkale/event/donusum-franz-kafka/5db1f787774a"},

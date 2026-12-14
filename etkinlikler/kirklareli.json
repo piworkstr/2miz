@@ -1,9 +1,6 @@
 {
   "city": "Kırklareli",
   "items": [
-    {"title":"Mahşer-i Cümbüş","day":"2026-12-08","time":"20:00","cat":"tiyatro","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://www.biletix.com/etkinlik/5NL74/TURKIYE/tr/mahser-i-cumbus-08-12-2026-kirklareli","price":"550 TL'den başlar"},
-    {"title":"Hayrettin ile Kaos Night","day":"2026-12-09","time":"20:30","cat":"standup","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://www.biletix.com/etkinlik/5HAYU/TURKIYE/tr/hayrettin-ile-kaos-night-09-12-2026-kirklareli"},
-    {"title":"Ayna","day":"2026-12-12","time":"20:00","cat":"konser","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://www.biletix.com/etkinlik/5BYOF/TURKIYE/tr/ayna-12-12-2026-kirklareli","price":"1200 TL'den başlar"},
     {"title":"Morkomedyen","day":"2026-12-16","time":"20:00","cat":"standup","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen?cinemaBranchId=17482","price":"1299 TL'den başlar"},
     {"title":"Destanların Dansı","day":"2026-12-18","time":"20:00","cat":"gosteri","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletinial.com/tr-tr/muzik/destanlarin-dansi?cinemaBranchId=17482"},
     {"title":"Kadın Kafası","day":"2026-12-19","time":"20:30","cat":"tiyatro","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://www.biletix.com/etkinlik/56631/TURKIYE/tr/kadin-kafasi-19-12-2026-kirklareli","price":"990 TL'den başlar"},

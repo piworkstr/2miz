@@ -1,11 +1,6 @@
 {
   "city": "Tekirdağ",
   "items": [
-    {"title":"Musti Kusti - Stand Up (Yeni Gösteri)","day":"2026-12-08","time":"20:30","cat":"standup","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/musti-kusti-stand-up-yeni-gosteri?cinemaBranchId=14455","price":"750 TL'den başlar"},
-    {"title":"Soner Arıca","day":"2026-12-09","time":"20:30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletsirasi.com/konser/soner-arica#city=tekirdag","price":"1550 TL'den başlar"},
-    {"title":"Ceylan Ertem","day":"2026-12-11","time":"20:00","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletsirasi.com/konser/ceylan-ertem#city=tekirdag","price":"1600 TL'den başlar"},
-    {"title":"Utku Ergin - Yeni Gösteri","day":"2026-12-12","time":"20:00","cat":"standup","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://bilettakvimi.com/tekirdag/utku-ergin-yeni-gosteri-12-aralik-2026"},
-    {"title":"Onur Erol ile Karamela Sepeti","day":"2026-12-13","cat":"konser","venue":"Çorlu Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/muzik/onur-erol-ile-karamela-sepeti","price":"700 TL'den başlar"},
     {"title":"Eser Yenenler ile İtiraf Et","day":"2026-12-15","time":"20:00","cat":"gosteri","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et?cinemaBranchId=14455","price":"1.250 TL'den başlar"},
     {"title":"Küheylan (Tekirdağ Şehir Tiyatroları)","day":"2026-12-17","time":"20:00","cat":"tiyatro","venue":"Yılmaz İçöz Sahnesi","url":"https://tekirdagbakis.com/tekirdag-sehir-tiyatrolari-aralik-2026-programi"},
     {"title":"Kaan Tangöze","day":"2026-12-17","time":"21:00","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletsirasi.com/konser/kaan-tangoze","price":"1300 TL'den başlar"},
@@ -26,6 +21,7 @@
     {"title":"O.M.G","day":"2027-01-12","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/omg","price":"1000 TL'den başlar"},
     {"title":"Morkomedyen","day":"2027-01-15","cat":"standup","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1499 TL'den başlar"},
     {"title":"Hüsnü Arkan","day":"2027-01-15","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/husnu-arkan-if","price":"1600 TL'den başlar"},
-    {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-17","cat":"gosteri","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1250 TL'den başlar"}
+    {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-17","cat":"gosteri","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1250 TL'den başlar"},
+    {"title":"Mustafa Özarslan","day":"2027-01-30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://www.jambase.com/show/mustafa-ozarslan-unal-baysan-kultur-merkezi-20270130"}
   ]
 }

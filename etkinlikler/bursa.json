@@ -1,10 +1,6 @@
 {
   "city": "Bursa",
   "items": [
-    {"title":"Özgür Turhan - Yepyenisi","day":"2026-12-09","time":"20:30","cat":"standup","venue":"Gemlik Cemil Meriç Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1120 TL'den başlar"},
-    {"title":"Mağara Kadını (Bursa Devlet Tiyatrosu)","day":"2026-12-10","time":"18:00","cat":"tiyatro","venue":"Feraizcizade Oda Tiyatrosu","url":"https://biletinial.com/tr-tr/tiyatro/magara-kadini-bursa-dt?cinemaBranchId=15783"},
-    {"title":"Doğu Demirkol Stand Up","day":"2026-12-11","time":"20:30","cat":"standup","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/dogu-demirkol-stand-up-gosterisi","price":"1500 TL'den başlar"},
-    {"title":"Amadeus - Veda Turnesi","day":"2026-12-11","time":"20:30","cat":"tiyatro","venue":"Merinos AKKM Osmangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/amadeus-piu","price":"1495 TL'den başlar"},
     {"title":"Ölü'n Bizi Ayırana Dek","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/olun-bizi-ayirana-dek-grg","price":"1250 TL'den başlar"},
     {"title":"İki Bekar","day":"2026-12-15","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/iki-bekar-es","price":"1500 TL'den başlar"},
     {"title":"BBDSO Konseri - Şef Michal Nesterowicz, solist Sebastian Jacot (flüt)","day":"2026-12-17","cat":"konser","venue":"Merinos Atatürk Kongre ve Kültür Merkezi","url":"https://www.bursasenfoni.com/konser_detay/konser/173"},
@@ -24,7 +20,9 @@
     {"title":"Flashback 90'lar Türkçe Pop Gecesi","day":"2027-01-08","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://biletinial.com/tr-tr/muzik/flashback-90lar-turkce-pop-gecesi","price":"350 TL'den başlar"},
     {"title":"Eser Yenenler ile İtiraf Et","day":"2027-01-11","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et","price":"1500 TL'den başlar"},
     {"title":"Baba","day":"2027-01-12","cat":"tiyatro","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/baba-oyunu","price":"2750 TL'den başlar"},
+    {"title":"Hayko Cepkin","day":"2027-01-14","cat":"konser","venue":"Merinos AKKM Osmangazi Salonu","url":"https://concerty.com/tickets/2027-01-14-hayko-cepkin-live-in-bursa-12049375"},
     {"title":"Yüksek Sadakat","day":"2027-01-15","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://biletinial.com/tr-tr/muzik/yuksek-sadakat","price":"800 TL'den başlar"},
-    {"title":"İclal Aydın - Ama Değil, Rağmen","day":"2027-01-16","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ama-degil-ragmen","price":"1000 TL'den başlar"}
+    {"title":"İclal Aydın - Ama Değil, Rağmen","day":"2027-01-16","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ama-degil-ragmen","price":"1000 TL'den başlar"},
+    {"title":"Ezginin Günlüğü","day":"2027-01-25","cat":"konser","venue":"Bursa Tayyare Kültür Merkezi","url":"https://concerty.com/tickets/2027-01-25-ezginin-gunlugu-live-in-bursa-12064972"}
   ]
 }

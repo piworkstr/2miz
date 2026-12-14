@@ -1,12 +1,6 @@
 {
   "city": "Sakarya",
   "items": [
-    {"title":"Meçhul Paşa","day":"2026-12-07","time":"20:00","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/mechul-pasa?cinemaBranchId=16511","price":"986 TL'den başlar"},
-    {"title":"Bir Nefes Dede Korkut (İstanbul Devlet Tiyatrosu)","day":"2026-12-08","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Destanların Dansı","day":"2026-12-09","cat":"gosteri","venue":"Serdivan Belediyesi Kültür Sanat ve Kongre Merkezi","url":"https://konserbilet.com/etkinlikler/destanlarin-dansi-serdivan-belediyesi-kultur-sanat-ve-kongre-merkezi-2026-12-09-biletinial"},
-    {"title":"Özgür Turhan - Yepyenisi","day":"2026-12-10","time":"20:30","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletsirasi.com/stand-up/ozgur-turhan-yepyenisi"},
-    {"title":"Kuyucaklı Yusuf","day":"2026-12-12","cat":"tiyatro","venue":"Serdivan Belediyesi Kültür ve Kongre Merkezi","url":"https://iticket.com.tr/etkinlikler/tiyatro/sakarya/kuyucakli-yusuf-tiyatrosu-sakarya-bilet","price":"967 TL"},
-    {"title":"Kobra Murat ile Kadınlar Matinesi","day":"2026-12-12","time":"21:30","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://www.biletix.com/etkinlik/5EO17/TURKIYE/tr/kobra-murat-ile-kadinlar-matinesi-12-12-2026-sakarya","price":"1.250 TL'den başlar"},
     {"title":"Atakan Akdaş - Türk Sanat Müziği Konseri","day":"2026-12-14","time":"20:00","cat":"konser","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
     {"title":"Ölü Ozanlar Derneği","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
     {"title":"Başka Sen Yok Ki","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
@@ -29,6 +23,8 @@
     {"title":"Cambazın Cenazesi","day":"2027-01-14","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/cambazin-cenazesi-bati","price":"750 TL'den başlar"},
     {"title":"Miray Akovalıgil 'Ya Bende Bir Şey Yoksa?'","day":"2027-01-16","cat":"standup","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/miray-akovaligil-ya-bende-bir-sey-yoksa","price":"1.100 TL'den başlar"},
     {"title":"Davetli Misafir","day":"2027-01-17","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/davetli-misafir","price":"1.000 TL'den başlar"},
-    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-19","cat":"gosteri","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"1.100 TL'den başlar"}
+    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-19","cat":"gosteri","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"1.100 TL'den başlar"},
+    {"title":"Sabahat Akkiraz","day":"2027-01-20","cat":"konser","venue":"TED Sakarya Koleji","url":"https://concerty.com/tickets/2027-01-20-sabahat-akkiraz-live-in-adapazari-12101576"},
+    {"title":"AYDEED","day":"2027-01-24","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://concerty.com/tickets/2027-01-24-aydeed-live-in-adapazari-12097147"}
   ]
 }

@@ -1,12 +1,6 @@
 {
   "city": "Edirne",
   "items": [
-    {"title":"Soytarılar","day":"2026-12-07","time":"20:30","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/soytarilar#city=edirne","price":"1100 TL'den başlar"},
-    {"title":"Meşk Zamanı \"Saklı Aşklar\"","day":"2026-12-08","cat":"konser","venue":"Edirne Devlet Türk Müziği ve Rumeli Müzikleri Topluluğu Konser Salonu","url":"https://biletinial.com/tr-tr/muzik/mesk-zamani-sakli-asklar-edtmrmt","price":"100 TL'den başlar"},
-    {"title":"Sefa Doğanay – Tek mi Sandınız?","day":"2026-12-09","time":"20:30","cat":"standup","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/stand-up/sefa-doganay-tek-mi-sandiniz#city=edirne","price":"950 TL'den başlar"},
-    {"title":"Evgeny Grinko","day":"2026-12-09","time":"20:30","cat":"konser","venue":"Trakya Üniversitesi Balkan Kongre Merkezi","url":"https://biletsirasi.com/konser/evgeny-grinko#city=edirne","price":"2500 TL'den başlar"},
-    {"title":"Anlatanadam","day":"2026-12-09","time":"20:30","cat":"gosteri","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/anlatanadam","price":"950 TL'den başlar"},
-    {"title":"Kaçamak ya da Kaçamamak","day":"2026-12-10","time":"20:30","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kacamak-ya-da-kacamamak","price":"336 TL'den başlar"},
     {"title":"Frida Kahlo","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"Edirne Halk Eğitim Merkezi","url":"https://iticket.com.tr/etkinlikler/tiyatro/edirne/frida-kahlo-14-aralik-edirne-bilet"},
     {"title":"Beyaz Geceler","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/beyaz-geceler-tiyatro-oyunu","price":"560 TL'den başlar"},
     {"title":"7 Kocalı Hürmüz - Tiyatro Kafe","day":"2026-12-15","cat":"tiyatro","venue":"Edirne Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/yedikocali-hurmuz-atf","price":"600 TL'den başlar"},
