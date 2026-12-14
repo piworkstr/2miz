@@ -1,8 +1,10 @@
 {
   "city": "Osmaniye",
   "items": [
-    {"title":"Ölünce Ara","day":"2026-12-09","time":"20:30","cat":"tiyatro","venue":"Kadirli Devlet Bahçeli Kültür Merkezi (Kadirli)","url":"https://biletsirasi.com/tiyatro/olunce-ara#city=osmaniye","price":"887 TL'den başlar"},
+    {"title":"G.İ.H.","day":"2026-12-23","time":"20:30","cat":"tiyatro","venue":"Kadirli Devlet Bahçeli Kültür Merkezi (Kadirli)","url":"https://biletinial.com/tr-tr/tiyatro/gih","price":"500 TL'den başlar"},
     {"title":"Kobra Murat ile Roman","day":"2026-12-24","time":"21:00","cat":"konser","venue":"Osmaniye Royal Park Salonları","url":"https://biletsirasi.com/konser/kobra-murat-ile-roman#city=osmaniye","price":"2464 TL'den başlar"},
-    {"title":"Çöz Çözebilirsen","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Karacaoğlan Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/coz-cozebilirsen#city=osmaniye","price":"665 TL'den başlar"}
+    {"title":"Çöz Çözebilirsen","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Karacaoğlan Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/coz-cozebilirsen#city=osmaniye","price":"665 TL'den başlar"},
+    {"title":"Karı Koca İşleri / Yeni Sürüm","day":"2026-12-26","time":"20:30","cat":"tiyatro","venue":"Kadirli Devlet Bahçeli Kültür Merkezi (Kadirli)","url":"https://www.bubilet.com.tr/osmaniye/etkinlik/kari-koca-isleri","price":"950 TL'den başlar"},
+    {"title":"Olağanüstü Bir Gece","day":"2027-01-13","time":"20:00","cat":"tiyatro","venue":"Kadirli Devlet Bahçeli Kültür Merkezi (Kadirli)","url":"https://www.bubilet.com.tr/osmaniye/etkinlik/olaganustu-bir-gece","price":"900 TL'den başlar"}
   ]
 }

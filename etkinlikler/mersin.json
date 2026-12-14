@@ -1,16 +1,7 @@
 {
   "city": "Mersin",
   "items": [
-    {"title":"Cem İşçiler - Açık Konuşuyorum (Yeni Sezon)","day":"2026-12-10","time":"20:30","cat":"standup","venue":"Yenişehir Belediyesi Nikah ve Konferans Salonu","url":"https://www.bubilet.com.tr/mersin/etkinlik/cem-isciler-stand-up","price":"712 TL'den başlar"},
-    {"title":"Lucia di Lammermoor (Mersin Devlet Opera ve Balesi)","day":"2026-12-10","cat":"gosteri","venue":"Mersin Devlet Opera ve Balesi","url":"https://biletinial.com/tr-tr/opera-bale/lucia-di-lammermoor-mersin-dob?cinemaBranchId=1270","price":"120 TL'den başlar"},
-    {"title":"Mustafa Özarslan & Grup Çığ","day":"2026-12-11","time":"20:30","cat":"konser","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/mersin/etkinlik/mustafa-ozarslan-grup-cig-konseri","price":"750 TL'den başlar"},
-    {"title":"Cenk & Erdem - Müebbet Muhabbet","day":"2026-12-12","time":"20:00","cat":"gosteri","venue":"Mezitli Belediyesi Kültür Merkezi","url":"https://tuzbiberstandup.com/"},
-    {"title":"Kıraç","day":"2026-12-12","time":"21:00","cat":"konser","venue":"Jolly Joker Mersin","url":"https://www.bubilet.com.tr/mersin/etkinlik/kirac","price":"2052 TL'den başlar"},
-    {"title":"7 Kocalı Hürmüz Müzikali","day":"2026-12-12","cat":"tiyatro","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1350 TL'den başlar"},
-    {"title":"Fransız Ezgileriyle Bir Akşam (Mersin Devlet Opera ve Balesi)","day":"2026-12-12","cat":"konser","venue":"Mersin Devlet Opera ve Balesi","url":"https://biletinial.com/tr-tr/opera-bale/fransiz-ezgileriyle-bir-aksam-mersin-dob?cinemaBranchId=1270","price":"140 TL'den başlar"},
-    {"title":"Kozalar","day":"2026-12-13","time":"20:00","cat":"tiyatro","venue":"Tarsus Şehir Tiyatrosu Yusuf Öz Oda Sahnesi (Tarsus)","url":"https://biletinial.com/tr-tr/tiyatro/kozalar-tiyatro","price":"554 TL'den başlar"},
-    {"title":"Gökhan Türkmen","day":"2026-12-13","time":"20:30","cat":"konser","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/mersin/etkinlik/gokhan-turkmen-konseri","price":"1700 TL'den başlar"},
-    {"title":"Jurnal","day":"2026-12-13","time":"20:30","cat":"tiyatro","venue":"Silifke Prof. Dr. Doğan Cüceloğlu Kültür Merkezi (Silifke)","url":"https://biletsirasi.com/tiyatro/jurnal","price":"1200 TL'den başlar"},
+    {"title":"Boru & Cevap - Ali Biçim & Mesut Can Tomay","day":"2026-12-14","time":"20:30","cat":"standup","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://bilettakvimi.com/mersin/boru-cevap-ali-bicim-mesut-can-tomay-14-aralik-2026","price":"1300 TL'den başlar"},
     {"title":"Bir 80'ler Hikayesi - Müfit Can Saçıntı","day":"2026-12-15","time":"20:00","cat":"gosteri","venue":"Mezitli Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/bir-80ler-hikayesi-mufit-can-sacinti","price":"877 TL'den başlar"},
     {"title":"Ender Balkır","day":"2026-12-15","time":"20:30","cat":"konser","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/konser/ender-balkir","price":"990 TL'den başlar"},
     {"title":"La Boheme (Mersin Devlet Opera ve Balesi)","day":"2026-12-15","cat":"gosteri","venue":"Mersin Devlet Opera ve Balesi","url":"https://biletinial.com/tr-tr/opera-bale/la-boheme-mersin-dob?cinemaBranchId=1270","price":"120 TL'den başlar"},
@@ -36,11 +27,21 @@
     {"title":"Levent Yüksel","day":"2026-12-26","time":"21:00","cat":"konser","venue":"Jolly Joker Mersin","url":"https://www.biletix.com/etkinlik/5JM85/TURKIYE/tr/levent-yuksel-26-12-2026-mersin","price":"1995 TL'den başlar"},
     {"title":"Yeni Yıl Konseri (Mersin Devlet Opera ve Balesi)","day":"2026-12-29","cat":"konser","venue":"Mersin Devlet Opera ve Balesi","url":"https://biletinial.com/tr-tr/opera-bale/yeni-yil-konseri-mersin-dob?cinemaBranchId=1270","price":"120 TL'den başlar"},
     {"title":"Mixtape 90'lar 2000'ler Türkçe Pop Parti - Yılbaşı Özel","day":"2026-12-31","time":"21:00","cat":"konser","venue":"Jolly Joker Mersin","url":"https://biletinial.com/tr-tr/muzik/mixtape-90lar-2000ler-turkce-pop-parti-yilbasi-ozel-jj","price":"1000 TL'den başlar"},
+    {"title":"Berkan Aytekin Tek Kişilik Stand Up","day":"2027-01-08","cat":"standup","venue":"Pera Sahne","url":"https://biletinial.com/tr-tr/tiyatro/berkan-aytekin-tek-kisilik-stand-up-gosterisi","price":"500 TL'den başlar"},
+    {"title":"Gizlibahçe Akustik","day":"2027-01-09","time":"20:30","cat":"konser","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://bilettakvimi.com/mersin/gizlibahce-akustik-09-ocak-2027","price":"1000 TL'den başlar"},
     {"title":"Gökhan Namlı","day":"2027-01-09","time":"21:00","cat":"konser","venue":"Jolly Joker Mersin","url":"https://biletinial.com/tr-tr/muzik/gokhan-namli-jj","price":"360 TL'den başlar"},
     {"title":"Zübeyde - Bir Anne'nin Mirası","day":"2027-01-09","cat":"tiyatro","venue":"Üçgen Sanat Oda Tiyatrosu","url":"https://biletinial.com/tr-tr/tiyatro/zubeyde-bir-annenin-mirasi","price":"500 TL'den başlar"},
+    {"title":"Bengi Apak - Büyülü Değil","day":"2027-01-11","cat":"standup","venue":"Mezitli Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/bengi-apak-stand-up","price":"600 TL'den başlar"},
+    {"title":"Gökhan Çınar - Katarsis - Gel Yeniden Başlayalım","day":"2027-01-12","time":"20:30","cat":"gosteri","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi - Cumhuriyet Salonu","url":"https://biletinial.com/tr-tr/tiyatro/katarsis-gel-yeniden-baslayalim","price":"750 TL'den başlar"},
     {"title":"İçimizdeki Şeytan","day":"2027-01-13","cat":"tiyatro","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi - Barış Salonu","url":"https://biletinial.com/tr-tr/tiyatro/icimizdeki-seytan?cinemaBranchId=16285","price":"800 TL'den başlar"},
     {"title":"Emre Aydın","day":"2027-01-15","cat":"konser","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi","url":"https://biletsirasi.com/konser/emre-aydin","price":"900 TL'den başlar"},
+    {"title":"Doğu Demirkol","day":"2027-01-16","time":"20:30","cat":"standup","venue":"Mezitli Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/dogu-demirkol-stand-up-gosterisi","price":"1500 TL'den başlar"},
     {"title":"Derya Bedavacı","day":"2027-01-16","time":"21:00","cat":"konser","venue":"Jolly Joker Mersin","url":"https://biletinial.com/tr-tr/muzik/derya-bedavaci-jj","price":"2308 TL'den başlar"},
-    {"title":"Çetin Akdeniz Resitaller","day":"2027-01-19","cat":"konser","venue":"Yenişehir Belediyesi Konferans Salonu","url":"https://biletinial.com/tr-tr/muzik/cetin-akdeniz-konseri","price":"1000 TL'den başlar"}
+    {"title":"Karanlıkta Kumpas","day":"2027-01-17","time":"20:30","cat":"tiyatro","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi - Cumhuriyet Salonu","url":"https://biletinial.com/tr-tr/tiyatro/karanlikta-kumpas","price":"1250 TL'den başlar"},
+    {"title":"Soytarılar","day":"2027-01-18","cat":"tiyatro","venue":"Mezitli Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/soytarilar-tiyatro-oyunu","price":"1350 TL'den başlar"},
+    {"title":"Çetin Akdeniz Resitaller","day":"2027-01-19","cat":"konser","venue":"Yenişehir Belediyesi Konferans Salonu","url":"https://biletinial.com/tr-tr/muzik/cetin-akdeniz-konseri","price":"1000 TL'den başlar"},
+    {"title":"Çok Küçük Bir İhtimalin Hikayesi","day":"2027-01-20","time":"20:00","cat":"tiyatro","venue":"Yenişehir Belediyesi Atatürk Kültür Merkezi - Barış Salonu","url":"https://biletinial.com/tr-tr/tiyatro/cok-kucuk-bir-ihtimalin-hikayesi","price":"750 TL'den başlar"},
+    {"title":"Sergen Deveci - Ketenpere / Olan Stand Up","day":"2027-01-22","time":"20:30","cat":"standup","venue":"Yenişehir Belediyesi Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/sergen-deveci-ketenpere-olan-stand-up","price":"750 TL'den başlar"},
+    {"title":"İsa Çulun - Yeni Gösteri","day":"2027-01-22","time":"20:30","cat":"standup","venue":"Mezitli Belediyesi Kültür Merkezi","url":"https://tuzbiberstandup.com/"}
   ]
 }

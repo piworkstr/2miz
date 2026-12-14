@@ -1,7 +1,6 @@
 {
   "city": "Uşak",
   "items": [
-    {"title":"Tahsin Hasoğlu","day":"2026-12-07","time":"20:00","cat":"standup","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletsirasi.com/stand-up/tahsin-hasoglu","price":"1200 TL'den başlar"},
     {"title":"Suç ve Ceza","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/suc-ve-ceza","price":"500 TL'den başlar"},
     {"title":"Anna Karenina","day":"2026-12-20","time":"20:00","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi - Salon 2","url":"https://biletsirasi.com/tiyatro/anna-karenina","price":"500 TL'den başlar"},
     {"title":"Sagopa Kajmer","day":"2026-12-20","time":"21:00","cat":"konser","venue":"Hayal Kahvesi Uşak","url":"https://biletsirasi.com/konser/sagopa-kajmer","price":"1000 TL'den başlar"},
@@ -11,9 +10,16 @@
     {"title":"Çalıkuşu","day":"2026-12-27","time":"19:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.biletix.com/etkinlik/5FKGK/TURKIYE/tr/calikusu-27-12-2026-usak","price":"400 TL'den başlar"},
     {"title":"İçimizdeki Şeytan","day":"2026-12-27","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.biletix.com/etkinlik/5FKGL/TURKIYE/tr/icimizdeki-seytan-27-12-2026-usak","price":"400 TL'den başlar"},
     {"title":"Yılbaşı Gecesi - Simge Sağın","day":"2026-12-31","cat":"konser","venue":"Sheraton Uşak Hotel","url":"https://www.yilbasiprogramlari.com/sheraton-usak-hotel-yilbasi-programi-2027/"},
+    {"title":"Hayalperest 2027 - Yılbaşı Özel Partisi","day":"2026-12-31","time":"20:00","cat":"konser","venue":"Hayalperest Uşak","url":"https://www.bubilet.com.tr/usak/etkinlik/hayalperest-2027","price":"500 TL'den başlar"},
+    {"title":"Doksanlar Diskosu - Yılbaşı Özel Partisi","day":"2026-12-31","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Uşak","url":"https://www.bubilet.com.tr/usak/etkinlik/doksanlar-diskosu-yilbasi-ozel-partisi","price":"600 TL'den başlar"},
+    {"title":"Suç ve Ceza","day":"2027-01-05","time":"20:00","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/usak/etkinlik/suc-ve-ceza","price":"700 TL'den başlar"},
     {"title":"Kuyucaklı Yusuf","day":"2027-01-08","time":"20:00","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kuyucakli-yusuf-sirius","price":"643 TL'den başlar"},
     {"title":"Yükleniyor","day":"2027-01-09","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/yukleniyor","price":"665 TL'den başlar"},
     {"title":"Nafiye Nasıl Şarkıcı Olamadı","day":"2027-01-12","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/nafiye-nasil-sarkici-olamadi","price":"651 TL'den başlar"},
-    {"title":"Kürk Mantolu Madonna","day":"2027-01-21","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/kurk-mantolu-madonna","price":"200 TL'den başlar"}
+    {"title":"Eser Yenenler ile İtiraf Et","day":"2027-01-21","time":"19:00","cat":"gosteri","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/usak/etkinlik/eser-yenenler-ile-itiraf-et"},
+    {"title":"Kürk Mantolu Madonna","day":"2027-01-21","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/kurk-mantolu-madonna","price":"200 TL'den başlar"},
+    {"title":"Romeo & Juliet","day":"2027-01-22","time":"20:00","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/usak/etkinlik/romeo-juliet","price":"1.100 TL'den başlar"},
+    {"title":"Doksanlar Diskosu","day":"2027-01-23","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Uşak","url":"https://biletsirasi.com/konser/doksanlar-diskosu#city=usak","price":"162 TL'den başlar"},
+    {"title":"Seçmen Lazım","day":"2027-01-25","time":"20:30","cat":"tiyatro","venue":"Uşak Atatürk Kültür Merkezi","url":"https://www.bubilet.com.tr/usak/etkinlik/secmen-lazim","price":"900 TL'den başlar"}
   ]
 }

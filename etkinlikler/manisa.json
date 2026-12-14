@@ -1,18 +1,27 @@
 {
   "city": "Manisa",
   "items": [
-    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2026-12-08","cat":"standup","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.200 TL'den başlar"},
-    {"title":"Bir Evlenme Teklifi","day":"2026-12-08","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/bir-evlenme-teklifi-reverans","price":"1.000 TL'den başlar"},
-    {"title":"Venüs","day":"2026-12-09","time":"22:00","cat":"konser","venue":"Holly Stone Performance Hall Manisa","url":"https://www.biletix.com/etkinlik/5OF98/TURKIYE/tr/music-venus-09-12-2026-manisa","price":"425 TL'den başlar"},
-    {"title":"80'ler 90'lar Gülümseten Hatıralar","day":"2026-12-11","time":"20:00","cat":"gosteri","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/80ler-90lar-gulumseten-hatiralar","price":"877 TL'den başlar"},
+    {"title":"Şiddetli Geçimsizlik","day":"2026-12-16","time":"19:00","cat":"tiyatro","venue":"Manisa Büyükşehir Belediyesi Şehir Tiyatrosu","url":"https://bilettakvimi.com/manisa/siddetli-gecimsizlik-16-aralik-2026"},
     {"title":"Bir Delinin Hatıra Defteri","day":"2026-12-17","cat":"tiyatro","venue":"Salihli Sanat Akademisi","url":"https://biletinial.com/tr-tr/tiyatro/bir-delinin-hatira-defteri-tiyatro-oyunuu","price":"600 TL'den başlar"},
     {"title":"Yükleniyor","day":"2026-12-17","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/yukleniyor","price":"600 TL'den başlar"},
+    {"title":"Anna Karenina","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"Alaşehir Şehit Fethi Sekin Gençlik Merkezi","url":"https://bilettakvimi.com/manisa/anna-karenina-18-aralik-2026-manisa"},
+    {"title":"Jurnal","day":"2026-12-18","time":"20:30","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://bilettakvimi.com/manisa/jurnal-18-aralik-2026"},
     {"title":"Palto","day":"2026-12-18","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/palto-tiyatro-oyunu-kstbk","price":"600 TL'den başlar"},
+    {"title":"Anna Karenina","day":"2026-12-19","time":"20:00","cat":"tiyatro","venue":"Akhisar Park İçi Kültür Merkezi","url":"https://bilettakvimi.com/manisa/anna-karenina-19-aralik-2026"},
     {"title":"Soğuk Savaş","day":"2026-12-19","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/soguk-savas-","price":"700 TL'den başlar"},
+    {"title":"Cambazın Cenazesi","day":"2026-12-20","time":"18:00","cat":"tiyatro","venue":"Manisa Büyükşehir Belediyesi Şehir Tiyatrosu","url":"https://bilettakvimi.com/manisa/cambazin-cenazesi-20-aralik-2026-manisa"},
     {"title":"Sefiller","day":"2026-12-24","time":"20:00","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://biletinial.com/tr-tr/tiyatro/sefiller-sek","price":"448 TL'den başlar"},
     {"title":"Etekler ve Pantolonlar","day":"2026-12-25","time":"19:00","cat":"tiyatro","venue":"Soma Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/etekler-ve-pantolonlar","price":"1.500 TL'den başlar"},
+    {"title":"Macbeth","day":"2026-12-25","time":"20:00","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://bilettakvimi.com/manisa/macbeth-25-aralik-2026"},
+    {"title":"Şair Eşref ile Neyzen Tevfik'in Hasbihali","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://bilettakvimi.com/manisa/sair-esref-ile-neyzen-tevfik-in-hasbihali-26-aralik-2026"},
     {"title":"İki Şehrin Hikayesi","day":"2026-12-27","time":"20:00","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Salonu","url":"https://biletinial.com/tr-tr/tiyatro/iki-sehrin-hikayesi","price":"600 TL'den başlar"},
     {"title":"Hastalık Hastası","day":"2027-01-10","time":"20:00","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://www.biletix.com/etkinlik/6RVRF/TURKIYE/tr/hastalik-hastasi-10-01-2027-manisa","price":"1.100 TL'den başlar"},
-    {"title":"Özgür Turhan - Yepyenisi","day":"2027-01-12","time":"20:30","cat":"standup","venue":"Yunus Emre Belediyesi Millet Çarşısı Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi"}
+    {"title":"Özgür Turhan - Yepyenisi","day":"2027-01-12","time":"20:30","cat":"standup","venue":"Yunus Emre Belediyesi Millet Çarşısı Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1.120 TL'den başlar"},
+    {"title":"Soner Arıca","day":"2027-01-15","time":"20:30","cat":"konser","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://biletsirasi.com/konser/soner-arica#city=manisa"},
+    {"title":"Kaan Tangöze","day":"2027-01-16","time":"20:30","cat":"konser","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://biletsirasi.com/konser/kaan-tangoze#city=manisa"},
+    {"title":"Aşk Reyonu","day":"2027-01-19","time":"20:00","cat":"tiyatro","venue":"Salihli Belediyesi Zafer Keskiner Tiyatro Salonu","url":"https://bilettakvimi.com/manisa/ask-reyonu-19-ocak-2027"},
+    {"title":"Tartuffe","day":"2027-01-19","time":"20:30","cat":"tiyatro","venue":"Manisa Büyükşehir Belediyesi Şehir Tiyatrosu","url":"https://bilettakvimi.com/manisa/tartuffe-19-ocak-2027"},
+    {"title":"Yener Çevik","day":"2027-01-29","time":"20:30","cat":"konser","venue":"Bülent Ciğeroğlu Kültür Merkezi","url":"https://etkinlikrehber.com/etkinlik/yener-cevik-manisa-2027-01-29/"},
+    {"title":"Ruh Öküzüm","day":"2027-01-31","time":"20:00","cat":"tiyatro","venue":"Ferdi Zeyrek Millet Çarşısı İsmail Hakkı Tonguç Konferans Salonu","url":"https://etkinlikrehber.com/etkinlik/ruh-okuzum-manisa-2027-01-31/"}
   ]
 }

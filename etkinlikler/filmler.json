@@ -7,13 +7,13 @@
     { "title": "Zor Baba 4", "genre": "Komedi", "since": "2026-11-27" },
     { "title": "İdeal Koca", "genre": "Fantastik, romantik komedi", "since": "2026-11-27" },
     { "title": "Kağıttan Kaplan", "genre": "Suç, dram, gerilim", "since": "2026-11-27" },
-    { "title": "Örümcek-Adam: Yepyeni Bir Gün", "genre": "Aksiyon, macera", "since": "2026-12-04" },
-    { "title": "Vahşi Gece 2", "genre": "Aksiyon, komedi", "since": "2026-12-04" },
     { "title": "2 Aile Arasında", "genre": "Komedi", "since": "2026-12-04" },
+    { "title": "Vahşi Gece 2", "genre": "Aksiyon, komedi", "since": "2026-12-04" },
     { "title": "Karanlıkta Islık Çalanlar", "genre": "Dram, komedi", "since": "2026-12-04" },
-    { "title": "Seni İstiyorum", "genre": "Romantik, komedi, dram", "since": "2026-12-11" },
+    { "title": "Seni İstiyorum", "genre": "Romantik, komedi, gerilim", "since": "2026-12-11" },
     { "title": "Hayalet Şarkısı", "genre": "Romantik, fantastik, dram", "since": "2026-12-11" },
     { "title": "Avengers: Doomsday", "genre": "Aksiyon, macera", "since": "2026-12-18" },
-    { "title": "Dune: Çöl Gezegeni Bölüm Üç", "genre": "Bilim kurgu, macera", "since": "2026-12-18" }
+    { "title": "Dune: Çöl Gezegeni Bölüm Üç", "genre": "Bilim kurgu, macera", "since": "2026-12-18" },
+    { "title": "Birdenbire", "genre": "Dram", "since": "2026-12-25" }
   ]
 }
