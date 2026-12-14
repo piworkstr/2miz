@@ -1,4 +1,7 @@
 {
   "city": "Hakkari",
-  "items": []
+  "items": [
+    {"title":"Palto","day":"2027-01-08","time":"20:00","cat":"tiyatro","venue":"Yüksekova Astra Sahne","url":"https://www.bubilet.com.tr/hakkari/etkinlik/palto--","price":"572 TL"},
+    {"title":"Rojda","day":"2027-01-16","time":"15:00","cat":"konser","venue":"Hakkari Kapalı Spor Salonu","url":"https://www.bubilet.com.tr/hakkari/etkinlik/rojda","price":"500 TL'den başlar"}
+  ]
 }

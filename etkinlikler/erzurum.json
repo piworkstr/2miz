@@ -1,14 +1,9 @@
 {
   "city": "Erzurum",
   "items": [
-    {"title":"Yalancının Mumu","day":"2026-12-10","time":"19:30","cat":"tiyatro","venue":"Erzurum Devlet Tiyatrosu Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/yalancinin-mumu-erzurum/553672","price":"80 TL'den başlar"},
-    {"title":"Çalıkuşu","day":"2026-12-12","time":"18:15","cat":"tiyatro","venue":"Medya Sanat Evi","url":"https://iticket.com.tr/etkinlikler/tiyatro/erzurum/calikusu-12-aralik-erzurum-bilet","price":"300 TL'den başlar"},
-    {"title":"İçimizdeki Şeytan","day":"2026-12-12","time":"19:30","cat":"tiyatro","venue":"Medya Sanat Evi","url":"https://iticket.com.tr/etkinlikler/tiyatro/erzurum/icimizdeki-seytan-12-aralik-erzurum-bilet","price":"300 TL'den başlar"},
-    {"title":"Ahmet Aslan","day":"2026-12-12","time":"20:00","cat":"konser","venue":"Atatürk Üniversitesi 15 Temmuz Milli İrade Salonu","url":"https://www.etkinlinkler.com/etkinlik/ahmet-aslan-konseri-erzurum/484084","price":"1000 TL'den başlar"},
-    {"title":"Kürk Mantolu Madonna","day":"2026-12-12","time":"20:30","cat":"tiyatro","venue":"Medya Sanat Evi","url":"https://iticket.com.tr/etkinlikler/tiyatro/erzurum/kurk-mantolu-madonna-12-aralik-erzurum-bilet","price":"300 TL'den başlar"},
-    {"title":"Konken Partisi","day":"2026-12-13","time":"20:00","cat":"tiyatro","venue":"Necip Fazıl Kısakürek Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/konken-partisi-tiyatro","price":"1000 TL'den başlar"},
     {"title":"Savaş ve Barış","day":"2026-12-17","time":"19:30","cat":"tiyatro","venue":"Erzurum Devlet Tiyatrosu Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/savas-ve-baris-erzurum/564319","price":"80 TL'den başlar"},
     {"title":"Harika Bir Fikir","day":"2026-12-24","time":"19:30","cat":"tiyatro","venue":"Erzurum Devlet Tiyatrosu Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/harika-bir-fikir-erzurum/564326","price":"80 TL'den başlar"},
-    {"title":"Haybeden Gerçeküstü Aşk","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Necip Fazıl Kısakürek Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask","price":"820 TL'den başlar"}
+    {"title":"Haybeden Gerçeküstü Aşk","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Necip Fazıl Kısakürek Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask","price":"820 TL'den başlar"},
+    {"title":"Sefiller","day":"2027-01-16","time":"20:00","cat":"tiyatro","venue":"Necip Fazıl Kısakürek Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/sefiller#city=erzurum","price":"672 TL'den başlar"}
   ]
 }

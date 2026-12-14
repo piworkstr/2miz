@@ -1,9 +1,6 @@
 {
   "city": "Van",
   "items": [
-    {"title":"Mem u Zin","day":"2026-12-09","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/mem-u-zin-van/564362","price":"300 TL'den başlar"},
-    {"title":"Hastalık Hastası","day":"2026-12-12","time":"19:00","cat":"tiyatro","venue":"Van Kent Tiyatrosu - Aziz Saydut Kültür Sanat Merkezi","url":"https://www.etkinlinkler.com/etkinlik/hastalik-hastasi-van/535636","price":"200 TL'den başlar"},
-    {"title":"Godot'yu Beklerken","day":"2026-12-12","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/godotyu-beklerken-van/564366","price":"300 TL'den başlar"},
     {"title":"Doğan Tunçel - Yeni Stand-Up Gösterisi","day":"2026-12-18","time":"20:00","cat":"standup","venue":"Human Sahne","url":"https://www.etkinlinkler.com/etkinlik/dogan-tuncel-yeni-stand-up-gosterisi-van/572068","price":"465 TL'den başlar"},
     {"title":"Kanlı Düğün","day":"2026-12-19","time":"19:30","cat":"tiyatro","venue":"Van Bölge Tiyatrosu","url":"https://www.etkinlinkler.com/etkinlik/kanli-dugun-van/564371","price":"300 TL'den başlar"},
     {"title":"Pêxwas","day":"2026-12-19","time":"19:30","cat":"standup","venue":"Üvercinka Kültür Sanat Merkezi","url":"https://www.etkinlinkler.com/etkinlik/pexwas-van/570049","price":"300 TL'den başlar"},
@@ -15,6 +12,8 @@
     {"title":"Tewşo Mewşo","day":"2026-12-27","time":"19:00","cat":"tiyatro","venue":"ŞanoWan Sahnesi","url":"https://www.etkinlinkler.com/etkinlik/tewso-mewso-van/558096","price":"250 TL'den başlar"},
     {"title":"Aysel Baydemir ile Yılbaşı Özel Gala","day":"2026-12-31","time":"19:30","cat":"konser","venue":"Tariria Kültür Sanat ve Gastronomi Merkezi","url":"https://biletsirasi.com/konser/aysel-baydemir-ile-yilbasi-ozel-gala#city=van","price":"3324 TL'den başlar"},
     {"title":"Hayvan Çiftliği","day":"2027-01-02","time":"20:00","cat":"tiyatro","venue":"Erciş Atakan Çelik Kültür Merkezi","url":"https://www.etkinlinkler.com/etkinlik/hayvan-ciftligi-van/562805","price":"750 TL'den başlar"},
-    {"title":"Koma Amed Konseri","day":"2027-01-09","time":"20:00","cat":"konser","venue":"DoubleTree by Hilton Van","url":"https://www.etkinlinkler.com/etkinlik/koma-amed-konseri-van/562335","price":"1000 TL'den başlar"}
+    {"title":"Koma Amed Konseri","day":"2027-01-09","time":"20:00","cat":"konser","venue":"DoubleTree by Hilton Van","url":"https://www.etkinlinkler.com/etkinlik/koma-amed-konseri-van/562335","price":"1000 TL'den başlar"},
+    {"title":"Rojda","day":"2027-01-18","time":"19:00","cat":"konser","venue":"Van Yüzüncü Yıl Kapalı Spor Salonu","url":"https://www.bubilet.com.tr/van/etkinlik/rojda","price":"450 TL'den başlar"},
+    {"title":"Simyacı","day":"2027-01-24","time":"19:00","cat":"tiyatro","venue":"Van Devlet Tiyatrosu","url":"https://www.bubilet.com.tr/van/etkinlik/simyaci","price":"600 TL'den başlar"}
   ]
 }
