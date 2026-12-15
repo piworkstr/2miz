@@ -4,7 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Card, Muted, Screen, T } from '../components/ui';
-import { trDate } from '../lib/date';
+import { enDate, trDate } from '../lib/date';
+import { useL } from '../lib/i18n';
 import { FREE, PLUS, PRICES, usePlus, type PlusReason } from '../lib/plus';
 import { notifyPartner } from '../lib/push';
 import { useSession } from '../lib/session';
@@ -13,45 +14,94 @@ import { useTheme } from '../lib/useTheme';
 
 // bir iz Plus ekranı. Biz ekranındaki karttan açılınca tam teklif (karşılaştırma + deneme çizelgesi),
 // bir sınıra gelince (`from`) kısa teklif: ne bitti, Plus ne açar, partnerden isteme ve "yarın" çıkışı.
-const LIMITS: Partial<Record<PlusReason, { title: string; sub: string }>> = {
-  wheel: { title: 'Bir tur daha?', sub: 'Bugünkü ücretsiz çark hakkınız bitti. Yenisi yarın açılır, Plus ile hemen.' },
-  game: { title: 'Bir oyun daha?', sub: 'Bugünkü ücretsiz oyununuzu oynadınız. Yenisi yarın açılır, Plus ile hemen.' },
-  date: { title: 'Başka bir plan?', sub: 'Bugünkü ücretsiz date planınızı aldınız. Yenisi yarın açılır, Plus ile hemen.' },
-  chest: { title: 'Plus sandığı', sub: 'Çiftlikte her gün altın, tecrübe ve ürün dolu bir sandık. Plus ile açılır.' },
-  trip: { title: 'Yeni bir tatil mi?', sub: `Ücretsizde ${FREE.trips} seyahat albümü açılır. Plus ile her tatilin kendi albümü olur.` },
-  tripPhotos: {
-    title: 'Bu albüm doldu',
-    sub: `Ücretsizde her seyahate ${FREE.tripPhotos} fotoğraf sığar. Plus ile ${PLUS.tripPhotos} fotoğraf.`,
+type L = (tr: string, en: string) => string;
+const limits = (l: L): Partial<Record<PlusReason, { title: string; sub: string }>> => ({
+  wheel: {
+    title: l('Bir tur daha?', 'One more spin?'),
+    sub: l(
+      'Bugünkü ücretsiz çark hakkınız bitti. Yenisi yarın açılır, Plus ile hemen.',
+      "You've used today's free spin. A new one opens tomorrow, or right now with Plus.",
+    ),
   },
-};
+  game: {
+    title: l('Bir oyun daha?', 'One more game?'),
+    sub: l(
+      'Bugünkü ücretsiz oyununuzu oynadınız. Yenisi yarın açılır, Plus ile hemen.',
+      "You've played today's free game. A new one opens tomorrow, or right now with Plus.",
+    ),
+  },
+  date: {
+    title: l('Başka bir plan?', 'Another plan?'),
+    sub: l(
+      'Bugünkü ücretsiz date planınızı aldınız. Yenisi yarın açılır, Plus ile hemen.',
+      "You've had today's free date plan. A new one opens tomorrow, or right now with Plus.",
+    ),
+  },
+  chest: {
+    title: l('Plus sandığı', 'Plus chest'),
+    sub: l(
+      'Çiftlikte her gün altın, tecrübe ve ürün dolu bir sandık. Plus ile açılır.',
+      'A chest full of gold, XP and goods on the farm every day. Opens with Plus.',
+    ),
+  },
+  trip: {
+    title: l('Yeni bir tatil mi?', 'A new trip?'),
+    sub: l(
+      `Ücretsizde ${FREE.trips} seyahat albümü açılır. Plus ile her tatilin kendi albümü olur.`,
+      `The free plan includes ${FREE.trips} travel album. With Plus, every trip gets its own album.`,
+    ),
+  },
+  tripPhotos: {
+    title: l('Bu albüm doldu', 'This album is full'),
+    sub: l(
+      `Ücretsizde her seyahate ${FREE.tripPhotos} fotoğraf sığar. Plus ile ${PLUS.tripPhotos} fotoğraf.`,
+      `The free plan fits ${FREE.tripPhotos} photos per trip. With Plus, ${PLUS.tripPhotos} photos.`,
+    ),
+  },
+});
 
-// Karşılaştırma tablosu: [satır, ücretsiz, Plus]. '✓' işaret olarak çizilir.
-const ROWS: [string, string, string][] = [
-  ['Günlük görev, albüm, sohbet', '✓', '✓'],
-  ['Canlı oyunlar', `Günde ${FREE.gamesPerDay}`, 'Sınırsız'],
-  ['Bonus görev çarkı', `Günde ${FREE.spinsPerDay}`, 'Sınırsız'],
-  ['Date planı', `Günde ${FREE.datePlansPerDay}`, 'Sınırsız'],
-  ['Seyahat albümü', `${FREE.trips} albüm`, 'Sınırsız'],
-  ['Çiftlik Plus sandığı', '—', 'Her gün'],
-  ['Baskı albüm', '—', '%15 indirim'],
+// Karşılaştırma tablosu: [kimlik, satır, ücretsiz, Plus]. '✓' işaret olarak çizilir.
+const rows = (l: L): [string, string, string, string][] => [
+  ['daily', l('Günlük görev, albüm, sohbet', 'Daily task, album, chat'), '✓', '✓'],
+  ['games', l('Canlı oyunlar', 'Live games'), l(`Günde ${FREE.gamesPerDay}`, `${FREE.gamesPerDay} a day`), l('Sınırsız', 'Unlimited')],
+  [
+    'wheel',
+    l('Bonus görev çarkı', 'Bonus task wheel'),
+    l(`Günde ${FREE.spinsPerDay}`, `${FREE.spinsPerDay} a day`),
+    l('Sınırsız', 'Unlimited'),
+  ],
+  ['date', l('Date planı', 'Date plans'), l(`Günde ${FREE.datePlansPerDay}`, `${FREE.datePlansPerDay} a day`), l('Sınırsız', 'Unlimited')],
+  ['trips', l('Seyahat albümü', 'Travel albums'), l(`${FREE.trips} albüm`, `${FREE.trips} album`), l('Sınırsız', 'Unlimited')],
+  ['chest', l('Çiftlik Plus sandığı', 'Farm Plus chest'), '—', l('Her gün', 'Every day')],
+  ['print', l('Baskı albüm', 'Printed album'), '—', l('%15 indirim', '15% off')],
 ];
 
-const SHORT = ['Oyun, çark ve date planı sınırsız', 'Çiftlikte her gün Plus sandığı', 'Biriniz öder, ikinizde de açılır'];
+const short = (l: L) => [
+  l('Oyun, çark ve date planı sınırsız', 'Unlimited games, spins and date plans'),
+  l('Çiftlikte her gün Plus sandığı', 'A Plus chest on the farm every day'),
+  l('Biriniz öder, ikinizde de açılır', 'One of you pays, it opens for both'),
+];
 
 export default function PlusScreen() {
   const t = useTheme();
+  const l = useL();
   const { from } = useLocalSearchParams<{ from?: PlusReason }>();
   const { user, couple, partnerName, partnerId, profile } = useSession();
   const plus = usePlus();
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const [asked, setAsked] = useState(false);
-  const limit = from ? LIMITS[from] : undefined;
+  const limit = from ? limits(l)[from] : undefined;
   const c = t.colors;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   // by 'hediye': bir iz'in yönetim panelinden verdiği ücretsiz Plus
-  const payer = plus.by === 'hediye' ? 'bir iz’in hediyesi' : plus.by === user?.uid ? 'Senin' : `${partnerName}’in`;
-  const until = plus.until ? trDate(new Date(plus.until), { year: true }) : '';
+  const payer =
+    plus.by === 'hediye'
+      ? l('bir iz’in hediyesi', 'Gifted by bir iz,')
+      : plus.by === user?.uid
+        ? l('Senin', 'Your')
+        : l(`${partnerName}’in`, `${partnerName}’s`);
+  const until = plus.until ? (t.lang === 'en' ? enDate : trDate)(new Date(plus.until), { year: true }) : '';
 
   const ask = () => {
     if (!partnerId || asked) return;
@@ -89,7 +139,10 @@ export default function PlusScreen() {
         <Card accent style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Ionicons name="gift-outline" size={22} color={c.primary} />
           <T style={{ flex: 1 }}>
-            {payer} Plus’ı ikinizde de açık{until ? ` · ${until} tarihine kadar` : ''}.
+            {l(
+              `${payer} Plus’ı ikinizde de açık${until ? ` · ${until} tarihine kadar` : ''}.`,
+              `${payer} Plus is on for both of you${until ? ` · until ${until}` : ''}.`,
+            )}
           </T>
         </Card>
       )}
@@ -97,7 +150,10 @@ export default function PlusScreen() {
         <Card style={{ flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: c.successSoft, borderColor: c.successSoft }}>
           <Ionicons name="sparkles-outline" size={22} color={c.success} />
           <T style={{ flex: 1, fontSize: 14, lineHeight: 20 }}>
-            Şu an Plus’ın her şeyi ikinize de açık ve ücretsiz. İleride bir değişiklik olursa önceden haber veririz.
+            {l(
+              'Şu an Plus’ın her şeyi ikinize de açık ve ücretsiz. İleride bir değişiklik olursa önceden haber veririz.',
+              'Right now everything in Plus is open to both of you, free. If that ever changes, we’ll let you know in advance.',
+            )}
           </T>
         </Card>
       )}
@@ -120,13 +176,20 @@ export default function PlusScreen() {
         }}
       >
         <Text maxFontSizeMultiplier={1.25} style={{ color: c.onPrimary, fontSize: 16, fontWeight: '700', fontFamily: t.fonts.button }}>
-          {tx(t, plan === 'yearly' ? '7 gün ücretsiz dene' : 'Abone ol')} · yakında
+          {tx(t, plan === 'yearly' ? l('7 gün ücretsiz dene', 'Try 7 days free') : l('Abone ol', 'Subscribe'))} ·{' '}
+          {l('yakında', 'coming soon')}
         </Text>
       </Pressable>
       <Muted style={{ fontSize: 12, textAlign: 'center' }}>
         {plan === 'yearly'
-          ? `Deneme bitince ${yearly.price}${yearly.per}. İstediğiniz an iptal edin.`
-          : `${monthly.price}${monthly.per}, her ay yenilenir. İstediğiniz an iptal edin.`}
+          ? l(
+              `Deneme bitince ${yearly.price}${yearly.per}. İstediğiniz an iptal edin.`,
+              `${yearly.price}/year after the trial. Cancel anytime.`,
+            )
+          : l(
+              `${monthly.price}${monthly.per}, her ay yenilenir. İstediğiniz an iptal edin.`,
+              `${monthly.price}/month, renews monthly. Cancel anytime.`,
+            )}
       </Muted>
     </>
   );
@@ -144,7 +207,7 @@ export default function PlusScreen() {
   );
 
   const x = (
-    <Pressable onPress={close} hitSlop={12} accessibilityLabel="Kapat" style={{ alignSelf: 'flex-end' }}>
+    <Pressable onPress={close} hitSlop={12} accessibilityLabel={l('Kapat', 'Close')} style={{ alignSelf: 'flex-end' }}>
       <Ionicons name="close" size={28} color={c.text} />
     </Pressable>
   );
@@ -157,7 +220,7 @@ export default function PlusScreen() {
         {head(limit.title, limit.sub)}
         {status}
         <Card style={{ gap: 14 }}>
-          {SHORT.map((s) => (
+          {short(l).map((s) => (
             <View key={s} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
               {mark(c.success)}
               <T style={{ flex: 1, fontSize: 15, fontWeight: '600' }}>{s}</T>
@@ -180,7 +243,9 @@ export default function PlusScreen() {
               opacity: asked ? 0.6 : 1,
             }}
           >
-            <T style={{ fontWeight: '600' }}>{asked ? `${partnerName}’e haber verildi` : 'Partnerimden iste'}</T>
+            <T style={{ fontWeight: '600' }}>
+              {asked ? l(`${partnerName}’e haber verildi`, `${partnerName} has been told`) : l('Partnerimden iste', 'Ask my partner')}
+            </T>
           </Pressable>
         )}
         <Pressable
@@ -188,11 +253,13 @@ export default function PlusScreen() {
           hitSlop={8}
           style={{ alignSelf: 'center' }}
         >
-          <T style={{ color: c.primary, fontWeight: '600', fontSize: 14 }}>Plus’ta başka neler var?</T>
+          <T style={{ color: c.primary, fontWeight: '600', fontSize: 14 }}>{l('Plus’ta başka neler var?', 'What else is in Plus?')}</T>
         </Pressable>
         <Pressable onPress={close} hitSlop={10} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: 6 }}>
           <Muted style={{ fontWeight: '600' }}>
-            {from === 'trip' || from === 'tripPhotos' || from === 'chest' ? 'Şimdi değil' : 'Yarın devam ederim'}
+            {from === 'trip' || from === 'tripPhotos' || from === 'chest'
+              ? l('Şimdi değil', 'Not now')
+              : l('Yarın devam ederim', 'I’ll continue tomorrow')}
           </Muted>
         </Pressable>
       </Screen>
@@ -204,56 +271,72 @@ export default function PlusScreen() {
     <Screen>
       {x}
       {plus.beta
-        ? head('bir iz Plus', 'Şu an hepsi ikinize de açık.')
-        : head('İkiniz için tek abonelik', 'Biriniz öder, ikinizde de açılır.')}
+        ? head('bir iz Plus', l('Şu an hepsi ikinize de açık.', 'Right now it’s all open to both of you.'))
+        : head(
+            l('İkiniz için tek abonelik', 'One subscription for both of you'),
+            l('Biriniz öder, ikinizde de açılır.', 'One of you pays, it opens for both.'),
+          )}
       {status}
 
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, minHeight: 40 }}>
           <View style={{ flex: 1 }} />
-          <Muted style={{ width: 70, textAlign: 'center', fontSize: 12, fontWeight: '600' }}>Ücretsiz</Muted>
+          <Muted style={{ width: 70, textAlign: 'center', fontSize: 12, fontWeight: '600' }}>{l('Ücretsiz', 'Free')}</Muted>
           <View style={{ width: 92, alignSelf: 'stretch', justifyContent: 'center', backgroundColor: c.primarySoft }}>
             <Text maxFontSizeMultiplier={1.2} style={{ color: c.onPrimarySoft, fontWeight: '800', fontSize: 14, textAlign: 'center' }}>
               Plus
             </Text>
           </View>
         </View>
-        {ROWS.filter(([name]) => !plus.beta || name !== 'Baskı albüm').map(([name, free, paid]) => (
-          <View key={name} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, minHeight: 44 }}>
-            <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center', borderTopWidth: 1, borderTopColor: c.border }}>
-              <T style={{ fontSize: 13.5, fontWeight: '600' }}>{name}</T>
+        {rows(l)
+          .filter(([id]) => !plus.beta || id !== 'print')
+          .map(([id, name, free, paid]) => (
+            <View key={id} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14, minHeight: 44 }}>
+              <View style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center', borderTopWidth: 1, borderTopColor: c.border }}>
+                <T style={{ fontSize: 13.5, fontWeight: '600' }}>{name}</T>
+              </View>
+              <View
+                style={{
+                  width: 70,
+                  alignSelf: 'stretch',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderTopWidth: 1,
+                  borderTopColor: c.border,
+                }}
+              >
+                {cell(free, false)}
+              </View>
+              <View
+                style={{ width: 92, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft }}
+              >
+                {cell(paid, true)}
+              </View>
             </View>
-            <View
-              style={{
-                width: 70,
-                alignSelf: 'stretch',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderTopWidth: 1,
-                borderTopColor: c.border,
-              }}
-            >
-              {cell(free, false)}
-            </View>
-            <View
-              style={{ width: 92, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft }}
-            >
-              {cell(paid, true)}
-            </View>
-          </View>
-        ))}
+          ))}
       </Card>
 
       {!plus.paid && !plus.beta && (
         <>
           <View style={{ gap: 10 }}>
-            <T style={{ fontWeight: '700' }}>7 günlük deneme nasıl işler?</T>
+            <T style={{ fontWeight: '700' }}>{l('7 günlük deneme nasıl işler?', 'How does the 7-day trial work?')}</T>
             {(
               [
-                ['Bugün', 'Her şey ikinizde de açılır. Ücret alınmaz.', c.primary],
-                ['5. gün', 'Deneme bitmeden hatırlatma göndeririz.', '#D69E2E'],
-                ['7. gün', 'Yıllık plan başlar. Önce iptal ederseniz ücret yok.', c.success],
-              ] as const
+                [
+                  l('Bugün', 'Today'),
+                  l('Her şey ikinizde de açılır. Ücret alınmaz.', 'Everything opens for both of you. No charge.'),
+                  c.primary,
+                ],
+                [l('5. gün', 'Day 5'), l('Deneme bitmeden hatırlatma göndeririz.', 'We send a reminder before the trial ends.'), '#D69E2E'],
+                [
+                  l('7. gün', 'Day 7'),
+                  l(
+                    'Yıllık plan başlar. Önce iptal ederseniz ücret yok.',
+                    'The yearly plan starts. Cancel before then and you pay nothing.',
+                  ),
+                  c.success,
+                ],
+              ] as [string, string, string][]
             ).map(([day, text, color], i) => (
               <View key={day} style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ alignItems: 'center', width: 16 }}>
@@ -291,8 +374,10 @@ export default function PlusScreen() {
                 >
                   <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? c.primary : c.muted} />
                   <View style={{ flex: 1 }}>
-                    <T style={{ fontWeight: '700' }}>{p.label}</T>
-                    <Muted style={{ fontSize: 12 }}>{'note' in p ? p.note : 'Her ay yenilenir'}</Muted>
+                    <T style={{ fontWeight: '700' }}>{k === 'yearly' ? l(p.label, 'Yearly') : l(p.label, 'Monthly')}</T>
+                    <Muted style={{ fontSize: 12 }}>
+                      {'note' in p ? l(p.note, 'About 42 TL a month · 7 days free') : l('Her ay yenilenir', 'Renews monthly')}
+                    </Muted>
                   </View>
                   <T style={{ fontWeight: '700' }}>{p.price}</T>
                   {k === 'yearly' && (
@@ -308,7 +393,7 @@ export default function PlusScreen() {
                       }}
                     >
                       <Text maxFontSizeMultiplier={1.2} style={{ color: c.onPrimary, fontSize: 11, fontWeight: '700' }}>
-                        %48 daha uygun
+                        {l('%48 daha uygun', '48% cheaper')}
                       </Text>
                     </View>
                   )}
@@ -318,12 +403,14 @@ export default function PlusScreen() {
           </View>
           {buy}
           <Muted style={{ fontSize: 11, textAlign: 'center', lineHeight: 16 }}>
-            Abonelik çiftinize açılır; partnerin ayrıca ödemez. İptal etmezsen dönem sonunda yenilenir. İptal ve yönetim App Store hesap
-            ayarlarından yapılır.
+            {l(
+              'Abonelik çiftinize açılır; partnerin ayrıca ödemez. İptal etmezsen dönem sonunda yenilenir. İptal ve yönetim App Store hesap ayarlarından yapılır.',
+              'The subscription opens for your couple; your partner doesn’t pay separately. It renews at the end of each period unless you cancel. Cancel and manage it in your App Store account settings.',
+            )}
           </Muted>
         </>
       )}
-      {!couple && <Muted>Plus, eşleştikten sonra ikinize birden açılır.</Muted>}
+      {!couple && <Muted>{l('Plus, eşleştikten sonra ikinize birden açılır.', 'Plus opens for both of you once you’re paired.')}</Muted>}
     </Screen>
   );
 }

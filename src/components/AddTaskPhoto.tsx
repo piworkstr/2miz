@@ -8,6 +8,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { DayDoc } from '../lib/daily';
 import { prettyDate } from '../lib/date';
 import { db } from '../lib/firebase';
+import { useL } from '../lib/i18n';
 import { saveTaskPhoto, shrink, updatePhotoNote, type Photo } from '../lib/photos';
 import { taskById, taskTitle } from '../lib/tasks';
 import { useTheme } from '../lib/useTheme';
@@ -27,6 +28,7 @@ export function AddTaskPhoto(props: {
 }) {
   const { open, onClose, coupleId, uid, name, day } = props;
   const t = useTheme();
+  const l = useL();
   const [data, setData] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState<'pick' | 'save' | null>(null);
@@ -45,7 +47,13 @@ export function AddTaskPhoto(props: {
     try {
       if (from === 'camera') {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (!perm.granted) return setError('Kamera izni gerekiyor. İzin vermek istemezsen galeriden seçebilirsin.');
+        if (!perm.granted)
+          return setError(
+            l(
+              'Kamera izni gerekiyor. İzin vermek istemezsen galeriden seçebilirsin.',
+              'Camera access is needed. If you prefer not to allow it, pick from your library.',
+            ),
+          );
       }
       const res =
         from === 'camera'
@@ -56,7 +64,7 @@ export function AddTaskPhoto(props: {
       setBusy('pick');
       setData(await shrink(a.uri, { width: a.width, height: a.height, orientation: a.exif?.Orientation as number | undefined }));
     } catch {
-      setError('Fotoğraf alınamadı, tekrar dene.');
+      setError(l('Fotoğraf alınamadı, tekrar dene.', "Couldn't get the photo, try again."));
     } finally {
       setBusy(null);
     }
@@ -74,7 +82,7 @@ export function AddTaskPhoto(props: {
       await saveTaskPhoto(coupleId, day, uid, taskId, note.slice(0, 60), data);
       close();
     } catch {
-      setError('Kaydedilemedi; bağlantıyı kontrol edip tekrar dene.');
+      setError(l('Kaydedilemedi; bağlantıyı kontrol edip tekrar dene.', "Couldn't save; check your connection and try again."));
       setBusy(null);
     }
   }
@@ -83,12 +91,17 @@ export function AddTaskPhoto(props: {
     <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-          <Pressable onPress={close} hitSlop={12} accessibilityLabel="Kapat" style={{ alignSelf: 'flex-end' }}>
+          <Pressable onPress={close} hitSlop={12} accessibilityLabel={l('Kapat', 'Close')} style={{ alignSelf: 'flex-end' }}>
             <Ionicons name="close" size={28} color={t.colors.text} />
           </Pressable>
-          <Title>Fotoğrafını ekle</Title>
-          <Muted>{`${prettyDate(day)} · ${taskTitle(taskById(props.fallbackTaskId), t.lang)}`}</Muted>
-          <Muted>O gün fotoğraf eklememiştin. Şimdi eklersen albümde ve baskıda bu sayfa tamamlanır.</Muted>
+          <Title>{l('Fotoğrafını ekle', 'Add your photo')}</Title>
+          <Muted>{`${prettyDate(day, t.lang)} · ${taskTitle(taskById(props.fallbackTaskId), t.lang)}`}</Muted>
+          <Muted>
+            {l(
+              'O gün fotoğraf eklememiştin. Şimdi eklersen albümde ve baskıda bu sayfa tamamlanır.',
+              "You didn't add a photo that day. Add one now and this page is complete in the album and in print.",
+            )}
+          </Muted>
 
           {data ? (
             <Polaroid
@@ -101,13 +114,30 @@ export function AddTaskPhoto(props: {
           ) : null}
 
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button style={{ flex: 1 }} variant="secondary" label="Fotoğraf çek" onPress={() => pick('camera')} busy={busy === 'pick'} />
-            <Button style={{ flex: 1 }} variant="secondary" label="Galeriden seç" onPress={() => pick('library')} busy={busy === 'pick'} />
+            <Button
+              style={{ flex: 1 }}
+              variant="secondary"
+              label={l('Fotoğraf çek', 'Take photo')}
+              onPress={() => pick('camera')}
+              busy={busy === 'pick'}
+            />
+            <Button
+              style={{ flex: 1 }}
+              variant="secondary"
+              label={l('Galeriden seç', 'Choose from library')}
+              onPress={() => pick('library')}
+              busy={busy === 'pick'}
+            />
           </View>
           {data && (
             <>
-              <Input value={note} onChangeText={setNote} placeholder="Altına bir not (isteğe bağlı)" maxLength={60} />
-              <Button label="Albüme ekle" onPress={save} busy={busy === 'save'} />
+              <Input
+                value={note}
+                onChangeText={setNote}
+                placeholder={l('Altına bir not (isteğe bağlı)', 'A note underneath (optional)')}
+                maxLength={60}
+              />
+              <Button label={l('Albüme ekle', 'Add to album')} onPress={save} busy={busy === 'save'} />
             </>
           )}
           <ErrorText>{error}</ErrorText>
@@ -120,6 +150,7 @@ export function AddTaskPhoto(props: {
 // Kendi fotoğrafının notunu sonradan ekle ya da değiştir: albümde kendi polaroidine basılı tutunca açılır.
 export function EditPhotoNote({ photo, coupleId, name, onClose }: { photo: Photo; coupleId: string; name: string; onClose: () => void }) {
   const t = useTheme();
+  const l = useL();
   const [note, setNote] = useState(photo.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -131,7 +162,7 @@ export function EditPhotoNote({ photo, coupleId, name, onClose }: { photo: Photo
       await updatePhotoNote(coupleId, photo.id, note);
       onClose();
     } catch {
-      setError('Kaydedilemedi; bağlantıyı kontrol edip tekrar dene.');
+      setError(l('Kaydedilemedi; bağlantıyı kontrol edip tekrar dene.', "Couldn't save; check your connection and try again."));
       setBusy(false);
     }
   }
@@ -139,11 +170,11 @@ export function EditPhotoNote({ photo, coupleId, name, onClose }: { photo: Photo
     <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: t.colors.bg }} edges={['top', 'bottom']}>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Kapat" style={{ alignSelf: 'flex-end' }}>
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={l('Kapat', 'Close')} style={{ alignSelf: 'flex-end' }}>
             <Ionicons name="close" size={28} color={t.colors.text} />
           </Pressable>
-          <Title>{photo.note ? 'Notu düzenle' : 'Not ekle'}</Title>
-          <Muted>{`${prettyDate(photo.day)} · fotoğrafın altında el yazısıyla görünür; albümde ve baskıda da çıkar.`}</Muted>
+          <Title>{photo.note ? l('Notu düzenle', 'Edit note') : l('Not ekle', 'Add note')}</Title>
+          <Muted>{`${prettyDate(photo.day, t.lang)} · ${l('fotoğrafın altında el yazısıyla görünür; albümde ve baskıda da çıkar.', 'appears handwritten under the photo, in the album and in print too.')}`}</Muted>
           <Polaroid
             photo={{ data: photo.data, note: note.trim() }}
             name={name}
@@ -151,9 +182,9 @@ export function EditPhotoNote({ photo, coupleId, name, onClose }: { photo: Photo
             tilt={-2}
             style={{ alignSelf: 'center', width: '70%', marginVertical: 8 }}
           />
-          <Input value={note} onChangeText={setNote} placeholder="Altına bir not" maxLength={60} autoFocus />
+          <Input value={note} onChangeText={setNote} placeholder={l('Altına bir not', 'A note underneath')} maxLength={60} autoFocus />
           <ErrorText>{error}</ErrorText>
-          <Button label="Kaydet" onPress={save} busy={busy} />
+          <Button label={l('Kaydet', 'Save')} onPress={save} busy={busy} />
         </ScrollView>
       </SafeAreaView>
     </Modal>
@@ -170,15 +201,21 @@ export function MissingPhotoDays(props: {
   onPick: (day: string, taskId: string) => void;
 }) {
   const t = useTheme();
-  if (props.days === null) return <Muted>Günler yükleniyor…</Muted>;
+  const l = useL();
+  if (props.days === null) return <Muted>{l('Günler yükleniyor…', 'Loading days…')}</Muted>;
   // Görevi en az birinizin tamamladığı, bugünden önceki ve fotoğrafını eklemediğin günler.
   const missing = props.days.filter(
     (d) => d.key < props.today && !props.havePhoto.has(d.key) && Object.keys(d.day.completions ?? {}).length > 0,
   );
-  if (!missing.length) return <Muted>Fotoğrafsız kalan bir görev günün yok.</Muted>;
+  if (!missing.length) return <Muted>{l('Fotoğrafsız kalan bir görev günün yok.', 'No task days without your photo.')}</Muted>;
   return (
     <View style={{ gap: 8 }}>
-      <Muted>Bu günlerde görev yapılmış ama fotoğrafın yok. Eklediğin gün albümde bir sayfa olur.</Muted>
+      <Muted>
+        {l(
+          'Bu günlerde görev yapılmış ama fotoğrafın yok. Eklediğin gün albümde bir sayfa olur.',
+          'Tasks were done on these days but you have no photo. Each day you add becomes a page in the album.',
+        )}
+      </Muted>
       {missing.map((d) => {
         const taskId = d.day.separate?.[props.uid] ?? d.day.sharedTaskId;
         return (
@@ -198,7 +235,7 @@ export function MissingPhotoDays(props: {
             })}
           >
             <View style={{ flex: 1, gap: 2 }}>
-              <Muted style={{ fontSize: 12 }}>{prettyDate(d.key)}</Muted>
+              <Muted style={{ fontSize: 12 }}>{prettyDate(d.key, t.lang)}</Muted>
               <Text maxFontSizeMultiplier={1.25} numberOfLines={2} style={{ color: t.colors.text, fontFamily: t.fonts.body, fontSize: 15 }}>
                 {taskTitle(taskById(taskId), t.lang)}
               </Text>

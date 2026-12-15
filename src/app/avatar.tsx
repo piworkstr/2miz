@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArtAvatar } from '../components/ArtAvatar';
 import { Button, Muted } from '../components/ui';
 import { ART, DEFAULT_ART, randomArt, saveAvatar, withFaceParts, type ArtItem, type ArtOpts } from '../lib/avatar';
+import { useL } from '../lib/i18n';
 import { shrinkTo } from '../lib/photos';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
@@ -14,25 +15,26 @@ import { useTheme } from '../lib/useTheme';
 
 // Avatar düzenleyici: Mert & Bahar çizimleriyle aynı stilde karakterini oluştur ya da fotoğraf koy.
 type Cat = keyof ArtOpts;
-const CATS: { key: Cat; label: string; color?: boolean; crop?: 'circle' | 'bust' }[] = [
-  { key: 'skin', label: 'Ten', color: true },
-  { key: 'eyes', label: 'Göz' },
-  { key: 'eyeColor', label: 'Göz rengi', color: true },
-  { key: 'mouth', label: 'Ağız' },
-  { key: 'nose', label: 'Burun' },
-  { key: 'hair', label: 'Saç' },
-  { key: 'hairColor', label: 'Saç rengi', color: true },
-  { key: 'beard', label: 'Sakal' },
-  { key: 'glasses', label: 'Gözlük' },
-  { key: 'head', label: 'Başlık' },
-  { key: 'acc', label: 'Aksesuar' },
-  { key: 'top', label: 'Kıyafet', crop: 'bust' },
-  { key: 'clothColor', label: 'Kıyafet rengi', color: true },
-  { key: 'bg', label: 'Arka plan', color: true },
+const CATS: { key: Cat; label: string; en: string; color?: boolean; crop?: 'circle' | 'bust' }[] = [
+  { key: 'skin', label: 'Ten', en: 'Skin', color: true },
+  { key: 'eyes', label: 'Göz', en: 'Eyes' },
+  { key: 'eyeColor', label: 'Göz rengi', en: 'Eye color', color: true },
+  { key: 'mouth', label: 'Ağız', en: 'Mouth' },
+  { key: 'nose', label: 'Burun', en: 'Nose' },
+  { key: 'hair', label: 'Saç', en: 'Hair' },
+  { key: 'hairColor', label: 'Saç rengi', en: 'Hair color', color: true },
+  { key: 'beard', label: 'Sakal', en: 'Beard' },
+  { key: 'glasses', label: 'Gözlük', en: 'Glasses' },
+  { key: 'head', label: 'Başlık', en: 'Headwear' },
+  { key: 'acc', label: 'Aksesuar', en: 'Accessory' },
+  { key: 'top', label: 'Kıyafet', en: 'Outfit', crop: 'bust' },
+  { key: 'clothColor', label: 'Kıyafet rengi', en: 'Outfit color', color: true },
+  { key: 'bg', label: 'Arka plan', en: 'Background', color: true },
 ];
 
 export default function AvatarScreen() {
   const t = useTheme();
+  const l = useL();
   const { user, profile } = useSession();
   const current = profile?.avatar;
   const [tab, setTab] = useState<'art' | 'photo'>(current?.kind === 'photo' ? 'photo' : 'art');
@@ -52,19 +54,19 @@ export default function AvatarScreen() {
     try {
       setPhoto(await shrinkTo(res.assets[0].uri, 320, 0.6));
     } catch {
-      setError('Fotoğraf işlenemedi, başka bir tane dene.');
+      setError(l('Fotoğraf işlenemedi, başka bir tane dene.', "Couldn't process the photo, try another one."));
     }
   }
 
   async function save() {
     if (!user || busy) return;
-    if (tab === 'photo' && !photo) return setError('Önce bir fotoğraf seç.');
+    if (tab === 'photo' && !photo) return setError(l('Önce bir fotoğraf seç.', 'Pick a photo first.'));
     setBusy(true);
     try {
       await saveAvatar(user.uid, tab === 'photo' ? { kind: 'photo', photo: photo! } : { kind: 'art', opts });
       router.back();
     } catch {
-      setError('Kaydedilemedi, tekrar dene.');
+      setError(l('Kaydedilemedi, tekrar dene.', "Couldn't save, try again."));
       setBusy(false);
     }
   }
@@ -93,14 +95,14 @@ export default function AvatarScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Ionicons name="chevron-back" size={22} color={t.colors.text} />
           <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontSize: 15 }}>
-            {tx(t, 'Geri')}
+            {tx(t, l('Geri', 'Back'))}
           </Text>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {(['art', 'photo'] as const).map((k) => (
             <Pressable key={k} onPress={() => setTab(k)} style={chip(tab === k)}>
               <Text maxFontSizeMultiplier={1.25} style={chipText(tab === k)}>
-                {k === 'art' ? 'Avatarım' : 'Fotoğrafım'}
+                {k === 'art' ? l('Avatarım', 'My avatar') : l('Fotoğrafım', 'My photo')}
               </Text>
             </Pressable>
           ))}
@@ -119,7 +121,7 @@ export default function AvatarScreen() {
             >
               <Ionicons name="shuffle" size={18} color={t.colors.primary} />
               <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600' }}>
-                Rastgele
+                {l('Rastgele', 'Shuffle')}
               </Text>
             </Pressable>
           </View>
@@ -133,7 +135,7 @@ export default function AvatarScreen() {
             {CATS.map((c) => (
               <Pressable key={c.key} onPress={() => setCat(c.key)} style={chip(cat === c.key)}>
                 <Text maxFontSizeMultiplier={1.25} style={chipText(cat === c.key)}>
-                  {c.label}
+                  {l(c.label, c.en)}
                 </Text>
               </Pressable>
             ))}
@@ -208,11 +210,14 @@ export default function AvatarScreen() {
             </View>
           )}
           <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
-            <Button style={{ flex: 1 }} label="Fotoğraf çek" variant="secondary" onPress={() => pick(true)} />
-            <Button style={{ flex: 1 }} label="Galeriden seç" variant="secondary" onPress={() => pick(false)} />
+            <Button style={{ flex: 1 }} label={l('Fotoğraf çek', 'Take photo')} variant="secondary" onPress={() => pick(true)} />
+            <Button style={{ flex: 1 }} label={l('Galeriden seç', 'Choose from library')} variant="secondary" onPress={() => pick(false)} />
           </View>
           <Muted style={{ textAlign: 'center', fontSize: 12 }}>
-            Fotoğrafın sadece partnerine görünür. Çizgi avatarda ruh haline göre yüz ifaden de değişir.
+            {l(
+              'Fotoğrafın sadece partnerine görünür. Çizgi avatarda ruh haline göre yüz ifaden de değişir.',
+              'Only your partner sees your photo. On the drawn avatar, your expression changes with your mood.',
+            )}
           </Muted>
         </View>
       )}
@@ -223,7 +228,7 @@ export default function AvatarScreen() {
             {error}
           </Text>
         )}
-        {busy ? <ActivityIndicator color={t.colors.primary} /> : <Button label="Kaydet" onPress={save} />}
+        {busy ? <ActivityIndicator color={t.colors.primary} /> : <Button label={l('Kaydet', 'Save')} onPress={save} />}
       </View>
     </SafeAreaView>
   );
