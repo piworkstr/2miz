@@ -37,7 +37,8 @@ const C = {
   brass: '#B88A44',
   red: '#E4573D',
 };
-const LABEL = 16; // koordinat şeridi
+const LABEL_BIG = 16; // koordinat şeridi
+const LABEL = LABEL_BIG;
 const LETTERS = 'ABCDEFGHIJ';
 const coord = (cell: number) => `${LETTERS[cell % SIZE]}${Math.floor(cell / SIZE) + 1}`;
 const ND = true; // animasyonlar yerel sürücüde (kaydırma ve dokunma takılmaz)
@@ -457,9 +458,10 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
 // ---------- Tahta ----------
 
 // Pirinç çerçeve, A–J ve 1–10 koordinatları; içine deniz ve katmanlar gelir.
-function BoardFrame({ cell, children }: { cell: number; children: ReactNode }) {
+function BoardFrame({ cell, children, mini, glow }: { cell: number; children: ReactNode; mini?: boolean; glow?: boolean }) {
   const size = cell * SIZE;
-  const lab = { color: 'rgba(243,247,250,0.8)', fontSize: 10.5, fontWeight: '700' as const };
+  const LABEL = mini ? 11 : LABEL_BIG;
+  const lab = { color: 'rgba(243,247,250,0.8)', fontSize: mini ? 7.5 : 10.5, fontWeight: '700' as const };
   return (
     <View style={{ alignSelf: 'center' }}>
       <View style={{ flexDirection: 'row', marginLeft: LABEL + 4, height: LABEL - 2 }}>
@@ -479,11 +481,11 @@ function BoardFrame({ cell, children }: { cell: number; children: ReactNode }) {
         </View>
         <View
           style={{
-            padding: 3,
-            borderRadius: 10,
-            backgroundColor: C.brass,
+            padding: mini ? 2 : 3,
+            borderRadius: mini ? 7 : 10,
+            backgroundColor: glow ? C.gold : C.brass,
             borderWidth: 1,
-            borderColor: '#7A5A2A',
+            borderColor: glow ? '#FFE7A6' : '#7A5A2A',
             shadowColor: '#000',
             shadowOpacity: 0.45,
             shadowRadius: 10,
@@ -1090,6 +1092,14 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
   // tahta: genişliğe ve yüksekliğe sığan en büyük kare
   const cell = Math.max(22, Math.floor(Math.min((width - 24 - LABEL - 8) / SIZE, (height - insets.top - insets.bottom - 352) / SIZE)));
   const size = cell * SIZE;
+  // Atış ekranında iki deniz birden görünür: rakip deniz büyük (atış buraya), kendi denizin küçük (gelen atışlar).
+  // Geniş ekranda (tablet, yatay) ikisi eşit boyda yan yana durur.
+  const wide = width >= 700;
+  const avail = height - insets.top - insets.bottom - 230;
+  const cellMe = wide ? 0 : Math.max(9, Math.min(17, Math.floor((avail * 0.3 - 20) / SIZE)));
+  const cellThem = wide
+    ? Math.max(20, Math.floor(Math.min((width / 2 - 20 - LABEL - 8) / SIZE, (avail - 40) / SIZE)))
+    : Math.max(20, Math.floor(Math.min((width - 24 - LABEL - 8) / SIZE, (avail - (cellMe * SIZE + 22) - 46) / SIZE)));
 
   const [muted, setMuted] = useState(sfxMuted());
   const [, tick] = useState(0);
@@ -1189,28 +1199,6 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
     }, 1900);
     return () => clearTimeout(tm);
   }, [over]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ---- Hangi deniz: sıra bendeyse rakibinki. Sıra değişince atışın sonucu görülsün diye biraz bekleyip kayar. ----
-  const [view, setView] = useState<'onlar' | 'ben'>(am.turn === uid ? 'onlar' : 'ben');
-  const slide = useRef(new Animated.Value(am.turn === uid ? 0 : 1)).current;
-  const firstTurn = useRef(true);
-  useEffect(() => {
-    if (firstTurn.current) {
-      firstTurn.current = false;
-      return;
-    }
-    if (over) return;
-    const tm = setTimeout(() => setView(am.turn === uid ? 'onlar' : 'ben'), 1300);
-    return () => clearTimeout(tm);
-  }, [am.turn, over, uid]);
-  useEffect(() => {
-    Animated.timing(slide, {
-      toValue: view === 'onlar' ? 0 : 1,
-      duration: 420,
-      easing: Easing.inOut(Easing.cubic),
-      useNativeDriver: ND,
-    }).start();
-  }, [view, slide]);
 
   // ---- Filo dizme ----
   const canReplace = !over && theirShots.length === 0; // bana atış yapılmadıysa filomu değiştirebilirim
@@ -1588,120 +1576,104 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
   const lastOnThem = am.last && am.last.by === uid ? am.last.cell : -1;
   const lastOnMe = am.last && am.last.by === other ? am.last.cell : -1;
 
-  const tabs = (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignSelf: 'center',
-        backgroundColor: C.panel,
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: C.line,
-        padding: 3,
-      }}
-    >
-      {(
-        [
-          ['onlar', l('Rakip deniz', 'Enemy sea')],
-          ['ben', l('Senin denizin', 'Your sea')],
-        ] as const
-      ).map(([id, title]) => {
-        const on = view === id;
-        return (
-          <Pressable
-            key={id}
-            onPress={() => setView(id)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            style={{
-              minHeight: 34,
-              paddingHorizontal: 16,
-              borderRadius: 999,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: on ? 'rgba(255,255,255,0.92)' : 'transparent',
-            }}
-          >
-            <Text maxFontSizeMultiplier={1.1} style={{ color: on ? '#0E3350' : C.text, fontWeight: '700', fontSize: 13 }}>
-              {title}
-            </Text>
-          </Pressable>
-        );
-      })}
+  const ct = cellThem;
+  const cm = wide ? cellThem : cellMe;
+  const theirTurn = !over && !myTurn && !!am.ready[other];
+  const cap = { color: C.text, fontWeight: '700' as const, fontSize: 12.5 };
+  const themBoard = (
+    <View style={{ gap: 6 }}>
+      <Text maxFontSizeMultiplier={1.1} style={[cap, { textAlign: 'center' }]}>
+        {l(`Rakip deniz · ${rival}`, `Enemy sea · ${rival}`)}
+      </Text>
+      <BoardFrame cell={ct} glow={myTurn}>
+        {/* oyun bitince rakibin batmamış gemileri de görünür */}
+        {over &&
+          theirFleet
+            .filter((s) => !isSunk(s, myShots))
+            .map((s, k) => (
+              <View key={k} pointerEvents="none" style={{ position: 'absolute', left: s.c * ct, top: s.r * ct }}>
+                <ShipArt len={s.len} cell={ct} v={s.v} />
+              </View>
+            ))}
+        {/* batan geminin çevresi: orada gemi olamaz */}
+        {[...dead]
+          .filter((x) => !myShots.includes(x))
+          .map((x) => (
+            <View
+              key={`d${x}`}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: (x % SIZE) * ct + ct * 0.4,
+                top: Math.floor(x / SIZE) * ct + ct * 0.4,
+                width: ct * 0.2,
+                height: ct * 0.2,
+                borderRadius: ct,
+                backgroundColor: 'rgba(255,255,255,0.28)',
+              }}
+            />
+          ))}
+        <Marks fleet={theirFleet} shots={myShots} cell={ct} fresh={fxThem} lastCell={lastOnThem} />
+        <Pressable
+          disabled={!myTurn || busy}
+          onPress={(e) => {
+            const c = Math.floor(e.nativeEvent.locationX / ct);
+            const r = Math.floor(e.nativeEvent.locationY / ct);
+            if (r >= 0 && c >= 0 && r < SIZE && c < SIZE) shoot(cellOf(r, c));
+          }}
+          style={{ position: 'absolute', left: 0, top: 0, width: ct * SIZE, height: ct * SIZE }}
+        />
+      </BoardFrame>
+      <FleetStrip label={l('Rakip filo:', 'Enemy fleet:')} fleet={theirFleet} shots={myShots} />
     </View>
   );
-
-  const boards = (
-    <View style={{ width, overflow: 'hidden' }}>
-      <Animated.View
-        style={{
-          flexDirection: 'row',
-          width: width * 2,
-          transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [0, -width] }) }],
-        }}
-      >
-        <View style={{ width, gap: 8 }}>
-          <BoardFrame cell={cell}>
-            {/* oyun bitince rakibin batmamış gemileri de görünür */}
-            {over &&
-              theirFleet
-                .filter((s) => !isSunk(s, myShots))
-                .map((s, k) => (
-                  <View key={k} pointerEvents="none" style={{ position: 'absolute', left: s.c * cell, top: s.r * cell }}>
-                    <ShipArt len={s.len} cell={cell} v={s.v} />
-                  </View>
-                ))}
-            {/* batan geminin çevresi: orada gemi olamaz */}
-            {[...dead]
-              .filter((x) => !myShots.includes(x))
-              .map((x) => (
-                <View
-                  key={`d${x}`}
-                  pointerEvents="none"
-                  style={{
-                    position: 'absolute',
-                    left: (x % SIZE) * cell + cell * 0.4,
-                    top: Math.floor(x / SIZE) * cell + cell * 0.4,
-                    width: cell * 0.2,
-                    height: cell * 0.2,
-                    borderRadius: cell,
-                    backgroundColor: 'rgba(255,255,255,0.28)',
-                  }}
-                />
-              ))}
-            <Marks fleet={theirFleet} shots={myShots} cell={cell} fresh={fxThem} lastCell={lastOnThem} />
-            <Pressable
-              disabled={!myTurn || busy}
-              onPress={(e) => {
-                const c = Math.floor(e.nativeEvent.locationX / cell);
-                const r = Math.floor(e.nativeEvent.locationY / cell);
-                if (r >= 0 && c >= 0 && r < SIZE && c < SIZE) shoot(cellOf(r, c));
-              }}
-              style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}
-            />
-          </BoardFrame>
-          <FleetStrip label={l('Rakip filo:', 'Enemy fleet:')} fleet={theirFleet} shots={myShots} />
-        </View>
-        <View style={{ width, gap: 8 }}>
-          <BoardFrame cell={cell}>
-            {(myFleet ?? [])
-              .filter((s) => !isSunk(s, theirShots))
-              .map((s, k) => (
-                <Ripple key={`r${k}`} ship={s} cell={cell} delay={k * 420} />
-              ))}
-            {(myFleet ?? [])
-              .filter((s) => !isSunk(s, theirShots))
-              .map((s, k) => (
-                <View key={k} pointerEvents="none" style={{ position: 'absolute', left: s.c * cell, top: s.r * cell }}>
-                  <ShipArt len={s.len} cell={cell} v={s.v} />
-                </View>
-              ))}
-            <Marks fleet={myFleet ?? []} shots={theirShots} cell={cell} fresh={fxMe} lastCell={lastOnMe} />
-          </BoardFrame>
-          <FleetStrip label={l('Filon:', 'Your fleet:')} fleet={myFleet ?? []} shots={theirShots} />
-        </View>
-      </Animated.View>
+  const meFrame = (
+    <BoardFrame cell={cm} mini={!wide} glow={theirTurn}>
+      {(myFleet ?? [])
+        .filter((s) => !isSunk(s, theirShots))
+        .map((s, k) => (
+          <Ripple key={`r${k}`} ship={s} cell={cm} delay={k * 420} />
+        ))}
+      {(myFleet ?? [])
+        .filter((s) => !isSunk(s, theirShots))
+        .map((s, k) => (
+          <View key={k} pointerEvents="none" style={{ position: 'absolute', left: s.c * cm, top: s.r * cm }}>
+            <ShipArt len={s.len} cell={cm} v={s.v} />
+          </View>
+        ))}
+      <Marks fleet={myFleet ?? []} shots={theirShots} cell={cm} fresh={fxMe} lastCell={lastOnMe} />
+    </BoardFrame>
+  );
+  const meHits = hitsOn(myFleet ?? [], theirShots);
+  const boards = wide ? (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
+      {themBoard}
+      <View style={{ gap: 6 }}>
+        <Text maxFontSizeMultiplier={1.1} style={[cap, { textAlign: 'center' }]}>
+          {l('Senin denizin', 'Your sea')}
+        </Text>
+        {meFrame}
+        <FleetStrip label={l('Filon:', 'Your fleet:')} fleet={myFleet ?? []} shots={theirShots} />
+      </View>
     </View>
+  ) : (
+    <>
+      {themBoard}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 }}>
+        {meFrame}
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text maxFontSizeMultiplier={1.1} style={cap}>
+            {l('Senin denizin', 'Your sea')}
+          </Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ color: C.dim, fontSize: 12 }}>
+            {l(`${rival}: ${theirShots.length} atış, ${meHits} isabet`, `${rival}: ${theirShots.length} shots, ${meHits} hits`)}
+          </Text>
+          <View style={{ alignItems: 'flex-start' }}>
+            <FleetStrip label="" fleet={myFleet ?? []} shots={theirShots} />
+          </View>
+        </View>
+      </View>
+    </>
   );
 
   const soloLine =
@@ -1719,7 +1691,6 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
       {shell(
         <>
           {statusBar}
-          {tabs}
           {boards}
         </>,
         <>

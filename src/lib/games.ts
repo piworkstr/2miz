@@ -628,3 +628,21 @@ export async function botAmiral(coupleId: string, id: string) {
 export async function pingAmiral(coupleId: string, id: string, uid: string) {
   await updateDoc(doc(gamesCol(coupleId), id), { [`amiral.seen.${uid}`]: Date.now() });
 }
+
+// ---------- Oyuna dön ----------
+// Süren bir oyunun ekranından çıkılınca (gelen mesaja bakmak gibi) hangi oyundan çıkıldığı burada tutulur;
+// ana ekranlardaki "Oyuna dön" düğmesi bunu okur. Yalnız bu oturum içindir, kaydedilmez.
+let leftId: string | null = null;
+const leftSubs = new Set<() => void>();
+export const leftGame = () => leftId;
+export const onLeftGame = (fn: () => void) => {
+  leftSubs.add(fn);
+  return () => {
+    leftSubs.delete(fn);
+  };
+};
+export function setLeftGame(id: string | null) {
+  if (leftId === id) return;
+  leftId = id;
+  leftSubs.forEach((fn) => fn());
+}

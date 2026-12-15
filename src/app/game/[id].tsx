@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useRef, useEffect, useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { Blocks } from '../../components/games/Blocks';
 import { Amiral } from '../../components/games/Amiral';
@@ -14,6 +14,7 @@ import { SceneScreen } from '../../components/SceneScreen';
 import { Button, Card, Loading, Muted, Screen } from '../../components/ui';
 import {
   abandonGame,
+  setLeftGame,
   acceptInvite,
   cancelInvite,
   gameInfo,
@@ -42,6 +43,15 @@ export default function GameScreen() {
     if (!game || !user || !couple) return;
     if (user.uid === game.to && !partnerJoined(game) && !gameOver(game)) acceptInvite(couple.id, game.id, user.uid).catch(() => {});
   }, [game?.id, game?.joined?.[user?.uid ?? ''], user?.uid, couple?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Süren oyunun ekranından çıkılırsa ana ekranlarda "Oyuna dön" düğmesi görünür; ekrana girilince kalkar.
+  const live = !!game && game.status === 'playing' && !gameOver(game);
+  const liveRef = useRef(live);
+  liveRef.current = live;
+  useEffect(() => {
+    setLeftGame(null);
+    return () => setLeftGame(liveRef.current ? id : null);
+  }, [id]);
 
   if (game === undefined || !user || !couple || !partnerId) return <Loading />;
 

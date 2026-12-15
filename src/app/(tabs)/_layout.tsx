@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CoupleDock, DOCK_GAP, DOCK_H, dockOn } from '../../components/CoupleDock';
 import { Glass, hexA } from '../../components/Glass';
 import { InviteModal } from '../../components/InviteModal';
+import { ResumeGame } from '../../components/ResumeGame';
 import { TourOnce } from '../../components/Tour';
 import { useUnreadCount } from '../../lib/chat';
 import { createCoupon } from '../../lib/coupons';
@@ -158,6 +159,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="coupons" options={{ title: label(t.copy.tabs.coupons) }} />
         <Tabs.Screen name="profile" options={{ title: label(t.copy.tabs.us) }} />
       </Tabs>
+      <ResumeGame bottom={pad + dockPad} />
     </>
   );
 }
