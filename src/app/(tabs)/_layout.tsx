@@ -159,7 +159,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="coupons" options={{ title: label(t.copy.tabs.coupons) }} />
         <Tabs.Screen name="profile" options={{ title: label(t.copy.tabs.us) }} />
       </Tabs>
-      <ResumeGame bottom={pad + dockPad} />
+      <ResumeGame />
     </>
   );
 }
