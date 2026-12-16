@@ -8,7 +8,6 @@ import type React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Avatar } from '../../components/Avatar';
 import { greeting } from '../../lib/greeting';
-import { BoredCard } from '../../components/BoredCard';
 import { dockOn } from '../../components/CoupleDock';
 import { EventsCard } from '../../components/EventsCard';
 import { PerksCard } from '../../components/PerksCard';
@@ -173,8 +172,7 @@ export default function Today() {
               key: 'oyun',
               label: l('Oyunlar', 'Games'),
               sub: l('Günün oyunu', "Today's game"),
-              active: panel === 'play',
-              onPress: () => toggle('play'),
+              onPress: () => router.push('/games'),
             },
             { key: 'cark', label: l('Çark', 'Wheel'), sub: t.copy.surpriseTitle, onPress: () => router.push('/wheel') },
             { key: 'date', label: 'Date', sub: l('Plan al', 'Get a plan'), onPress: () => router.push('/date') },
@@ -188,8 +186,6 @@ export default function Today() {
           wide && { width: '100%', maxWidth: HOME_MAX, alignSelf: 'center', paddingHorizontal: 28 },
         ]}
       >
-        {panel === 'play' && <BoredCard />}
-
         {!profile?.avatar && (
           <Pressable
             onPress={() => router.push('/avatar')}

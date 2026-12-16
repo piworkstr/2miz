@@ -89,6 +89,7 @@ function RootNavigator() {
           <Stack.Screen name="archive" />
           <Stack.Screen name="album-builder" />
           <Stack.Screen name="orders" />
+          <Stack.Screen name="games" />
           <Stack.Screen name="wheel" />
           <Stack.Screen name="date" />
           {/* Dünya ekranlarında parmakla gezinme var; kenardan kaydırma geri gitmesin. Geri düğmesi ekranda. */}

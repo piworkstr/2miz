@@ -26,7 +26,8 @@ import { Button, Card, ErrorText, Muted, T } from './ui';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 // "Canım sıkıldı": partnere canlı oyun daveti gönderir.
-export function BoredCard() {
+// page: kendi sayfasında (/games) açıldı; oyun listesi hemen görünür, "Vazgeç" yoktur.
+export function BoredCard({ page }: { page?: boolean } = {}) {
   const t = useTheme();
   const l = useL();
   const { lang } = useLang();
@@ -135,7 +136,7 @@ export function BoredCard() {
         <Ionicons name="game-controller-outline" size={24} color={t.colors.primary} />
         <T style={{ flex: 1, fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>{tx(t, l('Birlikte oyna', 'Play together'))}</T>
       </View>
-      {choosing ? (
+      {choosing || page ? (
         <>
           <Muted>
             {l(
@@ -172,11 +173,13 @@ export function BoredCard() {
             </Pressable>
           ))}
           <ErrorText>{error}</ErrorText>
-          <Pressable onPress={() => setChoosing(false)} style={{ alignItems: 'center', padding: 4 }}>
-            <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted }}>
-              {l('Vazgeç', 'Cancel')}
-            </Text>
-          </Pressable>
+          {!page && (
+            <Pressable onPress={() => setChoosing(false)} style={{ alignItems: 'center', padding: 4 }}>
+              <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.muted }}>
+                {l('Vazgeç', 'Cancel')}
+              </Text>
+            </Pressable>
+          )}
         </>
       ) : (
         <>

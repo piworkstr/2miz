@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, AppState, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { SIZE, cellOf, deadWater, fits, hitsOn, isSunk, markOf, randomFleet, shipAt, validFleet, type Ship } from '../../lib/amiral';
@@ -1112,10 +1112,31 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
   useFinishOnce(over, game, coupleId, uid);
 
   // Deniz sesi (döngü): ses açıkken ve oyun sürerken kısık çalar.
+  // Yalnız bu ekran öndeyken ve uygulama açıkken çalar: başka sayfaya geçince ya da uygulama arka plana gidince susar
+  // (oyun ekranı yığında altta kalabildiği için "ekran kapandı" beklenmez).
   const seaRef = useRef<AudioPlayer | null>(null);
+  const [focused, setFocused] = useState(true);
+  const [awake, setAwake] = useState(AppState.currentState === 'active');
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => {
+        setFocused(false);
+        try {
+          seaRef.current?.pause(); // durum güncellemesini beklemeden hemen sus
+        } catch {
+          /* yok say */
+        }
+      };
+    }, []),
+  );
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => setAwake(st === 'active'));
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     try {
-      if (muted || over) {
+      if (muted || over || !focused || !awake) {
         seaRef.current?.pause();
         return;
       }
@@ -1126,10 +1147,11 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
     } catch {
       /* ses çalamıyorsa oyun yine sürer */
     }
-  }, [muted, over]);
+  }, [muted, over, focused, awake]);
   useEffect(
     () => () => {
       try {
+        seaRef.current?.pause();
         seaRef.current?.remove();
       } catch {
         /* yok say */
@@ -1141,7 +1163,7 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
 
   // Kalp atışı: partner bu ekranı açık tutuyor mu (çevrim içi göstergesi).
   useEffect(() => {
-    if (over) return;
+    if (over || !focused || !awake) return;
     const ping = () => pingAmiral(coupleId, game.id, uid).catch(() => {});
     ping();
     const a = setInterval(ping, 30000);
@@ -1150,7 +1172,7 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
       clearInterval(a);
       clearInterval(b);
     };
-  }, [coupleId, game.id, uid, over]);
+  }, [coupleId, game.id, uid, over, focused, awake]);
   const partnerHere = !solo && Date.now() - (am.seen?.[other] ?? 0) < 80000;
 
   // Usta: partner katılmadıysa ve sıra ondaysa, kuranın telefonu atışı yaptırır (her atışta bir kez).
