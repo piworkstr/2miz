@@ -7,6 +7,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { useUpcomingDates } from '../lib/dates';
 import { citySlug, loadCityEvents, loadIndex, type EventIndex } from '../lib/events';
 import { db } from '../lib/firebase';
+import { useL } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
 import { Tile } from './home/Tile';
@@ -15,6 +16,7 @@ import { Card, Muted, T } from './ui';
 // Ana ekranda "Şehrinizde bu ay": herhangi bir ilde etkinlik varsa görünür. Tek okuma (dizin), canlı dinleme yok.
 export function EventsCard({ compact }: { compact?: boolean } = {}) {
   const t = useTheme();
+  const l = useL();
   const { couple } = useSession();
   const [index, setIndex] = useState<EventIndex | null>(null);
   useEffect(() => {
@@ -50,27 +52,33 @@ export function EventsCard({ compact }: { compact?: boolean } = {}) {
 
   const mine = couple.city ? total(cities[citySlug(couple.city)]) : 0;
   const line = !couple.city
-    ? 'Şehrinizi seçin; konser, tiyatro ve gösterileri birlikte date planlayın'
+    ? l(
+        'Şehrinizi seçin; konser, tiyatro ve gösterileri birlikte date planlayın',
+        'Choose your city and plan dates around concerts, plays and shows',
+      )
     : mine
-      ? `${couple.city}: ${mine} etkinlik · birini seçip date planlayın`
+      ? l(`${couple.city}: ${mine} etkinlik · birini seçip date planlayın`, `${couple.city}: ${mine} events · pick one and plan a date`)
       : films
-        ? `Vizyonda ${films} film · birini seçip sinema date'i planlayın`
-        : `${couple.city} için liste hazırlanıyor · başka bir ile de bakabilirsiniz`;
+        ? l(`Vizyonda ${films} film · birini seçip sinema date'i planlayın`, `${films} films in theaters · pick one for a movie date`)
+        : l(
+            `${couple.city} için liste hazırlanıyor · başka bir ile de bakabilirsiniz`,
+            `The ${couple.city} list is on its way · try another city meanwhile`,
+          );
 
   if (compact)
     return (
       <Tile
         icon="ticket"
         color={t.colors.primary}
-        title="Etkinlikler"
+        title={l('Etkinlikler', 'Events')}
         line={
           !couple.city
-            ? 'Şehrinizi seçin'
+            ? l('Şehrinizi seçin', 'Choose your city')
             : mine
-              ? `${couple.city}: ${mine} etkinlik`
+              ? l(`${couple.city}: ${mine} etkinlik`, `${couple.city}: ${mine} events`)
               : films
-                ? `Vizyonda ${films} film`
-                : 'Liste hazırlanıyor'
+                ? l(`Vizyonda ${films} film`, `${films} films in theaters`)
+                : l('Liste hazırlanıyor', 'List coming soon')
         }
         onPress={() => router.push('/events')}
       />
@@ -92,7 +100,7 @@ export function EventsCard({ compact }: { compact?: boolean } = {}) {
           <Ionicons name="ticket" size={22} color={t.colors.primary} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>Şehrinizde bu ay</T>
+          <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{l('Şehrinizde bu ay', 'This month in your city')}</T>
           <Muted>{line}</Muted>
         </View>
         <Ionicons name="chevron-forward" size={18} color={t.colors.muted} />

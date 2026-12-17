@@ -7,26 +7,37 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Card, Loading, Muted, Screen, T, Title } from '../components/ui';
 import { addEvent } from '../lib/calendar';
-import { trMonth } from '../lib/date';
 import { planDateFor, unplanDateFor, useUpcomingDates } from '../lib/dates';
 import { CITIES, EVENT_CATS, filmWhat, loadCityEvents, loadFilms, safeUrl, type CityEvent, type EventCat, type Film } from '../lib/events';
-import { dayKey } from '../lib/date';
+import { dayKey, enDate, trMonth } from '../lib/date';
 import { db } from '../lib/firebase';
+import { useL, useLang, type Lang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { tx } from '../lib/theme';
 import { usageFields } from '../lib/usage';
 import { useTheme } from '../lib/useTheme';
 
 const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-const dayLabel = (key: string) => {
+const dayLabel = (key: string, lang: Lang = 'tr') => {
   const [y, m, d] = key.split('-').map(Number);
+  if (lang === 'en') return enDate(new Date(y, m - 1, d), { weekday: 'long' });
   return `${d} ${trMonth(m - 1)} ${DAYS[new Date(y, m - 1, d).getDay()]}`;
+};
+// Film gün seçimindeki kısa etiket: "12 Aralık Cum" / "Fri, Dec 12"
+const dayChip = (key: string, lang: Lang) => {
+  const [y, m, d] = key.split('-').map(Number);
+  if (lang === 'en') return enDate(new Date(y, m - 1, d), { month: 'short', weekday: 'short' });
+  const full = dayLabel(key);
+  return full.split(' ').slice(0, 2).join(' ') + ' ' + full.split(' ')[2].slice(0, 3);
 };
 
 // Şehrinizde bu ay: seçilen ildeki etkinlikler. Biri seçilip tek dokunuşla date olarak planlanır ya da ortak takvime eklenir;
 // bilet sayfası dışarıda açılır.
 export default function Events() {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
+  const catLabel = (c: { label: string; en: string }) => (lang === 'en' ? c.en : c.label);
   const { user, couple, profile, partnerId } = useSession();
   const [items, setItems] = useState<CityEvent[] | null>(null);
   const [cat, setCat] = useState<EventCat | 'hepsi'>('hepsi');
@@ -114,25 +125,37 @@ export default function Events() {
       <Pressable onPress={() => router.back()} hitSlop={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Ionicons name="chevron-back" size={22} color={t.colors.text} />
         <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontSize: 15, fontFamily: t.fonts.body }}>
-          {tx(t, 'Bugün')}
+          {tx(t, l('Bugün', 'Today'))}
         </Text>
       </Pressable>
-      <Title>Şehrinizde bu ay</Title>
+      <Title>{l('Şehrinizde bu ay', 'This month in your city')}</Title>
 
       <Pressable onPress={() => setPick(true)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Ionicons name="location" size={20} color={t.colors.primary} />
-          <T style={{ flex: 1, fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{city ?? 'Şehrinizi seçin'}</T>
-          <Muted>{city ? 'Değiştir' : 'Seç'}</Muted>
+          <T style={{ flex: 1, fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>
+            {city ?? l('Şehrinizi seçin', 'Choose your city')}
+          </T>
+          <Muted>{city ? l('Değiştir', 'Change') : l('Seç', 'Choose')}</Muted>
         </Card>
       </Pressable>
 
       {!city ? (
-        <Muted>İkiniz için tek bir il seçilir. Konser, tiyatro ve gösterileri görür, beğendiğinizi ortak takvime eklersiniz.</Muted>
+        <Muted>
+          {l(
+            'İkiniz için tek bir il seçilir. Konser, tiyatro ve gösterileri görür, beğendiğinizi ortak takvime eklersiniz.',
+            'You pick one city for the two of you. See concerts, plays and shows, and add the ones you like to your shared calendar.',
+          )}
+        </Muted>
       ) : items === null ? (
-        <Muted>Etkinlikler yükleniyor…</Muted>
+        <Muted>{l('Etkinlikler yükleniyor…', 'Loading events…')}</Muted>
       ) : !items.length ? (
-        <Muted>{`${city} için liste henüz hazır değil. Yakında eklenecek; bu arada başka bir ile bakabilirsiniz.`}</Muted>
+        <Muted>
+          {l(
+            `${city} için liste henüz hazır değil. Yakında eklenecek; bu arada başka bir ile bakabilirsiniz.`,
+            `The list for ${city} isn't ready yet. It's coming soon; meanwhile you can look at another city.`,
+          )}
+        </Muted>
       ) : (
         <>
           {cats.length > 1 && (
@@ -160,7 +183,7 @@ export default function Events() {
                       maxFontSizeMultiplier={1.25}
                       style={{ color: on ? '#fff' : t.colors.primary, fontSize: 13, fontWeight: '600', fontFamily: t.fonts.button }}
                     >
-                      {c === 'hepsi' ? 'Hepsi' : (EVENT_CATS[c]?.label ?? 'Diğer')}
+                      {c === 'hepsi' ? l('Hepsi', 'All') : catLabel(EVENT_CATS[c] ?? EVENT_CATS.diger)}
                     </Text>
                   </Pressable>
                 );
@@ -170,7 +193,7 @@ export default function Events() {
 
           {days.map((d) => (
             <View key={d} style={{ gap: 8 }}>
-              <Muted style={{ fontWeight: '600' }}>{dayLabel(d)}</Muted>
+              <Muted style={{ fontWeight: '600' }}>{dayLabel(d, lang)}</Muted>
               {shown
                 .filter((e) => e.day === d)
                 .map((e) => {
@@ -187,7 +210,7 @@ export default function Events() {
                         />
                         <View style={{ flex: 1, gap: 2 }}>
                           <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{e.title}</T>
-                          <Muted>{[c.label, e.time, e.venue].filter(Boolean).join(' · ')}</Muted>
+                          <Muted>{[catLabel(c), e.time, e.venue].filter(Boolean).join(' · ')}</Muted>
                           {!!e.price && <Muted>{e.price}</Muted>}
                         </View>
                       </View>
@@ -199,7 +222,7 @@ export default function Events() {
                             maxFontSizeMultiplier={1.25}
                             style={{ color: t.colors.primary, fontSize: 13, fontWeight: '600', fontFamily: t.fonts.button }}
                           >
-                            {`bir iz'e özel: ${e.deal}`}
+                            {`${l("bir iz'e özel", 'bir iz exclusive')}: ${e.deal}`}
                           </Text>
                         </View>
                       )}
@@ -207,14 +230,14 @@ export default function Events() {
                         <Button
                           style={{ flex: 1 }}
                           variant={isDated(e) ? 'secondary' : 'primary'}
-                          label={isDated(e) ? 'Planlandı ✓' : 'Date planla'}
+                          label={isDated(e) ? l('Planlandı ✓', 'Planned ✓') : l('Date planla', 'Plan a date')}
                           onPress={() => date(e)}
                         />
                         {!!url && (
                           <Button
                             style={{ flex: 1 }}
                             variant="secondary"
-                            label="Bilet sayfası"
+                            label={l('Bilet sayfası', 'Tickets')}
                             onPress={() => Linking.openURL(url).catch(() => {})}
                           />
                         )}
@@ -222,11 +245,15 @@ export default function Events() {
                       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 22 }}>
                         {isDated(e) && (
                           <Pressable onPress={() => undate(e)} hitSlop={8} style={{ paddingVertical: 2 }}>
-                            <Muted style={{ fontSize: 13, textDecorationLine: 'underline' }}>Date'i iptal et</Muted>
+                            <Muted style={{ fontSize: 13, textDecorationLine: 'underline' }}>{l("Date'i iptal et", 'Cancel date')}</Muted>
                           </Pressable>
                         )}
                         <Pressable onPress={() => plan(e)} hitSlop={8} style={{ paddingVertical: 2 }}>
-                          <Muted style={{ fontSize: 13 }}>{added[e.id] ? 'Takvime eklendi ✓' : 'Yalnızca takvime ekle'}</Muted>
+                          <Muted style={{ fontSize: 13 }}>
+                            {added[e.id]
+                              ? l('Takvime eklendi ✓', 'Added to calendar ✓')
+                              : l('Yalnızca takvime ekle', 'Just add to calendar')}
+                          </Muted>
                         </Pressable>
                       </View>
                     </Card>
@@ -235,14 +262,17 @@ export default function Events() {
             </View>
           ))}
           <Muted style={{ fontSize: 12 }}>
-            Tarih, saat ve fiyatlar değişebilir; bilet almadan önce satış sayfasından doğrulayın. Bilet satışı bir iz üzerinden yapılmaz.
+            {l(
+              'Tarih, saat ve fiyatlar değişebilir; bilet almadan önce satış sayfasından doğrulayın. Bilet satışı bir iz üzerinden yapılmaz.',
+              "Dates, times and prices may change; check the ticket page before you buy. bir iz doesn't sell tickets.",
+            )}
           </Muted>
         </>
       )}
 
       {films.length > 0 && (cat === 'hepsi' || cat === 'sinema') && (
         <View style={{ gap: 8 }}>
-          <Muted style={{ fontWeight: '600' }}>Vizyondaki filmler</Muted>
+          <Muted style={{ fontWeight: '600' }}>{l('Vizyondaki filmler', 'Now showing')}</Muted>
           {films.map((f) => {
             const today = dayKey();
             const soon = !!f.since && f.since > today;
@@ -256,19 +286,30 @@ export default function Events() {
                   <MaterialCommunityIcons name="filmstrip" size={22} color={t.colors.primary} style={{ marginTop: 1 }} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <T style={{ fontSize: 16, fontWeight: '600', fontFamily: t.fonts.button }}>{f.title}</T>
-                    <Muted>{[f.genre, soon ? `${dayLabel(f.since!)} günü vizyona giriyor` : 'Vizyonda'].filter(Boolean).join(' · ')}</Muted>
+                    <Muted>
+                      {[
+                        f.genre,
+                        soon
+                          ? l(`${dayLabel(f.since!)} günü vizyona giriyor`, `Opens ${dayLabel(f.since!, 'en')}`)
+                          : l('Vizyonda', 'In theaters'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Muted>
                   </View>
                 </View>
                 {planned ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Muted style={{ color: t.colors.primary, fontWeight: '600' }}>{`Date planlandı ✓ · ${dayLabel(planned.id)}`}</Muted>
+                    <Muted
+                      style={{ color: t.colors.primary, fontWeight: '600' }}
+                    >{`${l('Date planlandı ✓', 'Date planned ✓')} · ${dayLabel(planned.id, lang)}`}</Muted>
                     <Pressable onPress={() => unplanDateFor(couple.id, planned).catch(() => {})} hitSlop={8}>
-                      <Muted style={{ fontSize: 13, textDecorationLine: 'underline' }}>İptal et</Muted>
+                      <Muted style={{ fontSize: 13, textDecorationLine: 'underline' }}>{l('İptal et', 'Cancel')}</Muted>
                     </Pressable>
                   </View>
                 ) : filmPick === f.id ? (
                   <View style={{ gap: 6 }}>
-                    <Muted style={{ fontSize: 13 }}>Hangi gün gidiyorsunuz?</Muted>
+                    <Muted style={{ fontSize: 13 }}>{l('Hangi gün gidiyorsunuz?', 'Which day are you going?')}</Muted>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -293,19 +334,21 @@ export default function Events() {
                             maxFontSizeMultiplier={1.25}
                             style={{ color: t.colors.primary, fontSize: 13, fontWeight: '600', fontFamily: t.fonts.button }}
                           >
-                            {dayLabel(d).split(' ').slice(0, 2).join(' ') + ' ' + dayLabel(d).split(' ')[2].slice(0, 3)}
+                            {dayChip(d, lang)}
                           </Text>
                         </Pressable>
                       ))}
                     </ScrollView>
                   </View>
                 ) : (
-                  <Button label="Sinema date'i planla" onPress={() => setFilmPick(f.id)} />
+                  <Button label={l("Sinema date'i planla", 'Plan a movie date')} onPress={() => setFilmPick(f.id)} />
                 )}
               </Card>
             );
           })}
-          <Muted style={{ fontSize: 12 }}>Seans ve salon bilgisi için sinemanızın programına bakın.</Muted>
+          <Muted style={{ fontSize: 12 }}>
+            {l('Seans ve salon bilgisi için sinemanızın programına bakın.', "Check your cinema's schedule for showtimes and screens.")}
+          </Muted>
         </View>
       )}
 
@@ -314,7 +357,7 @@ export default function Events() {
         <View
           style={{ maxHeight: '70%', backgroundColor: t.colors.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, gap: 8 }}
         >
-          <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>İl seçin</T>
+          <T style={{ fontSize: 17, fontWeight: '600', fontFamily: t.fonts.button }}>{l('İl seçin', 'Choose a city')}</T>
           <ScrollView>
             {CITIES.map((name) => (
               <Pressable

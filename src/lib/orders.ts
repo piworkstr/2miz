@@ -17,22 +17,22 @@ export type AlbumConfig = {
 };
 
 export type OrderStatus = 'talep' | 'odeme' | 'odendi' | 'baski' | 'kargo' | 'teslim' | 'iptal';
-export const STATUS: Record<OrderStatus, { label: string; color: string; soft: string }> = {
-  talep: { label: 'Talep', color: '#7A6A3A', soft: '#F6F0DC' },
-  odeme: { label: 'Ödeme bekliyor', color: '#8A5A00', soft: '#FAEEDA' },
-  odendi: { label: 'Ödeme alındı', color: '#1F7A62', soft: '#E1F5EE' },
-  baski: { label: 'Baskıda', color: '#C2477A', soft: '#FBEAF0' },
-  kargo: { label: 'Kargoda', color: '#2F6FA8', soft: '#E6F0FA' },
-  teslim: { label: 'Teslim edildi', color: '#2E8B6A', soft: '#E3F4EC' },
-  iptal: { label: 'İptal', color: '#8A7479', soft: '#F0E9EA' },
+export const STATUS: Record<OrderStatus, { label: string; en: string; color: string; soft: string }> = {
+  talep: { label: 'Talep', en: 'Requested', color: '#7A6A3A', soft: '#F6F0DC' },
+  odeme: { label: 'Ödeme bekliyor', en: 'Awaiting payment', color: '#8A5A00', soft: '#FAEEDA' },
+  odendi: { label: 'Ödeme alındı', en: 'Paid', color: '#1F7A62', soft: '#E1F5EE' },
+  baski: { label: 'Baskıda', en: 'Printing', color: '#C2477A', soft: '#FBEAF0' },
+  kargo: { label: 'Kargoda', en: 'Shipped', color: '#2F6FA8', soft: '#E6F0FA' },
+  teslim: { label: 'Teslim edildi', en: 'Delivered', color: '#2E8B6A', soft: '#E3F4EC' },
+  iptal: { label: 'İptal', en: 'Cancelled', color: '#8A7479', soft: '#F0E9EA' },
 };
-// Çiftin gördüğü adımlar ve yöneticinin tek dokunuşla ilerlettiği sıra.
-export const STEPS: { id: OrderStatus; label: string }[] = [
-  { id: 'odeme', label: 'Sipariş alındı' },
-  { id: 'odendi', label: 'Ödeme alındı' },
-  { id: 'baski', label: 'Baskıda' },
-  { id: 'kargo', label: 'Kargoya verildi' },
-  { id: 'teslim', label: 'Teslim edildi' },
+// Çiftin gördüğü adımlar ve yöneticinin tek dokunuşla ilerlettiği sıra. (en: uygulamadaki İngilizce; panel Türkçe kalır.)
+export const STEPS: { id: OrderStatus; label: string; en: string }[] = [
+  { id: 'odeme', label: 'Sipariş alındı', en: 'Order received' },
+  { id: 'odendi', label: 'Ödeme alındı', en: 'Payment received' },
+  { id: 'baski', label: 'Baskıda', en: 'Printing' },
+  { id: 'kargo', label: 'Kargoya verildi', en: 'Shipped' },
+  { id: 'teslim', label: 'Teslim edildi', en: 'Delivered' },
 ];
 export const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
   odeme: { to: 'odendi', label: 'Ödeme alındı' },

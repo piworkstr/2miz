@@ -9,15 +9,15 @@ import { db } from './firebase';
 // Bu dosya panelde de kullanılır; expo/react-native içe aktarma.
 export type EventCat = 'konser' | 'tiyatro' | 'standup' | 'sinema' | 'gosteri' | 'festival' | 'spor' | 'diger';
 // icon: MaterialCommunityIcons adı (uygulamada liste ve takvimde aynı simge); emoji: metin satırlarında.
-export const EVENT_CATS: Record<EventCat, { label: string; icon: string; emoji: string }> = {
-  konser: { label: 'Konser', icon: 'microphone', emoji: '🎤' },
-  tiyatro: { label: 'Tiyatro', icon: 'curtains', emoji: '🎭' },
-  sinema: { label: 'Sinema', icon: 'filmstrip', emoji: '🎞️' },
-  standup: { label: 'Stand-up', icon: 'microphone-variant', emoji: '🎙️' },
-  gosteri: { label: 'Gösteri', icon: 'drama-masks', emoji: '🎪' },
-  festival: { label: 'Festival', icon: 'party-popper', emoji: '🎉' },
-  spor: { label: 'Spor', icon: 'soccer', emoji: '⚽' },
-  diger: { label: 'Diğer', icon: 'star-four-points', emoji: '✨' },
+export const EVENT_CATS: Record<EventCat, { label: string; en: string; icon: string; emoji: string }> = {
+  konser: { label: 'Konser', en: 'Concert', icon: 'microphone', emoji: '🎤' },
+  tiyatro: { label: 'Tiyatro', en: 'Theater', icon: 'curtains', emoji: '🎭' },
+  sinema: { label: 'Sinema', en: 'Cinema', icon: 'filmstrip', emoji: '🎞️' },
+  standup: { label: 'Stand-up', en: 'Stand-up', icon: 'microphone-variant', emoji: '🎙️' },
+  gosteri: { label: 'Gösteri', en: 'Show', icon: 'drama-masks', emoji: '🎪' },
+  festival: { label: 'Festival', en: 'Festival', icon: 'party-popper', emoji: '🎉' },
+  spor: { label: 'Spor', en: 'Sports', icon: 'soccer', emoji: '⚽' },
+  diger: { label: 'Diğer', en: 'Other', icon: 'star-four-points', emoji: '✨' },
 };
 // Etkinliksiz, düz date
 export const DATE_ICON = { icon: 'glass-wine', emoji: '🍷' };

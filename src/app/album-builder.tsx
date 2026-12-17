@@ -12,6 +12,7 @@ import { albumPreviewHtml } from '../lib/albumHtml';
 import { artAvatarHtmlAsync } from '../lib/avatarHtml';
 import { buildAlbum, PAGE_STEP, type AlbumInput, type AlbumOptions, type AlbumSize } from '../lib/albumLayout';
 import { dayKey } from '../lib/date';
+import { useL } from '../lib/i18n';
 import { canOrder, priceOf, tl, useAlbumConfig } from '../lib/orders';
 import { usePlus } from '../lib/plus';
 import { useSession } from '../lib/session';
@@ -19,17 +20,17 @@ import { useTrips } from '../lib/trips';
 import { useTheme } from '../lib/useTheme';
 
 type Period = '3m' | '6m' | '1y' | 'all' | `trip:${string}`;
-const PERIODS: { key: Period; label: string; months?: number }[] = [
-  { key: '3m', label: 'Son 3 ay', months: 3 },
-  { key: '6m', label: 'Son 6 ay', months: 6 },
-  { key: '1y', label: 'Son 1 yıl', months: 12 },
-  { key: 'all', label: 'Tümü' },
+const PERIODS: { key: Period; label: string; en: string; months?: number }[] = [
+  { key: '3m', label: 'Son 3 ay', en: 'Last 3 months', months: 3 },
+  { key: '6m', label: 'Son 6 ay', en: 'Last 6 months', months: 6 },
+  { key: '1y', label: 'Son 1 yıl', en: 'Last year', months: 12 },
+  { key: 'all', label: 'Tümü', en: 'All' },
 ];
 const THEMES = [
-  { key: 'polaroid', label: 'Polaroid Klasik', ready: true },
-  { key: 'kraft', label: 'Kraft', ready: false },
-  { key: 'minimal', label: 'Minimal', ready: false },
-  { key: 'ask', label: 'Aşk Mektubu', ready: false },
+  { key: 'polaroid', label: 'Polaroid Klasik', en: 'Classic Polaroid', ready: true },
+  { key: 'kraft', label: 'Kraft', en: 'Kraft', ready: false },
+  { key: 'minimal', label: 'Minimal', en: 'Minimal', ready: false },
+  { key: 'ask', label: 'Aşk Mektubu', en: 'Love Letter', ready: false },
 ];
 // Bu sayfalar albümün iskeleti; çıkarılamaz.
 const FIXED = new Set(['cover', 'opening', 'stats', 'end']);
@@ -38,6 +39,7 @@ const FIXED = new Set(['cover', 'opening', 'stats', 'end']);
 // Önizlemede indirme ya da paylaşma yok: baskı yalnızca bir iz üzerinden yapılır.
 export default function AlbumBuilder() {
   const t = useTheme();
+  const l = useL();
   const { user, couple, profile, partnerProfile, partnerId, partnerName } = useSession();
   const trips = useTrips(couple?.id);
   const [period, setPeriod] = useState<Period>('3m');
@@ -69,7 +71,7 @@ export default function AlbumBuilder() {
     setLoading(true);
     setExclude([]);
     const people: AlbumInput['people'] = [
-      { uid: user.uid, name: profile?.name ?? 'Sen', avatar: profile?.avatar },
+      { uid: user.uid, name: profile?.name ?? l('Sen', 'You'), avatar: profile?.avatar },
       { uid: partnerId, name: partnerName, avatar: partnerProfile?.avatar },
     ];
     const from = range.kind === 'period' ? range.from : '0000';
@@ -122,7 +124,7 @@ export default function AlbumBuilder() {
           <Ionicons name="chevron-back" size={24} color={t.colors.text} />
         </Pressable>
         <Text maxFontSizeMultiplier={1.25} style={{ flex: 1, fontSize: 18, fontWeight: '700', color: t.colors.text }}>
-          Albümünü oluştur
+          {l('Albümünü oluştur', 'Create your album')}
         </Text>
       </View>
 
@@ -131,7 +133,7 @@ export default function AlbumBuilder() {
           {PERIODS.map((p) => (
             <Pressable key={p.key} onPress={() => setPeriod(p.key)} style={chip(period === p.key)}>
               <Text maxFontSizeMultiplier={1.25} style={chipText(period === p.key)}>
-                {p.label}
+                {l(p.label, p.en)}
               </Text>
             </Pressable>
           ))}
@@ -150,7 +152,7 @@ export default function AlbumBuilder() {
           {(['21x21', 'A4'] as AlbumSize[]).map((s) => (
             <Pressable key={s} onPress={() => setSize(s)} style={chip(size === s)}>
               <Text maxFontSizeMultiplier={1.25} style={chipText(size === s)}>
-                {s === '21x21' ? '21×21 cm kare' : 'A4 dikey'}
+                {s === '21x21' ? l('21×21 cm kare', '21×21 cm square') : l('A4 dikey', 'A4 portrait')}
               </Text>
             </Pressable>
           ))}
@@ -158,8 +160,8 @@ export default function AlbumBuilder() {
           {THEMES.map((th) => (
             <View key={th.key} style={chip(th.key === 'polaroid', !th.ready)}>
               <Text maxFontSizeMultiplier={1.25} style={chipText(th.key === 'polaroid')}>
-                {th.label}
-                {th.ready ? '' : ' · yakında'}
+                {l(th.label, th.en)}
+                {th.ready ? '' : l(' · yakında', ' · soon')}
               </Text>
             </View>
           ))}
@@ -170,7 +172,7 @@ export default function AlbumBuilder() {
         {loading || !plan ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <ActivityIndicator color={t.colors.primary} />
-            <Muted>Albümünüz diziliyor…</Muted>
+            <Muted>{l('Albümünüz diziliyor…', 'Laying out your album…')}</Muted>
           </View>
         ) : (
           <WebView
@@ -197,33 +199,44 @@ export default function AlbumBuilder() {
         <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: t.colors.border, backgroundColor: t.colors.card }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text maxFontSizeMultiplier={1.25} style={{ flex: 1, fontSize: 15, fontWeight: '700', color: t.colors.text }}>
-              {plan.pages.length} sayfa
+              {plan.pages.length} {l('sayfa', 'pages')}
               <Text maxFontSizeMultiplier={1.25} style={{ fontWeight: '400', color: t.colors.muted }}>
                 {' '}
-                · {page === 0 ? 'kapak' : `${page}. sayfa`}
+                · {page === 0 ? l('kapak', 'cover') : l(`${page}. sayfa`, `page ${page}`)}
               </Text>
             </Text>
             {exclude.length > 0 && (
               <Pressable onPress={() => setExclude([])} hitSlop={8}>
                 <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600', fontSize: 13 }}>
-                  {exclude.length} sayfayı geri al
+                  {l(`${exclude.length} sayfayı geri al`, `Restore ${exclude.length} page${exclude.length === 1 ? '' : 's'}`)}
                 </Text>
               </Pressable>
             )}
           </View>
           <Muted style={{ fontSize: 12 }}>
-            {plan.contentPages} anı sayfası
-            {plan.fillers > 0 ? ` · ${plan.fillers} not sayfası (baskı ${PAGE_STEP}'ün katı olduğu için)` : ''}. Çıkarmak istediğin sayfaya
-            dokun.
+            {l(`${plan.contentPages} anı sayfası`, `${plan.contentPages} memory pages`)}
+            {plan.fillers > 0
+              ? l(
+                  ` · ${plan.fillers} not sayfası (baskı ${PAGE_STEP}'ün katı olduğu için)`,
+                  ` · ${plan.fillers} note pages (print needs a multiple of ${PAGE_STEP})`,
+                )
+              : ''}
+            {l('. Çıkarmak istediğin sayfaya dokun.', '. Tap a page to remove it.')}
           </Muted>
           {plan.tooFew && (
             <Muted style={{ fontSize: 12, color: t.colors.primary }}>
-              Bu dönemde anı az; albüm çoğunlukla not sayfalarından oluşur. Daha uzun bir dönem seç ya da birkaç gün daha görev yapın.
+              {l(
+                'Bu dönemde anı az; albüm çoğunlukla not sayfalarından oluşur. Daha uzun bir dönem seç ya da birkaç gün daha görev yapın.',
+                'Few memories in this period, so the album is mostly note pages. Pick a longer period or do a few more days of tasks.',
+              )}
             </Muted>
           )}
           {plan.tooMany && (
             <Muted style={{ fontSize: 12, color: t.colors.primary }}>
-              Albüm en fazla 100 sayfa olabilir; son anılar sığmadı. Dönemi kısalt.
+              {l(
+                'Albüm en fazla 100 sayfa olabilir; son anılar sığmadı. Dönemi kısalt.',
+                "An album can have at most 100 pages; the latest memories didn't fit. Shorten the period.",
+              )}
             </Muted>
           )}
           {sent ? (
@@ -239,13 +252,16 @@ export default function AlbumBuilder() {
             >
               <Ionicons name="checkmark-circle" size={22} color={t.colors.success} />
               <Text maxFontSizeMultiplier={1.25} style={{ flex: 1, color: t.colors.text }}>
-                Baskı talebin alındı. Sipariş açıldığında haber vereceğiz.
+                {l(
+                  'Baskı talebin alındı. Sipariş açıldığında haber vereceğiz.',
+                  "Your print request is in. We'll let you know when ordering opens.",
+                )}
               </Text>
             </View>
           ) : price ? (
-            <Button label={`Sipariş ver · ${tl(price.total)}`} onPress={() => setForm(true)} />
+            <Button label={`${l('Sipariş ver', 'Order')} · ${tl(price.total)}`} onPress={() => setForm(true)} />
           ) : (
-            <Button label="Baskı talebi bırak" onPress={request} busy={busy} />
+            <Button label={l('Baskı talebi bırak', 'Request a print')} onPress={request} busy={busy} />
           )}
         </View>
       )}
@@ -279,19 +295,22 @@ export default function AlbumBuilder() {
             }}
           >
             <Text maxFontSizeMultiplier={1.25} style={{ fontSize: 17, fontWeight: '700', color: t.colors.text }}>
-              Bu sayfa albümde olmasın mı?
+              {l('Bu sayfa albümde olmasın mı?', 'Remove this page from the album?')}
             </Text>
             <Muted style={{ fontSize: 13 }}>
-              Sayfa sadece bu albümden çıkar, fotoğraflar silinmez. Sayfa sayısı yine 4'ün katına tamamlanır.
+              {l(
+                "Sayfa sadece bu albümden çıkar, fotoğraflar silinmez. Sayfa sayısı yine 4'ün katına tamamlanır.",
+                'The page is only removed from this album; no photos are deleted. The page count is still rounded up to a multiple of 4.',
+              )}
             </Muted>
             <Button
-              label="Albümden çıkar"
+              label={l('Albümden çıkar', 'Remove from album')}
               onPress={() => {
                 if (tapped) setExclude((x) => [...x, tapped]);
                 setTapped(null);
               }}
             />
-            <Button label="Vazgeç" variant="secondary" onPress={() => setTapped(null)} />
+            <Button label={l('Vazgeç', 'Cancel')} variant="secondary" onPress={() => setTapped(null)} />
           </View>
         </Pressable>
       </Modal>
