@@ -1,28 +1,23 @@
 {
   "city": "Hatay",
   "items": [
-    {"title":"Jurnal","day":"2026-12-15","time":"20:00","cat":"tiyatro","venue":"Arsuz Nazım Hikmet Kültür Merkezi (Arsuz)","url":"https://biletsirasi.com/tiyatro/jurnal","price":"900 TL'den başlar"},
-    {"title":"Seninle Evlenir Miyim?","day":"2026-12-15","time":"20:30","cat":"tiyatro","venue":"Hatay Ekin Koleji (Antakya)","url":"https://www.biletix.com/etkinlik/5PESM/TURKIYE/tr/seninle-evlenir-miyim-15-12-2026-hatay","price":"650 TL'den başlar"},
-    {"title":"Ceren Sagu","day":"2026-12-15","time":"20:30","cat":"konser","venue":"TED İskenderun Koleji (İskenderun)","url":"https://biletsirasi.com/konser/ceren-sagu#city=hatay"},
-    {"title":"Beyaz Geceler","day":"2026-12-16","time":"20:00","cat":"tiyatro","venue":"Hatay Güneş Koleji (Antakya)","url":"https://biletsirasi.com/tiyatro/beyaz-geceler","price":"1008 TL'den başlar"},
-    {"title":"Bu Hikaye Senden Uzun Osman","day":"2026-12-16","time":"20:30","cat":"tiyatro","venue":"TED İskenderun Koleji (İskenderun)","url":"https://www.biletix.com/etkinlik/5STEV/TURKIYE/en/art-bu-hikaye-senden-uzun-osman-16-12-2026-hatay"},
-    {"title":"Hepyek","day":"2026-12-17","time":"19:00","cat":"tiyatro","venue":"Hatay Meclis Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/hepyek"},
-    {"title":"Ali Congun - Adliye Çayı","day":"2026-12-17","time":"20:30","cat":"standup","venue":"Doğuş Okulları Aşağıokçular Kampüsü","url":"https://biletsirasi.com/stand-up/ali-congun-adliye-cayi","price":"1100 TL'den başlar"},
-    {"title":"Bozkır - Payidar Muhtar","day":"2026-12-18","time":"20:30","cat":"tiyatro","venue":"AKAD Kültür Merkezi (İskenderun)","url":"https://biletsirasi.com/tiyatro/bozkir-payidar-muhtar","price":"1120 TL'den başlar"},
-    {"title":"Yung Ouzo","day":"2026-12-19","time":"20:00","cat":"konser","venue":"NEVA Performance Hall","url":"https://biletsirasi.com/konser/yung-ouzo#city=hatay","price":"849 TL'den başlar"},
-    {"title":"Ardıç Ağacı","day":"2026-12-19","time":"20:30","cat":"tiyatro","venue":"Ortak Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ardic-agaci","price":"1120 TL'den başlar"},
-    {"title":"Çöz Çözebilirsen","day":"2026-12-20","time":"20:00","cat":"tiyatro","venue":"Dörtyol TED Koleji Salonu (Dörtyol)","url":"https://biletsirasi.com/tiyatro/coz-cozebilirsen#city=osmaniye","price":"665 TL'den başlar"},
     {"title":"Morkomedyen Stand Up","day":"2026-12-22","time":"19:00","cat":"standup","venue":"TED İskenderun Koleji (İskenderun)","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1299 TL'den başlar"},
     {"title":"Tom Dick ve Harry","day":"2026-12-22","time":"20:30","cat":"tiyatro","venue":"AKAD Kültür Merkezi (İskenderun)","url":"https://biletsirasi.com/tiyatro/tom-dick-ve-harry","price":"1120 TL'den başlar"},
     {"title":"Ceren Gündoğdu Candle Session","day":"2026-12-23","time":"20:30","cat":"konser","venue":"Hatay Ekin Koleji (Antakya)","url":"https://www.biletix.com/etkinlik/5UCSS/TURKIYE/tr/ceren-gundogdu-candle-session-23-12-2026-hatay","price":"660 TL'den başlar"},
     {"title":"Açık Mikrofon","day":"2026-12-26","time":"20:00","cat":"standup","venue":"Ortak Sahne","url":"https://biletsirasi.com/tiyatro/acik-mikrofon","price":"800 TL'den başlar"},
     {"title":"Düş Payı","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"TED İskenderun Koleji (İskenderun)","url":"https://biletsirasi.com/tiyatro/dus-payi","price":"987 TL'den başlar"},
+    {"title":"Kefo","day":"2026-12-26","time":"20:00","cat":"konser","venue":"Arsuz Mira Bar (Arsuz)","url":"https://bilettakvimi.com/hatay/kefo-hatay-konseri-26-aralik-2026","price":"400 TL'den başlar"},
     {"title":"7 Kocalı Hürmüz","day":"2027-01-04","time":"19:30","cat":"tiyatro","venue":"TED İskenderun Koleji (İskenderun)","url":"https://biletsirasi.com/tiyatro/7-kocali-hurmuz","price":"672 TL'den başlar"},
+    {"title":"Pinhani - Akustik","day":"2027-01-07","time":"18:30","cat":"konser","venue":"Hatay Doğuş Okulları Aşağıokçular Kampüsü","url":"https://bilettakvimi.com/hatay/pinhani-akustik-07-ocak-2027","price":"800 TL'den başlar"},
+    {"title":"Pinhani - Akustik","day":"2027-01-10","time":"18:30","cat":"konser","venue":"TED İskenderun Koleji (İskenderun)","url":"https://bilettakvimi.com/hatay/pinhani-akustik-10-ocak-2027","price":"700 TL'den başlar"},
     {"title":"Olağanüstü Bir Gece","day":"2027-01-12","time":"20:00","cat":"tiyatro","venue":"Hatay Güneş Koleji (Antakya)","url":"https://biletsirasi.com/tiyatro/olaganustu-bir-gece","price":"750 TL'den başlar"},
     {"title":"Doğu Demirkol","day":"2027-01-14","time":"20:30","cat":"standup","venue":"TED İskenderun Koleji (İskenderun)","url":"https://biletsirasi.com/stand-up/dogu-demirkol","price":"1500 TL'den başlar"},
     {"title":"Fosforlu Cevriye","day":"2027-01-16","time":"20:00","cat":"tiyatro","venue":"Ortak Sahne","url":"https://biletsirasi.com/tiyatro/fosforlu-cevriye","price":"1064 TL'den başlar"},
     {"title":"Lessio & Aslar","day":"2027-01-17","time":"21:30","cat":"konser","venue":"NEVA Performance Hall","url":"https://biletsirasi.com/konser/lessio-aslar","price":"200 TL'den başlar"},
     {"title":"Soytarılar","day":"2027-01-20","time":"20:00","cat":"tiyatro","venue":"Dörtyol Halk Eğitim Merkezi (Dörtyol)","url":"https://biletsirasi.com/tiyatro/soytarilar","price":"1100 TL'den başlar"},
-    {"title":"Eser Yenenler ile İtiraf Et","day":"2027-01-27","time":"19:00","cat":"gosteri","venue":"Dörtyol Halk Eğitim Merkezi (Dörtyol)","url":"https://biletsirasi.com/tiyatro/eser-yenenler-ile-itiraf-et","price":"1750 TL'den başlar"}
+    {"title":"Miray Akovalıgil - Ya Bende Bir Şey Yoksa?","day":"2027-01-20","time":"20:00","cat":"standup","venue":"TED İskenderun Koleji (İskenderun)","url":"https://eventpal.co/hatay/etkinlikler/miray-akovaligil-ya-bende-bir-sey-yoksa--KxFUr1R7","price":"1200 TL'den başlar"},
+    {"title":"Sancak","day":"2027-01-22","time":"22:00","cat":"konser","venue":"Rox777 Performance Hall","url":"https://bilettakvimi.com/hatay/sancak-22-ocak-2027","price":"750 TL'den başlar"},
+    {"title":"Eser Yenenler ile İtiraf Et","day":"2027-01-27","time":"19:00","cat":"gosteri","venue":"Dörtyol Halk Eğitim Merkezi (Dörtyol)","url":"https://biletsirasi.com/tiyatro/eser-yenenler-ile-itiraf-et","price":"1750 TL'den başlar"},
+    {"title":"Suç ve Ceza","day":"2027-02-01","time":"20:00","cat":"tiyatro","venue":"Hatay Güneş Koleji (Antakya)","url":"https://eventpal.co/hatay/etkinlikler/suc-ve-ceza--DVZdhl8b","price":"504 TL'den başlar"}
   ]
 }

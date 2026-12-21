@@ -1,10 +1,11 @@
 {
   "city": "Afyonkarahisar",
   "items": [
-    {"title":"Flashback 90'lar Türkçe Pop Gecesi","day":"2026-12-19","time":"21:00","cat":"konser","venue":"Jolly Joker Afyonkarahisar","url":"https://biletinial.com/tr-tr/muzik/flashback-90lar-turkce-pop-gecesi-jj?cinemaBranchId=27180","price":"428 TL'den başlar"},
     {"title":"Doktor Bana Bir Çare","day":"2026-12-25","time":"20:00","cat":"tiyatro","venue":"Afyonkarahisar Sağlık Bilimleri Üniversitesi Konferans Salonu","url":"https://biletsirasi.com/tiyatro/doktor-bana-bir-care","price":"1100 TL'den başlar"},
+    {"title":"Tekno:03 Pre New Year Edition","day":"2026-12-25","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Afyon","url":"https://www.bubilet.com.tr/afyonkarahisar/etkinlik/tekno-03-pre-new-year-edition","price":"400 TL'den başlar"},
     {"title":"Nilgün Belgün - Aşk ve Komedi","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Afyon Girne Koleji","url":"https://biletinial.com/tr-tr/tiyatro/nilgun-belgun-ask-ve-komedi-epizot-tytr?cinemaBranchId=36400","price":"1.500 TL'den başlar"},
     {"title":"Doksanlar Diskosu","day":"2026-12-26","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Afyon","url":"https://biletsirasi.com/konser/doksanlar-diskosu#city=afyonkarahisar","price":"151 TL'den başlar"},
+    {"title":"Aykut Elmas","day":"2026-12-26","time":"22:30","cat":"konser","venue":"Hayal Kahvesi Afyon","url":"https://www.bubilet.com.tr/afyonkarahisar/etkinlik/aykut-elmas","price":"463 TL'den başlar"},
     {"title":"Yılbaşı Gecesi - Hakan Altun ve Cevher","day":"2026-12-31","cat":"konser","venue":"Akrones Termal Hotel Afyon","url":"https://www.yilbasiprogramlari.com/akrones-termal-hotel-afyon-yilbasi-programi-2027/"},
     {"title":"Yılbaşı Gecesi - Erol Evgin","day":"2026-12-31","cat":"konser","venue":"NG Afyon Hotel","url":"https://www.yilbasiprogramlari.com/ng-afyon-hotel-yilbasi-programi-2027/"},
     {"title":"Yılbaşı Gecesi - Seda Sayan","day":"2026-12-31","cat":"konser","venue":"Sinnada Resort Thermaland","url":"https://www.dha.com.tr/kultur-sanat/sinnada-resort-thermaland-yeni-yili-seda-sayan-ve-isin-karaca-ile-karsiliyor-2998247"},
@@ -18,6 +19,7 @@
     {"title":"Işın Karaca - Kokteyl Konseri","day":"2027-01-02","cat":"konser","venue":"Sinnada Resort Thermaland","url":"https://www.dha.com.tr/kultur-sanat/sinnada-resort-thermaland-yeni-yili-seda-sayan-ve-isin-karaca-ile-karsiliyor-2998247"},
     {"title":"Kuyucaklı Yusuf","day":"2027-01-09","time":"19:00","cat":"tiyatro","venue":"Afyon Girne Koleji","url":"https://biletinial.com/tr-tr/tiyatro/kuyucakli-yusuf-sirius","price":"858 TL'den başlar"},
     {"title":"Özgür Turhan - Yepyenisi Stand Up","day":"2027-01-15","time":"20:30","cat":"standup","venue":"Afyon Girne Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1000 TL'den başlar"},
-    {"title":"Seyfi Bey","day":"2027-01-16","time":"20:00","cat":"tiyatro","venue":"Afyon Girne Koleji","url":"https://biletinial.com/tr-tr/tiyatro/seyfi-bey","price":"1.918 TL'den başlar"}
+    {"title":"Seyfi Bey","day":"2027-01-16","time":"20:00","cat":"tiyatro","venue":"Afyon Girne Koleji","url":"https://biletinial.com/tr-tr/tiyatro/seyfi-bey","price":"1.918 TL'den başlar"},
+    {"title":"Halil Sezai","day":"2027-01-30","time":"20:30","cat":"konser","venue":"Hayal Kahvesi Afyon","url":"https://www.bubilet.com.tr/afyonkarahisar/etkinlik/halil-sezai","price":"850 TL'den başlar"}
   ]
 }
