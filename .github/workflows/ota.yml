@@ -42,5 +42,10 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
+      # Hatalı kod kullanıcıya gitmesin: tip denetimi ve testler geçmeden yayınlanmaz.
+      - name: Tip denetimi
+        run: npx tsc --noEmit
+      - name: Testler
+        run: npm test
       - name: Yayınla
         run: eas update --branch production --environment production --platform all --non-interactive --message "$(git log -1 --pretty=%s)"

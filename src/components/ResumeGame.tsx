@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GAMES, gameInfo, leftGame, onLeftGame, setLeftGame, useActiveTurnGame } from '../lib/games';
+import { gameInfo, leftGame, onLeftGame, setLeftGame, useActiveTurnGame } from '../lib/games';
 import { useLang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
@@ -19,7 +19,7 @@ export function ResumeGame() {
   const active = useActiveTurnGame(left ? couple?.id : undefined);
   if (!left || !active || active.id !== left) return null;
   const en = lang === 'en';
-  const name = en ? gameInfo(active.type, 'en').name : GAMES[active.type].name;
+  const name = gameInfo(active.type, en ? 'en' : 'tr').name;
   return (
     <View
       pointerEvents="box-none"

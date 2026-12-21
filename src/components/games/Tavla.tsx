@@ -6,7 +6,7 @@ import { Animated, Easing, Image, PanResponder, Pressable, Text, useWindowDimens
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 import { botTavla, commitTavla, partnerJoined, rollTavla, sideOf, type GameProps } from '../../lib/games';
-import { setGameOpen } from '../../lib/push';
+import { notifyTurn, setGameOpen } from '../../lib/push';
 import { useL, useLang, type Lang } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { setSfxMuted, sfx, sfxMuted } from '../../lib/sfx';
@@ -316,7 +316,7 @@ function BoardArt({ g }: { g: Geo }) {
 
 export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onExit }: GameProps) {
   const t = useTheme();
-  const { couple } = useSession();
+  const { couple, partnerProfile } = useSession();
   const l = useL();
   const { lang } = useLang();
   const tv = game.tavla!;
@@ -598,8 +598,17 @@ export function Tavla({ game, coupleId, uid, partnerId, partnerName, myName, onE
     if (busy) return;
     setBusy(true);
     try {
-      // Hamle bildirimi gitmez: sıra, oyun açıkken ekranda ve ana ekrandaki oyun kartında görünür.
-      await commitTavla(coupleId, game.id, uid, view, path);
+      const st = await commitTavla(coupleId, game.id, uid, view, path);
+      // Sıra partnere geçtiyse haber ver (oyunun ekranındaysa bildirim görünmez; aynı oyun için 2 dakikada en fazla bir).
+      if (st && !st.winner && partnerJoined(game)) {
+        const en = partnerProfile?.lang === 'en';
+        notifyTurn(
+          partnerId,
+          game.id,
+          en ? 'Backgammon: your turn 🎲' : 'Tavla: sıra sende 🎲',
+          en ? `${myName} made a move.` : `${myName} hamlesini yaptı.`,
+        );
+      }
     } catch {
       setMsg(l('Kaydedilemedi, tekrar dene.', 'Couldn’t save, try again.'));
     }

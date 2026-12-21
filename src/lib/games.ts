@@ -47,7 +47,13 @@ const GAMES_EN: Record<GameType, { name: string; blurb: string }> = {
 };
 
 // Oyunun adı ve kısa açıklaması okuyanın dilinde.
+export const knownGame = (type: string) => type in GAMES;
 export function gameInfo(type: GameType, lang: Lang): { name: string; blurb: string; icon: string } {
+  // Partner daha yeni bir sürümden, bu sürümün tanımadığı bir oyun başlatmış olabilir: çökmek yerine "güncelle" denir.
+  if (!GAMES[type])
+    return lang === 'en'
+      ? { name: 'New game', blurb: 'Update the app to play this game.', icon: 'game-controller-outline' }
+      : { name: 'Yeni oyun', blurb: 'Bu oyunu oynamak için uygulamayı güncelle.', icon: 'game-controller-outline' };
   return lang === 'en' ? { ...GAMES[type], ...GAMES_EN[type] } : GAMES[type];
 }
 

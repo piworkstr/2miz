@@ -21,7 +21,7 @@ import { botAmiral, fireAmiral, gameInfo, partnerJoined, pingAmiral, placeFleet,
 import * as Haptics from '../../lib/haptics';
 import { useL } from '../../lib/i18n';
 import { countGame, FREE, gamesToday, openPlus, usePlus } from '../../lib/plus';
-import { notifyPartner, setGameOpen } from '../../lib/push';
+import { notifyPartner, notifyTurn, setGameOpen } from '../../lib/push';
 import { useSession } from '../../lib/session';
 import { setSfxMuted, sfx, sfxMuted } from '../../lib/sfx';
 import { useTheme } from '../../lib/useTheme';
@@ -1239,7 +1239,17 @@ export function Amiral({ game, coupleId, uid, partnerId, partnerName, myName, on
     sfx('a_top');
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      await fireAmiral(coupleId, game.id, uid, i);
+      const res = await fireAmiral(coupleId, game.id, uid, i);
+      // Iskalayınca sıra partnere geçer: oyunda değilse haber ver.
+      if (res === 'iska' && !solo && !partnerHere) {
+        const en = partnerProfile?.lang === 'en';
+        notifyTurn(
+          partnerId,
+          game.id,
+          en ? 'Battleship: your turn ⚓' : 'Amiral Battı: sıra sende ⚓',
+          en ? `${myName} missed. Your shot.` : `${myName} ıskaladı. Atış sırası sende.`,
+        );
+      }
     } catch {
       // ağ hatasında sessizce devam; kare yeniden denenebilir
     }

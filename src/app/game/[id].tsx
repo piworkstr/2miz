@@ -14,6 +14,7 @@ import { SceneScreen } from '../../components/SceneScreen';
 import { Button, Card, Loading, Muted, Screen } from '../../components/ui';
 import {
   abandonGame,
+  knownGame,
   setLeftGame,
   acceptInvite,
   cancelInvite,
@@ -78,6 +79,22 @@ export default function GameScreen() {
       <Screen>
         {header}
         <Muted>{l('Bu oyun bulunamadı.', 'This game wasn’t found.')}</Muted>
+        <Button label={l('Geri dön', 'Go back')} onPress={close} />
+      </Screen>
+    );
+  }
+
+  // Partner daha yeni bir sürümden, bu sürümün tanımadığı bir oyun başlatmış olabilir.
+  if (!knownGame(game.type)) {
+    return (
+      <Screen>
+        {header}
+        <Muted>
+          {l(
+            'Bu oyun uygulamanın daha yeni bir sürümünde. Uygulamayı kapatıp açınca güncelleme yüklenir; sonra tekrar dene.',
+            'This game is in a newer version of the app. Close and reopen the app to update, then try again.',
+          )}
+        </Muted>
         <Button label={l('Geri dön', 'Go back')} onPress={close} />
       </Screen>
     );

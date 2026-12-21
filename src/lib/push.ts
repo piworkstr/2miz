@@ -124,7 +124,7 @@ export async function notifyPartner(partnerId: string, title: string, body: stri
   if (data.url === '/garden') return; // çiftlik hiçbir koşulda bildirim göndermez
   try {
     // Oyun daveti: art arda oyun kurunca partnerin kilit ekranı dolmasın diye 15 dakikada en fazla bir bildirim.
-    if (data.type === 'game' && data.url !== '/plus') {
+    if (data.type === 'game' && data.url !== '/plus' && !data.url.startsWith('/game/')) {
       const key = `gamePushAt:${partnerId}`;
       const last = gamePushAt.get(partnerId) ?? Number((await AsyncStorage.getItem(key).catch(() => null)) ?? 0);
       if (Date.now() - last < GAME_PUSH_GAP) {
@@ -161,4 +161,14 @@ export async function notifyPartner(partnerId: string, title: string, body: stri
   } catch {
     // ağ yok vb.
   }
+}
+
+// "Sıra sende": sıralı oyunlarda (tavla, Amiral Battı) hamle partnere geçince gider. Bildirime dokununca oyun açılır;
+// partner o oyunun ekranındaysa bildirim gösterilmez (yukarıdaki gameOpen). Aynı oyun için 2 dakikada en fazla bir kez.
+const turnPushAt = new Map<string, number>();
+export function notifyTurn(partnerId: string, gameId: string, title: string, body: string) {
+  const last = turnPushAt.get(gameId) ?? 0;
+  if (Date.now() - last < 2 * 60_000) return;
+  turnPushAt.set(gameId, Date.now());
+  notifyPartner(partnerId, title, body, { type: 'game', url: `/game/${gameId}` }).catch(() => {});
 }
