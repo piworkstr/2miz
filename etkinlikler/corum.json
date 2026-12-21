@@ -1,11 +1,6 @@
 {
   "city": "Çorum",
   "items": [
-    { "title": "Çağrı Çelik - Klarnete Kalırsa", "day": "2026-12-14", "time": "20:30", "cat": "konser", "venue": "Çorum Devlet Tiyatrosu", "url": "https://bilettakvimi.com/corum/cagri-celik-klarnete-kalirsa-14-aralik-2026" },
-    { "title": "Mahşer-i Cümbüş", "day": "2026-12-15", "time": "20:00", "cat": "tiyatro", "venue": "Çorum Devlet Tiyatrosu", "url": "https://biletinial.com/tr-tr/tiyatro/mahseri-cumbus-sanart?cinemaBranchId=349", "price": "1120 TL'den başlar" },
-    { "title": "Sefiller", "day": "2026-12-16", "time": "20:00", "cat": "tiyatro", "venue": "Çorum Devlet Tiyatrosu", "url": "https://biletinial.com/tr-tr/tiyatro/sefiller-sek?cinemaBranchId=349", "price": "1008 TL'den başlar" },
-    { "title": "Sagopa Kajmer", "day": "2026-12-17", "time": "20:30", "cat": "konser", "venue": "Çorum Devlet Tiyatrosu", "url": "https://bilettakvimi.com/corum/sagopa-kajmer-17-aralik-2026" },
-    { "title": "Romeo & Juliet", "day": "2026-12-20", "time": "20:00", "cat": "tiyatro", "venue": "Çorum Devlet Tiyatrosu", "url": "https://biletinial.com/tr-tr/tiyatro/romeo-juliet-sek?cinemaBranchId=349", "price": "1008 TL'den başlar" },
     { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-21", "time": "20:00", "cat": "konser", "venue": "Çorum Devlet Tiyatrosu", "url": "https://bilettakvimi.com/corum/javadoff-we-don-t-say-i-love-you-21-aralik-2026" },
     { "title": "Köprüdeki Adam", "day": "2026-12-27", "cat": "tiyatro", "venue": "Çorum Devlet Tiyatrosu", "url": "https://biletinial.com/tr-tr/tiyatro/koprudeki-adam-tiyatro-oyunu?cinemaBranchId=349", "price": "300 TL'den başlar" },
     { "title": "7 Kocalı Hürmüz", "day": "2026-12-28", "time": "20:00", "cat": "tiyatro", "venue": "Çorum Devlet Tiyatrosu", "url": "https://biletinial.com/tr-tr/tiyatro/yedikocali-hurmuz-atf?cinemaBranchId=349", "price": "672 TL'den başlar" },

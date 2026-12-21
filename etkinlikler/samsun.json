@@ -1,20 +1,7 @@
 {
   "city": "Samsun",
   "items": [
-    { "title": "Edi ile Büdü", "day": "2026-12-14", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/edi-ile-budu?cinemaBranchId=20195", "price": "1300 TL'den başlar" },
-    { "title": "La Bohème (Samsun Devlet Opera ve Balesi)", "day": "2026-12-14", "time": "20:00", "cat": "gosteri", "venue": "Aydın Gün Salonu", "url": "https://biletsirasi.com/opera/la-boheme-samsun-dob", "price": "185 TL'den başlar" },
-    { "title": "Buyur Burdan Kaç", "day": "2026-12-15", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/buyur-burdan-kac", "price": "850 TL'den başlar" },
-    { "title": "Dinle Küçük Adam", "day": "2026-12-15", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Gazi Sahnesi", "url": "https://biletsirasi.com/tiyatro/dinle-kucuk-adam", "price": "500 TL'den başlar" },
-    { "title": "Cengiz Kurtoğlu", "day": "2026-12-16", "time": "20:00", "cat": "konser", "venue": "Mute Ocakbaşı Samsun", "url": "https://bilettakvimi.com/samsun/cengiz-kurtoglu-16-aralik-2026", "price": "7500 TL'den başlar" },
-    { "title": "Mahşer-i Cümbüş", "day": "2026-12-17", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Sanat Merkezi (Atakum)", "url": "https://www.biletix.com/etkinlik/5LWFD/TURKIYE/tr/mahser-i-cumbus-17-12-2026-samsun", "price": "1144 TL'den başlar" },
-    { "title": "Hanım Olan Hizmetçi (Samsun Devlet Opera ve Balesi)", "day": "2026-12-17", "time": "20:00", "cat": "gosteri", "venue": "Zehra Yıldız Salonu", "url": "https://biletsirasi.com/opera/hanim-olan-hizmetci-samsun-dob", "price": "185 TL'den başlar" },
-    { "title": "Kaynak'tan Pınar'a", "day": "2026-12-18", "time": "19:30", "cat": "konser", "venue": "Zehra Yıldız Sahnesi (Küçük Sahne)", "url": "https://biletsirasi.com/konser/kaynaktan-pinara", "price": "130 TL'den başlar" },
-    { "title": "Kapı", "day": "2026-12-19", "time": "19:00", "cat": "tiyatro", "venue": "Samsun Gazi Sahnesi", "url": "https://biletsirasi.com/tiyatro/kapi", "price": "336 TL'den başlar" },
-    { "title": "Fındıkkıran (Samsun Devlet Opera ve Balesi)", "day": "2026-12-19", "time": "20:00", "cat": "gosteri", "venue": "Aydın Gün Salonu", "url": "https://biletsirasi.com/opera/findikkiran-samsun-dob#city=samsun" },
-    { "title": "Seyfi Bey", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/seyfi-bey", "price": "1750 TL'den başlar" },
-    { "title": "Seninle Evlenir Miyim?", "day": "2026-12-20", "time": "20:30", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi Küçük Salon", "url": "https://biletinial.com/tr-tr/tiyatro/seninle-evlenir-miyim-tiyatro-oyunu", "price": "800 TL'den başlar" },
-    { "title": "Berkay Bulut - Hayatımız Hikaye", "day": "2026-12-20", "time": "20:30", "cat": "standup", "venue": "Rock City", "url": "https://biletsirasi.com/tiyatro/berkay-bulut-hayatimiz-hikaye#city=samsun", "price": "400 TL'den başlar" },
-    { "title": "Bir Evlenme Teklifi", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi Küçük Salon", "url": "https://biletsirasi.com/tiyatro/bir-evlenme-teklifi#city=samsun", "price": "750 TL'den başlar" },
+    { "title": "Fındıkkıran (Samsun Devlet Opera ve Balesi)", "day": "2026-12-21", "cat": "gosteri", "time": "20:00", "venue": "Aydın Gün Salonu", "url": "https://biletsirasi.com/opera/findikkiran-samsun-dob", "price": "185 TL'den başlar" },
     { "title": "Adil Yıldırım - Toksik İlişki", "day": "2026-12-21", "time": "20:30", "cat": "standup", "venue": "Atakum Belediyesi Ata Sahne", "url": "https://bilettakvimi.com/samsun/adil-yildirim-toksik-iliski-yeni-gosteri-21-aralik-2026", "price": "900 TL'den başlar" },
     { "title": "Mustafa Sağır - Septik", "day": "2026-12-21", "time": "20:30", "cat": "standup", "venue": "Rock City", "url": "https://bilettakvimi.com/samsun/mustafa-sagir-septik-21-aralik-2026", "price": "681 TL'den başlar" },
     { "title": "Zelişah & Mustafa Konseri", "day": "2026-12-22", "time": "20:00", "cat": "konser", "venue": "Samsun Ata Sahne", "url": "https://biletinial.com/tr-tr/muzik/zelisah-mustafa-konseri?cinemaBranchId=20195", "price": "750 TL'den başlar" },
@@ -22,7 +9,9 @@
     { "title": "Bir İdam Mahkumunun Son Günü", "day": "2026-12-24", "time": "18:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/bir-idam-mahkumunun-son-gunu-suleyman-ceylan", "price": "448 TL'den başlar" },
     { "title": "Kuyucaklı Yusuf", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi", "url": "https://biletsirasi.com/tiyatro/kuyucakli-yusuf#city=samsun", "price": "800 TL'den başlar" },
     { "title": "Hayvan Çiftliği", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/hayvan-ciftligi#city=samsun", "price": "550 TL'den başlar" },
+    { "title": "Şarkının Üç Çınarı", "day": "2026-12-25", "cat": "konser", "time": "19:30", "venue": "Aydın Gün Salonu", "url": "https://biletsirasi.com/konser/sarkinin-uc-cinari", "price": "130 TL'den başlar" },
     { "title": "Göbekliler", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/gobekliler", "price": "550 TL'den başlar" },
+    { "title": "Dinle Küçük Adam", "day": "2026-12-25", "cat": "tiyatro", "time": "20:00", "venue": "Samsun Gazi Sahnesi", "url": "https://biletsirasi.com/tiyatro/dinle-kucuk-adam", "price": "500 TL'den başlar" },
     { "title": "Azize Show", "day": "2026-12-25", "time": "20:30", "cat": "standup", "venue": "Rock City", "url": "https://biletinial.com/tr-tr/tiyatro/azize-show", "price": "1250 TL'den başlar" },
     { "title": "Dr. Jekyll & Hyde", "day": "2026-12-26", "time": "18:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/dr-jekyll-hyde", "price": "448 TL'den başlar" },
     { "title": "Yeni Yıl Konseri (Samsun Devlet Opera ve Balesi)", "day": "2026-12-26", "time": "20:00", "cat": "konser", "venue": "Aydın Gün Salonu", "url": "https://biletsirasi.com/opera/yeni-yil-konseri-samsun-dob#city=samsun" },
@@ -34,6 +23,7 @@
     { "title": "Düş Payı", "day": "2027-01-08", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi", "url": "https://biletsirasi.com/tiyatro/dus-payi#city=samsun", "price": "1000 TL'den başlar" },
     { "title": "Yusuf Bilal Altıntaş - Entel Maganda", "day": "2027-01-08", "time": "20:30", "cat": "standup", "venue": "Rock City", "url": "https://biletinial.com/tr-tr/tiyatro/yusuf-bilal-altintas-stand-up", "price": "500 TL'den başlar" },
     { "title": "Düş Payı", "day": "2027-01-09", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://bilettakvimi.com/samsun/dus-payi-09-ocak-2027-samsun", "price": "1096 TL'den başlar" },
+    { "title": "Düş Payı", "day": "2027-01-10", "cat": "tiyatro", "time": "20:00", "venue": "Samsun Ata Sahne", "url": "https://bilettakvimi.com/samsun/dus-payi-10-ocak-2027-samsun-samsun-atakum-belediyesi-ata-sahne", "price": "1096 TL'den başlar" },
     { "title": "Yeni Türkü", "day": "2027-01-15", "time": "20:30", "cat": "konser", "venue": "Samsun Ferdinand", "url": "https://bilettakvimi.com/samsun/yeni-turku-samsun-konseri-15-ocak-2027", "price": "1250 TL'den başlar" },
     { "title": "Venüs", "day": "2027-01-15", "time": "21:00", "cat": "konser", "venue": "Samsun Ferdinand", "url": "https://bilettakvimi.com/samsun/venus-15-ocak-2027", "price": "300 TL'den başlar" },
     { "title": "Öldüresiye Sevgili", "day": "2027-01-19", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/olduresiye-sevgili", "price": "1120 TL'den başlar" },
@@ -44,6 +34,10 @@
     { "title": "Gökhan Özen - Live In Concert", "day": "2027-01-23", "time": "21:00", "cat": "konser", "venue": "Ondokuz Mayıs Üniversitesi Mehmet Yalçın Taşmektepligil Kapalı Spor Salonu", "url": "https://bilettakvimi.com/samsun/gokhan-ozen-live-in-concert-23-ocak-2027", "price": "900 TL'den başlar" },
     { "title": "Aycey Grand Illusion", "day": "2027-01-24", "time": "20:00", "cat": "gosteri", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/tiyatro/aycey-grand-illusion", "price": "728 TL'den başlar" },
     { "title": "Morkomedyen", "day": "2027-01-25", "time": "20:00", "cat": "standup", "venue": "Samsun Ata Sahne", "url": "https://biletsirasi.com/stand-up/morkomedyen", "price": "1299 TL'den başlar" },
-    { "title": "Ayı", "day": "2027-01-25", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi Küçük Salon", "url": "https://biletsirasi.com/tiyatro/ayi", "price": "840 TL'den başlar" }
+    { "title": "Ayı", "day": "2027-01-25", "time": "20:00", "cat": "tiyatro", "venue": "Samsun Büyükşehir Belediyesi Atakum Sanat Merkezi Küçük Salon", "url": "https://biletsirasi.com/tiyatro/ayi", "price": "840 TL'den başlar" },
+    { "title": "Boeing Boeing", "day": "2027-01-27", "cat": "tiyatro", "time": "20:00", "venue": "Atakum Belediyesi Ata Sahne", "url": "https://bilettakvimi.com/samsun/boeing-boeing-27-ocak-2027", "price": "1096 TL'den başlar" },
+    { "title": "İte Kaka", "day": "2027-01-28", "cat": "tiyatro", "time": "20:00", "venue": "Atakum Belediyesi Ata Sahne", "url": "https://bilettakvimi.com/samsun/ite-kaka-oyunu-28-ocak-2027", "price": "1344 TL'den başlar" },
+    { "title": "Ruh Öküzüm", "day": "2027-01-28", "cat": "tiyatro", "time": "20:00", "venue": "Atakum Belediyesi Ata Sahne", "url": "https://bilettakvimi.com/samsun/ruh-okuzum-28-ocak-2027", "price": "1320 TL'den başlar" },
+    { "title": "Norm Ender", "day": "2027-01-29", "cat": "konser", "time": "21:00", "venue": "ChapStage", "url": "https://bilettakvimi.com/samsun/norm-ender-29-ocak-2027-samsun", "price": "750 TL'den başlar" }
   ]
 }

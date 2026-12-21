@@ -1,15 +1,14 @@
 {
   "city": "Rize",
   "items": [
-    { "title": "Ferman Akgül", "day": "2026-12-17", "time": "20:30", "cat": "konser", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/konser/ferman-akgul#city=rize" },
-    { "title": "Kuyucaklı Yusuf", "day": "2026-12-20", "time": "19:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kuyucakli-yusuf#city=rize", "price": "536 TL'den başlar" },
-    { "title": "Zakkum", "day": "2026-12-20", "time": "20:30", "cat": "konser", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/konser/zakkum#city=rize", "price": "950 TL'den başlar" },
-    { "title": "Bir Evlenme Teklifi", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bir-evlenme-teklifi#city=rize", "price": "658 TL'den başlar" },
     { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=rize", "price": "650 TL'den başlar" },
-    { "title": "Jurnal", "day": "2026-12-27", "time": "20:00", "cat": "tiyatro", "venue": "Fındıklı Turan Bulak Kültür ve Sanat Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal#city=rize", "price": "990 TL'den başlar" },
+    { "title": "Jurnal", "day": "2026-12-27", "time": "20:00", "cat": "tiyatro", "venue": "Fındıklı Turan Bulak Kültür ve Sanat Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal#city=rize", "price": "1090 TL'den başlar" },
     { "title": "Lumera - Sezen Aksu Şarkıları", "day": "2027-01-03", "time": "20:00", "cat": "konser", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/konser/lumera-sezen-aksu-sarkilari#city=rize", "price": "548 TL'den başlar" },
     { "title": "Fikrinle Yüzleşebilir Misin? Terzi Fikri", "day": "2027-01-08", "time": "20:00", "cat": "tiyatro", "venue": "Fındıklı Turan Bulak Kültür ve Sanat Merkezi", "url": "https://biletsirasi.com/rize/tiyatro", "price": "672 TL'den başlar" },
     { "title": "Sefiller", "day": "2027-01-09", "time": "20:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/sefiller#city=rize", "price": "672 TL'den başlar" },
-    { "title": "İki Kişilik Hırgür", "day": "2027-01-17", "time": "19:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/iki-kisilik-hirgur#city=rize", "price": "336 TL'den başlar" }
+    { "title": "İçimizdeki Şeytan", "day": "2027-01-16", "cat": "tiyatro", "time": "20:00", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan", "price": "350 TL'den başlar" },
+    { "title": "İki Kişilik Hırgür", "day": "2027-01-17", "time": "19:00", "cat": "tiyatro", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/iki-kisilik-hirgur#city=rize", "price": "336 TL'den başlar" },
+    { "title": "Çamlıhemşin Ayder Kardan Adam Kış Festivali", "day": "2027-01-29", "cat": "festival", "venue": "Ayder, Çamlıhemşin", "url": "https://biletsirasi.com/festival/camlihemsin-ayder-kardan-adam-kis" },
+    { "title": "Çok Güzel Hareketler 2", "day": "2027-01-30", "cat": "gosteri", "time": "15:30", "venue": "Rize İsmail Kahraman Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/cok-guzel-hareketler-2", "price": "2200 TL'den başlar" }
   ]
 }

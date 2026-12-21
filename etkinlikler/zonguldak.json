@@ -1,13 +1,6 @@
 {
   "city": "Zonguldak",
   "items": [
-    { "title": "Suç ve Ceza", "day": "2026-12-14", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/suc-ve-ceza", "price": "500 TL'den başlar" },
-    { "title": "Çok Tuhaf Soruşturma", "day": "2026-12-16", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/cok-tuhaf-sorusturma", "price": "410 TL'den başlar" },
-    { "title": "Çağrı Çelik - Klarnete Kalırsa", "day": "2026-12-17", "time": "20:30", "cat": "konser", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/cagri-celik-klarnete-kalirsa", "price": "900 TL'den başlar" },
-    { "title": "Sefiller", "day": "2026-12-18", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/sefiller", "price": "750 TL'den başlar" },
-    { "title": "Taylan Özgür Ölmez - Bir Tel Bir Ses", "day": "2026-12-18", "time": "20:30", "cat": "konser", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/taylan-ozgur-olmez-bir-tel-bir-ses", "price": "500 TL'den başlar" },
-    { "title": "1984", "day": "2026-12-19", "time": "18:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/1984", "price": "658 TL'den başlar" },
-    { "title": "Hayvan Çiftliği", "day": "2026-12-19", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/hayvan-ciftligi", "price": "658 TL'den başlar" },
     { "title": "Boşanma Teklifi", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletinial.com/tr-tr/tiyatro/bosanma-teklifi", "price": "800 TL'den başlar" },
     { "title": "Faust", "day": "2026-12-23", "time": "18:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/faust", "price": "672 TL'den başlar" },
     { "title": "Palto", "day": "2026-12-23", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/palto", "price": "572 TL'den başlar" },
@@ -18,8 +11,11 @@
     { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-12", "time": "20:30", "cat": "standup", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/stand-up/ali-congun-adliye-cayi", "price": "1120 TL'den başlar" },
     { "title": "Sabotaj", "day": "2027-01-14", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/sabotaj", "price": "1441 TL'den başlar" },
     { "title": "Mahşer-i Cümbüş", "day": "2027-01-17", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/mahser-i-cumbus", "price": "1100 TL'den başlar" },
+    { "title": "Ali Baran", "day": "2027-01-19", "cat": "konser", "time": "20:30", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/ali-baran#city=zonguldak", "price": "800 TL'den başlar" },
     { "title": "Magnifique Concert: Ludovico Einaudi", "day": "2027-01-20", "time": "20:00", "cat": "konser", "venue": "Hüseyin Tatoğlu Kültür Merkezi, Ereğli", "url": "https://biletsirasi.com/konser/magnifique-concert-ludovico-einaudi", "price": "1370 TL'den başlar" },
     { "title": "Olağanüstü Bir Gece", "day": "2027-01-21", "time": "20:00", "cat": "tiyatro", "venue": "Zonguldak Belediyesi Sinema Salonu", "url": "https://biletsirasi.com/tiyatro/olaganustu-bir-gece-zonguldak", "price": "864 TL'den başlar" },
-    { "title": "Etekler ve Pantolonlar", "day": "2027-01-23", "time": "19:00", "cat": "tiyatro", "venue": "Çaycuma Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/etekler-ve-pantolonlar", "price": "1250 TL'den başlar" }
+    { "title": "Etekler ve Pantolonlar", "day": "2027-01-23", "time": "19:00", "cat": "tiyatro", "venue": "Çaycuma Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/etekler-ve-pantolonlar", "price": "1250 TL'den başlar" },
+    { "title": "Motive", "day": "2027-01-24", "cat": "konser", "time": "20:00", "venue": "Büyük Anadolu Ereğli Hotel", "url": "https://biletsirasi.com/konser/motive#city=zonguldak", "price": "1300 TL'den başlar" },
+    { "title": "Uzi", "day": "2027-01-30", "cat": "konser", "time": "20:00", "venue": "Büyük Anadolu Ereğli Hotel", "url": "https://biletsirasi.com/konser/uzi#city=zonguldak", "price": "1176 TL'den başlar" }
   ]
 }
