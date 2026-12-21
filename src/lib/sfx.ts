@@ -24,12 +24,12 @@ const SRC = {
   kopek: require('../../assets/sfx/c_kopek.mp3'),
   kus: require('../../assets/sfx/c_kus.mp3'),
   // Amiral Battı
-  a_top: require('../../assets/sfx/a_top.wav'),
-  a_su: require('../../assets/sfx/a_su.wav'),
-  a_isabet: require('../../assets/sfx/a_isabet.wav'),
-  a_batis: require('../../assets/sfx/a_batis.wav'),
-  a_zafer: require('../../assets/sfx/a_zafer.wav'),
-  a_yenilgi: require('../../assets/sfx/a_yenilgi.wav'),
+  a_top: require('../../assets/sfx/a_top.mp3'),
+  a_su: require('../../assets/sfx/a_su.mp3'),
+  a_isabet: require('../../assets/sfx/a_isabet.mp3'),
+  a_batis: require('../../assets/sfx/a_batis.mp3'),
+  a_zafer: require('../../assets/sfx/a_zafer.mp3'),
+  a_yenilgi: require('../../assets/sfx/a_yenilgi.mp3'),
 } as const;
 export type Sfx = keyof typeof SRC;
 

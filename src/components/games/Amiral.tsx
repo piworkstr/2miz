@@ -3,11 +3,20 @@ import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, AppState, Easing, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Animated,
+  Image,
+  type ImageSourcePropType,
+  AppState,
+  Easing,
+  PanResponder,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { SIZE, cellOf, deadWater, fits, hitsOn, isSunk, markOf, randomFleet, shipAt, validFleet, type Ship } from '../../lib/amiral';
-import { shipShapes, silhouette, U } from '../../lib/amiralArt';
 import { botAmiral, fireAmiral, gameInfo, partnerJoined, pingAmiral, placeFleet, sendInvite, type GameProps } from '../../lib/games';
 import * as Haptics from '../../lib/haptics';
 import { useL } from '../../lib/i18n';
@@ -43,32 +52,88 @@ const LETTERS = 'ABCDEFGHIJ';
 const coord = (cell: number) => `${LETTERS[cell % SIZE]}${Math.floor(cell / SIZE) + 1}`;
 const ND = true; // animasyonlar yerel sürücüde (kaydırma ve dokunma takılmaz)
 
+// ---------- Çizimler (assets/amiral; kaynak paftalar assets/kaynak/amiral, kesim scripts/amiral_isle.py) ----------
+
+/* eslint-disable @typescript-eslint/no-require-imports */
+// Gemi sınıfları (pruva sağda, üstten görünüm): 4 zırhlı, 3 kruvazör, 2 muhrip, 1 hücumbot. "as": çizimin en/boy oranı.
+const SHIP: Record<number, { src: ImageSourcePropType; wreck: ImageSourcePropType; as: number; tall: number }> = {
+  4: { src: require('../../../assets/amiral/gemi4.webp'), wreck: require('../../../assets/amiral/enkaz4.webp'), as: 900 / 147, tall: 1.3 },
+  3: { src: require('../../../assets/amiral/gemi3.webp'), wreck: require('../../../assets/amiral/enkaz3.webp'), as: 900 / 130, tall: 1.65 },
+  2: { src: require('../../../assets/amiral/gemi2.webp'), wreck: require('../../../assets/amiral/enkaz2.webp'), as: 900 / 127, tall: 2.0 },
+  1: { src: require('../../../assets/amiral/gemi1.webp'), wreck: require('../../../assets/amiral/enkaz1.webp'), as: 600 / 128, tall: 1.45 },
+};
+const IMG = {
+  sea: require('../../../assets/amiral/deniz.webp'),
+  banner: require('../../../assets/amiral/baslik.webp'),
+  win: require('../../../assets/amiral/zafer.webp'),
+  lose: require('../../../assets/amiral/yenilgi.webp'),
+};
+// Patlama ve su sıçraması kareleri (6'şar)
+const BOOM: ImageSourcePropType[] = [
+  require('../../../assets/amiral/pat1.webp'),
+  require('../../../assets/amiral/pat2.webp'),
+  require('../../../assets/amiral/pat3.webp'),
+  require('../../../assets/amiral/pat4.webp'),
+  require('../../../assets/amiral/pat5.webp'),
+  require('../../../assets/amiral/pat6.webp'),
+];
+const SPLASH: ImageSourcePropType[] = [
+  require('../../../assets/amiral/su1.webp'),
+  require('../../../assets/amiral/su2.webp'),
+  require('../../../assets/amiral/su3.webp'),
+  require('../../../assets/amiral/su4.webp'),
+  require('../../../assets/amiral/su5.webp'),
+  require('../../../assets/amiral/su6.webp'),
+];
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 // ---------- Gemi ----------
 
-const ShipArt = memo(function ShipArt({ len, cell, v, tint }: { len: number; cell: number; v?: boolean; tint?: string }) {
-  const shapes = useMemo(() => shipShapes(len), [len]);
-  const w = len * cell;
+// Gemi kutusu len*cell × cell (dikeyse cell × len*cell). Çizim kutuya enine oturur; ince uzun sınıflar biraz
+// enlendirilir ki küçük karede de seçilsin. Tek karelik hücumbot çapraz durur. wreck: hasarlı (batmış) hâli.
+const ShipArt = memo(function ShipArt({
+  len,
+  cell,
+  v,
+  wreck,
+  tint,
+}: {
+  len: number;
+  cell: number;
+  v?: boolean;
+  wreck?: boolean;
+  tint?: string; // verilirse tek renk silüet
+}) {
+  const s = SHIP[len] ?? SHIP[1];
+  const boxW = len * cell;
+  const w = len === 1 ? cell * 1.25 : boxW * 0.98;
+  const h = Math.min(cell * 0.94, (w / s.as) * s.tall);
   const art = (
-    <Svg width={w} height={cell} viewBox={`0 0 ${len * U} ${U}`}>
-      {shapes.map((s, k) => (
-        <Path
-          key={k}
-          d={s.d}
-          fill={s.fill ?? 'none'}
-          stroke={s.stroke ?? 'none'}
-          strokeWidth={s.sw ?? 0}
-          opacity={s.o ?? 1}
-          strokeLinecap="round"
+    <View style={{ width: boxW, height: cell, alignItems: 'center', justifyContent: 'center' }}>
+      {!tint && (
+        <View
+          style={{
+            position: 'absolute',
+            width: w * 0.94,
+            height: h * 0.8,
+            borderRadius: h,
+            backgroundColor: 'rgba(3,18,32,0.42)',
+            transform: [{ translateY: h * 0.12 }, ...(len === 1 ? [{ rotate: '-32deg' as const }] : [])],
+          }}
         />
-      ))}
-      {tint && <Path d={shapes[1].d} fill={tint} />}
-    </Svg>
+      )}
+      <Image
+        source={wreck ? s.wreck : s.src}
+        resizeMode="stretch"
+        style={[{ width: w, height: h }, len === 1 && { transform: [{ rotate: '-32deg' }] }, !!tint && { tintColor: tint }]}
+      />
+    </View>
   );
-  if (!v) return art;
+  if (!v || len === 1) return art;
   // dikey: kutu cell × len*cell; çizim ortasından 90° döner (pruva aşağıda)
   return (
-    <View style={{ width: cell, height: w }}>
-      <View style={{ position: 'absolute', left: (cell - w) / 2, top: (w - cell) / 2, transform: [{ rotate: '90deg' }] }}>{art}</View>
+    <View style={{ width: cell, height: boxW }}>
+      <View style={{ position: 'absolute', left: (cell - boxW) / 2, top: (boxW - cell) / 2, transform: [{ rotate: '90deg' }] }}>{art}</View>
     </View>
   );
 });
@@ -109,88 +174,89 @@ const Ripple = memo(function Ripple({ ship, cell, delay }: { ship: Ship; cell: n
 
 // ---------- Deniz ----------
 
-// Hafif dalgalı, derinlik hissi veren yüzey: koyulaşan zemin + iki yöne kayan dalga çizgileri + ızgara.
+// Su dokusu üst üste iki katman hâlinde ağır ağır kayar: dalgalar ve ışık yansımaları canlı durur.
+// Kare çizgileri çok ince; koordinatlar çerçevede.
 const Sea = memo(function Sea({ size }: { size: number }) {
   const a = useRef(new Animated.Value(0)).current;
-  const b = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const la = Animated.loop(Animated.timing(a, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: ND }));
-    const lb = Animated.loop(Animated.timing(b, { toValue: 1, duration: 14000, easing: Easing.linear, useNativeDriver: ND }));
-    la.start();
-    lb.start();
-    return () => {
-      la.stop();
-      lb.stop();
-    };
-  }, [a, b]);
-  const waves = useMemo(() => {
-    // periyodu "size" olan dalga çizgileri: iki tahta genişliğinde çizilir, bir tahta kayınca başa sarar
-    const rows = (off: number, amp: number, n: number) => {
-      let d = '';
-      const q = size / 4;
-      for (let k = 0; k < n; k++) {
-        d += `M0,${((k + 0.5) * size) / n + off} `;
-        for (let x = 0; x < size * 2; x += q * 2) d += `q${q / 2},${-amp} ${q},0 t${q},0 `;
-      }
-      return d;
-    };
-    return [rows(0, size * 0.018, 7), rows(size / 14, size * 0.012, 6)];
-  }, [size]);
+    const lp = Animated.loop(
+      Animated.sequence([
+        Animated.timing(a, { toValue: 1, duration: 11000, easing: Easing.inOut(Easing.sin), useNativeDriver: ND }),
+        Animated.timing(a, { toValue: 0, duration: 11000, easing: Easing.inOut(Easing.sin), useNativeDriver: ND }),
+      ]),
+    );
+    lp.start();
+    return () => lp.stop();
+  }, [a]);
+  const big = size * 1.3;
+  const d = size * 0.12;
   const grid = [];
   const cell = size / SIZE;
-  const ln = 'rgba(255,255,255,0.07)'; // koordinat okunur, deniz bozulmaz
+  const ln = 'rgba(255,255,255,0.1)'; // koordinat okunur, deniz bozulmaz
   for (let k = 1; k < SIZE; k++) {
     grid.push(
-      <View key={`v${k}`} style={{ position: 'absolute', left: k * cell - 0.5, top: 0, width: 1, height: size, backgroundColor: ln }} />,
+      <View key={`v${k}`} style={{ position: 'absolute', left: k * cell - 0.25, top: 0, width: 0.5, height: size, backgroundColor: ln }} />,
     );
     grid.push(
-      <View key={`h${k}`} style={{ position: 'absolute', top: k * cell - 0.5, left: 0, height: 1, width: size, backgroundColor: ln }} />,
+      <View key={`h${k}`} style={{ position: 'absolute', top: k * cell - 0.25, left: 0, height: 0.5, width: size, backgroundColor: ln }} />,
     );
   }
   return (
     <View
       pointerEvents="none"
-      style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, overflow: 'hidden', borderRadius: 6 }}
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: size,
+        height: size,
+        overflow: 'hidden',
+        borderRadius: 6,
+        backgroundColor: '#0E4263',
+      }}
     >
-      <LinearGradient
-        colors={['#2A86A6', '#17607F', '#0E4263']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }}
+      <Animated.Image
+        source={IMG.sea}
+        resizeMode="cover"
+        style={{
+          position: 'absolute',
+          left: -size * 0.15,
+          top: -size * 0.15,
+          width: big,
+          height: big,
+          transform: [
+            { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-d, d] }) },
+            { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [d * 0.5, -d * 0.5] }) },
+          ],
+        }}
       />
-      <Animated.View
+      <Animated.Image
+        source={IMG.sea}
+        resizeMode="cover"
         style={{
           position: 'absolute',
-          left: 0,
-          top: 0,
-          transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-size, 0] }) }],
+          left: -size * 0.15,
+          top: -size * 0.15,
+          width: big,
+          height: big,
+          opacity: 0.42,
+          transform: [
+            { rotate: '180deg' },
+            { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-d, d] }) },
+            { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [-d * 0.7, d * 0.7] }) },
+          ],
         }}
-      >
-        <Svg width={size * 2} height={size}>
-          <Path d={waves[0]} stroke="rgba(255,255,255,0.16)" strokeWidth={1.4} fill="none" strokeLinecap="round" />
-        </Svg>
-      </Animated.View>
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          transform: [{ translateX: b.interpolate({ inputRange: [0, 1], outputRange: [0, -size] }) }],
-        }}
-      >
-        <Svg width={size * 2} height={size}>
-          <Path d={waves[1]} stroke="rgba(170,230,245,0.14)" strokeWidth={1} fill="none" strokeLinecap="round" />
-        </Svg>
-      </Animated.View>
+      />
+      <View style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, backgroundColor: 'rgba(5,28,48,0.2)' }} />
       {grid}
       {/* kenarlarda derinlik */}
       <LinearGradient
-        colors={['rgba(3,20,36,0.35)', 'transparent']}
-        style={{ position: 'absolute', left: 0, top: 0, width: size, height: size * 0.12 }}
+        colors={['rgba(3,20,36,0.4)', 'transparent']}
+        style={{ position: 'absolute', left: 0, top: 0, width: size, height: size * 0.1 }}
       />
       <LinearGradient
-        colors={['transparent', 'rgba(3,20,36,0.4)']}
-        style={{ position: 'absolute', left: 0, bottom: 0, width: size, height: size * 0.14 }}
+        colors={['transparent', 'rgba(3,20,36,0.45)']}
+        style={{ position: 'absolute', left: 0, bottom: 0, width: size, height: size * 0.12 }}
       />
     </View>
   );
@@ -198,79 +264,63 @@ const Sea = memo(function Sea({ size }: { size: number }) {
 
 // ---------- Atış izleri ----------
 
-// Iska: su sıçrar (yeni atışta), yerinde küçük bir halka kalır.
-const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: boolean }) {
-  const a = useRef(new Animated.Value(fresh ? 0 : 1)).current;
+// Kare kare oynayan efekt (patlama, su sıçraması): tek bir zamanlayıcı, kareler sırayla görünür.
+const Frames = memo(function Frames({
+  frames,
+  size,
+  ms,
+  onEnd,
+}: {
+  frames: ImageSourcePropType[];
+  size: number;
+  ms: number;
+  onEnd?: () => void;
+}) {
+  const a = useRef(new Animated.Value(0)).current;
+  const end = useRef(onEnd);
+  end.current = onEnd;
   useEffect(() => {
-    if (fresh) Animated.timing(a, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
-  }, [fresh, a]);
-  const drops = [0, 1, 2, 3, 4, 5];
+    Animated.timing(a, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: ND }).start(
+      ({ finished }) => finished && end.current?.(),
+    );
+  }, [a, ms]);
+  const n = frames.length;
+  const e = 0.012;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', width: size, height: size }}>
+      {frames.map((src, k) => {
+        const from = k / n;
+        const to = (k + 1) / n;
+        const opacity =
+          k === 0
+            ? a.interpolate({ inputRange: [0, to, to + e], outputRange: [1, 1, 0], extrapolate: 'clamp' })
+            : k === n - 1
+              ? a.interpolate({ inputRange: [from - e, from, 0.85, 1], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' })
+              : a.interpolate({ inputRange: [from - e, from, to, to + e], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' });
+        return (
+          <Animated.Image key={k} source={src} style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, opacity }} />
+        );
+      })}
+    </View>
+  );
+});
+
+// Iska: su sıçrar ve halkalar yayılır (yeni atışta); yerinde soluk bir halka ve küçük işaret kalır.
+const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: boolean }) {
+  const [playing, setPlaying] = useState(fresh);
   return (
     <View pointerEvents="none" style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
-      {fresh && (
-        <>
-          <Animated.View
-            style={{
-              position: 'absolute',
-              width: cell * 0.9,
-              height: cell * 0.9,
-              borderRadius: cell,
-              borderWidth: 2,
-              borderColor: 'rgba(255,255,255,0.9)',
-              opacity: a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
-              transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1.7] }) }],
-            }}
-          />
-          <Animated.View
-            style={{
-              position: 'absolute',
-              width: cell * 0.9,
-              height: cell * 0.9,
-              borderRadius: cell,
-              borderWidth: 1.5,
-              borderColor: 'rgba(255,255,255,0.7)',
-              opacity: a.interpolate({ inputRange: [0, 0.35, 0.5, 1], outputRange: [0, 0, 0.8, 0] }),
-              transform: [{ scale: a.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.2, 0.2, 1.3] }) }],
-            }}
-          />
-          {drops.map((k) => {
-            const ang = (k / drops.length) * Math.PI * 2 + 0.4;
-            return (
-              <Animated.View
-                key={k}
-                style={{
-                  position: 'absolute',
-                  width: cell * 0.14,
-                  height: cell * 0.14,
-                  borderRadius: cell,
-                  backgroundColor: '#E8F7FC',
-                  opacity: a.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 1, 0.6, 0] }),
-                  transform: [
-                    { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(ang) * cell * 0.75] }) },
-                    {
-                      translateY: a.interpolate({
-                        inputRange: [0, 0.5, 1],
-                        outputRange: [0, Math.sin(ang) * cell * 0.5 - cell * 0.5, Math.sin(ang) * cell * 0.75],
-                      }),
-                    },
-                  ],
-                }}
-              />
-            );
-          })}
-        </>
-      )}
-      <Animated.View
+      <Image source={SPLASH[5]} style={{ position: 'absolute', width: cell * 1.25, height: cell * 1.25, opacity: playing ? 0 : 0.8 }} />
+      <View
         style={{
-          width: cell * 0.36,
-          height: cell * 0.36,
+          width: Math.max(3, cell * 0.16),
+          height: Math.max(3, cell * 0.16),
           borderRadius: cell,
-          borderWidth: 1.5,
-          borderColor: 'rgba(255,255,255,0.75)',
-          backgroundColor: 'rgba(255,255,255,0.16)',
-          opacity: a,
+          backgroundColor: 'rgba(255,255,255,0.85)',
+          opacity: playing ? 0 : 1,
         }}
       />
+      {playing && <Frames frames={SPLASH} size={cell * 2.3} ms={900} onEnd={() => setPlaying(false)} />}
     </View>
   );
 });
@@ -284,33 +334,33 @@ const Smoke = memo(function Smoke({ cell, ms }: { cell: number; ms: number }) {
     return () => lp.stop();
   }, [s, ms]);
   return (
-    <Animated.View
+    <Animated.Image
       pointerEvents="none"
+      source={BOOM[4]}
       style={{
         position: 'absolute',
-        width: cell * 0.46,
-        height: cell * 0.46,
-        borderRadius: cell,
-        backgroundColor: 'rgba(36,40,48,0.78)',
-        opacity: s.interpolate({ inputRange: [0, 0.22, 1], outputRange: [0, 0.65, 0] }),
+        width: cell * 1.1,
+        height: cell * 1.1,
+        opacity: s.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.85, 0] }),
         transform: [
-          { translateY: s.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * 0.88] }) },
-          { translateX: s.interpolate({ inputRange: [0, 1], outputRange: [0, cell * 0.22] }) },
-          { scale: s.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.55] }) },
+          { translateY: s.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * 0.95] }) },
+          { translateX: s.interpolate({ inputRange: [0, 1], outputRange: [0, cell * 0.25] }) },
+          { scale: s.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1.5] }) },
         ],
       }}
     />
   );
 });
 
-// İsabet: patlama (yeni atışta), ardından yanan ateş ve yükselen duman.
+// İsabet: patlama ve kıvılcımlar (yeni atışta), ardından yanan ateş ve yükselen duman.
 const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: boolean }) {
+  const [playing, setPlaying] = useState(fresh);
   const boom = useRef(new Animated.Value(fresh ? 0 : 1)).current;
   const flick = useRef(new Animated.Value(0)).current;
   const ms = useRef(1900 + Math.random() * 700).current;
   useEffect(() => {
-    if (fresh) Animated.timing(boom, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: ND }).start();
-    const d = 250 + Math.random() * 170;
+    if (fresh) Animated.timing(boom, { toValue: 1, duration: 800, easing: Easing.out(Easing.cubic), useNativeDriver: ND }).start();
+    const d = 240 + Math.random() * 160;
     const lf = Animated.loop(
       Animated.sequence([
         Animated.timing(flick, { toValue: 1, duration: d, easing: Easing.inOut(Easing.quad), useNativeDriver: ND }),
@@ -323,34 +373,18 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
   return (
     <View pointerEvents="none" style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
       <Smoke cell={cell} ms={ms} />
-      {/* ateş: dış turuncu, iç sarı */}
-      <Animated.View
+      {/* yanan ateş */}
+      <Animated.Image
+        source={BOOM[1]}
         style={{
           position: 'absolute',
-          width: cell * 0.56,
-          height: cell * 0.62,
-          borderTopLeftRadius: cell,
-          borderTopRightRadius: cell,
-          borderBottomLeftRadius: cell * 0.3,
-          borderBottomRightRadius: cell * 0.3,
-          backgroundColor: '#F26B21',
-          opacity: boom,
+          width: cell * 1.3,
+          height: cell * 1.3,
+          opacity: boom.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0, 0, 1] }),
           transform: [
-            { scaleY: flick.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1.14] }) },
-            { scaleX: flick.interpolate({ inputRange: [0, 1], outputRange: [1.06, 0.92] }) },
+            { scaleY: flick.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1.12] }) },
+            { scaleX: flick.interpolate({ inputRange: [0, 1], outputRange: [1.06, 0.9] }) },
           ],
-        }}
-      />
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: cell * 0.36,
-          width: cell * 0.3,
-          height: cell * 0.36,
-          borderRadius: cell,
-          backgroundColor: '#FFD34D',
-          opacity: boom,
-          transform: [{ scale: flick.interpolate({ inputRange: [0, 1], outputRange: [1.1, 0.8] }) }],
         }}
       />
       {/* kıvılcımlar */}
@@ -363,8 +397,8 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
               key={k}
               style={{
                 position: 'absolute',
-                width: cell * 0.09,
-                height: cell * 0.09,
+                width: Math.max(2, cell * 0.08),
+                height: Math.max(2, cell * 0.08),
                 borderRadius: cell,
                 backgroundColor: k % 2 ? '#FFE27A' : '#FF9A3D',
                 opacity: boom.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 0.9, 0] }),
@@ -381,33 +415,22 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
             />
           );
         })}
-      {/* patlama parlaması */}
-      {fresh && (
-        <Animated.View
-          style={{
-            position: 'absolute',
-            width: cell,
-            height: cell,
-            borderRadius: cell,
-            backgroundColor: '#FFF1B8',
-            opacity: boom.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 0] }),
-            transform: [{ scale: boom.interpolate({ inputRange: [0, 1], outputRange: [0.2, 2.2] }) }],
-          }}
-        />
-      )}
+      {playing && <Frames frames={BOOM} size={cell * 2.4} ms={780} onEnd={() => setPlaying(false)} />}
     </View>
   );
 });
 
-// Batan gemi: bütünüyle görünür; yeni battıysa yana yatıp kararır, sonra enkaz olarak kalır.
+// Batan gemi: hasarlı hâliyle bütünüyle görünür; yeni battıysa büyük bir patlamayla yana yatıp suyun altına iner.
 const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: number; fresh: boolean }) {
   const a = useRef(new Animated.Value(fresh ? 0 : 1)).current;
+  const [playing, setPlaying] = useState(fresh);
   useEffect(() => {
     if (fresh)
-      Animated.timing(a, { toValue: 1, duration: 1500, delay: 250, easing: Easing.inOut(Easing.cubic), useNativeDriver: ND }).start();
+      Animated.timing(a, { toValue: 1, duration: 1700, delay: 200, easing: Easing.inOut(Easing.cubic), useNativeDriver: ND }).start();
   }, [fresh, a]);
   const w = (ship.v ? 1 : ship.len) * cell;
   const h = (ship.v ? ship.len : 1) * cell;
+  const boom = Math.max(cell * 2.6, Math.min(w, h) * 2.6, Math.max(w, h) * 0.9);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: ship.c * cell, top: ship.r * cell, width: w, height: h }}>
       {/* köpük halkası */}
@@ -422,20 +445,19 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
           borderWidth: 2,
           borderColor: 'rgba(255,255,255,0.8)',
           opacity: a.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.9, 0] }),
-          transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.18] }) }],
+          transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.2] }) }],
         }}
       />
       <Animated.View
         style={{
-          opacity: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }), // battıktan sonra su yüzeyinin altında
+          opacity: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.72] }), // battıktan sonra su yüzeyinin altında
           transform: [
-            { rotate: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', '-5deg', '4deg'] }) },
-            { scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] }) },
-            { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, cell * 0.08] }) },
+            { rotate: a.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', '-4deg', '3deg'] }) },
+            { scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 0.93] }) },
           ],
         }}
       >
-        <ShipArt len={ship.len} cell={cell} v={ship.v} tint="rgba(8,40,66,0.7)" />
+        <ShipArt len={ship.len} cell={cell} v={ship.v} wreck />
       </Animated.View>
       {/* enkazdan tüten duman */}
       <View
@@ -451,6 +473,11 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
       >
         <Smoke cell={cell} ms={2600} />
       </View>
+      {playing && (
+        <View style={{ position: 'absolute', left: w / 2 - boom / 2, top: h / 2 - boom / 2 }}>
+          <Frames frames={BOOM} size={boom} ms={950} onEnd={() => setPlaying(false)} />
+        </View>
+      )}
     </View>
   );
 });
@@ -638,9 +665,10 @@ function DragShip({
 
 // ---------- Küçük parçalar ----------
 
-// Kalan gemiler: yandan gemi silüetleri; batanlar soluk ve üstü çizili.
+// Kalan gemiler: gerçek gemi silüetleri (üstten); batanlar soluk ve üstü çizili.
 function FleetStrip({ label, fleet, shots }: { label: string; fleet: Ship[]; shots: number[] }) {
   const sorted = [...fleet].sort((a, b) => b.len - a.len);
+  const u = 11;
   return (
     <View
       style={{
@@ -648,22 +676,22 @@ function FleetStrip({ label, fleet, shots }: { label: string; fleet: Ship[]; sho
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
-        rowGap: 4,
+        gap: 5,
+        rowGap: 3,
         paddingHorizontal: 12,
       }}
     >
-      <Text maxFontSizeMultiplier={1.1} style={{ color: C.dim, fontSize: 12 }}>
-        {label}
-      </Text>
+      {!!label && (
+        <Text maxFontSizeMultiplier={1.1} style={{ color: C.dim, fontSize: 12 }}>
+          {label}
+        </Text>
+      )}
       {sorted.map((s, k) => {
         const dead = isSunk(s, shots);
         return (
-          <View key={k} style={{ opacity: dead ? 0.3 : 1 }}>
-            <Svg width={s.len * 9.5} height={11} viewBox={`0 0 ${s.len * 14} 12`}>
-              <Path d={silhouette(s.len)} fill={dead ? '#9AA7B5' : '#F3F7FA'} />
-            </Svg>
-            {dead && <View style={{ position: 'absolute', left: 0, right: 0, top: 5, height: 1.5, backgroundColor: C.red }} />}
+          <View key={k} style={{ opacity: dead ? 0.32 : 1, justifyContent: 'center' }}>
+            <ShipArt len={s.len} cell={u} tint={dead ? '#9AA7B5' : '#F3F7FA'} />
+            {dead && <View style={{ position: 'absolute', left: 0, right: 0, height: 1.5, backgroundColor: C.red }} />}
           </View>
         );
       })}
@@ -720,38 +748,23 @@ const ROUND = {
   justifyContent: 'center',
 } as const;
 
-// Deniz ve gemi temalı başlık: gün batımı göğü, ufukta filo, altında dalgalar.
+// Sinematik deniz manzaralı başlık: gün batımında filo. Üstte ve altta yazı okunsun diye koyulaşır.
 function Banner({ top, title, onClose, right }: { top: number; title: string; onClose: () => void; right: ReactNode }) {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const H = top + 62;
-  const hor = H - 22;
-  const q = width / 8;
-  const wave = (x0: number, y: number, amp: number) => {
-    let d = `M${x0},${y} q${q / 2},${-amp} ${q},0 `;
-    for (let k = 0; k < 9; k++) d += `t${q},0 `;
-    return d;
-  };
-  const sil = (x: number, k: number, len: number) => (
-    <Path key={x} d={silhouette(len)} fill="rgba(18,38,58,0.9)" transform={`translate(${x},${hor - 11 * k}) scale(${k})`} />
-  );
   return (
-    <View style={{ height: H }}>
-      <LinearGradient
-        colors={['#2B4C7E', '#C96F5A', '#F4B860']}
-        locations={[0, 0.62, 1]}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, height: hor }}
+    <View style={{ height: H, overflow: 'hidden', backgroundColor: C.bg0 }}>
+      <Image
+        source={IMG.banner}
+        resizeMode="cover"
+        style={{ position: 'absolute', left: 0, top: 0, width, height: Math.max(H, width * 0.2936) }}
       />
-      <LinearGradient colors={['#1D6384', C.bg0]} style={{ position: 'absolute', left: 0, right: 0, top: hor, height: H - hor }} />
-      <Svg width={width} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Circle cx={width * 0.72} cy={hor} r={26} fill="rgba(255,236,170,0.35)" />
-        <Circle cx={width * 0.72} cy={hor} r={15} fill="#FFE9A8" />
-        {sil(width * 0.08, 1.5, 4)}
-        {sil(width * 0.36, 1.05, 3)}
-        {sil(width * 0.86, 0.9, 2)}
-        <Path d={wave(0, hor + 7, 4)} stroke="rgba(255,255,255,0.35)" strokeWidth={1.2} fill="none" />
-        <Path d={wave(-q / 2, hor + 14, 3)} stroke="rgba(255,255,255,0.2)" strokeWidth={1} fill="none" />
-      </Svg>
+      <LinearGradient
+        colors={['rgba(8,20,36,0.62)', 'rgba(8,20,36,0.08)']}
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: H * 0.7 }}
+      />
+      <LinearGradient colors={['rgba(18,58,86,0)', C.bg0]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 22 }} />
       <View style={{ position: 'absolute', left: 12, right: 12, top: top + 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Kapat" style={ROUND}>
           <Ionicons name="close" size={22} color="#fff" />
@@ -764,8 +777,8 @@ function Banner({ top, title, onClose, right }: { top: number; title: string; on
             color: '#fff',
             fontFamily: t.fonts.title,
             fontSize: 26,
-            textShadowColor: 'rgba(8,20,36,0.7)',
-            textShadowRadius: 8,
+            textShadowColor: 'rgba(8,20,36,0.85)',
+            textShadowRadius: 10,
             textShadowOffset: { width: 0, height: 1 },
           }}
         >
@@ -777,7 +790,7 @@ function Banner({ top, title, onClose, right }: { top: number; title: string; on
   );
 }
 
-// Kazanma / kaybetme perdesi: zaferde gün batımında ilerleyen filo ve kutlama; yenilgide sisli deniz ve hasarlı gemi.
+// Kazanma / kaybetme perdesi: zaferde gün batımında ilerleyen muzaffer filo ve kutlama; yenilgide sisli deniz ve hasarlı gemi.
 // Altında maçın özeti (toplam atış, isabet oranı, batırılan gemi) ve rövanş.
 type Stat = { shots: number; rate: number; sunk: number; total: number };
 function EndScene({
@@ -804,23 +817,23 @@ function EndScene({
   const pop = useRef(new Animated.Value(0)).current;
   const loop = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
-  const sink = useRef(new Animated.Value(0)).current;
-  const grow = pop.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }); // yazılar hiç görünmez kalmasın
+  const grow = pop.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }); // yazılar hiç görünmez kalmasın
   useEffect(() => {
     Animated.spring(pop, { toValue: 1, useNativeDriver: ND, friction: 6, tension: 60 }).start();
-    const lp = Animated.loop(
-      Animated.timing(loop, { toValue: 1, duration: won ? 7000 : 3200, easing: Easing.linear, useNativeDriver: ND }),
+    const lp = Animated.loop(Animated.timing(loop, { toValue: 1, duration: 7000, easing: Easing.linear, useNativeDriver: ND }));
+    const dr = Animated.loop(
+      Animated.sequence([
+        Animated.timing(drift, { toValue: 1, duration: 14000, easing: Easing.inOut(Easing.sin), useNativeDriver: ND }),
+        Animated.timing(drift, { toValue: 0, duration: 14000, easing: Easing.inOut(Easing.sin), useNativeDriver: ND }),
+      ]),
     );
-    const dr = Animated.loop(Animated.timing(drift, { toValue: 1, duration: 26000, easing: Easing.linear, useNativeDriver: ND }));
     lp.start();
     dr.start();
-    if (!won)
-      Animated.timing(sink, { toValue: 1, duration: 2600, delay: 300, easing: Easing.inOut(Easing.cubic), useNativeDriver: ND }).start();
     return () => {
       lp.stop();
       dr.stop();
     };
-  }, [won, pop, loop, drift, sink]);
+  }, [pop, loop, drift]);
   const bits = useMemo(
     () =>
       Array.from({ length: 18 }, (_, k) => ({
@@ -831,77 +844,41 @@ function EndScene({
       })),
     [width],
   );
-  const hor = height * 0.3; // ufuk
-  const bob = loop.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, -3, 0, 3, 0] });
-  const big = Math.min(60, width / 6.5);
+  const heroH = Math.max(height * 0.56, width * 0.706); // sahne ekranın üst yarısını kaplar
+  const dark = won ? '#0C2A44' : '#0B141C';
   const cells: [string, string][] = [
     [String(stat.shots), l('atış', 'shots')],
     [`%${stat.rate}`, l('isabet', 'accuracy')],
     [`${stat.sunk}/${stat.total}`, l('batan gemi', 'ships sunk')],
   ];
   return (
-    <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-      <LinearGradient
-        colors={won ? ['#27457A', '#C8684F', '#F6BE63'] : ['#2A3644', '#56616C', '#7C8790']}
-        locations={[0, 0.7, 1]}
-        style={{ position: 'absolute', left: 0, top: 0, right: 0, height: hor }}
+    <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'hidden', backgroundColor: dark }}>
+      {/* sahne: ağır ağır yaklaşan kamera */}
+      <Animated.Image
+        source={won ? IMG.win : IMG.lose}
+        resizeMode="cover"
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width,
+          height: heroH,
+          transform: [
+            { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.14] }) },
+            { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-6, 6] }) },
+          ],
+        }}
       />
       <LinearGradient
-        colors={won ? ['#E59A55', '#1F6E8C', '#0C344F'] : ['#5E6B76', '#24333F', '#0B141C']}
-        locations={[0, 0.25, 1]}
-        style={{ position: 'absolute', left: 0, right: 0, top: hor, bottom: 0 }}
+        colors={['rgba(0,0,0,0.3)', 'rgba(0,0,0,0)']}
+        style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 40 }}
       />
-      {won ? (
-        <>
-          {/* güneş ve sudaki yansıması */}
-          <View
-            style={{
-              position: 'absolute',
-              left: width / 2 - 70,
-              top: hor - 70,
-              width: 140,
-              height: 70,
-              borderTopLeftRadius: 70,
-              borderTopRightRadius: 70,
-              backgroundColor: 'rgba(255,230,160,0.28)',
-            }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              left: width / 2 - 34,
-              top: hor - 34,
-              width: 68,
-              height: 34,
-              borderTopLeftRadius: 34,
-              borderTopRightRadius: 34,
-              backgroundColor: '#FFE7A6',
-            }}
-          />
-          <LinearGradient
-            colors={['rgba(255,226,150,0.55)', 'rgba(255,226,150,0)']}
-            style={{ position: 'absolute', left: width / 2 - 26, top: hor, width: 52, height: height * 0.3 }}
-          />
-          {/* ufukta ilerleyen filo */}
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: hor - 31,
-              left: 0,
-              transform: [
-                { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-width * 0.9, width] }) },
-                { translateY: bob },
-              ],
-            }}
-          >
-            <Svg width={width * 0.9} height={(width * 0.9 * 34) / 300} viewBox="0 0 300 34">
-              <Path d={silhouette(4)} fill="rgba(20,30,52,0.92)" transform="translate(150,4) scale(2.3)" />
-              <Path d={silhouette(3)} fill="rgba(20,30,52,0.85)" transform="translate(74,12) scale(1.7)" />
-              <Path d={silhouette(2)} fill="rgba(20,30,52,0.78)" transform="translate(18,17) scale(1.3)" />
-            </Svg>
-          </Animated.View>
-          {bits.map((b, k) => (
+      <LinearGradient
+        colors={[won ? 'rgba(12,42,68,0)' : 'rgba(11,20,28,0)', dark]}
+        style={{ position: 'absolute', left: 0, right: 0, top: heroH * 0.55, height: heroH * 0.46 }}
+      />
+      {won
+        ? bits.map((b, k) => (
             <Animated.View
               key={k}
               pointerEvents="none"
@@ -919,88 +896,40 @@ function EndScene({
                 ],
               }}
             />
-          ))}
-        </>
-      ) : (
-        <>
-          {/* sis katmanları */}
-          {[0, 1, 2].map((k) => (
+          ))
+        : // kayan sis
+          [0, 1, 2].map((k) => (
             <Animated.View
               key={k}
               pointerEvents="none"
               style={{
                 position: 'absolute',
-                top: hor - 46 + k * 34,
+                top: heroH * (0.28 + k * 0.17),
                 left: -width,
                 width: width * 3,
-                height: 70,
-                transform: [{ translateX: drift.interpolate({ inputRange: [0, 1], outputRange: k % 2 ? [0, width] : [width, 0] }) }],
+                height: 90,
+                transform: [
+                  {
+                    translateX: drift.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: k % 2 ? [-width * 0.4, width * 0.4] : [width * 0.4, -width * 0.4],
+                    }),
+                  },
+                ],
               }}
             >
               <LinearGradient
-                colors={['rgba(200,208,214,0)', 'rgba(200,208,214,0.34)', 'rgba(200,208,214,0)']}
+                colors={['rgba(196,206,214,0)', 'rgba(196,206,214,0.3)', 'rgba(196,206,214,0)']}
                 style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}
               />
             </Animated.View>
           ))}
-          {[0, 1, 2, 3, 4].map((k) => (
-            <Animated.View
-              key={`b${k}`}
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: width / 2 - 50 + k * 22,
-                top: hor + 40,
-                width: 8 + (k % 3) * 4,
-                height: 8 + (k % 3) * 4,
-                borderRadius: 20,
-                borderWidth: 1.5,
-                borderColor: 'rgba(190,225,240,0.6)',
-                opacity: loop.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.9, 0] }),
-                transform: [{ translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [20 + k * 6, -70 - k * 12] }) }],
-              }}
-            />
-          ))}
-        </>
-      )}
-      {/* öndeki gemi: zaferde süzülür, yenilgide yana yatıp batar */}
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: hor + 20,
-          left: width / 2 - big * 2,
-          opacity: won ? 1 : sink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.4] }),
-          transform: won
-            ? [{ translateY: bob }]
-            : [
-                { translateY: sink.interpolate({ inputRange: [0, 1], outputRange: [0, 30] }) },
-                { rotate: sink.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '18deg'] }) },
-              ],
-        }}
-      >
-        <ShipArt len={4} cell={big} tint={won ? undefined : 'rgba(8,40,66,0.6)'} />
-        {!won && (
-          <View
-            style={{
-              position: 'absolute',
-              left: big * 1.5,
-              top: 0,
-              width: big,
-              height: big,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Smoke cell={big * 1.4} ms={2400} />
-          </View>
-        )}
-      </Animated.View>
       <Animated.View
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          top: hor + 20 + big + 44,
+          top: heroH * 0.8,
           alignItems: 'center',
           gap: 6,
           paddingHorizontal: 20,
@@ -1014,8 +943,8 @@ function EndScene({
             fontFamily: t.fonts.title,
             fontSize: 44,
             textAlign: 'center',
-            textShadowColor: 'rgba(0,0,0,0.5)',
-            textShadowRadius: 10,
+            textShadowColor: 'rgba(0,0,0,0.6)',
+            textShadowRadius: 12,
           }}
         >
           {won ? l('Zafer!', 'Victory!') : l('Filon battı', 'Your fleet sank')}
@@ -1034,7 +963,7 @@ function EndScene({
                 alignItems: 'center',
                 paddingVertical: 9,
                 borderRadius: 14,
-                backgroundColor: 'rgba(8,24,40,0.5)',
+                backgroundColor: 'rgba(8,24,40,0.6)',
                 borderWidth: 1,
                 borderColor: C.line,
               }}
