@@ -1,12 +1,6 @@
 {
   "city": "Kayseri",
   "items": [
-    { "title": "Edi ile Büdü", "day": "2026-12-14", "time": "20:00", "cat": "tiyatro", "venue": "Kayseri Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/edi-ile-budu#city=kayseri", "price": "1.400 TL'den başlar" },
-    { "title": "Selami Şahin", "day": "2026-12-18", "time": "20:30", "cat": "konser", "venue": "Erciyes Kültür Merkezi", "url": "https://www.songkick.com/concerts/43546121-selami-sahin-at-ekm-erciyes-kultur-merkezi", "price": "1.000 TL'den başlar" },
-    { "title": "Seksendört", "day": "2026-12-19", "time": "20:30", "cat": "konser", "venue": "Erciyes Kültür Merkezi", "url": "https://www.jambase.com/show/seksendort-erciyes-kultur-merkezi-20261219" },
-    { "title": "Melis Fis", "day": "2026-12-20", "time": "17:00", "cat": "konser", "venue": "Erciyes Kültür Merkezi", "url": "https://www.bubilet.com.tr/kayseri/etkinlik/melis-fis--konseri/seans/245719", "price": "1.350 TL'den başlar" },
-    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-20", "time": "20:00", "cat": "tiyatro", "venue": "Kayseri Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb", "price": "720 TL'den başlar" },
-    { "title": "Anna Karenina", "day": "2026-12-20", "time": "20:30", "cat": "tiyatro", "venue": "Kayseri Çatkapı Sahne", "url": "https://iticket.com.tr/en/events/theatre/kayseri/anna-karenina-kasim-aralik-kayseri-bilet", "price": "600 TL (öğrenci 300 TL)" },
     { "title": "Pau", "day": "2026-12-23", "time": "20:00", "cat": "konser", "venue": "Erciyes Kültür Merkezi", "url": "https://www.bubilet.com.tr/kayseri/etkinlik/pau-konseri-", "price": "950 TL'den başlar" },
     { "title": "Şahane Pazar Sahnede", "day": "2026-12-23", "time": "20:30", "cat": "gosteri", "venue": "Kayseri Kadir Has Kongre Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/sahane-pazar-sahnede", "price": "900 TL'den başlar" },
     { "title": "Kerimcan Durmaz", "day": "2026-12-23", "time": "21:00", "cat": "konser", "venue": "Erciyes Kültür Merkezi", "url": "https://biletsirasi.com/konser/kerimcan-durmaz#city=kayseri", "price": "950 TL'den başlar" },
