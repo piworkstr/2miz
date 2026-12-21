@@ -1,6 +1,9 @@
 {
   "city": "Şırnak",
   "items": [
-    {"title":"Duyduk Ki","day":"2026-12-25","time":"20:00","cat":"tiyatro","venue":"Cizre Belediyesi Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/duyduk-ki?cinemaBranchId=16870","price":"800 TL'den başlar"}
+    {"title":"Satranç","day":"2026-12-26","time":"19:30","cat":"tiyatro","venue":"Final Akademi Anadolu Lisesi","url":"https://biletsirasi.com/tiyatro/satranc","price":"672 TL'den başlar"},
+    {"title":"Palto","day":"2027-01-09","time":"18:00","cat":"tiyatro","venue":"Cizre Belediyesi Konferans Salonu","url":"https://biletsirasi.com/tiyatro/palto","price":"572 TL'den başlar"},
+    {"title":"Piraye","day":"2027-01-09","time":"20:00","cat":"tiyatro","venue":"Cizre Belediyesi Konferans Salonu","url":"https://biletsirasi.com/tiyatro/piraye","price":"777 TL'den başlar"},
+    {"title":"Duyduk Ki","day":"2027-01-30","time":"20:00","cat":"tiyatro","venue":"Cizre Belediyesi Konferans Salonu","url":"https://biletsirasi.com/tiyatro/duyduk-ki","price":"800 TL'den başlar"}
   ]
 }

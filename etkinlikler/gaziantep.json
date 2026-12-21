@@ -1,13 +1,7 @@
 {
   "city": "Gaziantep",
   "items": [
-    {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2026-12-14","time":"20:30","cat":"standup","venue":"Gaziantep Devlet Tiyatroları Şehitkamil Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"750 TL'den başlar"},
-    {"title":"Şahane Pazar Sahnede","day":"2026-12-17","time":"20:30","cat":"tiyatro","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/5MK86/TURKIYE/tr/sahane-pazar-sahnede-17-12-2026-gaziantep","price":"1250 TL'den başlar"},
-    {"title":"Evgeny Grinko","day":"2026-12-18","time":"20:00","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/5RG94/TURKIYE/tr/evgeny-grinko-18-12-2026-gaziantep","price":"2000 TL'den başlar"},
-    {"title":"Miray Akovalıgil 'Ya Bende Bir Şey Yoksa?'","day":"2026-12-18","time":"20:00","cat":"standup","venue":"Şehitkamil Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/miray-akovaligil-ya-bende-bir-sey-yoksa","price":"800 TL'den başlar"},
-    {"title":"7 Kocalı Hürmüz Müzikali","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"GAÜN Mâvera Kongre ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1350 TL'den başlar"},
-    {"title":"Kibariye & Hüsnü Şenlendirici","day":"2026-12-18","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/5JG46/TURKIYE/tr/kibariye-husnu-senlendirici-18-12-2026-gaziantep","price":"3990 TL'den başlar"},
-    {"title":"Hijyenik Aşklar","day":"2026-12-20","time":"20:00","cat":"tiyatro","venue":"Gaziantep Şehitkamil Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/hijyenik-asklar-oyunu","price":"840 TL"},
+    {"title":"Düş Payı","day":"2026-12-22","time":"20:00","cat":"tiyatro","venue":"Gaziantep Şehitkamil Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/dus-payi","price":"1000 TL'den başlar"},
     {"title":"Wegh","day":"2026-12-23","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/wegh-konseri-","price":"1750 TL'den başlar"},
     {"title":"Profesyonel","day":"2026-12-24","time":"20:30","cat":"tiyatro","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.biletix.com/etkinlik/5MN77/TURKIYE/tr/profesyonel-24-12-2026-gaziantep","price":"1620 TL'den başlar"},
     {"title":"Emir Can İğrek","day":"2026-12-25","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/5JG51/TURKIYE/tr/emir-can-igrek-25-12-2026-gaziantep","price":"1140 TL'den başlar"},
@@ -16,10 +10,16 @@
     {"title":"Ayçin Asan Yılbaşı Özel","day":"2026-12-31","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/5JG53/TURKIYE/tr/aycin-asan-yilbasi-ozel-after-party-equry-90-lar-turkce-pop-gecesi-31-12-2026-gaziantep","price":"1140 TL'den başlar"},
     {"title":"Davetli Misafir","day":"2027-01-09","time":"20:30","cat":"tiyatro","venue":"Şahinbey Kongre ve Sanat Merkezi - Şahveli Salonu","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/davetli-misafir"},
     {"title":"Levent Yüksel","day":"2027-01-09","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.biletix.com/etkinlik/6JG04/TURKIYE/tr/levent-yuksel-09-01-2027-gaziantep","price":"1995 TL'den başlar"},
+    {"title":"Gökhan Namlı","day":"2027-01-10","time":"20:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/gokhan-namli-konseri-","price":"855 TL'den başlar"},
     {"title":"Zafer Algöz - Loading","day":"2027-01-14","time":"20:00","cat":"standup","venue":"Şahinbey Kongre ve Sanat Merkezi - Ayıntap Salonu","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/zafer-algoz-loading"},
     {"title":"Anadolu Ateşi","day":"2027-01-15","time":"20:00","cat":"gosteri","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/anadolu-atesi-gosterisi","price":"1750 TL'den başlar"},
-    {"title":"Derya Bedavacı","day":"2027-01-15","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://songkick.com/concerts/43500519-derya-bedavaci-at-jolly-joker-gaziantep"},
-    {"title":"Emre Aydın","day":"2027-01-17","time":"20:00","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://songkick.com/concerts/43469510-emre-aydin-at-sahinbey-kongre-ve-sanat-merkezi"},
-    {"title":"Rafet El Roman","day":"2027-01-20","time":"21:00","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/rafet-el-roman-konseri","price":"1990 TL'den başlar"}
+    {"title":"Derya Bedavacı","day":"2027-01-15","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://songkick.com/concerts/43500519-derya-bedavaci-at-jolly-joker-gaziantep","price":"3420 TL'den başlar"},
+    {"title":"Ali Rıza Tanyeli - Kendime Düşünceler","day":"2027-01-16","time":"20:30","cat":"standup","venue":"Gaziantep Benim Koleji Kültür Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/ali-riza-tanyeli-kendime-dusunceler-stand-up","price":"600 TL'den başlar"},
+    {"title":"Emre Aydın","day":"2027-01-17","time":"20:00","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://songkick.com/concerts/43469510-emre-aydin-at-sahinbey-kongre-ve-sanat-merkezi","price":"1200 TL'den başlar"},
+    {"title":"Çetin Akdeniz","day":"2027-01-20","time":"20:00","cat":"konser","venue":"Gaziantep Zeugma Müzesi Poseidon Salonu","url":"https://biletsirasi.com/konser/cetin-akdeniz","price":"1100 TL'den başlar"},
+    {"title":"Rafet El Roman","day":"2027-01-20","time":"21:00","cat":"konser","venue":"Şahinbey Kongre ve Sanat Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/rafet-el-roman-konseri","price":"1990 TL'den başlar"},
+    {"title":"Cem Adrian","day":"2027-01-28","time":"20:30","cat":"konser","venue":"Gaziantep Şehitkamil Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/gaziantep/etkinlik/cem-adrian-konseri","price":"900 TL'den başlar"},
+    {"title":"Soner Arıca","day":"2027-01-29","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://songkick.com/concerts/43331107-soner-arica-at-jolly-joker-gaziantep"},
+    {"title":"Ümit Yaşar","day":"2027-01-30","time":"21:00","cat":"konser","venue":"Jolly Joker Gaziantep","url":"https://songkick.com/concerts/43502382-umit-yasar-at-jolly-joker-gaziantep"}
   ]
 }

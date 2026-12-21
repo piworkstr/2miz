@@ -2,6 +2,7 @@
   "city": "Ağrı",
   "items": [
     {"title":"Hivron","day":"2026-12-25","time":"20:00","cat":"konser","venue":"Ağrı Kültür ve Kongre Merkezi","url":"https://biletsirasi.com/konser/hivron"},
-    {"title":"Simyacı","day":"2027-01-09","time":"19:00","cat":"tiyatro","venue":"Ağrı Kültür ve Kongre Merkezi","url":"https://www.etkinlinkler.com/etkinlik/simyaci-agri/559038","price":"500 TL'den başlar"}
+    {"title":"Ran \"Severmişim Meğer\"","day":"2027-01-09","time":"19:00","cat":"tiyatro","venue":"Ağrı Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/agri/etkinlik/ran-oyunu","price":"500 TL'den başlar"},
+    {"title":"Simyacı","day":"2027-01-23","time":"19:00","cat":"tiyatro","venue":"Ağrı Kültür ve Kongre Merkezi","url":"https://www.bubilet.com.tr/agri/etkinlik/simyaci","price":"600 TL'den başlar"}
   ]
 }
