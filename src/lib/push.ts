@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -117,9 +118,22 @@ export function usePushSetup(uid: string | undefined) {
 const tokens = new Map<string, { to: string | null; off: string[]; at: number }>();
 
 // Partnere bildirim gönderir. Başarısız olursa sessizce geçer; asıl işlem (mesaj vb.) zaten kaydedildi.
+const GAME_PUSH_GAP = 15 * 60_000;
+const gamePushAt = new Map<string, number>();
 export async function notifyPartner(partnerId: string, title: string, body: string, data: PushData) {
   if (data.url === '/garden') return; // çiftlik hiçbir koşulda bildirim göndermez
   try {
+    // Oyun daveti: art arda oyun kurunca partnerin kilit ekranı dolmasın diye 15 dakikada en fazla bir bildirim.
+    if (data.type === 'game' && data.url !== '/plus') {
+      const key = `gamePushAt:${partnerId}`;
+      const last = gamePushAt.get(partnerId) ?? Number((await AsyncStorage.getItem(key).catch(() => null)) ?? 0);
+      if (Date.now() - last < GAME_PUSH_GAP) {
+        gamePushAt.set(partnerId, last);
+        return;
+      }
+      gamePushAt.set(partnerId, Date.now());
+      AsyncStorage.setItem(key, String(Date.now())).catch(() => {});
+    }
     const hit = tokens.get(partnerId);
     if (!hit || Date.now() - hit.at > 5 * 60_000) {
       const d = (await getDoc(doc(db, 'users', partnerId))).data() as { pushToken?: string; notifOff?: string[] } | undefined;
