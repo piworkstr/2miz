@@ -1,4 +1,5 @@
 /** @jsxImportSource ../lib/jsx */
+import { LegalLinks } from '../components/LegalLinks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -23,7 +24,11 @@ export default function Welcome() {
   return (
     <Screen>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, paddingVertical: 40 }}>
-        <Image source={require('../../assets/icon.png')} style={{ width: 132, height: 132, borderRadius: 30 }} accessibilityLabel="bir iz" />
+        <Image
+          source={require('../../assets/icon.png')}
+          style={{ width: 132, height: 132, borderRadius: 30 }}
+          accessibilityLabel="bir iz"
+        />
         <Muted style={{ textAlign: 'center', fontSize: 16, lineHeight: 23 }}>
           {l('Her gün küçük bir görev, birlikte büyüyen bir hikaye.', 'A small task every day, a story that grows with you.')}
         </Muted>
@@ -57,6 +62,7 @@ export default function Welcome() {
             </Pressable>
           </>
         )}
+        <LegalLinks center />
         {/* İngilizce herkese açılana kadar dil seçimi burada görünmez (EN_OPEN, src/lib/i18n.tsx). */}
         {EN_OPEN && (
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>

@@ -20,7 +20,9 @@ service cloud.firestore {
     match /invites/{code} {
       allow get: if signedIn();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow delete: if signedIn();
+      // Daveti yalnız sahibi ya da o davetle eşleşen kişi (aynı işlemde çift kaydı oluşuyorsa) silebilir.
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid
+        || existsAfter(/databases/$(database)/documents/couples/$(resource.data.uid + '_' + request.auth.uid)));
     }
 
     // Şikayetler: kullanıcı yazabilir ama okuyamaz; ekip Firebase konsolundan inceler.
@@ -136,9 +138,14 @@ service cloud.firestore {
       // Yönetim yalnızca Plus hediyesini ve baskı işaretini değiştirebilir.
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plus', 'printOrder']);
       // plus alanını yalnızca ödeme sunucusu (yönetici anahtarı) yazar; uygulama kendine Plus veremez.
+      // Çift kaydı yalnız geçerli bir davetle kurulur: daveti açan birinci üye, kodu giren (istek sahibi) ikinci üyedir.
+      // Böylece kimse, rızası olmayan birinin kimliğiyle çift kaydı açıp profilini okuyamaz.
       allow create: if signedIn()
         && request.resource.data.members.size() == 2
-        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members[1] == request.auth.uid
+        && coupleId == request.resource.data.members[0] + '_' + request.auth.uid
+        && request.resource.data.via is string
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.via)).data.uid == request.resource.data.members[0]
         && !('plus' in request.resource.data);
       allow update: if signedIn()
         && request.auth.uid in resource.data.members

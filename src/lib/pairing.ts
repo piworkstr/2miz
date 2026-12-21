@@ -35,6 +35,7 @@ export async function joinInvite(rawCode: string, myName: string): Promise<void>
     const coupleRef = doc(db, 'couples', `${inviter.uid}_${uid}`);
     tx.set(coupleRef, {
       members: [inviter.uid, uid],
+      via: code, // davet kodu: kural, çift kaydının gerçekten bu davetle kurulduğunu bununla doğrular
       names: { [inviter.uid]: inviter.name, [uid]: myName },
       points: 0,
       streak: 0,

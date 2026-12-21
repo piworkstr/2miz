@@ -1,4 +1,5 @@
 /** @jsxImportSource ../../lib/jsx */
+import { LegalLinks } from '../../components/LegalLinks';
 import { AccountCard, NotifCard } from '../../components/AccountCard';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
@@ -223,6 +224,7 @@ export default function Profile() {
       <EndCouple />
       <DeleteAccount />
       <UpdateCard />
+      <LegalLinks center />
     </Screen>
   );
 }
