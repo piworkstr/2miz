@@ -1,14 +1,6 @@
 {
   "city": "Tekirdağ",
   "items": [
-    {"title":"Eser Yenenler ile İtiraf Et","day":"2026-12-15","time":"20:00","cat":"gosteri","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et?cinemaBranchId=14455","price":"1.250 TL'den başlar"},
-    {"title":"Küheylan (Tekirdağ Şehir Tiyatroları)","day":"2026-12-17","time":"20:00","cat":"tiyatro","venue":"Yılmaz İçöz Sahnesi","url":"https://tekirdagbakis.com/tekirdag-sehir-tiyatrolari-aralik-2026-programi"},
-    {"title":"Kaan Tangöze","day":"2026-12-17","time":"21:00","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletsirasi.com/konser/kaan-tangoze","price":"1300 TL'den başlar"},
-    {"title":"Ayna","day":"2026-12-18","time":"20:30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://www.biletix.com/etkinlik/5BYO4/DIGER/tr/ayna-18-12-2026-tekirdag","price":"1250 TL'den başlar"},
-    {"title":"Dönüşüm - Franz Kafka","day":"2026-12-19","time":"20:00","cat":"tiyatro","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://iticket.com.tr/en/events/theatre/tekirdag/donusum-franz-kafka-tiyatrosu-19-aralik-tekirdag-bilet"},
-    {"title":"BORU & CEVAP - Ali Biçim & Mesut Can Tomay","day":"2026-12-19","time":"20:30","cat":"standup","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://bilettakvimi.com/tekirdag/boru-cevap-ali-bicim-mesut-can-tomay-19-aralik-2026"},
-    {"title":"Ezginin Günlüğü","day":"2026-12-19","cat":"konser","venue":"Saray Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/ezginin-gunlugu","price":"1500 TL'den başlar"},
-    {"title":"Neşe-i Muhabbet","day":"2026-12-20","time":"18:00","cat":"gosteri","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/nese-i-muhabbet?cinemaBranchId=14455","price":"1.250 TL'den başlar"},
     {"title":"Oradan Bakınca Mutluyuz","day":"2026-12-21","time":"20:00","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/oradan-bakinca-mutluyuz?cinemaBranchId=14455"},
     {"title":"Inishmorelu Yüzbaşı","day":"2026-12-22","time":"20:00","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/inishmorelu-yuzbasi?cinemaBranchId=14455"},
     {"title":"Miray Akovalıgil 'Ya Bende Bir Şey Yoksa?'","day":"2026-12-24","time":"20:00","cat":"standup","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletsirasi.com/stand-up/miray-akovaligil-ya-bende-bir-sey-yoksa","price":"800 TL'den başlar"},
@@ -22,6 +14,9 @@
     {"title":"Morkomedyen","day":"2027-01-15","cat":"standup","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1499 TL'den başlar"},
     {"title":"Hüsnü Arkan","day":"2027-01-15","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/husnu-arkan-if","price":"1600 TL'den başlar"},
     {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-17","cat":"gosteri","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1250 TL'den başlar"},
+    {"title":"Ali Poyrazoğlu - Şıngır Şıngır Beyoğlu","day":"2027-01-18","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ali-poyrazoglu-singir-singir-beyoglu?cinemaBranchId=14455","price":"1.000 TL'den başlar"},
+    {"title":"Dilek Türkan & Tuluğ Tırpan - Candlelight Experience","day":"2027-01-23","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/dilek-turkan-tulug-tirpan-candlelight-experience?cinemaBranchId=14455","price":"1.000 TL'den başlar"},
+    {"title":"Profesyonel","day":"2027-01-29","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/profesyonel?cinemaBranchId=14455","price":"1.900 TL'den başlar"},
     {"title":"Mustafa Özarslan","day":"2027-01-30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://www.jambase.com/show/mustafa-ozarslan-unal-baysan-kultur-merkezi-20270130"}
   ]
 }

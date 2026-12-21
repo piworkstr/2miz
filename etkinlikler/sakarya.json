@@ -1,12 +1,8 @@
 {
   "city": "Sakarya",
   "items": [
-    {"title":"Atakan Akdaş - Türk Sanat Müziği Konseri","day":"2026-12-14","time":"20:00","cat":"konser","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Ölü Ozanlar Derneği","day":"2026-12-14","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Başka Sen Yok Ki","day":"2026-12-18","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Arem & Arman","day":"2026-12-18","time":"21:30","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://www.biletix.com/etkinlik/5EO19/TURKIYE/tr/arem-arman-18-12-2026-sakarya","price":"699 TL'den başlar"},
-    {"title":"Meksika Açmazı - İyi Misin?","day":"2026-12-19","time":"20:30","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletsirasi.com/stand-up/meksika-acmazi-iyi-misin"},
-    {"title":"Sefiller","day":"2026-12-20","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://iticket.com.tr/etkinlikler/tiyatro/sakarya/sefiller-tiyatrosu-20-aralik-sakarya-bilet","price":"500 TL'den başlar"},
+    {"title":"Emrah Kaman - Yüksek Gelirim 2","day":"2026-12-22","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/emrah-kaman-yuksek-gelirim-versiyon-iki","price":"900 TL'den başlar"},
+    {"title":"İlker Gümüşoluk - Tek Kişilik Gösteri","day":"2026-12-23","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ilkergumusoluk-tekkisilikgosteri","price":"1.000 TL'den başlar"},
     {"title":"Bizim Şarkılarımız - SBB Bando Konseri","day":"2026-12-23","time":"20:00","cat":"konser","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
     {"title":"Mesut Can Tomay - Usta Komedyen Stand-Up","day":"2026-12-23","time":"20:30","cat":"standup","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/mesut-can-tomay-usta-komedyen-stand-up?cinemaBranchId=16511","price":"1.200 TL'den başlar"},
     {"title":"Aşk Listesi","day":"2026-12-24","time":"20:30","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ask-listesi-?cinemaBranchId=16511"},
@@ -16,15 +12,22 @@
     {"title":"Ali Congun - Adliye Çayı","day":"2026-12-26","time":"20:30","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletsirasi.com/stand-up/ali-congun-adliye-cayi"},
     {"title":"Düş Payı","day":"2026-12-28","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://iticket.com.tr/etkinlikler/tiyatro/sakarya/dus-payi-tiyatrosu-sakarya-bilet","price":"1.635 TL"},
     {"title":"Aşkım Aşkım","day":"2026-12-28","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
+    {"title":"Müzeyyen - Yılbaşı Kabare Gecesi","day":"2026-12-31","cat":"gosteri","venue":"Prestij Sahne","url":"https://biletinial.com/tr-tr/tiyatro/muzeyyen-yilbasi-kabare-gecesi","price":"4.000 TL'den başlar"},
     {"title":"Emre Kaya - Yılbaşı","day":"2026-12-31","time":"21:00","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://www.biletix.com/etkinlik/5EO20/TURKIYE/tr/emre-kaya-31-12-2026-sakarya","price":"2.500 TL'den başlar"},
     {"title":"Haybeden Gerçeküstü Aşk","day":"2027-01-03","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb","price":"860 TL'den başlar"},
+    {"title":"Ölü'n Bizi Ayırana Dek","day":"2027-01-09","cat":"tiyatro","venue":"Serdivan Belediyesi Kültür Sanat ve Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/olun-bizi-ayirana-dek-grg","price":"1.250 TL'den başlar"},
     {"title":"Ahududu","day":"2027-01-09","time":"20:30","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ahududu-ss?cinemaBranchId=16511","price":"1.000 TL'den başlar"},
+    {"title":"Etekler ve Pantolonlar","day":"2027-01-10","cat":"tiyatro","venue":"Serdivan Belediyesi Kültür Sanat ve Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/etekler-ve-pantolonlar","price":"1.500 TL'den başlar"},
     {"title":"Çok Güzel Hareketler 2","day":"2027-01-10","time":"15:30","cat":"gosteri","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/cok-guzel-hareketler?cinemaBranchId=16511","price":"2.500 TL'den başlar"},
+    {"title":"Kuvayi Milliye Destanı","day":"2027-01-13","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/kuvayi-milliye-destani-hop","price":"700 TL'den başlar"},
     {"title":"Cambazın Cenazesi","day":"2027-01-14","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/cambazin-cenazesi-bati","price":"750 TL'den başlar"},
     {"title":"Miray Akovalıgil 'Ya Bende Bir Şey Yoksa?'","day":"2027-01-16","cat":"standup","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/miray-akovaligil-ya-bende-bir-sey-yoksa","price":"1.100 TL'den başlar"},
+    {"title":"1984","day":"2027-01-16","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/1984-cikinti","price":"700 TL'den başlar"},
     {"title":"Davetli Misafir","day":"2027-01-17","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/davetli-misafir","price":"1.000 TL'den başlar"},
     {"title":"Ersin Korkut - Ben mi Yapmışım?","day":"2027-01-19","cat":"gosteri","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ben-mi-yapmisim","price":"1.100 TL'den başlar"},
     {"title":"Sabahat Akkiraz","day":"2027-01-20","cat":"konser","venue":"TED Sakarya Koleji","url":"https://concerty.com/tickets/2027-01-20-sabahat-akkiraz-live-in-adapazari-12101576"},
-    {"title":"AYDEED","day":"2027-01-24","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://concerty.com/tickets/2027-01-24-aydeed-live-in-adapazari-12097147"}
+    {"title":"Cem İşçiler - Açık Konuşuyorum","day":"2027-01-22","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/cem-isciler-stand-up","price":"700 TL'den başlar"},
+    {"title":"AYDEED","day":"2027-01-24","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://concerty.com/tickets/2027-01-24-aydeed-live-in-adapazari-12097147"},
+    {"title":"Mahşer-i Cümbüş","day":"2027-01-27","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/mahseri-cumbus-sanart","price":"1.000 TL'den başlar"}
   ]
 }

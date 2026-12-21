@@ -1,11 +1,6 @@
 {
   "city": "Kırklareli",
   "items": [
-    {"title":"Morkomedyen","day":"2026-12-16","time":"20:00","cat":"standup","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen?cinemaBranchId=17482","price":"1299 TL'den başlar"},
-    {"title":"Destanların Dansı","day":"2026-12-18","time":"20:00","cat":"gosteri","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletinial.com/tr-tr/muzik/destanlarin-dansi?cinemaBranchId=17482"},
-    {"title":"Kadın Kafası","day":"2026-12-19","time":"20:30","cat":"tiyatro","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://www.biletix.com/etkinlik/56631/TURKIYE/tr/kadin-kafasi-19-12-2026-kirklareli","price":"990 TL'den başlar"},
-    {"title":"Pera","day":"2026-12-19","time":"22:00","cat":"konser","venue":"Cage Performance Hall Kırklareli","url":"https://biletsirasi.com/konser/pera","price":"600 TL'den başlar"},
-    {"title":"Yılbaşı Doğaçlama Tiyatro Gösterisi","day":"2026-12-19","cat":"gosteri","venue":"Yıldız Tiyatro Cafe, Lüleburgaz","url":"https://biletinial.com/tr-tr/tiyatro/yilbasi-dogaclama-tiyatro-gosterisi","price":"250 TL'den başlar"},
     {"title":"Mahşerde Bile","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Lüleburgaz Yıldızları Sanat Akademisi Kerim Budak Çal Salonu","url":"https://biletsirasi.com/tiyatro/mahserde-bile#city=kirklareli"},
     {"title":"Serdar Nalçakar - Çok Bozdu","day":"2027-01-15","cat":"standup","venue":"Teşrif Sahne, Lüleburgaz","url":"https://biletinial.com/tr-tr/tiyatro/serdar-nalcakar-tek-kisilik-gosteri","price":"600 TL'den başlar"}
   ]
