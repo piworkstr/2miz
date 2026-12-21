@@ -46,17 +46,6 @@ export const ART: Record<string, { src: ImageSourcePropType; h: number }> = {
   kis_agil: { src: require('../../assets/farm/kis_agil.webp'), h: 0.785 },
   kis_keciagili: { src: require('../../assets/farm/kis_keciagili.webp'), h: 0.754 },
   kis_kovan: { src: require('../../assets/farm/kis_kovan.webp'), h: 0.757 },
-  g_noel1: { src: require('../../assets/farm/g_noel1.webp'), h: 0.783 },
-  g_noel2: { src: require('../../assets/farm/g_noel2.webp'), h: 0.85 },
-  g_bere1: { src: require('../../assets/farm/g_bere1.webp'), h: 1.128 },
-  g_bere2: { src: require('../../assets/farm/g_bere2.webp'), h: 1.099 },
-  g_atki1: { src: require('../../assets/farm/g_atki1.webp'), h: 1.261 },
-  // atkının yalnız boyna sarılı kısmı (uçları kesik): karakterin boynunda durur
-  g_atki1s: { src: require('../../assets/farm/g_atki1s.webp'), h: 0.782 },
-  g_atki2s: { src: require('../../assets/farm/g_atki2s.webp'), h: 0.823 },
-  g_atki2: { src: require('../../assets/farm/g_atki2.webp'), h: 1.299 },
-  g_kulaklik: { src: require('../../assets/farm/g_kulaklik.webp'), h: 0.797 },
-  g_geyik: { src: require('../../assets/farm/g_geyik.webp'), h: 0.983 },
 
   posta: { src: require('../../assets/farm/posta.webp'), h: 1.627 },
   // 17–35. seviye: yeni tarla ürünleri, tarifler ve atölyeler

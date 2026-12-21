@@ -46,3 +46,4 @@ yarn-error.*
 baski/serviceAccount.json
 baski/cikti/
 baski/node_modules/
+__pycache__/

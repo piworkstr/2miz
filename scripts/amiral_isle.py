@@ -48,6 +48,12 @@ def fx():
             rgb=np.clip(c/np.maximum(l,0.25)[...,None]*np.maximum(l,0.25)[...,None]**0.7,0,1) if row==0 else np.clip(c*1.15+0.05,0,1)
             out=np.dstack([rgb,al]); out=cv2.resize((out*255).astype(np.uint8),(S,S),interpolation=cv2.INTER_AREA)
             Image.fromarray(out).save(f'{OUT}{name}{k+1}.webp',quality=86,method=4)
+    # kareler tek şeritte birleştirilir (EAS güncellemesinde dosya sayısı sınırı var): pat.webp, su.webp = 6 kare yan yana
+    for name in ['pat','su']:
+        strip=Image.new('RGBA',(S*6,S),(0,0,0,0))
+        for k in range(6):
+            strip.paste(Image.open(f'{OUT}{name}{k+1}.webp'),(k*S,0)); os.remove(f'{OUT}{name}{k+1}.webp')
+        strip.save(f'{OUT}{name}.webp',quality=86,method=4)
     print('fx ok')
 
 if __name__=='__main__':
@@ -57,19 +63,3 @@ if __name__=='__main__':
     cover('src/zafer.png','zafer.webp',(0.1,0,0.9,1),1500,84)
     cover('src/yenilgi.png','yenilgi.webp',(0.1,0,0.9,1),1500,84)
     fx()
-    # önizleme
-    P=Image.new('RGB',(1500,1100),(20,70,100)); y=10
-    for pre in ['gemi','enkaz']:
-        x=10
-        for n in [4,3,2,1]:
-            s=Image.open(f'{OUT}{pre}{n}.webp'); s.thumbnail((360,200)); P.paste(s,(x,y),s); x+=s.width+10
-        y+=90
-    x=10
-    for name in ['pat','su']:
-        for k in range(6):
-            s=Image.open(f'{OUT}{name}{k+1}.webp').resize((120,120)); P.paste(s,(x,y),s); x+=122
-    y+=130
-    for n,wd in [('baslik',1480),('zafer',730),('yenilgi',730)]:
-        s=Image.open(OUT+n+'.webp'); s.thumbnail((wd,420)); P.paste(s,(10 if n!='yenilgi' else 760,y)); 
-        if n=='baslik': y+=s.height+10
-    P.save('onizleme.jpg',quality=85)

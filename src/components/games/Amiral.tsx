@@ -68,23 +68,10 @@ const IMG = {
   win: require('../../../assets/amiral/zafer.webp'),
   lose: require('../../../assets/amiral/yenilgi.webp'),
 };
-// Patlama ve su sıçraması kareleri (6'şar)
-const BOOM: ImageSourcePropType[] = [
-  require('../../../assets/amiral/pat1.webp'),
-  require('../../../assets/amiral/pat2.webp'),
-  require('../../../assets/amiral/pat3.webp'),
-  require('../../../assets/amiral/pat4.webp'),
-  require('../../../assets/amiral/pat5.webp'),
-  require('../../../assets/amiral/pat6.webp'),
-];
-const SPLASH: ImageSourcePropType[] = [
-  require('../../../assets/amiral/su1.webp'),
-  require('../../../assets/amiral/su2.webp'),
-  require('../../../assets/amiral/su3.webp'),
-  require('../../../assets/amiral/su4.webp'),
-  require('../../../assets/amiral/su5.webp'),
-  require('../../../assets/amiral/su6.webp'),
-];
+// Patlama ve su sıçraması: 6'şar kare tek şeritte yan yana (EAS güncellemesinde dosya sayısı sınırlı)
+const BOOM: ImageSourcePropType = require('../../../assets/amiral/pat.webp');
+const SPLASH: ImageSourcePropType = require('../../../assets/amiral/su.webp');
+const NF = 6;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 // ---------- Gemi ----------
@@ -264,14 +251,27 @@ const Sea = memo(function Sea({ size }: { size: number }) {
 
 // ---------- Atış izleri ----------
 
-// Kare kare oynayan efekt (patlama, su sıçraması): tek bir zamanlayıcı, kareler sırayla görünür.
+// Şeridin tek karesi (duran görüntü)
+const Frame = memo(function Frame({ strip, k, size, style }: { strip: ImageSourcePropType; k: number; size: number; style?: object }) {
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size, overflow: 'hidden' }, style]}>
+      <Image
+        source={strip}
+        resizeMode="stretch"
+        style={{ position: 'absolute', left: -k * size, top: 0, width: size * NF, height: size }}
+      />
+    </Animated.View>
+  );
+});
+
+// Kare kare oynayan efekt (patlama, su sıçraması): şerit, tek bir zamanlayıcıyla kare kare kayar; sonunda solar.
 const Frames = memo(function Frames({
-  frames,
+  strip,
   size,
   ms,
   onEnd,
 }: {
-  frames: ImageSourcePropType[];
+  strip: ImageSourcePropType;
   size: number;
   ms: number;
   onEnd?: () => void;
@@ -284,24 +284,36 @@ const Frames = memo(function Frames({
       ({ finished }) => finished && end.current?.(),
     );
   }, [a, ms]);
-  const n = frames.length;
-  const e = 0.012;
+  const inp: number[] = [];
+  const out: number[] = [];
+  for (let k = 0; k < NF; k++) {
+    inp.push(k / NF, (k + 1) / NF - 0.001);
+    out.push(-k * size, -k * size);
+  }
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', width: size, height: size }}>
-      {frames.map((src, k) => {
-        const from = k / n;
-        const to = (k + 1) / n;
-        const opacity =
-          k === 0
-            ? a.interpolate({ inputRange: [0, to, to + e], outputRange: [1, 1, 0], extrapolate: 'clamp' })
-            : k === n - 1
-              ? a.interpolate({ inputRange: [from - e, from, 0.85, 1], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' })
-              : a.interpolate({ inputRange: [from - e, from, to, to + e], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' });
-        return (
-          <Animated.Image key={k} source={src} style={{ position: 'absolute', left: 0, top: 0, width: size, height: size, opacity }} />
-        );
-      })}
-    </View>
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        width: size,
+        height: size,
+        overflow: 'hidden',
+        opacity: a.interpolate({ inputRange: [0, 0.88, 1], outputRange: [1, 1, 0] }),
+      }}
+    >
+      <Animated.Image
+        source={strip}
+        resizeMode="stretch"
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: size * NF,
+          height: size,
+          transform: [{ translateX: a.interpolate({ inputRange: inp, outputRange: out, extrapolate: 'clamp' }) }],
+        }}
+      />
+    </Animated.View>
   );
 });
 
@@ -310,7 +322,7 @@ const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: 
   const [playing, setPlaying] = useState(fresh);
   return (
     <View pointerEvents="none" style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
-      <Image source={SPLASH[5]} style={{ position: 'absolute', width: cell * 1.25, height: cell * 1.25, opacity: playing ? 0 : 0.8 }} />
+      <Frame strip={SPLASH} k={5} size={cell * 1.25} style={{ opacity: playing ? 0 : 0.8 }} />
       <View
         style={{
           width: Math.max(3, cell * 0.16),
@@ -320,7 +332,7 @@ const MissMark = memo(function MissMark({ cell, fresh }: { cell: number; fresh: 
           opacity: playing ? 0 : 1,
         }}
       />
-      {playing && <Frames frames={SPLASH} size={cell * 2.3} ms={900} onEnd={() => setPlaying(false)} />}
+      {playing && <Frames strip={SPLASH} size={cell * 2.3} ms={900} onEnd={() => setPlaying(false)} />}
     </View>
   );
 });
@@ -334,13 +346,11 @@ const Smoke = memo(function Smoke({ cell, ms }: { cell: number; ms: number }) {
     return () => lp.stop();
   }, [s, ms]);
   return (
-    <Animated.Image
-      pointerEvents="none"
-      source={BOOM[4]}
+    <Frame
+      strip={BOOM}
+      k={4}
+      size={cell * 1.1}
       style={{
-        position: 'absolute',
-        width: cell * 1.1,
-        height: cell * 1.1,
         opacity: s.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.85, 0] }),
         transform: [
           { translateY: s.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * 0.95] }) },
@@ -374,12 +384,11 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
     <View pointerEvents="none" style={{ width: cell, height: cell, alignItems: 'center', justifyContent: 'center' }}>
       <Smoke cell={cell} ms={ms} />
       {/* yanan ateş */}
-      <Animated.Image
-        source={BOOM[1]}
+      <Frame
+        strip={BOOM}
+        k={1}
+        size={cell * 1.3}
         style={{
-          position: 'absolute',
-          width: cell * 1.3,
-          height: cell * 1.3,
           opacity: boom.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0, 0, 1] }),
           transform: [
             { scaleY: flick.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1.12] }) },
@@ -415,7 +424,7 @@ const HitMark = memo(function HitMark({ cell, fresh }: { cell: number; fresh: bo
             />
           );
         })}
-      {playing && <Frames frames={BOOM} size={cell * 2.4} ms={780} onEnd={() => setPlaying(false)} />}
+      {playing && <Frames strip={BOOM} size={cell * 2.4} ms={780} onEnd={() => setPlaying(false)} />}
     </View>
   );
 });
@@ -475,7 +484,7 @@ const Wreck = memo(function Wreck({ ship, cell, fresh }: { ship: Ship; cell: num
       </View>
       {playing && (
         <View style={{ position: 'absolute', left: w / 2 - boom / 2, top: h / 2 - boom / 2 }}>
-          <Frames frames={BOOM} size={boom} ms={950} onEnd={() => setPlaying(false)} />
+          <Frames strip={BOOM} size={boom} ms={950} onEnd={() => setPlaying(false)} />
         </View>
       )}
     </View>
