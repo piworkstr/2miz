@@ -5,12 +5,13 @@ import { Pressable, Text, View } from 'react-native';
 import { PAPER, PAPER_INK, PAPER_MUTED, SceneScreen, WOOD } from '../../components/SceneScreen';
 import { Loading, Muted } from '../../components/ui';
 import { cardOf, CATS, codeOf, usePartners, usePerks, type Partner, type Perk } from '../../lib/perks';
+import { useL } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { useTheme } from '../../lib/useTheme';
 
 // Avantajlar: anlaşmalı mekanların listesi. Damga kartlarında ilerleme, indirimlerde "Kod" etiketi görünür.
 export default function Perks() {
-  const t = useTheme();
+  const l = useL();
   const { couple, profile } = useSession();
   const partners = usePartners();
   const perks = usePerks(couple?.id);
@@ -23,12 +24,15 @@ export default function Perks() {
   return (
     <SceneScreen
       scene="avantaj"
-      title="Avantajlar"
+      title={l('Avantajlar', 'Perks')}
       onLeft={() => router.back()}
       sub={
         active.length
-          ? `${cities.join(', ')} · ikinize özel hediye ve indirimler`
-          : 'İlk mekanlar ekleniyor. Çok yakında burada ikinize özel hediye ve indirimler olacak.'
+          ? l(`${cities.join(', ')} · ikinize özel hediye ve indirimler`, `${cities.join(', ')} · gifts and discounts just for you two`)
+          : l(
+              'İlk mekanlar ekleniyor. Çok yakında burada ikinize özel hediye ve indirimler olacak.',
+              'The first places are on their way. Gifts and discounts just for you two will be here very soon.',
+            )
       }
     >
       {active.map((p) => (
@@ -36,7 +40,10 @@ export default function Perks() {
       ))}
       {active.length > 0 && (
         <Muted style={{ textAlign: 'center', fontSize: 13 }}>
-          Kart ikinizin; damgayı hanginiz alırsa alsın aynı karta işlenir. Yakında yeni mekânlar eklenecek.
+          {l(
+            'Kart ikinizin; damgayı hanginiz alırsa alsın aynı karta işlenir. Yakında yeni mekânlar eklenecek.',
+            'The card belongs to both of you; whoever gets the stamp, it goes on the same card. More places are coming soon.',
+          )}
         </Muted>
       )}
     </SceneScreen>
@@ -45,6 +52,7 @@ export default function Perks() {
 
 function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean }) {
   const t = useTheme();
+  const l = useL();
   const cat = CATS[p.cat] ?? CATS.diger;
   const card = p.type === 'stamp' ? cardOf(p, perks) : null;
   const code = p.type === 'code' ? codeOf(p, perks) : null;
@@ -67,7 +75,7 @@ function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean })
           {forMe && (
             <View style={{ backgroundColor: t.colors.primary, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 }}>
               <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11, fontWeight: '700', color: t.colors.onPrimary }}>
-                Senin için
+                {l('Senin için', 'For you')}
               </Text>
             </View>
           )}
@@ -76,7 +84,7 @@ function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean })
               style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10, backgroundColor: code.live ? '#E3F4EC' : cat.soft }}
             >
               <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, fontWeight: '700', color: code.live ? '#2E8B6A' : cat.color }}>
-                {code.live ? 'Kod açık' : code.canGet ? 'Kod' : 'Kullanıldı'}
+                {code.live ? l('Kod açık', 'Code active') : code.canGet ? l('Kod', 'Code') : l('Kullanıldı', 'Used')}
               </Text>
             </View>
           )}
@@ -111,7 +119,9 @@ function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean })
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 13, fontWeight: '700', color: PAPER_INK }}>
-                {card.reward ? 'Ödül hazır 🎁' : `${card.filled} / ${card.goal} damga`}
+                {card.reward
+                  ? l('Ödül hazır 🎁', 'Reward ready 🎁')
+                  : l(`${card.filled} / ${card.goal} damga`, `${card.filled} / ${card.goal} stamps`)}
               </Text>
               <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EADBC8', overflow: 'hidden' }}>
                 <View
@@ -123,7 +133,7 @@ function Row({ p, perks, forMe }: { p: Partner; perks: Perk[]; forMe: boolean })
         )}
         <View style={{ backgroundColor: PAPER_INK, borderRadius: 16, paddingVertical: 10, alignItems: 'center' }}>
           <Text maxFontSizeMultiplier={1.2} style={{ color: PAPER, fontWeight: '700', fontSize: 14 }}>
-            {card ? (card.reward ? 'Ödülü al' : 'Damga al') : 'Ayrıntılar'}
+            {card ? (card.reward ? l('Ödülü al', 'Claim reward') : l('Damga al', 'Get a stamp')) : l('Ayrıntılar', 'Details')}
           </Text>
         </View>
       </View>

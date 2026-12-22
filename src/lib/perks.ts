@@ -25,6 +25,7 @@ export const CATS: Record<PartnerCat, { label: string; icon: IconName; color: st
 
 export type Period = 'day' | 'week' | 'month' | 'none';
 export const PERIODS: Record<Period, string> = { day: 'Günde bir', week: 'Haftada bir', month: 'Ayda bir', none: 'Sınırsız' };
+export const PERIODS_EN: Record<Period, string> = { day: 'once a day', week: 'once a week', month: 'once a month', none: 'unlimited' };
 
 export type Partner = {
   id: string;

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, Text, View } from 'react-native';
+import { useL } from '../lib/i18n';
 import { shrink } from '../lib/photos';
 import { useTheme } from '../lib/useTheme';
 import { Button, Muted } from './ui';
@@ -17,6 +18,7 @@ type Props = {
 // O an çekilen fotoğraf (ön ya da arka kamera); galeriden seçim yok, böylece fotoğraf gerçekten o güne ait olur.
 export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
   const t = useTheme();
+  const l = useL();
   const [permission, requestPermission] = useCameraPermissions();
   const [open, setOpen] = useState(false);
   const [facing, setFacing] = useState<'front' | 'back'>('front');
@@ -31,7 +33,11 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
     if (!permission?.granted) {
       const res = await requestPermission();
       if (!res.granted) {
-        setError(res.canAskAgain ? 'Selfie için kamera izni gerekli.' : 'Kamera izni kapalı. Ayarlardan açabilirsin.');
+        setError(
+          res.canAskAgain
+            ? l('Selfie için kamera izni gerekli.', 'Camera access is needed for a selfie.')
+            : l('Kamera izni kapalı. Ayarlardan açabilirsin.', 'Camera access is off. You can turn it on in Settings.'),
+        );
         return;
       }
     }
@@ -48,7 +54,11 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
       onChange(await shrink(pic.uri, { width: pic.width, height: pic.height, orientation: pic.exif?.Orientation }));
       setOpen(false);
     } catch {
-      setError(ready ? 'Fotoğraf çekilemedi, tekrar dene.' : 'Kamera hazırlanıyor, bir saniye sonra tekrar dene.');
+      setError(
+        ready
+          ? l('Fotoğraf çekilemedi, tekrar dene.', "Couldn't take the photo, try again.")
+          : l('Kamera hazırlanıyor, bir saniye sonra tekrar dene.', 'The camera is getting ready, try again in a second.'),
+      );
     } finally {
       setBusy(false);
     }
@@ -60,7 +70,7 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
         <Image source={{ uri: `data:image/jpeg;base64,${value}` }} style={{ width: '100%', aspectRatio: aspect, borderRadius: radius }} />
         <Pressable onPress={() => onChange(null)} style={{ alignItems: 'center', padding: 6 }}>
           <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontFamily: t.fonts.body }}>
-            Yeniden çek
+            {l('Yeniden çek', 'Retake')}
           </Text>
         </Pressable>
       </View>
@@ -76,7 +86,7 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
           <Pressable
             onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
             hitSlop={10}
-            accessibilityLabel="Kamerayı çevir"
+            accessibilityLabel={l('Kamerayı çevir', 'Flip camera')}
             style={({ pressed }) => ({
               position: 'absolute',
               right: 12,
@@ -98,8 +108,8 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
           )}
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button style={{ flex: 1 }} label="Vazgeç" variant="secondary" onPress={() => setOpen(false)} />
-          <Button style={{ flex: 1 }} label="Çek" onPress={shoot} busy={busy} />
+          <Button style={{ flex: 1 }} label={l('Vazgeç', 'Cancel')} variant="secondary" onPress={() => setOpen(false)} />
+          <Button style={{ flex: 1 }} label={l('Çek', 'Shoot')} onPress={shoot} busy={busy} />
         </View>
       </View>
     );
@@ -121,7 +131,7 @@ export function SelfieCamera({ value, onChange, hint, aspect = 3 / 4 }: Props) {
       >
         <Ionicons name="camera-outline" size={30} color={t.colors.primary} />
         <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600', fontFamily: t.fonts.button }}>
-          Fotoğraf çek
+          {l('Fotoğraf çek', 'Take a photo')}
         </Text>
         {hint && <Muted style={{ textAlign: 'center', paddingHorizontal: 12 }}>{hint}</Muted>}
       </Pressable>

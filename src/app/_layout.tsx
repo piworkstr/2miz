@@ -15,7 +15,7 @@ import { installCrashLog } from '../lib/crashLog';
 import { Loading, Muted, Title } from '../components/ui';
 import { DEMO_COUPLE } from '../lib/demoPersona';
 import { useMaintenance } from '../lib/maintenance';
-import { LangProvider } from '../lib/i18n';
+import { LangProvider, useL } from '../lib/i18n';
 import { OnboardingProvider } from '../lib/onboarding';
 import { SessionProvider, useSession } from '../lib/session';
 import { useTheme } from '../lib/useTheme';
@@ -37,12 +37,16 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
 // Bakım ekranı: panelden bakım modu açıkken herkes bunu görür (kurucu çift hariç).
 function Maintenance({ message }: { message?: string }) {
   const theme = useTheme();
+  const l = useL();
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.bg, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 12 }}>
-      <Title>Kısa bir bakım arası</Title>
+      <Title>{l('Kısa bir bakım arası', 'A short maintenance break')}</Title>
       <Muted style={{ textAlign: 'center', fontSize: 16 }}>
         {message?.trim() ||
-          'bir iz’i sizin için daha iyi hale getiriyoruz. Anılarınız ve çiftliğiniz güvende; kısa süre sonra yeniden buradayız.'}
+          l(
+            'bir iz’i sizin için daha iyi hale getiriyoruz. Anılarınız ve çiftliğiniz güvende; kısa süre sonra yeniden buradayız.',
+            "We're making bir iz better for you. Your memories and your farm are safe; we'll be back shortly.",
+          )}
       </Muted>
     </View>
   );

@@ -4,7 +4,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, Card, Input, Loading, Muted, Screen, T, Title } from '../../components/ui';
-import { trDate } from '../../lib/date';
+import { enDate, trDate } from '../../lib/date';
+import { useLang, useL, type Lang } from '../../lib/i18n';
 import {
   addStamp,
   cardOf,
@@ -12,6 +13,7 @@ import {
   codeOf,
   getCode,
   PERIODS,
+  PERIODS_EN,
   redeemReward,
   usePartners,
   usePerks,
@@ -28,6 +30,7 @@ const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+const dateOf = (lang: Lang, ms: number) => (lang === 'en' ? enDate(new Date(ms)) : trDate(new Date(ms)));
 const hhmm = (ms: number) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -37,6 +40,7 @@ const hhmm = (ms: number) => {
 // "c" parametresi kasadaki karekoddan gelir (uygulama içi okuyucu ya da telefonun kamerası); gelince damga hemen işlenir.
 export default function PerkDetail() {
   const t = useTheme();
+  const l = useL();
   const { id, c } = useLocalSearchParams<{ id: string; c?: string }>();
   const { user, couple, profile, partnerName } = useSession();
   const partners = usePartners();
@@ -66,11 +70,11 @@ export default function PerkDetail() {
       <Pressable onPress={back} hitSlop={12} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Ionicons name="chevron-back" size={22} color={t.colors.text} />
         <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.text, fontSize: 15, fontFamily: t.fonts.body }}>
-          {tx(t, 'Avantajlar')}
+          {tx(t, l('Avantajlar', 'Perks'))}
         </Text>
       </Pressable>
       {!p ? (
-        <Muted>Bu mekan şu an listede değil.</Muted>
+        <Muted>{l('Bu mekan şu an listede değil.', "This place isn't on the list right now.")}</Muted>
       ) : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -97,7 +101,7 @@ export default function PerkDetail() {
               perks={perks}
               couple={couple}
               uid={user.uid}
-              names={`${profile?.name ?? 'Sen'} ve ${partnerName}`}
+              names={l(`${profile?.name ?? 'Sen'} ve ${partnerName}`, `${profile?.name ?? 'You'} and ${partnerName}`)}
               now={now}
               result={result}
               onResult={setResult}
@@ -124,6 +128,8 @@ function StampCard(props: {
 }) {
   const { p, perks, couple, uid, now, result } = props;
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const card = cardOf(p, perks, now);
   const [manual, setManual] = useState(false);
   const [code, setCode] = useState('');
@@ -154,10 +160,15 @@ function StampCard(props: {
       {showing && (
         <Card style={{ backgroundColor: t.colors.successSoft, borderColor: t.colors.success, alignItems: 'center', gap: 6 }}>
           <Ionicons name="gift" size={36} color={t.colors.success} />
-          <T style={{ fontSize: 20, fontWeight: '700', color: t.colors.success, textAlign: 'center' }}>Ödül geçerli</T>
+          <T style={{ fontSize: 20, fontWeight: '700', color: t.colors.success, textAlign: 'center' }}>
+            {l('Ödül geçerli', 'Reward valid')}
+          </T>
           <T style={{ textAlign: 'center' }}>{p.offer}</T>
           <Muted style={{ textAlign: 'center' }}>
-            {`Bu ekranı kasada gösterin · ${hhmm(showing.atMs)} · kalan ${clock(showing.atMs + REWARD_SHOW_MS - now)}`}
+            {l(
+              `Bu ekranı kasada gösterin · ${hhmm(showing.atMs)} · kalan ${clock(showing.atMs + REWARD_SHOW_MS - now)}`,
+              `Show this screen at the counter · ${hhmm(showing.atMs)} · ${clock(showing.atMs + REWARD_SHOW_MS - now)} left`,
+            )}
           </Muted>
         </Card>
       )}
@@ -165,7 +176,7 @@ function StampCard(props: {
       <Card style={{ backgroundColor: t.colors.primarySoft, borderColor: t.colors.primarySoft, gap: 14 }}>
         <View style={{ gap: 2 }}>
           <T style={{ fontSize: 17, fontWeight: '700', color: t.colors.onPrimarySoft }}>{p.offer}</T>
-          <Muted>{`${props.names}’in ortak kartı`}</Muted>
+          <Muted>{l(`${props.names}’in ortak kartı`, `${props.names}’s shared card`)}</Muted>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {Array.from({ length: card.goal }, (_, i) => (
@@ -188,26 +199,56 @@ function StampCard(props: {
           ))}
         </View>
         <T style={{ color: t.colors.onPrimarySoft, fontWeight: '600' }}>
-          {card.reward ? 'Kart doldu, ödülünüz hazır 🎁' : `${card.goal - card.filled} damga kaldı`}
+          {card.reward
+            ? l('Kart doldu, ödülünüz hazır 🎁', 'Card full, your reward is ready 🎁')
+            : l(
+                `${card.goal - card.filled} damga kaldı`,
+                `${card.goal - card.filled} ${card.goal - card.filled === 1 ? 'stamp' : 'stamps'} to go`,
+              )}
         </T>
       </Card>
 
-      {result === 'ok' && <Note icon="checkmark-circle" color={t.colors.success} text="Damga eklendi. Afiyet olsun!" />}
-      {result === 'today' && <Note icon="time" color={t.colors.muted} text="Bugün bu mekandan damganızı aldınız. Yarın yine bekleriz." />}
+      {result === 'ok' && (
+        <Note icon="checkmark-circle" color={t.colors.success} text={l('Damga eklendi. Afiyet olsun!', 'Stamp added. Enjoy!')} />
+      )}
+      {result === 'today' && (
+        <Note
+          icon="time"
+          color={t.colors.muted}
+          text={l(
+            'Bugün bu mekandan damganızı aldınız. Yarın yine bekleriz.',
+            "You've already got today's stamp here. See you again tomorrow.",
+          )}
+        />
+      )}
       {result === 'bad' && (
-        <Note icon="alert-circle" color={t.colors.primary} text="Kod geçmedi. Kasadaki karttaki kodu yeniden okutun ya da elle girin." />
+        <Note
+          icon="alert-circle"
+          color={t.colors.primary}
+          text={l(
+            'Kod geçmedi. Kasadaki karttaki kodu yeniden okutun ya da elle girin.',
+            "That code didn't work. Scan the card at the counter again or type the code.",
+          )}
+        />
       )}
 
       {card.reward ? (
         <>
-          <Button label="Kasadayım, ödülü kullan" onPress={redeem} busy={busy} />
-          <Muted style={{ textAlign: 'center' }}>Dokununca ödül ekranı açılır ve kart sıfırlanır; kasada görevliye gösterin.</Muted>
+          <Button label={l('Kasadayım, ödülü kullan', "I'm at the counter, use my reward")} onPress={redeem} busy={busy} />
+          <Muted style={{ textAlign: 'center' }}>
+            {l(
+              'Dokununca ödül ekranı açılır ve kart sıfırlanır; kasada görevliye gösterin.',
+              'Tapping opens the reward screen and resets the card; show it to the staff at the counter.',
+            )}
+          </Muted>
         </>
       ) : card.today ? (
-        <Muted style={{ textAlign: 'center' }}>Bugünkü damga alındı. Günde bir damga işlenir.</Muted>
+        <Muted style={{ textAlign: 'center' }}>
+          {l('Bugünkü damga alındı. Günde bir damga işlenir.', "Today's stamp is in. One stamp per day.")}
+        </Muted>
       ) : (
         <>
-          <Button label="Kasadaki kodu okut" onPress={() => router.push('/perks/scan')} />
+          <Button label={l('Kasadaki kodu okut', 'Scan the code at the counter')} onPress={() => router.push('/perks/scan')} />
           {manual ? (
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Input
@@ -220,17 +261,17 @@ function StampCard(props: {
                       .toUpperCase(),
                   )
                 }
-                placeholder="Karttaki 6 haneli kod"
+                placeholder={l('Karttaki 6 haneli kod', '6-digit code on the card')}
                 autoCapitalize="characters"
                 autoCorrect={false}
                 style={{ flex: 1, letterSpacing: 2 }}
               />
-              <Button label="Ekle" onPress={enter} busy={busy} style={{ minHeight: 50 }} />
+              <Button label={l('Ekle', 'Add')} onPress={enter} busy={busy} style={{ minHeight: 50 }} />
             </View>
           ) : (
             <Pressable onPress={() => setManual(true)} style={{ alignSelf: 'center', paddingVertical: 4 }}>
               <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.primary, fontWeight: '600', fontFamily: t.fonts.button }}>
-                {tx(t, 'Kodu elle gir')}
+                {tx(t, l('Kodu elle gir', 'Type the code'))}
               </Text>
             </Pressable>
           )}
@@ -238,13 +279,18 @@ function StampCard(props: {
       )}
 
       <Muted>
-        {p.welcome && !card.used ? 'İlk damganız bizden: ilk okutmada iki damga işlenir. ' : ''}
-        İkiniz de damga ekleyebilirsiniz; kart ortaktır. Günde bir damga işlenir.
+        {p.welcome && !card.used
+          ? l('İlk damganız bizden: ilk okutmada iki damga işlenir. ', 'Your first stamp is on us: the first scan adds two stamps. ')
+          : ''}
+        {l(
+          'İkiniz de damga ekleyebilirsiniz; kart ortaktır. Günde bir damga işlenir.',
+          'Either of you can add stamps; the card is shared. One stamp per day.',
+        )}
       </Muted>
       {card.last && (
         <Muted
           style={{ fontSize: 12 }}
-        >{`Son damga: ${trDate(new Date(card.last.atMs))}${who(card.last.by) ? `, ${who(card.last.by)}` : ''}`}</Muted>
+        >{`${l('Son damga', 'Last stamp')}: ${dateOf(lang, card.last.atMs)}${who(card.last.by) ? `, ${who(card.last.by)}` : ''}`}</Muted>
       )}
     </>
   );
@@ -252,6 +298,8 @@ function StampCard(props: {
 
 function CodeCard({ p, perks, couple, uid, now }: { p: Partner; perks: Perk[]; couple: Couple; uid: string; now: number }) {
   const t = useTheme();
+  const l = useL();
+  const { lang } = useLang();
   const st = codeOf(p, perks, now);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -262,15 +310,19 @@ function CodeCard({ p, perks, couple, uid, now }: { p: Partner; perks: Perk[]; c
     try {
       await getCode(couple, uid, p, perks);
     } catch {
-      setError('Kod alınamadı; bağlantıyı kontrol edip tekrar deneyin.');
+      setError(l('Kod alınamadı; bağlantıyı kontrol edip tekrar deneyin.', "Couldn't get the code; check your connection and try again."));
     } finally {
       setBusy(false);
     }
   }
+  const ttl = p.ttlMin ?? 15;
   const rule =
     st.period === 'none'
-      ? `Kod ${p.ttlMin ?? 15} dakika geçerlidir.`
-      : `Kod tek kullanımlıktır ve ${p.ttlMin ?? 15} dakika geçerlidir; ${PERIODS[st.period].toLocaleLowerCase('tr')} alınabilir.`;
+      ? l(`Kod ${ttl} dakika geçerlidir.`, `The code is valid for ${ttl} minutes.`)
+      : l(
+          `Kod tek kullanımlıktır ve ${ttl} dakika geçerlidir; ${PERIODS[st.period].toLocaleLowerCase('tr')} alınabilir.`,
+          `The code is single-use and valid for ${ttl} minutes; you can get one ${PERIODS_EN[st.period]}.`,
+        );
   return (
     <>
       <Card style={{ gap: 4 }}>
@@ -279,7 +331,7 @@ function CodeCard({ p, perks, couple, uid, now }: { p: Partner; perks: Perk[]; c
       </Card>
       {st.live ? (
         <Card style={{ alignItems: 'center', gap: 8, borderColor: t.colors.success, backgroundColor: t.colors.successSoft }}>
-          <Muted>Bu ekranı görevliye gösterin</Muted>
+          <Muted>{l('Bu ekranı görevliye gösterin', 'Show this screen to the staff')}</Muted>
           <Text
             maxFontSizeMultiplier={1.1}
             selectable
@@ -290,20 +342,28 @@ function CodeCard({ p, perks, couple, uid, now }: { p: Partner; perks: Perk[]; c
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="time-outline" size={16} color={t.colors.success} />
             <Text maxFontSizeMultiplier={1.25} style={{ color: t.colors.success, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-              {`${clock(st.expiresAt - now)} geçerli`}
+              {l(`${clock(st.expiresAt - now)} geçerli`, `valid for ${clock(st.expiresAt - now)}`)}
             </Text>
           </View>
         </Card>
       ) : st.canGet ? (
         <>
-          <Button label="Kasadayım, kodu göster" onPress={show} busy={busy} />
-          <Muted style={{ textAlign: 'center' }}>Kodu mekandayken alın; süre dokunduğunuz an başlar.</Muted>
+          <Button label={l('Kasadayım, kodu göster', "I'm at the counter, show the code")} onPress={show} busy={busy} />
+          <Muted style={{ textAlign: 'center' }}>
+            {l(
+              'Kodu mekandayken alın; süre dokunduğunuz an başlar.',
+              'Get the code while you are there; the timer starts the moment you tap.',
+            )}
+          </Muted>
         </>
       ) : (
         <Note
           icon="checkmark-circle"
           color={t.colors.muted}
-          text={`Bu dönemki hakkınızı kullandınız.${st.nextAt ? ` Yenisi ${trDate(new Date(st.nextAt))} günü açılır.` : ''}`}
+          text={
+            l('Bu dönemki hakkınızı kullandınız.', "You've used this period's code.") +
+            (st.nextAt ? l(` Yenisi ${dateOf(lang, st.nextAt)} günü açılır.`, ` The next one opens on ${dateOf(lang, st.nextAt)}.`) : '')
+          }
         />
       )}
       {!!error && <Note icon="alert-circle" color={t.colors.primary} text={error} />}
