@@ -2,13 +2,16 @@ import * as Haptics from '../../lib/haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { openFarmBonus } from '../../lib/farm';
-import { BONUS_ITEMS, type FarmBonus } from '../../lib/farmBonus';
+import { BONUS_ITEMS, BONUS_ITEMS_EN, type FarmBonus } from '../../lib/farmBonus';
+import { useLang } from '../../lib/i18n';
 import { useTheme } from '../../lib/useTheme';
 
 // Yönetimden gelen hediye paketi: ekranın ortasında büyük, sallanan bir paket. Dokununca açılır ve içindekiler çiftliğe eklenir.
 // Dışına dokununca "sonra aç": paket durur, çiftliğe bir sonraki girişte yine çıkar.
 export function FarmBonusGift({ bonus, coupleId, uid, onClose }: { bonus: FarmBonus; coupleId: string; uid: string; onClose: () => void }) {
   const t = useTheme();
+  const { lang } = useLang();
+  const l = (tr: string, en: string) => (lang === 'en' ? en : tr);
   const [busy, setBusy] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -36,19 +39,20 @@ export function FarmBonusGift({ bonus, coupleId, uid, onClose }: { bonus: FarmBo
     try {
       const got = await openFarmBonus(coupleId, uid, bonus.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setOpened(got ?? 'Paket açıldı');
+      setOpened(got ?? l('Paket açıldı', 'Package opened'));
     } catch {
-      setError('Açılamadı; bağlantıyı kontrol edip tekrar dokun.');
+      setError(l('Açılamadı; bağlantıyı kontrol edip tekrar dokun.', "Couldn't open it; check your connection and tap again."));
     } finally {
       setBusy(false);
     }
   }
 
   const items: { n: number; label: string }[] = [];
-  if (bonus.coins > 0) items.push({ n: bonus.coins, label: 'altın' });
-  if (bonus.xp > 0) items.push({ n: bonus.xp, label: 'tecrübe' });
+  if (bonus.coins > 0) items.push({ n: bonus.coins, label: l('altın', 'gold') });
+  if (bonus.xp > 0) items.push({ n: bonus.xp, label: l('tecrübe', 'XP') });
   for (const [k, n] of Object.entries(bonus.stock ?? {}))
-    if (n > 0) items.push({ n, label: (BONUS_ITEMS[k] ?? k).toLocaleLowerCase('tr') });
+    if (n > 0)
+      items.push({ n, label: lang === 'en' ? (BONUS_ITEMS_EN[k] ?? k).toLowerCase() : (BONUS_ITEMS[k] ?? k).toLocaleLowerCase('tr') });
 
   return (
     <Pressable
@@ -95,7 +99,7 @@ export function FarmBonusGift({ bonus, coupleId, uid, onClose }: { bonus: FarmBo
             maxFontSizeMultiplier={1.0}
             style={{ fontFamily: t.fonts.title, fontSize: 34, lineHeight: 38, color: '#5A3E0A', textAlign: 'center' }}
           >
-            {opened ? 'Çiftliğinize eklendi!' : 'bir iz’den hediye!'}
+            {opened ? l('Çiftliğinize eklendi!', 'Added to your farm!') : l('bir iz’den hediye!', 'A gift from bir iz!')}
           </Text>
           {!!bonus.note && !opened && (
             <Text
@@ -127,14 +131,14 @@ export function FarmBonusGift({ bonus, coupleId, uid, onClose }: { bonus: FarmBo
           )}
           <View style={{ backgroundColor: '#E0A43A', borderRadius: 22, paddingHorizontal: 26, paddingVertical: 12, marginTop: 4 }}>
             <Text maxFontSizeMultiplier={1.0} style={{ fontSize: 17, fontWeight: '800', color: '#fff' }}>
-              {opened ? 'Harika' : busy ? 'Açılıyor…' : 'Paketi aç'}
+              {opened ? l('Harika', 'Great') : busy ? l('Açılıyor…', 'Opening…') : l('Paketi aç', 'Open the package')}
             </Text>
           </View>
         </Pressable>
       </Animated.View>
       {!opened && (
         <Text maxFontSizeMultiplier={1.0} style={{ color: '#fff', fontSize: 13, marginTop: 14, fontWeight: '600' }}>
-          Sonra açmak için boşluğa dokun
+          {l('Sonra açmak için boşluğa dokun', 'Tap outside to open it later')}
         </Text>
       )}
     </Pressable>

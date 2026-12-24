@@ -29,6 +29,23 @@ export const BONUS_ITEMS: Record<string, string> = {
   recel: 'Reçel',
   ballisut: 'Ballı süt',
 };
+// İngilizce adlar (yalnız ekranda; kayıtlara ve çiftlik günlüğüne Türkçe ad yazılır).
+export const BONUS_ITEMS_EN: Record<string, string> = {
+  bugday: 'Wheat',
+  havuc: 'Carrot',
+  domates: 'Tomato',
+  misir: 'Corn',
+  cilek: 'Strawberry',
+  egg: 'Egg',
+  milk: 'Milk',
+  honey: 'Honey',
+  ekmek: 'Bread',
+  omlet: 'Omelette',
+  peynir: 'Cheese',
+  kek: 'Cake',
+  recel: 'Jam',
+  ballisut: 'Honey milk',
+};
 export const BONUS_MAX = { coins: 100000, xp: 5000, item: 99 };
 
 // "500 altın, 50 tecrübe, 3 yumurta"

@@ -1,4 +1,5 @@
 import { Image, Text, View, type ViewStyle } from 'react-native';
+import { useL } from '../lib/i18n';
 import { photoUri, type Photo } from '../lib/photos';
 
 // Albüm her temada aynı "gerçek polaroid" görünümünde kalır; basılı albümle birebir olsun diye.
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function Polaroid({ photo, name, tilt = 0, aspect = 1, style, empty, noteHint }: Props) {
+  const l = useL();
   return (
     <View
       style={[
@@ -41,7 +43,7 @@ export function Polaroid({ photo, name, tilt = 0, aspect = 1, style, empty, note
       ) : (
         <View style={{ width: '100%', aspectRatio: aspect, backgroundColor: '#F3ECE8', alignItems: 'center', justifyContent: 'center' }}>
           <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: HAND, fontSize: 20, color: '#B9A9A3', textAlign: 'center' }}>
-            {empty ?? 'henüz yok'}
+            {empty ?? l('henüz yok', 'not yet')}
           </Text>
         </View>
       )}
