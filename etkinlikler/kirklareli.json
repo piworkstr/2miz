@@ -1,7 +1,9 @@
 {
   "city": "Kırklareli",
   "items": [
-    {"title":"Mahşerde Bile","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Lüleburgaz Yıldızları Sanat Akademisi Kerim Budak Çal Salonu","url":"https://biletsirasi.com/tiyatro/mahserde-bile#city=kirklareli"},
-    {"title":"Serdar Nalçakar - Çok Bozdu","day":"2027-01-15","cat":"standup","venue":"Teşrif Sahne, Lüleburgaz","url":"https://biletinial.com/tr-tr/tiyatro/serdar-nalcakar-tek-kisilik-gosteri","price":"600 TL'den başlar"}
+    {"title":"Çalgılı Sohbetler - Türkülerin Dili","day":"2027-01-10","time":"20:00","cat":"gosteri","venue":"Lüleburgaz Yıldızları Sanat Akademisi Kerim Budak Çal Salonu","url":"https://biletsirasi.com/tiyatro/calgili-sohbetler-turkulerin-dili","price":"1.120 TL'den başlar"},
+    {"title":"Serdar Nalçakar - Çok Bozdu","day":"2027-01-15","cat":"standup","venue":"Teşrif Sahne, Lüleburgaz","url":"https://biletinial.com/tr-tr/tiyatro/serdar-nalcakar-tek-kisilik-gosteri","price":"600 TL'den başlar"},
+    {"title":"Bir 80'ler Hikayesi - Müfit Can Saçıntı","day":"2027-01-18","time":"20:00","cat":"gosteri","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletsirasi.com/tiyatro/bir-80ler-hikayesi-mufit-can-sacinti","price":"1.385 TL'den başlar"},
+    {"title":"Çok Güzel Hareketler 2","day":"2027-02-06","time":"15:30","cat":"gosteri","venue":"Lüleburgaz Yıldızları Sanat Akademisi Cahit Irgat Salonu","url":"https://biletsirasi.com/tiyatro/cok-guzel-hareketler-2","price":"1.900 TL'den başlar"}
   ]
 }

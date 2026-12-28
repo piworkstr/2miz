@@ -1,12 +1,6 @@
 {
   "city": "Kocaeli",
   "items": [
-    {"title":"Kurtuluş Kuş","day":"2026-12-23","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2026-12-23-kurtulus-kus-live-in-koesekoey-12078470"},
-    {"title":"Tuğra Alparslan Çorbacı - Momentum Stand-Up","day":"2026-12-23","time":"20:00","cat":"standup","venue":"Tiyatro 262","url":"https://biletinial.com/tr-tr/tiyatro/tugra-alparslan-corbaci-momentum-stand-up","price":"400 TL'den başlar"},
-    {"title":"Anadolu Ateşi","day":"2026-12-24","time":"20:30","cat":"gosteri","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://www.biletix.com/etkinlik/5RG88/TURKIYE/tr/anadolu-atesi-24-12-2026-kocaeli","price":"2.500 TL'den başlar"},
-    {"title":"Sergen Deveci - Ketenpere / Olan Stand Up","day":"2026-12-26","time":"20:30","cat":"standup","venue":"Alternaif Tiyatro, İzmit","url":"https://biletinial.com/tr-tr/tiyatro/sergen-deveci-ketenpere-olan-stand-up","price":"950 TL'den başlar"},
-    {"title":"Ersay Üner","day":"2026-12-26","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S589/TURKIYE/tr/ersay-uner-26-12-2026-kocaeli","price":"855 TL'den başlar"},
-    {"title":"4'lü Stand-Up Gecesi","day":"2026-12-27","cat":"standup","venue":"Saraka Kültür Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/4-lu-stand-up-gecesi","price":"300 TL'den başlar"},
     {"title":"Dj Ali Taş ile 90'lar 2000'ler Pop Gecesi - Yılbaşı Özel","day":"2026-12-31","time":"21:00","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://www.biletix.com/etkinlik/5S595/TURKIYE/tr/dj-ali-tas-ile-90-lar-2000ler-pop-gecesi-yilbasi-ozel-31-12-2026-kocaeli","price":"342 TL'den başlar"},
     {"title":"Kurtuluş Kuş","day":"2027-01-02","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2027-01-02-kurtulus-kus-live-in-koesekoey-12101564"},
     {"title":"O.M.G","day":"2027-01-08","cat":"tiyatro","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/omg","price":"1.250 TL'den başlar"},
@@ -25,6 +19,8 @@
     {"title":"Rubato","day":"2027-01-29","cat":"konser","venue":"Hayal Kahvesi Kocaeli","url":"https://concerty.com/tickets/2027-01-29-rubato-live-in-koesekoey-12028245"},
     {"title":"Koray Avcı","day":"2027-01-30","cat":"konser","venue":"Jolly Joker Kocaeli","url":"https://concerty.com/tickets/2027-01-30-koray-avci-live-in-koesekoey-12049380"},
     {"title":"7 Kocalı Hürmüz Müzikali","day":"2027-01-30","cat":"gosteri","venue":"Kocaeli Büyükşehir Belediyesi Uluslararası Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1.350 TL'den başlar"},
-    {"title":"Anlatanadam","day":"2027-01-31","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/anlatanadam","price":"950 TL'den başlar"}
+    {"title":"Anlatanadam","day":"2027-01-31","cat":"gosteri","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/anlatanadam","price":"950 TL'den başlar"},
+    {"title":"Morkomedyen","day":"2027-02-01","time":"20:00","cat":"standup","venue":"Çayırova Prof. Dr. Necmettin Erbakan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1.499 TL'den başlar"},
+    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2027-02-07","time":"19:00","cat":"standup","venue":"Darıca Adnan Menderes Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.000 TL'den başlar"}
   ]
 }

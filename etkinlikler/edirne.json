@@ -1,8 +1,6 @@
 {
   "city": "Edirne",
   "items": [
-    {"title":"Bahadır Macit","day":"2026-12-23","time":"22:00","cat":"konser","venue":"Cherry Lounge Edirne","url":"https://www.biletimgo.com/etkinlik/bahadir-macit-edirne-konseri-32014"},
-    {"title":"Taladro","day":"2026-12-24","time":"22:00","cat":"konser","venue":"Cherry Lounge Edirne","url":"https://biletsirasi.com/konser/taladro#city=edirne","price":"650 TL'den başlar"},
     {"title":"Berkan Aytekin - Tek Kişilik Stand Up","day":"2027-01-09","cat":"standup","venue":"22 Station Pub, Edirne","url":"https://biletinial.com/tr-tr/tiyatro/berkan-aytekin-tek-kisilik-stand-up-gosterisi","price":"500 TL'den başlar"},
     {"title":"Kaç Baba Kaç","day":"2027-01-13","cat":"tiyatro","venue":"Edirne Belediyesi Atatürk Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kac-baba-kac-tiyatro-oyunu","price":"1100 TL'den başlar"},
     {"title":"Meksika Açmazı - İyi Misin?","day":"2027-01-14","cat":"gosteri","venue":"Edirne Halk Eğitim Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/meksika-acmazi-talk-show","price":"1250 TL'den başlar"},

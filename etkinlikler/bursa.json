@@ -1,30 +1,28 @@
 {
   "city": "Bursa",
   "items": [
-    {"title":"Bursa Stand Up Gecesi","day":"2026-12-23","cat":"standup","venue":"Studyou Sahne","url":"https://biletinial.com/tr-tr/tiyatro/bursa-stand-up-gecesi","price":"200 TL'den başlar"},
-    {"title":"BBDSO - Yeni Yıl Konseri","day":"2026-12-24","cat":"konser","venue":"Merinos Atatürk Kongre ve Kültür Merkezi","url":"https://www.bursasenfoni.com/konser_detay/yeni-yil-konseri/174"},
-    {"title":"Hayatım Yalan - Mehmet Ali Erbil","day":"2026-12-24","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/hayatim-yalan-mehmet-ali-erbil","price":"1250 TL'den başlar"},
-    {"title":"Bir Tayyareci Vecihi Hürkuş","day":"2026-12-24","cat":"tiyatro","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/bir-tayyareci-vecihi-hurkus-tiyatro","price":"650 TL'den başlar"},
-    {"title":"Harry's Magic Symphony","day":"2026-12-25","cat":"konser","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/muzik/harrys-magic-symphony","price":"1810 TL'den başlar"},
-    {"title":"Redd","day":"2026-12-26","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://www.biletix.com/etkinlik/5EAO4/IZMIR/tr/redd-26-12-2026-bursa","price":"899 TL'den başlar"},
-    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2026-12-27","time":"19:00","cat":"standup","venue":"Podyum Sanat Mahal","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up?cinemaBranchId=15736","price":"1000 TL'den başlar"},
     {"title":"Hamlet","day":"2026-12-29","cat":"tiyatro","venue":"Bursa Aspera Sahne","url":"https://biletinial.com/tr-tr/tiyatro/hamlet-aspera","price":"1000 TL'den başlar"},
     {"title":"The Illusionist - Enver Ertaş","day":"2027-01-02","cat":"gosteri","venue":"Podyum Sanat Mahal","url":"https://biletinial.com/tr-tr/tiyatro/the-ullusionist-enver-ertas","price":"600 TL'den başlar"},
     {"title":"Etekler ve Pantolonlar","day":"2027-01-07","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/etekler-ve-pantolonlar","price":"1.500 TL'den başlar"},
     {"title":"Flashback 90'lar Türkçe Pop Gecesi","day":"2027-01-08","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://biletinial.com/tr-tr/muzik/flashback-90lar-turkce-pop-gecesi","price":"350 TL'den başlar"},
     {"title":"Eser Yenenler ile İtiraf Et","day":"2027-01-11","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/eser-yenenler-ile-itiraf-et","price":"1500 TL'den başlar"},
     {"title":"Baba","day":"2027-01-12","cat":"tiyatro","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/baba-oyunu","price":"2750 TL'den başlar"},
+    {"title":"Çok Küçük Bir İhtimalin Hikayesi","day":"2027-01-13","time":"20:30","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/cok-kucuk-bir-ihtimalin-hikayesi"},
     {"title":"Hayko Cepkin","day":"2027-01-14","cat":"konser","venue":"Merinos AKKM Osmangazi Salonu","url":"https://concerty.com/tickets/2027-01-14-hayko-cepkin-live-in-bursa-12049375"},
     {"title":"Yüksek Sadakat","day":"2027-01-15","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://biletinial.com/tr-tr/muzik/yuksek-sadakat","price":"800 TL'den başlar"},
     {"title":"İclal Aydın - Ama Değil, Rağmen","day":"2027-01-16","cat":"gosteri","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ama-degil-ragmen","price":"1000 TL'den başlar"},
     {"title":"Bulaşıkçılar","day":"2027-01-16","cat":"tiyatro","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/bulasikcilar","price":"1.200 TL'den başlar"},
+    {"title":"Reckol","day":"2027-01-17","time":"19:00","cat":"konser","venue":"Hayal Kahvesi Bursa","url":"https://www.eventworld.com/reckol-bursa-tickets-17-01-2027/event/643589"},
     {"title":"İte Kaka","day":"2027-01-18","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ite-kaka-ss","price":"1.200 TL'den başlar"},
     {"title":"Özlem Kosif - Hayatım Yanlış Anlama","day":"2027-01-20","cat":"standup","venue":"Podyum Sanat Mahal","url":"https://biletinial.com/tr-tr/tiyatro/ozlem-kosif-hayatim-yanlis-anlama","price":"750 TL'den başlar"},
     {"title":"Sefa Doğanay - Tek mi Sandınız?","day":"2027-01-23","cat":"standup","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/sefa-doganay-kokpit","price":"1.050 TL'den başlar"},
     {"title":"Ezginin Günlüğü","day":"2027-01-25","cat":"konser","venue":"Bursa Tayyare Kültür Merkezi","url":"https://concerty.com/tickets/2027-01-25-ezginin-gunlugu-live-in-bursa-12064972"},
     {"title":"7 Kocalı Hürmüz Müzikali","day":"2027-01-27","cat":"gosteri","venue":"Merinos AKKM Osmangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1.350 TL'den başlar"},
+    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2027-01-27","time":"20:30","cat":"standup","venue":"Podyum Sanat Mahal","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.000 TL'den başlar"},
     {"title":"Hadi Öldürsene Canikom","day":"2027-01-29","cat":"tiyatro","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/hadi-oldursene-canikom-tiyatro-etkinligi","price":"1.310 TL'den başlar"},
     {"title":"Ali Congun - Adliye Çayı Stand Up","day":"2027-01-30","cat":"standup","venue":"Merinos AKKM Orhangazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/ali-congun-adliye-cayi-stand-up","price":"1.000 TL'den başlar"},
-    {"title":"Özgür Turhan - Yepyenisi","day":"2027-01-30","cat":"standup","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1.000 TL'den başlar"}
+    {"title":"Özgür Turhan - Yepyenisi","day":"2027-01-30","cat":"standup","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1.000 TL'den başlar"},
+    {"title":"Ahiyan","day":"2027-01-31","cat":"konser","venue":"Club Inferno Mania Bursa","url":"https://www.eventworld.com/ahiyan-bursa-tickets-31-01-2027/event/621231"},
+    {"title":"Morkomedyen","day":"2027-02-03","time":"20:00","cat":"standup","venue":"Bursa BAOB Sahne","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1.499 TL'den başlar"}
   ]
 }

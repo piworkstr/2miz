@@ -1,15 +1,6 @@
 {
   "city": "Sakarya",
   "items": [
-    {"title":"Emrah Kaman - Yüksek Gelirim 2","day":"2026-12-22","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/emrah-kaman-yuksek-gelirim-versiyon-iki","price":"900 TL'den başlar"},
-    {"title":"İlker Gümüşoluk - Tek Kişilik Gösteri","day":"2026-12-23","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/ilkergumusoluk-tekkisilikgosteri","price":"1.000 TL'den başlar"},
-    {"title":"Bizim Şarkılarımız - SBB Bando Konseri","day":"2026-12-23","time":"20:00","cat":"konser","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Mesut Can Tomay - Usta Komedyen Stand-Up","day":"2026-12-23","time":"20:30","cat":"standup","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/mesut-can-tomay-usta-komedyen-stand-up?cinemaBranchId=16511","price":"1.200 TL'den başlar"},
-    {"title":"Aşk Listesi","day":"2026-12-24","time":"20:30","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ask-listesi-?cinemaBranchId=16511"},
-    {"title":"Kalandar Gecesi (SAÜ Devlet Konservatuvarı)","day":"2026-12-25","time":"19:00","cat":"diger","venue":"Atatürk Kapalı Spor Salonu","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Şerbetli Yalanlar","day":"2026-12-25","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
-    {"title":"Sergen Deveci - Ketenpere / Olan Stand Up","day":"2026-12-25","time":"20:30","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/sergen-deveci-ketenpere-olan-stand-up","price":"950 TL'den başlar"},
-    {"title":"Ali Congun - Adliye Çayı","day":"2026-12-26","time":"20:30","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletsirasi.com/stand-up/ali-congun-adliye-cayi"},
     {"title":"Düş Payı","day":"2026-12-28","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://iticket.com.tr/etkinlikler/tiyatro/sakarya/dus-payi-tiyatrosu-sakarya-bilet","price":"1.635 TL"},
     {"title":"Aşkım Aşkım","day":"2026-12-28","time":"20:00","cat":"tiyatro","venue":"AKM","url":"https://www.bizimsakarya.com.tr/yilin-son-kultur-sanat-takvimi-belli-oldu-1"},
     {"title":"Müzeyyen - Yılbaşı Kabare Gecesi","day":"2026-12-31","cat":"gosteri","venue":"Prestij Sahne","url":"https://biletinial.com/tr-tr/tiyatro/muzeyyen-yilbasi-kabare-gecesi","price":"4.000 TL'den başlar"},
@@ -28,6 +19,9 @@
     {"title":"Sabahat Akkiraz","day":"2027-01-20","cat":"konser","venue":"TED Sakarya Koleji","url":"https://concerty.com/tickets/2027-01-20-sabahat-akkiraz-live-in-adapazari-12101576"},
     {"title":"Cem İşçiler - Açık Konuşuyorum","day":"2027-01-22","cat":"standup","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/cem-isciler-stand-up","price":"700 TL'den başlar"},
     {"title":"AYDEED","day":"2027-01-24","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://concerty.com/tickets/2027-01-24-aydeed-live-in-adapazari-12097147"},
-    {"title":"Mahşer-i Cümbüş","day":"2027-01-27","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/mahseri-cumbus-sanart","price":"1.000 TL'den başlar"}
+    {"title":"Mahşer-i Cümbüş","day":"2027-01-27","cat":"tiyatro","venue":"Sakarya Kale Sahne","url":"https://biletinial.com/tr-tr/tiyatro/mahseri-cumbus-sanart","price":"1.000 TL'den başlar"},
+    {"title":"Özel Hayatlar","day":"2027-02-05","time":"20:30","cat":"tiyatro","venue":"TED Sakarya Koleji","url":"https://biletinial.com/tr-tr/tiyatro/ozel-hayatlar","price":"1.500 TL'den başlar"},
+    {"title":"Liste","day":"2027-02-05","time":"20:30","cat":"tiyatro","venue":"Serdivan Belediyesi Kültür Sanat ve Kongre Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/liste","price":"750 TL'den başlar"},
+    {"title":"Cengiz Kurtoğlu","day":"2027-02-06","cat":"konser","venue":"Del Lago Performance Hall, Serdivan","url":"https://concerty.com/tickets/2027-02-06-cengiz-kurtoglu-live-in-adapazari-12128239"}
   ]
 }

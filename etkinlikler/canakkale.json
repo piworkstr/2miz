@@ -1,14 +1,12 @@
 {
   "city": "Çanakkale",
   "items": [
-    {"title":"İlker Ayrık'la Gerçekler Acıdır","day":"2026-12-21","time":"20:30","cat":"standup","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/stand-up/ilker-ayrikla-gercekler-acidir#city=canakkale","price":"1250 TL'den başlar"},
-    {"title":"Yunus Emre Gündüz - Yunus'un Odası İnteraktif Talk Show","day":"2026-12-23","time":"20:00","cat":"gosteri","venue":"Lodos Bar, Çanakkale","url":"https://biletinial.com/tr-tr/tiyatro/yunus-emre-gunduz-yunusun-odasi-interaktif-talk-show","price":"336 TL'den başlar"},
-    {"title":"Gökhan Türkmen","day":"2026-12-23","time":"20:30","cat":"konser","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/konser/gokhan-turkmen","price":"2250 TL'den başlar"},
-    {"title":"7 Kocalı Hürmüz Müzikali","day":"2026-12-25","cat":"gosteri","venue":"ÇOMÜ İçdaş Kongre Merkezi","url":"https://biletsirasi.com/muzikal/7-kocali-hurmuz-canakkale","price":"1350 TL'den başlar"},
     {"title":"Seninle Evlenir Miyim?","day":"2027-01-08","time":"20:00","cat":"tiyatro","venue":"Kepez Turhan Mildon Kültür ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/seninle-evlenir-miyim-tiyatro-oyunu","price":"900 TL'den başlar"},
     {"title":"Baba (Haluk Bilginer)","day":"2027-01-10","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/baba-oyunu?cinemaBranchId=18015","price":"3000 TL'den başlar"},
     {"title":"Kaç Baba Kaç","day":"2027-01-12","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kac-baba-kac-tiyatro-oyunu?cinemaBranchId=18015","price":"1100 TL'den başlar"},
     {"title":"Aşk Listesi","day":"2027-01-14","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ask-listesi-?cinemaBranchId=18015","price":"900 TL'den başlar"},
-    {"title":"Haybeden Gerçeküstü Aşk","day":"2027-01-23","cat":"tiyatro","venue":"Kepez Turhan Mildon Kültür ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb","price":"640 TL'den başlar"}
+    {"title":"Haybeden Gerçeküstü Aşk","day":"2027-01-23","cat":"tiyatro","venue":"Kepez Turhan Mildon Kültür ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/haybeden-gercekustu-ask-kyb","price":"640 TL'den başlar"},
+    {"title":"Liste","day":"2027-01-29","time":"20:30","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/liste","price":"600 TL'den başlar"},
+    {"title":"Ahududu","day":"2027-02-04","time":"20:30","cat":"tiyatro","venue":"Çanakkale Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ahududu-ss","price":"1.000 TL'den başlar"}
   ]
 }

@@ -1,13 +1,6 @@
 {
   "city": "Balıkesir",
   "items": [
-    {"title":"İki Şehrin Hikayesi","day":"2026-12-21","time":"20:00","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/iki-sehrin-hikayesi","price":"1315 TL'den başlar"},
-    {"title":"O.M.G","day":"2026-12-23","cat":"tiyatro","venue":"Balıkesir Altıeylül Hasan Can Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/omg","price":"1250 TL'den başlar"},
-    {"title":"Ali Rıza Tanyeli - Kendime Düşünceler Stand Up","day":"2026-12-23","time":"20:30","cat":"standup","venue":"Deli Lounge, Balıkesir","url":"https://biletinial.com/tr-tr/tiyatro/ali-riza-tanyeli-kendime-dusunceler-stand-up","price":"1000 TL'den başlar"},
-    {"title":"Kusursuz","day":"2026-12-25","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kusursuz-tiyatro-oyunu","price":"400 TL'den başlar"},
-    {"title":"Uykusuz Bir Rüya, Salim","day":"2026-12-25","time":"20:30","cat":"tiyatro","venue":"Fabrika Ayvalık","url":"https://biletinial.com/tr-tr/tiyatro/uykusuz-bir-ruya-salim","price":"1072 TL'den başlar"},
-    {"title":"Cambazın Cenazesi","day":"2026-12-26","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/cambazin-cenazesi-bati","price":"1000 TL'den başlar"},
-    {"title":"WELO (Vedat Alçay) Konseri","day":"2026-12-27","cat":"konser","venue":"Balıkesir Altıeylül Hasan Can Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/welovedat-alcay-konseri","price":"500 TL'den başlar"},
     {"title":"Seninle Evlenir Miyim?","day":"2026-12-28","time":"20:30","cat":"tiyatro","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/seninle-evlenir-miyim-tiyatro-oyunu","price":"784 TL'den başlar"},
     {"title":"Okan Çabalar Stand Up","day":"2026-12-29","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/okan-cabalar","price":"1000 TL'den başlar"},
     {"title":"Bu Hikaye Senden Uzun Osman","day":"2027-01-06","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/bu-hikaye-senden-uzun-osman","price":"1000 TL'den başlar"},
@@ -23,6 +16,7 @@
     {"title":"Etekler ve Pantolonlar","day":"2027-01-28","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Ertuğrul Salonu","url":"https://biletinial.com/tr-tr/tiyatro/etekler-ve-pantolonlar","price":"1.500 TL'den başlar"},
     {"title":"80'ler 90'lar Gülümseten Hatıralar","day":"2027-01-28","cat":"gosteri","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/80ler-90lar-gulumseten-hatiralar","price":"1.000 TL'den başlar"},
     {"title":"Özlem Kosif - Hayatım Yanlış Anlama","day":"2027-01-30","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ozlem-kosif-hayatim-yanlis-anlama","price":"750 TL'den başlar"},
-    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2027-01-31","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.000 TL'den başlar"}
+    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2027-01-31","cat":"standup","venue":"Bandırma Barış Manço Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.000 TL'den başlar"},
+    {"title":"Ahududu","day":"2027-02-05","time":"20:30","cat":"tiyatro","venue":"Balıkesir Avlu Kültür Merkezi Fatih Salonu","url":"https://biletinial.com/tr-tr/tiyatro/ahududu-ss","price":"1.000 TL'den başlar"}
   ]
 }

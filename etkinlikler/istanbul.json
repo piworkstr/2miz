@@ -1,17 +1,6 @@
 {
   "city": "İstanbul",
   "items": [
-    {"title":"Baba","day":"2026-12-21","time":"20:30","cat":"tiyatro","venue":"Leyla Gencer Opera ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/baba-oyunu","price":"2.520 TL'den başlar"},
-    {"title":"Tehlikeli Oyun / Deli Dumrul (Opera)","day":"2026-12-22","time":"20:00","cat":"gosteri","venue":"Kadıköy Belediyesi Süreyya Operası","url":"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/tehlikeli-oyun-deli-dumrul-852"},
-    {"title":"Seda Yüz Stand Up","day":"2026-12-23","cat":"standup","venue":"Moda Sahnesi Büyük Salon","url":"https://biletinial.com/tr-tr/tiyatro/seda-yuz-stand-up-","price":"1.000 TL'den başlar"},
-    {"title":"Şebnem Ferah","day":"2026-12-24","cat":"konser","venue":"Volkswagen Arena","url":"https://www.songkick.com/concerts/43525615-sebnem-ferah-at-volkswagen-arena"},
-    {"title":"Özge Özel Yeni Doküman","day":"2026-12-24","time":"21:00","cat":"standup","venue":"Zorlu PSM Touché by N Kolay","url":"https://www.zorlupsm.com/etkinlikler/ozge-ozel-yeni-dokuman?p=aadadec3-9a72-4f5b-9e03-a0d1871df4da"},
-    {"title":"Fındıkkıran Balesi - State Ballet of Georgia","day":"2026-12-25","time":"20:00","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.zorlupsm.com/etkinlikler/the-nutcracker-findikkiran-balesi-state-ballet-of-georgia?p=6d28aa6c-1739-4f64-bb47-8ab7bc840bc8"},
-    {"title":"Deliryum (Modern Dans)","day":"2026-12-25","time":"20:00","cat":"gosteri","venue":"Kadıköy Belediyesi Süreyya Operası","url":"https://sureyyaoperasi.kadikoy.bel.tr/tr/programlar/deliriyum-767"},
-    {"title":"Okan Çabalar Stand Up","day":"2026-12-25","time":"20:30","cat":"standup","venue":"Watergarden Performans Merkezi, Ataşehir","url":"https://biletinial.com/tr-tr/tiyatro/okan-cabalar","price":"1.000 TL'den başlar"},
-    {"title":"12 Numaralı Adam","day":"2026-12-26","time":"20:30","cat":"tiyatro","venue":"Kadıköy Eğitim Sahnesi","url":"https://pass.paribu.com/tiyatro/12-numarali-adam","price":"1.008 TL"},
-    {"title":"Fazıl Say - Geleneksel Yıl Sonu Konseri","day":"2026-12-26","time":"21:00","cat":"konser","venue":"Volkswagen Arena","url":"https://konserbilet.com/etkinlikler/fazil-say-geleneksel-yil-sonu-konseri-volkswagen-arena-2026-12-26-bubilet","price":"2.090 TL'den başlar"},
-    {"title":"Doğu Demirkol Stand Up","day":"2026-12-27","time":"20:00","cat":"standup","venue":"Beşiktaş Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/dogu-demirkol-stand-up-gosterisi","price":"1.500 TL'den başlar"},
     {"title":"Dorian Gray'in Portresi","day":"2026-12-28","time":"20:30","cat":"tiyatro","venue":"Zorlu PSM Turkcell Platinum Sahnesi","url":"https://www.oggusto.com/lifestyle/etkinlik/istanbul-etkinlikleri"},
     {"title":"Kenan Doğulu","day":"2026-12-30","cat":"konser","venue":"Zorlu PSM Turkcell Platinum Sahnesi","url":"https://www.songkick.com/concerts/43512909-kenan-dogulu-at-turkcell-platinum-sahnesi-zorlu-psm"},
     {"title":"İstanbul Devlet Opera ve Balesi - Yeni Yıl Konseri","day":"2026-12-30","time":"20:00","cat":"konser","venue":"AKM Türk Telekom Opera Salonu","url":"https://biletinial.com/tr-tr/opera-bale/yeni-yil-konseri-istanbul-dob?cinemaBranchId=1267","price":"290 TL'den başlar"},
@@ -21,6 +10,7 @@
     {"title":"Afife","day":"2027-01-04","time":"20:30","cat":"tiyatro","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/afife-tiyatro-oyunu","price":"1.250 TL'den başlar"},
     {"title":"Don Quixote (Bale)","day":"2027-01-05","cat":"gosteri","venue":"AKM Türk Telekom Opera Salonu","url":"https://biletinial.com/tr-tr/tiyatro/don-quixote","price":"1.692 TL'den başlar"},
     {"title":"Lucia di Lammermoor (Opera)","day":"2027-01-06","time":"20:00","cat":"gosteri","venue":"AKM Türk Telekom Opera Salonu","url":"https://biletinial.com/tr-tr/opera-bale/lucia-di-lammermoor-idob-akm?cinemaBranchId=1267","price":"290 TL'den başlar"},
+    {"title":"Profesyonel","day":"2027-01-06","time":"20:30","cat":"tiyatro","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/profesyonel","price":"1.580 TL'den başlar"},
     {"title":"Mario Frangoulis: Yeni Yıl Konseri","day":"2027-01-07","time":"21:00","cat":"konser","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.zorlupsm.com/en/events/mario-frangoulis-new-year-s-concert"},
     {"title":"Ebru Yaşar","day":"2027-01-08","cat":"konser","venue":"Volkswagen Arena","url":"https://www.eventworld.com/ebru-yasar-istanbul-tickets-08-01-2027/event/645330"},
     {"title":"7 Kocalı Hürmüz Müzikali","day":"2027-01-08","time":"20:30","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/7-kocali-hurmuz-muzikali","price":"1.350 TL'den başlar"},
@@ -37,9 +27,19 @@
     {"title":"Kanlı Nigar Müzikali","day":"2027-01-20","cat":"gosteri","venue":"Bostancı Gösteri Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/kanli-nigar-muzikali","price":"1.500 TL'den başlar"},
     {"title":"Macbeth","day":"2027-01-20","cat":"tiyatro","venue":"Moda Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/macbeth-trajedi-tiyatro-oyunu","price":"650 TL'den başlar"},
     {"title":"Bengi İdil Uras ile Beng Beng Show","day":"2027-01-20","cat":"gosteri","venue":"Kadıköy Eğitim Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/bengi-idil-uras-ile-beng-beng-show","price":"1.150 TL'den başlar"},
+    {"title":"Morkomedyen","day":"2027-01-20","time":"20:00","cat":"standup","venue":"Leyla Gencer Opera ve Sanat Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/morkomedyen","price":"1.499 TL'den başlar"},
+    {"title":"Serkan Altuniğne - Umurumda Değil","day":"2027-01-21","time":"20:30","cat":"standup","venue":"Aylak Kadıköy","url":"https://www.tuzbiberstandup.com/etkinlik/serkan-altunigne-umurumda-degil-103"},
     {"title":"Still Standing - Uraz Kaygılaroğlu","day":"2027-01-22","cat":"gosteri","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/still-standing-uraz-kaygilaroglu","price":"1.500 TL'den başlar"},
     {"title":"Kel Diva","day":"2027-01-25","cat":"tiyatro","venue":"Caddebostan Kültür Merkezi Büyük Salon","url":"https://biletinial.com/tr-tr/tiyatro/kel-diva","price":"2.500 TL'den başlar"},
+    {"title":"Zengin Mutfağı","day":"2027-01-25","cat":"tiyatro","venue":"Bostancı Gösteri Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/zengin-mutfagi","price":"1.500 TL'den başlar"},
     {"title":"Yasemin Sakallıoğlu - Fazla Omzu Olan Var Mı?","day":"2027-01-27","time":"20:30","cat":"standup","venue":"Bostancı Gösteri Merkezi","url":"https://www.bubilet.com.tr/istanbul/etkinlik/yasemin-sakallioglu-fazla-omzu-olan-var-mi","price":"1.650 TL'den başlar"},
-    {"title":"Metot","day":"2027-01-29","cat":"tiyatro","venue":"Semaver Kumpanya Çevre Tiyatrosu","url":"https://biletinial.com/tr-tr/tiyatro/metot-tiyatro-oyunu","price":"1.650 TL'den başlar"}
+    {"title":"Metot","day":"2027-01-29","cat":"tiyatro","venue":"Semaver Kumpanya Çevre Tiyatrosu","url":"https://biletinial.com/tr-tr/tiyatro/metot-tiyatro-oyunu","price":"1.650 TL'den başlar"},
+    {"title":"Hadise","day":"2027-01-29","time":"21:30","cat":"konser","venue":"Zorlu PSM Turkcell Sahnesi","url":"https://www.eventworld.com/hadise-istanbul-tickets-29-01-2027/event/627549"},
+    {"title":"Özel Hayatlar","day":"2027-02-02","time":"20:30","cat":"tiyatro","venue":"Caddebostan Kültür Merkezi Büyük Salon","url":"https://biletinial.com/tr-tr/tiyatro/ozel-hayatlar","price":"1.300 TL'den başlar"},
+    {"title":"Yıldız Tilbe","day":"2027-02-03","cat":"konser","venue":"Ülker Spor ve Etkinlik Salonu","url":"https://www.eventworld.com/yildiz-tilbe-istanbul-tickets-03-02-2027/event/626960"},
+    {"title":"Özgür Turhan - Yepyenisi","day":"2027-02-03","time":"20:30","cat":"standup","venue":"Kadıköy Eğitim Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1.232 TL'den başlar"},
+    {"title":"Duman","day":"2027-02-06","cat":"konser","venue":"Zorlu PSM","url":"https://www.eventworld.com/duman-istanbul-tickets-06-02-2027/event/650406"},
+    {"title":"TuzBiber 6'lı","day":"2027-02-06","time":"20:00","cat":"standup","venue":"DasDas Alternatif Sahne","url":"https://www.tuzbiberstandup.com/etkinlik/tuzbiber-6-li-das-das-17"},
+    {"title":"Ballı Süt","day":"2027-02-07","time":"20:30","cat":"tiyatro","venue":"Zorlu PSM Turkcell Platinum Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/balli-sut","price":"1.206 TL'den başlar"}
   ]
 }

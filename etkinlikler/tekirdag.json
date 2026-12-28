@@ -1,11 +1,6 @@
 {
   "city": "Tekirdağ",
   "items": [
-    {"title":"Oradan Bakınca Mutluyuz","day":"2026-12-21","time":"20:00","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/oradan-bakinca-mutluyuz?cinemaBranchId=14455"},
-    {"title":"Inishmorelu Yüzbaşı","day":"2026-12-22","time":"20:00","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/inishmorelu-yuzbasi?cinemaBranchId=14455"},
-    {"title":"Miray Akovalıgil 'Ya Bende Bir Şey Yoksa?'","day":"2026-12-24","time":"20:00","cat":"standup","venue":"Tekirdağ Yahya Kemal Beyatlı Kültür Merkezi","url":"https://biletsirasi.com/stand-up/miray-akovaligil-ya-bende-bir-sey-yoksa","price":"800 TL'den başlar"},
-    {"title":"Karmakarışık (Tekirdağ Şehir Tiyatroları)","day":"2026-12-24","time":"20:00","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://tekirdagbakis.com/tekirdag-sehir-tiyatrolari-aralik-2026-programi"},
-    {"title":"Aycey Grand Illusion Show","day":"2026-12-27","time":"20:00","cat":"gosteri","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/aycey-grand-illusion-show?cinemaBranchId=14455","price":"800 TL'den başlar"},
     {"title":"Cem Adrian","day":"2026-12-30","time":"20:30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletsirasi.com/konser/cem-adrian","price":"1300 TL'den başlar"},
     {"title":"Ahududu Oyunu Veda Turnesi","day":"2027-01-08","time":"20:30","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://bilettakvimi.com/tekirdag/ahududu-oyunu-veda-turnesi-08-ocak-2027"},
     {"title":"Emre Aydın","day":"2027-01-09","time":"21:00","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://bilettakvimi.com/tekirdag/emre-aydin-09-ocak-2027"},
@@ -17,6 +12,7 @@
     {"title":"Ali Poyrazoğlu - Şıngır Şıngır Beyoğlu","day":"2027-01-18","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ali-poyrazoglu-singir-singir-beyoglu?cinemaBranchId=14455","price":"1.000 TL'den başlar"},
     {"title":"Dilek Türkan & Tuluğ Tırpan - Candlelight Experience","day":"2027-01-23","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/dilek-turkan-tulug-tirpan-candlelight-experience?cinemaBranchId=14455","price":"1.000 TL'den başlar"},
     {"title":"Profesyonel","day":"2027-01-29","cat":"tiyatro","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/profesyonel?cinemaBranchId=14455","price":"1.900 TL'den başlar"},
-    {"title":"Mustafa Özarslan","day":"2027-01-30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://www.jambase.com/show/mustafa-ozarslan-unal-baysan-kultur-merkezi-20270130"}
+    {"title":"Mustafa Özarslan","day":"2027-01-30","cat":"konser","venue":"Çorlu Ünal Baysan Kültür Merkezi","url":"https://www.jambase.com/show/mustafa-ozarslan-unal-baysan-kultur-merkezi-20270130"},
+    {"title":"Fazlı Polat - Şaka Şaka Stand-Up","day":"2027-02-03","time":"20:30","cat":"standup","venue":"Çorlu Memduh Şevket Esendal Sahnesi","url":"https://biletinial.com/tr-tr/tiyatro/fazli-polat-saka-saka-stand-up","price":"1.000 TL'den başlar"}
   ]
 }
