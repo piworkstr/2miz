@@ -1,10 +1,10 @@
 {
   "city": "Kahramanmaraş",
   "items": [
-    {"title":"Romeo & Juliet","day":"2026-12-23","time":"20:00","cat":"tiyatro","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/romeo-juliet","price":"700 TL'den başlar"},
     {"title":"Çelik","day":"2027-01-07","time":"20:00","cat":"konser","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://biletsirasi.com/konser/celik","price":"679 TL'den başlar"},
     {"title":"Ran - Severmişim Meğer","day":"2027-01-11","time":"20:00","cat":"tiyatro","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/ran-severmisim-meger","price":"536 TL'den başlar"},
     {"title":"Nurettin Rençber","day":"2027-01-16","time":"20:00","cat":"konser","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://biletsirasi.com/konser/nurettin-rencber","price":"1145 TL'den başlar"},
+    {"title":"Soner Sarıkabadayı","day":"2027-02-20","time":"21:00","cat":"konser","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://biletinial.com/tr-tr/muzik/soner-sarikabadayi?cinemaBranchId=17585","price":"650 TL'den başlar"},
     {"title":"Davetli Misafir","day":"2027-03-23","time":"20:30","cat":"tiyatro","venue":"Mehmet Akif Ersoy Kültür Merkezi","url":"https://www.bubilet.com.tr/kahramanmaras/etkinlik/davetli-misafir","price":"1250 TL'den başlar"}
   ]
 }

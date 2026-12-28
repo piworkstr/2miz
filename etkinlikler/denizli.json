@@ -1,12 +1,6 @@
 {
   "city": "Denizli",
   "items": [
-    {"title":"Sevgili Arsız Ölüm - Dirmit","day":"2026-12-23","time":"20:30","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://www.biletix.com/etkinlik/6T608/IZMIR/tr/sevgili-arsiz-olum-dirmit-23-12-2026-denizli","price":"1100 TL'den başlar"},
-    {"title":"Okan Çabalar","day":"2026-12-23","time":"20:30","cat":"standup","venue":"Merkezefendi Belediyesi Kültür Merkezi - Büyük Salon","url":"https://biletsirasi.com/stand-up/okan-cabalar#city=denizli","price":"1000 TL'den başlar"},
-    {"title":"Başar Keklik","day":"2026-12-23","time":"22:00","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletsirasi.com/konser/basar-keklik#city=denizli","price":"449 TL'den başlar"},
-    {"title":"İhsan Görgülü Stand Up - Acayip Duygular","day":"2026-12-24","cat":"standup","venue":"Route Lounge (Horizon AVM)","url":"https://biletbulsana.com/etkinlik/ihsan-gorgulu-stand-up-acayip-duygular","price":"570 TL'den başlar"},
-    {"title":"Wegh","day":"2026-12-25","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Premium Denizli","url":"https://www.biletix.com/etkinlik/5OSAY/TURKIYE/tr/wegh-25-12-2026-denizli","price":"990 TL'den başlar"},
-    {"title":"No.1","day":"2026-12-26","time":"22:00","cat":"konser","venue":"Hayal Kahvesi Premium Denizli","url":"https://www.biletix.com/etkinlik/5OSB5/TURKIYE/tr/no-1-26-12-2026-denizli","price":"750 TL'den başlar"},
     {"title":"Anaf Xmas Tour","day":"2026-12-29","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/anaf-xmas-tour","price":"600 TL'den başlar"},
     {"title":"Noel Party","day":"2026-12-30","time":"21:00","cat":"diger","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/noel-party-denizli","price":"300 TL'den başlar"},
     {"title":"Yılbaşı Gecesi - Vugar ve Caner Şimşek Orkestrası","day":"2026-12-31","cat":"diger","venue":"Denizli Anemon Otel, Merkezefendi","url":"https://www.yilbasiprogramlari.com/denizli-anemon-otel-yilbasi-programi-2027/","price":"7500 TL'den başlar"},
@@ -22,8 +16,12 @@
     {"title":"Miray Akovalıgil - Ya Bende Bir Şey Yoksa?","day":"2027-01-13","time":"20:00","cat":"standup","venue":"Merkezefendi Belediyesi Kültür Merkezi - Servergazi Salonu","url":"https://biletsirasi.com/stand-up/miray-akovaligil-ya-bende-bir-sey-yoksa#city=denizli","price":"800 TL'den başlar"},
     {"title":"Jurnal","day":"2027-01-14","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletbulsana.com/etkinlik/jurnal","price":"850 TL'den başlar"},
     {"title":"Soytarılar","day":"2027-01-14","time":"20:30","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/soytarilar-tiyatro-oyunu","price":"1000 TL'den başlar"},
+    {"title":"Davetli Misafir","day":"2027-01-15","time":"20:00","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi - Servergazi Salonu","url":"https://www.bubilet.com.tr/denizli/etkinlik/davetli-misafir","price":"1206 TL'den başlar"},
+    {"title":"Aycey Grand Illusion Show","day":"2027-01-17","time":"20:00","cat":"gosteri","venue":"Nihat Zeybekci Kongre ve Kültür Merkezi - Mehmet Gazi Salonu","url":"https://biletinial.com/tr-tr/tiyatro/aycey-grand-illusion-show","price":"784 TL'den başlar"},
     {"title":"Özgür Turhan - Yepyenisi","day":"2027-01-17","time":"20:30","cat":"standup","venue":"Merkezefendi Belediyesi Kültür Merkezi - Büyük Salon","url":"https://biletinial.com/tr-tr/tiyatro/ozgur-turhan-yepyenisi","price":"1232 TL'den başlar"},
     {"title":"Aşk Reyonu","day":"2027-01-18","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/ask-reyonu","price":"1000 TL'den başlar"},
+    {"title":"1984","day":"2027-01-20","time":"18:00","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/1984-angora","price":"877 TL'den başlar"},
+    {"title":"Hayvan Çiftliği","day":"2027-01-20","time":"20:00","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/hayvan-ciftligi","price":"877 TL'den başlar"},
     {"title":"Karaf","day":"2027-01-21","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/karaf-konseri","price":"600 TL'den başlar"},
     {"title":"Şahane Pazar Sahnede","day":"2027-01-21","time":"20:30","cat":"gosteri","venue":"Nihat Zeybekci Kongre ve Kültür Merkezi - Özay Gönlüm Salonu","url":"https://allevents.in/denizli/%C5%9Eahane-pazar-sahnede/210002689238541","price":"1250 TL'den başlar"},
     {"title":"Ozbi","day":"2027-01-22","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/ozbi","price":"900 TL'den başlar"},
@@ -33,8 +31,13 @@
     {"title":"Mavi","day":"2027-01-27","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/mavi-konseri","price":"500 TL'den başlar"},
     {"title":"Meçhul Paşa","day":"2027-01-28","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletbulsana.com/etkinlik/mechul-pasa-2","price":"1315 TL'den başlar"},
     {"title":"Ayna","day":"2027-01-29","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/ayna-konseri","price":"750 TL'den başlar"},
+    {"title":"Başkan Çıplak!","day":"2027-01-29","time":"20:00","cat":"tiyatro","venue":"Çatalçeşme Oda Tiyatrosu","url":"https://biletinial.com/tr-tr/tiyatro/baskan-ciplak","price":"700 TL'den başlar"},
     {"title":"Yüksek Sadakat","day":"2027-01-30","cat":"konser","venue":"Hayal Kahvesi Premium Denizli","url":"https://biletbulsana.com/etkinlik/yuksek-sadakat-konseri","price":"800 TL'den başlar"},
     {"title":"Norm Ender","day":"2027-01-31","cat":"konser","venue":"Holly Stone Performance Hall","url":"https://biletbulsana.com/etkinlik/norm-ender-konseri","price":"980 TL'den başlar"},
-    {"title":"Karı Koca İşleri / Yeni Sürüm","day":"2027-02-01","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi - Petek Salonu","url":"https://biletbulsana.com/etkinlik/kari-koca-isleri-yeni-surum","price":"850 TL'den başlar"}
+    {"title":"Karı Koca İşleri / Yeni Sürüm","day":"2027-02-01","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi - Petek Salonu","url":"https://biletbulsana.com/etkinlik/kari-koca-isleri-yeni-surum","price":"850 TL'den başlar"},
+    {"title":"Hastalık Hastası","day":"2027-02-02","time":"20:00","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi - Petek Salonu","url":"https://biletinial.com/tr-tr/tiyatro/hastalik-hastasi-promiyer","price":"877 TL'den başlar"},
+    {"title":"Hayrettin ile Kaos Night","day":"2027-02-03","cat":"standup","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://www.bubilet.com.tr/denizli/etkinlik/hayrettin-ile-kaos-show-","price":"1368 TL'den başlar"},
+    {"title":"Öldüresiye Sevgili","day":"2027-02-05","time":"20:30","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/olduresiye-sevgili","price":"822 TL'den başlar"},
+    {"title":"İçimizdeki Şeytan","day":"2027-02-09","time":"20:30","cat":"tiyatro","venue":"Merkezefendi Belediyesi Kültür Merkezi","url":"https://biletinial.com/tr-tr/tiyatro/icimizdeki-seytan","price":"750 TL'den başlar"}
   ]
 }
