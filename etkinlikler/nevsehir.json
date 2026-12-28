@@ -1,12 +1,10 @@
 {
   "city": "Nevşehir",
   "items": [
-    { "title": "Candles and Echoes - Kapadokya - Yeni Yıl", "day": "2026-12-23", "time": "20:15", "cat": "konser", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/konser/candles-and-echoes-kapadokya-yeni-yil#city=nevsehir", "price": "890 TL'den başlar" },
-    { "title": "Davetli Misafir", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/davetli-misafir#city=nevsehir", "price": "987 TL'den başlar" },
     { "title": "New Year in Cappadocia 2027", "day": "2026-12-31", "time": "19:00", "cat": "konser", "venue": "Jardinn Restorant", "url": "https://biletsirasi.com/konser/new-year-in-cappadocia-2027#city=nevsehir" },
     { "title": "Christmas in the Cave Cappadocia", "day": "2026-12-31", "time": "20:00", "cat": "konser", "venue": "CCR Hotels & Spa", "url": "https://biletsirasi.com/konser/kapadokya-christmas-in-the-cave-cappadocia#city=nevsehir" },
     { "title": "Duyduk Ki", "day": "2027-01-09", "time": "20:00", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/duyduk-ki#city=nevsehir", "price": "800 TL'den başlar" },
     { "title": "Çelik", "day": "2027-01-18", "time": "20:00", "cat": "konser", "venue": "Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/konser/celik#city=nevsehir", "price": "1.700 TL'den başlar" },
-    { "title": "Soytarılar", "day": "2027-01-23", "cat": "tiyatro", "time": "20:30", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/soytarilar#city=nevsehir", "price": "1.250 TL'den başlar" }
+    { "title": "Soytarılar", "day": "2027-01-23", "time": "20:30", "cat": "tiyatro", "venue": "Nevşehir Kapadokya Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/soytarilar#city=nevsehir", "price": "1.250 TL'den başlar" }
   ]
 }

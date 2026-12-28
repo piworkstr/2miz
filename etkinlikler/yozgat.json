@@ -1,7 +1,6 @@
 {
   "city": "Yozgat",
   "items": [
-    { "title": "Suç ve Ceza", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Yozgat Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/suc-ve-ceza#city=yozgat", "price": "500 TL'den başlar" },
     { "title": "Lumera Trio - Sezen Aksu Şarkıları", "day": "2026-12-29", "time": "20:00", "cat": "konser", "venue": "Yozgat Belediyesi Büyük Sinema Kültür ve Sanat Merkezi", "url": "https://biletsirasi.com/konser/lumera-trio-sezen-aksu-sarkilari#city=yozgat", "price": "750 TL'den başlar" },
     { "title": "Hamlet", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Yozgat Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/hamlet#city=yozgat", "price": "889 TL'den başlar" }
   ]

@@ -1,16 +1,8 @@
 {
   "city": "Konya",
   "items": [
-    { "title": "Şahane Pazar Sahnede", "day": "2026-12-22", "time": "20:30", "cat": "gosteri", "venue": "Selçuklu Kongre Merkezi Anadolu Sahne", "url": "https://www.biletix.com/etkinlik/5KS06/TURKIYE/tr/sahane-pazar-sahnede-22-12-2026-konya", "price": "900 TL'den başlar" },
-    { "title": "Jurnal", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal#city=konya", "price": "1.200 TL'den başlar" },
-    { "title": "Esas Misafir", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Konya Devlet Tiyatrosu", "url": "https://biletsirasi.com/tiyatro/esas-misafir#city=konya" },
-    { "title": "Cem Adrian", "day": "2026-12-25", "time": "20:30", "cat": "konser", "venue": "Selçuklu Kongre Merkezi Anadolu Sahne", "url": "https://biletsirasi.com/konya/konser/cem-adrian", "price": "1.100 TL'den başlar" },
-    { "title": "Emre Nalbantoğlu", "day": "2026-12-25", "time": "21:45", "cat": "konser", "venue": "Konya PSM", "url": "https://biletsirasi.com/konser/emre-nalbantoglu#city=konya", "price": "499 TL'den başlar" },
-    { "title": "Yung Ouzo", "day": "2026-12-26", "time": "20:00", "cat": "konser", "venue": "Konya PSM", "url": "https://www.biletix.com/etkinlik/5OF49/ANKARA/tr/yung-ouzo-26-12-2026-konya", "price": "600 TL'den başlar" },
-    { "title": "Emre Fel", "day": "2026-12-26", "time": "21:00", "cat": "konser", "venue": "Selçuklu Kongre Merkezi Anadolu Sahne", "url": "https://biletsirasi.com/konser/emre-fel#city=konya", "price": "950 TL'den başlar" },
-    { "title": "Karamazov Kardeşler - Zihin Zindanı", "day": "2026-12-27", "time": "19:00", "cat": "tiyatro", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/karamazov-kardesler-zihin-zindani#city=konya", "price": "687 TL'den başlar" },
-    { "title": "Aycey Grand Illusion", "day": "2027-01-03", "cat": "gosteri", "time": "20:00", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/aycey-grand-illusion#city=konya", "price": "784 TL'den başlar" },
-    { "title": "Yastık Adam", "day": "2027-01-07", "cat": "tiyatro", "time": "20:00", "venue": "Konya Devlet Tiyatrosu", "url": "https://biletsirasi.com/tiyatro/yastik-adam#city=konya" },
+    { "title": "Aycey Grand Illusion", "day": "2027-01-03", "time": "20:00", "cat": "gosteri", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/aycey-grand-illusion#city=konya", "price": "784 TL'den başlar" },
+    { "title": "Yastık Adam", "day": "2027-01-07", "time": "20:00", "cat": "tiyatro", "venue": "Konya Devlet Tiyatrosu", "url": "https://biletsirasi.com/tiyatro/yastik-adam#city=konya" },
     { "title": "Oğuz Aksaç & Ahmet Alıcı", "day": "2027-01-10", "time": "20:30", "cat": "konser", "venue": "Selçuklu Kongre Merkezi Konya Sahne", "url": "https://biletsirasi.com/konser/oguz-aksac-ahmet-alici#city=konya", "price": "1.000 TL'den başlar" },
     { "title": "Ruh Öküzüm", "day": "2027-01-12", "time": "20:00", "cat": "tiyatro", "venue": "Selçuklu Sahne (Selçuklu Güzel Sanatlar Lisesi)", "url": "https://biletsirasi.com/tiyatro/ruh-okuzum#city=konya", "price": "1.344 TL'den başlar" },
     { "title": "Hikayeden Adamlar - Mahalle Turnesi", "day": "2027-01-14", "time": "20:30", "cat": "gosteri", "venue": "Selçuklu Sahne (Selçuklu Güzel Sanatlar Lisesi)", "url": "https://www.bubilet.com.tr/konya/etkinlik/hikayeden-adamlar-mahalle", "price": "1.490 TL'den başlar" },
@@ -18,8 +10,12 @@
     { "title": "Aşkın Nur Yengi", "day": "2027-01-16", "time": "20:30", "cat": "konser", "venue": "Selçuklu Kongre Merkezi Anadolu Sahne", "url": "https://www.bubilet.com.tr/konya/etkinlik/askin-nur-yengi-konseri-", "price": "1.350 TL'den başlar" },
     { "title": "Tuluyhan Uğurlu", "day": "2027-01-17", "time": "18:00", "cat": "konser", "venue": "Selçuklu Sahne (Selçuklu Güzel Sanatlar Lisesi)", "url": "https://biletsirasi.com/konser/tuluyhan-ugurlu-konyada#city=konya", "price": "1.000 TL'den başlar" },
     { "title": "Düş Payı", "day": "2027-01-17", "time": "20:00", "cat": "tiyatro", "venue": "Selçuklu Kongre Merkezi", "url": "https://biletsirasi.com/tiyatro/dus-payi#city=konya", "price": "1.096 TL'den başlar" },
+    { "title": "Figen Genç & Yeşilçam Quartet - Yeşilçam Şarkıları", "day": "2027-01-23", "time": "20:00", "cat": "konser", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/konser/figen-genc-yesilcam-quartet-yesilcam-sarkilari", "price": "548 TL'den başlar" },
     { "title": "Tek Hücreliler - Aşkım Kapışmak", "day": "2027-01-24", "time": "20:00", "cat": "gosteri", "venue": "Selçuklu Kongre Merkezi", "url": "https://biletsirasi.com/gosteri/tek-hucreliler-askim-kapismak#city=konya" },
     { "title": "Hijyenik Aşklar", "day": "2027-01-25", "time": "20:00", "cat": "tiyatro", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/hijyenik-asklar-tiyatro#city=konya", "price": "920 TL'den başlar" },
-    { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-28", "time": "20:30", "cat": "standup", "venue": "Selçuklu Sahne (Selçuklu Güzel Sanatlar Lisesi)", "url": "https://biletsirasi.com/stand-up/ali-congun-adliye-cayi#city=konya", "price": "1.120 TL'den başlar" }
+    { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-28", "time": "20:30", "cat": "standup", "venue": "Selçuklu Sahne (Selçuklu Güzel Sanatlar Lisesi)", "url": "https://biletsirasi.com/stand-up/ali-congun-adliye-cayi#city=konya", "price": "1.120 TL'den başlar" },
+    { "title": "Öldüresiye Sevgili", "day": "2027-01-29", "time": "20:30", "cat": "tiyatro", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/olduresiye-sevgili", "price": "840 TL'den başlar" },
+    { "title": "Reckol", "day": "2027-01-29", "cat": "konser", "venue": "Konya PSM", "url": "https://www.songkick.com/concerts/43579472-reckol-at-konya-psm" },
+    { "title": "Jurnal", "day": "2027-01-30", "time": "20:30", "cat": "tiyatro", "venue": "Konya Bergüzar Gösteri Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal" }
   ]
 }

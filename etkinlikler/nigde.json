@@ -1,13 +1,13 @@
 {
   "city": "Niğde",
   "items": [
-    { "title": "Karı Koca İşleri - Yeni Sürüm", "day": "2026-12-25", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kari-koca-isleri-yeni-surum", "price": "448 TL'den başlar" },
     { "title": "7 Kocalı Hürmüz", "day": "2027-01-05", "time": "19:30", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/7-kocali-hurmuz-tiyatro-kafe#city=nigde", "price": "672 TL'den başlar" },
     { "title": "Öldüresiye Sevgili", "day": "2027-01-09", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/olduresiye-sevgili#city=nigde", "price": "672 TL'den başlar" },
     { "title": "Haybeden Gerçeküstü Aşk", "day": "2027-01-15", "time": "20:00", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask#city=nigde", "price": "860 TL'den başlar" },
     { "title": "Meçhul Paşa", "day": "2027-01-16", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/mechul-pasa#city=nigde", "price": "784 TL'den başlar" },
     { "title": "Karanlıkta Kumpas", "day": "2027-01-18", "time": "20:00", "cat": "tiyatro", "venue": "Niğde İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/karanlikta-kumpas#city=nigde", "price": "1.400 TL'den başlar" },
     { "title": "Öldüresiye Sevgili", "day": "2027-01-30", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/olduresiye-sevgili#city=nigde", "price": "672 TL'den başlar" },
-    { "title": "Eller Yukarı", "day": "2027-02-05", "cat": "tiyatro", "time": "20:00", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/eller-yukari#city=nigde" }
+    { "title": "Eller Yukarı", "day": "2027-02-05", "time": "20:00", "cat": "tiyatro", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/eller-yukari#city=nigde" },
+    { "title": "Abur Cubur Talk", "day": "2027-02-06", "time": "20:00", "cat": "gosteri", "venue": "Bor Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/abur-cubur-talk#city=nigde", "price": "896 TL'den başlar" }
   ]
 }

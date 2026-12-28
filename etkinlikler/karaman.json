@@ -1,8 +1,6 @@
 {
   "city": "Karaman",
   "items": [
-    { "title": "Yung Ouzo", "day": "2026-12-25", "time": "21:00", "cat": "konser", "venue": "Lotus Performans", "url": "https://biletsirasi.com/konser/yung-ouzo", "price": "500 TL'den başlar" },
-    { "title": "Emre Nalbantoğlu", "day": "2026-12-26", "time": "21:00", "cat": "konser", "venue": "Lotus Performance Hall", "url": "https://biletsirasi.com/konser/emre-nalbantoglu#city=karaman", "price": "599 TL'den başlar" },
     { "title": "Etekler ve Pantolonlar", "day": "2027-01-16", "time": "19:00", "cat": "tiyatro", "venue": "Piri Reis Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/etekler-ve-pantolonlar#city=karaman", "price": "1.680 TL'den başlar" }
   ]
 }
