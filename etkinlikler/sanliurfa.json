@@ -1,16 +1,15 @@
 {
   "city": "Şanlıurfa",
   "items": [
-    {"title":"Sancak","day":"2026-12-21","time":"20:00","cat":"konser","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/sancak-konseri","price":"1000 TL'den başlar"},
-    {"title":"Çok Güzel Hareketler 2","day":"2026-12-27","time":"20:00","cat":"gosteri","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://biletinial.com/tr-tr/tiyatro/cok-guzel-hareketler?cinemaBranchId=16398","price":"1900 TL'den başlar"},
-    {"title":"Ayı","day":"2027-01-02","time":"20:00","cat":"tiyatro","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://biletsirasi.com/tiyatro/ayi#city=sanliurfa","price":"784 TL'den başlar"},
     {"title":"Pinhani","day":"2027-01-07","time":"20:30","cat":"konser","venue":"Siverek Kültür Merkezi","url":"https://biletsirasi.com/konser/pinhani","price":"700 TL'den başlar"},
     {"title":"Pinhani \"Akustik\"","day":"2027-01-09","time":"20:00","cat":"konser","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/pinhani-akustik"},
-    {"title":"Jurnal (Barış Atay, Bülent Emrah Parlak)","day":"2027-01-11","time":"20:00","cat":"gosteri","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://biletsirasi.com/tiyatro/jurnal#city=sanliurfa","price":"590 TL'den başlar"},
+    {"title":"Jurnal (Barış Atay, Bülent Emrah Parlak)","day":"2027-01-11","time":"20:00","cat":"gosteri","venue":"Urfa Barosu Tahir Elçi Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/jurnal-","price":"693 TL'den başlar"},
     {"title":"Ran \"Severmişim Meğer\"","day":"2027-01-12","time":"20:00","cat":"tiyatro","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/ran-oyunu","price":"500 TL'den başlar"},
     {"title":"Azad Bedran","day":"2027-01-16","time":"20:00","cat":"konser","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://songkick.com/concerts/43555028-azad-bedran-at-mehmet-akif-inan-konferans-salonu-urfa-city-avm"},
     {"title":"Yoshi Enomoto Stand Up","day":"2027-01-16","time":"20:00","cat":"standup","venue":"Kafadar Cafe","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/yoshi-enomoto-stand-up--","price":"700 TL'den başlar"},
     {"title":"Hastalık Hastası","day":"2027-01-18","time":"20:30","cat":"tiyatro","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/hastalik-hastasi-oyunu","price":"1096 TL'den başlar"},
-    {"title":"Düş Sokağı Sakinleri","day":"2027-02-03","time":"20:00","cat":"konser","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://biletsirasi.com/konser/dus-sokagi-sakinleri","price":"500 TL'den başlar"}
+    {"title":"7 Kocalı Hürmüz","day":"2027-01-19","time":"19:30","cat":"tiyatro","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/7-kocali-hurmuz-oyunu","price":"784 TL'den başlar"},
+    {"title":"Düş Sokağı Sakinleri","day":"2027-02-03","time":"20:00","cat":"konser","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://biletsirasi.com/konser/dus-sokagi-sakinleri","price":"500 TL'den başlar"},
+    {"title":"Baba (Haluk Bilginer)","day":"2027-02-13","time":"20:00","cat":"tiyatro","venue":"Urfa City AVM - Mehmet Akif İnan Konferans Salonu","url":"https://www.bubilet.com.tr/sanliurfa/etkinlik/baba","price":"3300 TL'den başlar"}
   ]
 }

@@ -1,11 +1,6 @@
 {
   "city": "Batman",
   "items": [
-    {"title":"Tahsin Hasoğlu","day":"2026-12-22","time":"20:00","cat":"standup","venue":"Batman İl Kültür Merkezi","url":"https://biletsirasi.com/stand-up/tahsin-hasoglu","price":"900 TL'den başlar"},
-    {"title":"Yusuf Bilal Altıntaş - Entel Maganda","day":"2026-12-23","time":"20:30","cat":"standup","venue":"Holly Stone Batman","url":"https://biletsirasi.com/stand-up/yusuf-bilal-altintas-entel-maganda-stand-up"},
-    {"title":"Zedi | RNBESK","day":"2026-12-24","time":"21:30","cat":"konser","venue":"Holly Stone Batman","url":"https://biletsirasi.com/konser/zedi-rnbesk","price":"750 TL'den başlar"},
-    {"title":"Yabancı","day":"2026-12-25","time":"20:00","cat":"tiyatro","venue":"Batman Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/yabanci#city=batman","price":"612 TL'den başlar"},
-    {"title":"Emir Can İğrek","day":"2026-12-26","time":"20:00","cat":"konser","venue":"Hatice Nasıroğlu Konferans Salonu","url":"https://www.bubilet.com.tr/batman/etkinlik/-emircan-igrek-konseri-","price":"2100 TL'den başlar"},
     {"title":"Borderline","day":"2027-01-04","time":"20:00","cat":"tiyatro","venue":"Batman DT Sahnesi","url":"https://biletsirasi.com/tiyatro/borderline"},
     {"title":"Koma Amed","day":"2027-01-10","cat":"konser","venue":"Hatice Nasıroğlu Konferans Salonu","url":"https://biletsirasi.com/konser/koma-amed#city=batman","price":"1000 TL'den başlar"},
     {"title":"Sefiller","day":"2027-01-15","time":"20:00","cat":"tiyatro","venue":"Batman İl Kültür Merkezi","url":"https://www.bubilet.com.tr/batman/etkinlik/sefilleroyunu","price":"840 TL'den başlar"},
@@ -14,6 +9,7 @@
     {"title":"Taladro","day":"2027-01-17","time":"20:00","cat":"konser","venue":"Batman İl Kültür Merkezi","url":"https://www.bubilet.com.tr/batman/etkinlik/taladro","price":"800 TL'den başlar"},
     {"title":"Suç ve Ceza","day":"2027-01-23","time":"20:00","cat":"tiyatro","venue":"Batman İl Kültür Merkezi","url":"https://www.bubilet.com.tr/batman/etkinlik/suc-ve-ceza","price":"500 TL'den başlar"},
     {"title":"Ali Rıza Tanyeli - Kendime Düşünceler","day":"2027-01-26","time":"20:30","cat":"standup","venue":"Holly Stone Batman","url":"https://www.bubilet.com.tr/batman/etkinlik/ali-riza-tanyeli-kendime-dusunceler-stand-up","price":"1000 TL'den başlar"},
-    {"title":"Erdal Kaya - Zikopişto","day":"2027-02-04","time":"19:30","cat":"standup","venue":"Batman DT Sahnesi","url":"https://biletsirasi.com/stand-up/erdal-kaya-zikopisto","price":"750 TL'den başlar"}
+    {"title":"Erdal Kaya - Zikopişto","day":"2027-02-04","time":"19:30","cat":"standup","venue":"Batman DT Sahnesi","url":"https://biletsirasi.com/stand-up/erdal-kaya-zikopisto","price":"750 TL'den başlar"},
+    {"title":"Düş Sokağı Sakinleri","day":"2027-02-05","time":"20:00","cat":"konser","venue":"Hatice Nasıroğlu Konferans Salonu","url":"https://biletsirasi.com/konser/dus-sokagi-sakinleri#city=batman","price":"500 TL'den başlar"}
   ]
 }

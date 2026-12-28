@@ -1,6 +1,7 @@
 {
   "city": "Tunceli",
   "items": [
+    {"title":"Anadolu Quartet - Mehtap Arslanargün","day":"2027-01-15","time":"20:00","cat":"konser","venue":"Hüseyin Güntaş Konferans Salonu","url":"https://biletsirasi.com/konser/anadolu-quartet-mehtap-arslanargun#city=tunceli","price":"1110 TL'den başlar"},
     {"title":"Suç ve Ceza","day":"2027-01-21","time":"19:00","cat":"tiyatro","venue":"Hüseyin Güntaş Kütüphanesi ve Konferans Salonu","url":"https://www.bubilet.com.tr/tunceli/etkinlik/suc-ve-ceza","price":"600 TL'den başlar"},
     {"title":"Çelik","day":"2027-02-04","time":"20:00","cat":"konser","venue":"Tunceli Munzur Üniversitesi Kongre Kültür Merkezi","url":"https://www.bubilet.com.tr/tunceli/etkinlik/celik-konseri","price":"1350 TL'den başlar"}
   ]

@@ -1,9 +1,4 @@
 {
   "city": "Erzincan",
-  "items": [
-    {"title":"Haybeden Gerçeküstü Aşk","day":"2026-12-22","time":"20:00","cat":"tiyatro","venue":"Erzincan Belediyesi Kültür Sanat Merkezi","url":"https://biletsirasi.com/tiyatro/haybeden-gercekustu-ask","price":"750 TL'den başlar"},
-    {"title":"1984","day":"2026-12-26","time":"18:00","cat":"tiyatro","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/1984#city=erzincan","price":"700 TL'den başlar"},
-    {"title":"Hayvan Çiftliği","day":"2026-12-26","time":"20:00","cat":"tiyatro","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://biletsirasi.com/tiyatro/hayvan-ciftligi#city=erzincan","price":"750 TL'den başlar"},
-    {"title":"Karanlıkta Kumpas","day":"2026-12-27","time":"20:00","cat":"tiyatro","venue":"Erzincan Binali Yıldırım Üniversitesi Kongre ve Kültür Merkezi","url":"https://www.etkinlinkler.com/etkinlik/karanlikta-kumpas-erzincan/557853","price":"1000 TL'den başlar"}
-  ]
+  "items": []
 }
