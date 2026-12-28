@@ -1,14 +1,16 @@
 {
   "city": "Sinop",
   "items": [
-    { "title": "Nazım", "day": "2026-12-22", "time": "20:00", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/nazim#city=sinop", "price": "560 TL'den başlar" },
-    { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-24", "time": "20:00", "cat": "konser", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/konser/javadoff-we-dont-say-i-love-you#city=sinop", "price": "900 TL'den başlar" },
-    { "title": "Havva", "day": "2026-12-26", "cat": "tiyatro", "time": "20:00", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/havva#city=sinop", "price": "560 TL'den başlar" },
     { "title": "Düş Payı", "day": "2027-01-07", "time": "20:00", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/dus-payi?cinemaBranchId=16382", "price": "1000 TL'den başlar" },
     { "title": "Afara – Bir Arabesk Müzikali", "day": "2027-01-08", "time": "20:00", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa#city=sinop", "price": "1000 TL'den başlar" },
     { "title": "Hisseli Harikalar Kumpanyası", "day": "2027-01-09", "time": "19:30", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/hisseli-harikalar-kumpanyasi", "price": "672 TL'den başlar" },
     { "title": "Fatih Bulut", "day": "2027-01-10", "time": "20:00", "cat": "konser", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/konser/fatih-bulut#city=sinop", "price": "850 TL'den başlar" },
     { "title": "Yeni Türkü", "day": "2027-01-13", "time": "20:00", "cat": "konser", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/konser/yeni-turku#city=sinop", "price": "1000 TL'den başlar" },
-    { "title": "Jurnal", "day": "2027-01-22", "time": "20:30", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal", "price": "1190 TL'den başlar" }
+    { "title": "Neye Niyet Kime Kısmet", "day": "2027-01-15", "time": "20:00", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/neye-niyet-kime-kismet#city=sinop", "price": "448 TL'den başlar" },
+    { "title": "Organizasyon Bizim İşimiz", "day": "2027-01-21", "time": "19:30", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/organizasyon-bizim-isimiz#city=sinop", "price": "448 TL'den başlar" },
+    { "title": "Jurnal", "day": "2027-01-22", "time": "20:30", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/jurnal", "price": "1190 TL'den başlar" },
+    { "title": "Taner Ayyıldız - Ne Haliniz Varsa Gülün", "day": "2027-02-05", "time": "20:00", "cat": "standup", "venue": "La Mer Sahne", "url": "https://biletsirasi.com/stand-up/taner-ayyildiz-ne-haliniz-varsa-gulun#city=sinop", "price": "672 TL'den başlar" },
+    { "title": "Hijyenik Aşklar", "day": "2027-02-07", "time": "20:00", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/hijyenik-asklar-tiyatro#city=sinop", "price": "920 TL'den başlar" },
+    { "title": "Fikrinle Yüzleşebilir Misin? Terzi Fikri", "day": "2027-02-10", "time": "20:30", "cat": "tiyatro", "venue": "Sinop Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/fikrinle-yuzlesebilir-misin-terzi-fikri#city=sinop", "price": "661 TL'den başlar" }
   ]
 }

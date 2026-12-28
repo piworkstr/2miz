@@ -1,9 +1,6 @@
 {
   "city": "Tokat",
   "items": [
-    { "title": "Haybeden Gerçeküstü Aşk", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Erbaa Ahmet Yenihan Kongre ve Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/haybeden-gercekustu-ask-21-aralik-2026", "price": "760 TL'den başlar" },
-    { "title": "JAVADOFF - We Don't Say I Love You", "day": "2026-12-23", "time": "20:00", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://konserbilet.com/etkinlikler/javadoff-we-dont-say-i-love-you-26-haziran-ataturk-kultur-merkezi-2026-12-23-bubilet", "price": "1250 TL'den başlar" },
-    { "title": "Nazım", "day": "2026-12-24", "time": "20:00", "cat": "tiyatro", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/nazim?cinemaBranchId=16392", "price": "840 TL'den başlar" },
     { "title": "İlyas Yalçıntaş", "day": "2027-01-12", "time": "20:00", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/ilyas-yalcintas-12-ocak-2027", "price": "990 TL'den başlar" },
     { "title": "Vedat Gündoğdu", "day": "2027-01-19", "time": "20:30", "cat": "konser", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://bilettakvimi.com/tokat/vedat-gundogdu-19-ocak-2027", "price": "900 TL'den başlar" },
     { "title": "Fazlı Polat - Şaka Şaka", "day": "2027-01-21", "cat": "standup", "time": "20:30", "venue": "Tokat 26 Haziran Atatürk Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/fazli-polat-saka-saka", "price": "1000 TL'den başlar" }

@@ -1,11 +1,6 @@
 {
   "city": "Düzce",
   "items": [
-    { "title": "Ayı (Anton Çehov)", "day": "2026-12-21", "time": "20:00", "cat": "tiyatro", "venue": "Serim Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/ayi-anton-cehov", "price": "550 TL'den başlar" },
-    { "title": "Kutup Gazinosu", "day": "2026-12-22", "time": "20:00", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/kutup-gazinosu", "price": "1000 TL'den başlar" },
-    { "title": "Özgür Turhan - Yepyenisi", "day": "2026-12-23", "time": "20:30", "cat": "standup", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/stand-up/ozgur-turhan-yepyenisi", "price": "1100 TL'den başlar" },
-    { "title": "Sanal Gerçekler", "day": "2026-12-25", "cat": "tiyatro", "venue": "Kefeli Sanat Atölye Sahne", "url": "https://biletinial.com/tr-tr/tiyatro/sanal-gercekler", "price": "480 TL'den başlar" },
-    { "title": "Boşanma Teklifi", "day": "2026-12-26", "time": "20:00", "cat": "tiyatro", "venue": "Düzce Kültür Merkezi Celil Yağız Sahnesi", "url": "https://biletsirasi.com/tiyatro/bosanma-teklifi", "price": "650 TL'den başlar" },
     { "title": "Yusuf Bilal Altıntaş - Entel Maganda", "day": "2027-01-03", "time": "20:00", "cat": "standup", "venue": "Editör Pub", "url": "https://biletinial.com/tr-tr/tiyatro/yusuf-bilal-altintas-stand-up", "price": "500 TL'den başlar" }
   ]
 }

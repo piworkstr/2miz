@@ -1,8 +1,6 @@
 {
   "city": "Bartın",
   "items": [
-    { "title": "Boşanma Teklifi", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi", "url": "https://biletinial.com/tr-tr/tiyatro/bosanma-teklifi", "price": "800 TL'den başlar" },
-    { "title": "Morkomedyen", "day": "2026-12-23", "time": "20:00", "cat": "standup", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/morkomedyen#city=bartin", "price": "1299 TL'den başlar" },
     { "title": "Victor Hugo'dan Bir İdam Mahkumu", "day": "2026-12-28", "time": "18:00", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi Küçük Salon", "url": "https://biletsirasi.com/tiyatro/victor-hugodan-bir-idam-mahkumu#city=bartin", "price": "600 TL'den başlar" },
     { "title": "Duyduk Ki", "day": "2026-12-28", "time": "20:30", "cat": "tiyatro", "venue": "Bartın Kültür Merkezi Küçük Salon", "url": "https://biletinial.com/tr-tr/tiyatro/duyduk-ki", "price": "800 TL'den başlar" },
     { "title": "Lady Macbeth", "day": "2026-12-29", "cat": "tiyatro", "time": "18:00", "venue": "Bartın Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/lady-macbeth#city=bartin", "price": "400 TL'den başlar" },

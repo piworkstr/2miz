@@ -1,7 +1,6 @@
 {
   "city": "Karabük",
   "items": [
-    { "title": "Morkomedyen", "day": "2026-12-22", "time": "20:00", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/morkomedyen", "price": "1299 TL'den başlar" },
     { "title": "Hijyenik Aşklar", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/hijyenik-asklar", "price": "820 TL'den başlar" },
     { "title": "Afara – Bir Arabesk Müzikali", "day": "2027-01-10", "time": "20:00", "cat": "tiyatro", "venue": "Karabük İl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/afara-bir-arabesk-muzikali-ugur-aslanla-bu-kez-bas-basa", "price": "1000 TL'den başlar" },
     { "title": "Ali Congun - Adliye Çayı", "day": "2027-01-13", "time": "20:30", "cat": "standup", "venue": "Leyla Dizdar Kültür Merkezi, Safranbolu", "url": "https://biletsirasi.com/tiyatro/ali-congun-adliye-cayi", "price": "1120 TL'den başlar" },

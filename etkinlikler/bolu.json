@@ -1,17 +1,16 @@
 {
   "city": "Bolu",
   "items": [
-    { "title": "O.M.G", "day": "2026-12-22", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/omg#city=bolu", "price": "1000 TL'den başlar" },
-    { "title": "Serdar Ortaç", "day": "2026-12-23", "time": "21:00", "cat": "konser", "venue": "Bolu Hampton by Hilton Pasha Convention Center", "url": "https://bilettakvimi.com/bolu/serdar-ortac-23-aralik-2026", "price": "2500 TL'den başlar" },
-    { "title": "İçimizdeki Şeytan", "day": "2026-12-24", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/icimizdeki-seytan#city=bolu", "price": "400 TL'den başlar" },
-    { "title": "Murat Yılmazyıldırım", "day": "2026-12-25", "time": "21:30", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/murat-yilmazyildirim#city=bolu" },
-    { "title": "Discman 90'lar & 2000'ler Türkçe Pop Gecesi", "day": "2026-12-26", "time": "22:00", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://biletsirasi.com/konser/discman-90lar-2000ler-turkce-pop-gecesi-bolu#city=bolu", "price": "350 TL'den başlar" },
     { "title": "Başar Keklik", "day": "2027-01-09", "time": "21:45", "cat": "konser", "venue": "6:45 KK Bolu", "url": "https://bilettakvimi.com/bolu/basar-keklik-09-ocak-2027", "price": "449 TL'den başlar" },
     { "title": "Simyacı", "day": "2027-01-13", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/simyaci-13-ocak-2027", "price": "300 TL'den başlar" },
     { "title": "HiraiZerdüş", "day": "2027-01-16", "time": "20:30", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/hiraizerdus-16-ocak-2027", "price": "1000 TL'den başlar" },
     { "title": "Ayna", "day": "2027-01-17", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/ayna-17-ocak-2027", "price": "1150 TL'den başlar" },
     { "title": "Kürk Mantolu Madonna", "day": "2027-01-19", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/kurk-mantolu-madonna", "price": "800 TL'den başlar" },
     { "title": "Mahşer-i Cümbüş", "day": "2027-01-21", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/mahser-i-cumbus-oyunu-21-ocak-2027", "price": "1120 TL'den başlar" },
-    { "title": "Çelik", "day": "2027-01-25", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/celik-25-ocak-2027", "price": "1550 TL'den başlar" }
+    { "title": "Musti Kusti - Stand Up (Yeni Gösteri)", "day": "2027-01-23", "time": "20:00", "cat": "standup", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/musti-kusti-stand-up-yeni-gosteri#city=bolu", "price": "750 TL'den başlar" },
+    { "title": "Çelik", "day": "2027-01-25", "time": "20:00", "cat": "konser", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://bilettakvimi.com/bolu/celik-25-ocak-2027", "price": "1550 TL'den başlar" },
+    { "title": "Sabotaj", "day": "2027-02-04", "time": "20:00", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/sabotaj", "price": "812 TL'den başlar" },
+    { "title": "Bu Hikaye Senden Uzun Osman", "day": "2027-02-05", "time": "20:30", "cat": "tiyatro", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/tiyatro/bu-hikaye-senden-uzun-osman", "price": "1344 TL'den başlar" },
+    { "title": "Sefa Doğanay – Tek mi Sandınız?", "day": "2027-02-06", "time": "20:30", "cat": "standup", "venue": "Bolu Belediyesi Necip Fazıl Kültür Merkezi", "url": "https://biletsirasi.com/stand-up/sefa-doganay-tek-mi-sandiniz#city=bolu", "price": "950 TL'den başlar" }
   ]
 }
