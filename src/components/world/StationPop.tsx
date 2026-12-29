@@ -14,13 +14,14 @@ import {
   stationOf,
   stationSlots,
   STOCK_EMOJI,
-  timeLeft,
   type Farm,
   type ProdJob,
   type RecipeId,
   type Station,
 } from '../../lib/farm';
 import { ART, stockArt } from '../../lib/farmArt';
+import { clockL, decorNameL, lowerL, productNameL, timeLeftL } from '../../lib/farmEn';
+import { useL, useLang } from '../../lib/i18n';
 import { FONT_BODY, FONT_TITLE_IT, G, G_SHADOW, GText, Label, Shelf, SoftButton, SoftClose, SoftTileBg, StatPill } from './FarmUI';
 
 // Atölye paneli (Çiftlik Arayüz Sistemi): ekranın altından açılan krem pencere.
@@ -66,7 +67,6 @@ type DragApi = {
   move: (x: number, y: number) => void;
   end: (id: RecipeId, x: number, y: number, moved: boolean) => void;
 };
-const clock = (ms: number) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
 // Tarif yuvası: dokununca seçilir, sürüklenince parmağı izler. Seçiliyken ince altın çerçeve ve hafif ışık.
 function RecipeTile({
@@ -84,6 +84,8 @@ function RecipeTile({
   stock: number;
   api: React.RefObject<DragApi | null>;
 }) {
+  const { lang } = useLang();
+  const l = useL();
   const moved = useRef(false);
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
@@ -113,11 +115,12 @@ function RecipeTile({
     [id],
   );
   const r = RECIPES[id];
+  const name = productNameL(lang, id, r.name);
   return (
     <View
       {...pr.panHandlers}
       accessibilityRole="button"
-      accessibilityLabel={state === 'locked' ? `${r.name}, ${r.lvl}. seviyede açılır` : r.name}
+      accessibilityLabel={state === 'locked' ? l(`${name}, ${r.lvl}. seviyede açılır`, `${name}, unlocks at level ${r.lvl}`) : name}
       accessibilityState={{ selected: picked }}
       style={{ width: '20%', alignItems: 'center', opacity: hidden ? 0.35 : 1, paddingVertical: 3 }}
     >
@@ -181,7 +184,7 @@ function RecipeTile({
           color: picked ? G.ink : G.muted,
         }}
       >
-        {state === 'locked' ? `Seviye ${r.lvl}` : r.name}
+        {state === 'locked' ? l(`Seviye ${r.lvl}`, `Level ${r.lvl}`) : name}
       </Text>
     </View>
   );
@@ -189,6 +192,9 @@ function RecipeTile({
 
 // Tezgâh yuvası: üretimdeki ürün, altında durum ve saat. Yeni iş gelince yuva hafifçe zıplar; hazır olunca yeşil çerçeveyle parlar.
 function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: () => void }) {
+  const { lang } = useLang();
+  const l = useL();
+  const name = productNameL(lang, job.recipe, RECIPES[job.recipe].name);
   const done = job.ready <= now;
   const waiting = !done && job.at > now; // önündeki iş bitmeden başlamaz
   const pop = useRef(new Animated.Value(0.6)).current;
@@ -215,10 +221,10 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
       accessibilityRole="button"
       accessibilityLabel={
         done
-          ? `${RECIPES[job.recipe].name} hazır, topla`
+          ? l(`${name} hazır, topla`, `${name} is ready, collect`)
           : waiting
-            ? `${RECIPES[job.recipe].name} sırada, ${clock(job.ready)} hazır olur`
-            : `${RECIPES[job.recipe].name}, ${timeLeft(job.ready - now)} kaldı`
+            ? l(`${name} sırada, ${clockL(lang, job.ready)} hazır olur`, `${name} is queued, ready at ${clockL(lang, job.ready)}`)
+            : l(`${name}, ${timeLeftL(lang, job.ready - now)} kaldı`, `${name}, ${timeLeftL(lang, job.ready - now)} left`)
       }
       hitSlop={4}
       style={{ width: SLOT + 16, alignItems: 'center' }}
@@ -241,7 +247,7 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
         <Icon k={job.recipe} size={SLOT - 10} />
       </Animated.View>
       <GText size={12.5} color={done ? G.oliveDark : G.ink} style={{ marginTop: 3 }}>
-        {done ? 'Hazır' : waiting ? 'Sırada' : timeLeft(job.ready - now)}
+        {done ? l('Hazır', 'Ready') : waiting ? l('Sırada', 'Queued') : timeLeftL(lang, job.ready - now)}
       </GText>
       {!done && (
         <>
@@ -249,7 +255,7 @@ function JobSlot({ job, now, onPress }: { job: ProdJob; now: number; onPress: ()
             <View style={{ width: `${v * 100}%`, height: 4, backgroundColor: G.gold }} />
           </View>
           <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted }}>
-            {clock(job.ready)}
+            {clockL(lang, job.ready)}
           </Text>
         </>
       )}
@@ -289,6 +295,8 @@ export function StationPop({
   onRemove?: () => void; // kullanılmıyor: kaldırma Düzenle modunda
   onClose: () => void;
 }) {
+  const { lang } = useLang();
+  const l = useL();
   const t = farm.tiles[i];
   const st = (t && t.k === 'decor' ? t.item : 'firin') as Station;
   const d = DECOR[st as keyof typeof DECOR];
@@ -387,37 +395,53 @@ export function StationPop({
 
   const pk = pick && list.includes(pick) ? pick : null;
   const pr = pk ? RECIPES[pk] : null;
+  const pName = pk && pr ? productNameL(lang, pk, pr.name) : '';
+  const stuff = (k: string) => productNameL(lang, k, PRODUCT_NAME[k]);
   const pState = pk ? stateOf(pk) : null;
   const needs = pr ? Object.entries(pr.needs) : [];
   const why =
     pState === 'locked'
-      ? `${pr?.lvl}. seviyede açılır`
+      ? l(`${pr?.lvl}. seviyede açılır`, `Unlocks at level ${pr?.lvl}`)
       : pState === 'full'
-        ? 'Tezgâh dolu · hazır olanı topla'
+        ? l('Tezgâh dolu · hazır olanı topla', 'Counter full · collect what’s ready')
         : pState === 'missing'
-          ? needs
+          ? l('', 'Missing ') +
+            needs
               .filter(([k, q]) => (farm.stock[k] ?? 0) < q)
-              .map(([k, q]) => `${q - (farm.stock[k] ?? 0)} ${PRODUCT_NAME[k].toLocaleLowerCase('tr-TR')}`)
-              .join(', ') + ' eksik'
+              .map(([k, q]) => `${q - (farm.stock[k] ?? 0)} ${lowerL(lang, stuff(k))}`)
+              .join(', ') +
+            l(' eksik', '')
           : '';
 
   const wait = jobs.filter((j) => j.ready > now).sort((a, b) => a.ready - b.ready);
+  const allAt = wait.length ? clockL(lang, wait[wait.length - 1].ready) : '';
   const sub = !jobs.length
-    ? 'Tezgâh boş'
-    : `Tezgâh ${jobs.length}/${slots}` +
-      (ready ? ` · ${ready} ürün hazır` : '') +
-      (wait.length ? ` · hepsi ${clock(wait[wait.length - 1].ready)}’de hazır` : '');
+    ? l('Tezgâh boş', 'Counter empty')
+    : l(`Tezgâh ${jobs.length}/${slots}`, `Counter ${jobs.length}/${slots}`) +
+      (ready ? l(` · ${ready} ürün hazır`, ` · ${ready} ready`) : '') +
+      (wait.length ? l(` · hepsi ${allAt}’de hazır`, ` · all ready at ${allAt}`) : '');
   const rush = (j: ProdJob) => {
     if (!onRush) return;
     const cost = rushCost(j, now);
-    if (gemsOf(farm) < cost) Alert.alert('Elmas yetmiyor', `Bu üretimi hemen bitirmek ${cost} elmas ister; sizde ${gemsOf(farm)} var.`);
+    const gems = gemsOf(farm);
+    const jn = productNameL(lang, j.recipe, RECIPES[j.recipe].name);
+    if (gems < cost)
+      Alert.alert(
+        l('Elmas yetmiyor', 'Not enough gems'),
+        l(`Bu üretimi hemen bitirmek ${cost} elmas ister; sizde ${gems} var.`, `Finishing this now takes ${cost} gems; you have ${gems}.`),
+      );
     else
-      Alert.alert('Hemen bitir', `${RECIPES[j.recipe].name} için ${cost} elmas harcansın mı? (Sizde ${gemsOf(farm)} elmas var.)`, [
-        { text: 'Vazgeç', style: 'cancel' },
-        { text: `${cost} elmasla bitir`, onPress: () => onRush(j.id) },
-      ]);
+      Alert.alert(
+        l('Hemen bitir', 'Finish now'),
+        l(`${jn} için ${cost} elmas harcansın mı? (Sizde ${gems} elmas var.)`, `Spend ${cost} gems on ${jn}? (You have ${gems} gems.)`),
+        [
+          { text: l('Vazgeç', 'Cancel'), style: 'cancel' },
+          { text: l(`${cost} elmasla bitir`, `Finish for ${cost} gems`), onPress: () => onRush(j.id) },
+        ],
+      );
   };
   const next = wait[0];
+  const openN = list.filter((id) => stateOf(id) !== 'locked').length;
   const maxH = box.h - top - bottom - 8;
   const art = ART[d.sp] ? d.sp : null;
 
@@ -425,7 +449,11 @@ export function StationPop({
     <View ref={rootRef} onLayout={measure} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, zIndex: 46 }}>
       {/* Karartı: çiftliğe dokunuşu keser, dokununca pencere kapanır. */}
       <Animated.View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, opacity: enter }}>
-        <Pressable accessibilityLabel="Atölyeyi kapat" onPress={close} style={{ flex: 1, backgroundColor: 'rgba(40,28,14,0.42)' }} />
+        <Pressable
+          accessibilityLabel={l('Atölyeyi kapat', 'Close workshop')}
+          onPress={close}
+          style={{ flex: 1, backgroundColor: 'rgba(40,28,14,0.42)' }}
+        />
       </Animated.View>
       <Animated.View
         style={{
@@ -474,7 +502,7 @@ export function StationPop({
             >
               {art && <Image source={ART[art].src} style={{ width: 48, height: 48 }} resizeMode="contain" />}
               <View style={{ flex: 1 }}>
-                <GText size={21}>{d.name}</GText>
+                <GText size={21}>{decorNameL(lang, st, d.name)}</GText>
                 <Text maxFontSizeMultiplier={1.0} numberOfLines={1} style={{ fontFamily: FONT_BODY, fontSize: 12.5, color: G.muted }}>
                   {sub}
                 </Text>
@@ -490,7 +518,7 @@ export function StationPop({
               onScroll={measure}
               scrollEventThrottle={64}
             >
-              <Label style={{ marginLeft: 2 }}>{`Tarifler · ${list.filter((id) => stateOf(id) !== 'locked').length} açık`}</Label>
+              <Label style={{ marginLeft: 2 }}>{l(`Tarifler · ${openN} açık`, `Recipes · ${openN} open`)}</Label>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6, rowGap: 6 }}>
                 {list.map((id) => (
                   <RecipeTile
@@ -535,10 +563,10 @@ export function StationPop({
                     </View>
                     <View style={{ flex: 1, gap: 6 }}>
                       <GText size={20} lines={2}>
-                        {pr.name}
+                        {pName}
                       </GText>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                        <StatPill text={timeLeft(pr.mins * MIN)} />
+                        <StatPill text={timeLeftL(lang, pr.mins * MIN)} />
                         <StatPill art="coin" text={pr.sell} />
                         <StatPill star text={pr.xp} />
                       </View>
@@ -546,7 +574,7 @@ export function StationPop({
                   </View>
                   <View style={{ height: 1, backgroundColor: G.linen }} />
                   <View style={{ padding: 10, gap: 8 }}>
-                    <Label>Malzemeler</Label>
+                    <Label>{l('Malzemeler', 'Ingredients')}</Label>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, rowGap: 6 }}>
                       {needs.map(([k, q]) => {
                         const have = farm.stock[k] ?? 0;
@@ -573,7 +601,7 @@ export function StationPop({
                                 numberOfLines={1}
                                 style={{ fontFamily: FONT_BODY, fontSize: 12, color: G.muted, maxWidth: 78 }}
                               >
-                                {PRODUCT_NAME[k] ?? k}
+                                {stuff(k)}
                               </Text>
                               <Text
                                 maxFontSizeMultiplier={1.0}
@@ -587,7 +615,11 @@ export function StationPop({
                       })}
                     </View>
                     <SoftButton
-                      label={pState === 'ok' ? `Üret · ${timeLeft(pr.mins * MIN)}` : why || 'Üret'}
+                      label={
+                        pState === 'ok'
+                          ? l(`Üret · ${timeLeftL(lang, pr.mins * MIN)}`, `Make · ${timeLeftL(lang, pr.mins * MIN)}`)
+                          : why || l('Üret', 'Make')
+                      }
                       kind={pState === 'ok' ? 'green' : 'soft'}
                       height={44}
                       size={15}
@@ -602,7 +634,7 @@ export function StationPop({
                         maxFontSizeMultiplier={1.0}
                         style={{ fontFamily: FONT_TITLE_IT, fontSize: 12.5, color: G.muted, textAlign: 'center', marginTop: -3 }}
                       >
-                        ya da tarifi tezgâha sürükle
+                        {l('ya da tarifi tezgâha sürükle', 'or drag the recipe onto the counter')}
                       </Text>
                     )}
                   </View>
@@ -612,14 +644,14 @@ export function StationPop({
               {/* 3 · Tezgâh: üretim sırası (tek satır, küçük yuvalar) */}
               <View style={{ height: 1, backgroundColor: G.linen, marginTop: 12, marginHorizontal: -12 }} />
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, marginLeft: 2, gap: 8 }}>
-                <Label style={{ flex: 1 }}>{`Tezgâh · ${jobs.length}/${slots}`}</Label>
-                {ready > 0 && <SoftButton height={34} size={13} label={`Topla (${ready})`} onPress={onCollect} />}
+                <Label style={{ flex: 1 }}>{l(`Tezgâh · ${jobs.length}/${slots}`, `Counter · ${jobs.length}/${slots}`)}</Label>
+                {ready > 0 && <SoftButton height={34} size={13} label={l(`Topla (${ready})`, `Collect (${ready})`)} onPress={onCollect} />}
                 {next && !!onRush && (
                   <SoftButton
                     kind="gold"
                     height={34}
                     size={13}
-                    label={`${rushCost(next, now)} · Hızlandır`}
+                    label={l(`${rushCost(next, now)} · Hızlandır`, `${rushCost(next, now)} · Speed up`)}
                     icon={<Image source={ART.elmas.src} style={{ width: 15, height: 15 }} resizeMode="contain" />}
                     onPress={() => rush(next)}
                   />

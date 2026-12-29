@@ -20,6 +20,7 @@ import {
   FEST_BOXES,
   farmWrite,
   TREES,
+  PRODUCT_NAME,
   levelStart,
   xpOf,
   levelOf,
@@ -30,6 +31,7 @@ import {
   type Farm,
   rushCost,
 } from '../../src/lib/farm';
+import { ANIMAL_NAME_EN, BUILDING_NAME_EN, DECOR_NAME_EN, PRODUCT_NAME_EN, TREE_NAME_EN } from '../../src/lib/farmEn';
 import { BUDGETS, makePlan, swapStep } from '../../src/lib/datePlan';
 
 // Küçük bir doğrulama yardımcısı (Node tip tanımlarına gerek kalmasın).
@@ -727,6 +729,15 @@ test('Rozet ve ustalık: eşik dolmadan alınmaz, bir kez alınır, ödül doğr
   h = ok(h, { a: 'plant', i, crop: 'bugday' }).farm;
   h = ok(h, { a: 'harvest', i } as Action, NOW + CROPS.bugday.mins * 60000 * 2).farm;
   assert.equal(h.hv?.bugday, 1);
+});
+
+test('İngilizce adlar: her ürün, süs, bina, ağaç ve hayvanın karşılığı var', () => {
+  const miss = (tr: Record<string, unknown>, en: Record<string, string>) => Object.keys(tr).filter((k) => !en[k]);
+  assert.deepEqual(miss(PRODUCT_NAME, PRODUCT_NAME_EN), [], 'PRODUCT_NAME_EN eksik');
+  assert.deepEqual(miss(DECOR, DECOR_NAME_EN), [], 'DECOR_NAME_EN eksik');
+  assert.deepEqual(miss(BUILDINGS, BUILDING_NAME_EN), [], 'BUILDING_NAME_EN eksik');
+  assert.deepEqual(miss(TREES, TREE_NAME_EN), [], 'TREE_NAME_EN eksik');
+  assert.deepEqual(miss(ANIMALS, ANIMAL_NAME_EN), [], 'ANIMAL_NAME_EN eksik');
 });
 
 console.log(process.exitCode ? 'Bazı testler geçmedi.' : `${passed} test geçti.`);
