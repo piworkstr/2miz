@@ -4,7 +4,7 @@ import { useTheme } from '../lib/useTheme';
 
 // Gizlilik politikası, kullanım koşulları ve destek sayfası (web/destek.html).
 // Sayfa yayınlanınca adresi buraya yazılır; boşken bağlantılar hiç görünmez (ölü bağlantı gösterilmez).
-export const LEGAL_URL = '';
+export const LEGAL_URL = 'https://usdaily-bece0.web.app/destek.html';
 
 export function LegalLinks({ center }: { center?: boolean }) {
   const t = useTheme();

@@ -38,6 +38,8 @@ await build({
 });
 
 fs.copyFileSync(path.join(here, 'index.html'), path.join(dist, 'index.html'));
+// Gizlilik, koşullar ve destek sayfası aynı adreste yayınlanır: /destek.html (uygulamadaki bağlantılar buraya gider).
+fs.copyFileSync(path.join(here, '..', 'web', 'destek.html'), path.join(dist, 'destek.html'));
 fs.copyFileSync(path.join(here, 'style.css'), path.join(dist, 'style.css'));
 // Çizgi avatar katmanları: baskı önizlemesinde kapakta kullanılır.
 fs.cpSync(path.join(here, '..', 'assets', 'avatar'), path.join(dist, 'avatar'), { recursive: true });
