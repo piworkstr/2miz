@@ -209,6 +209,11 @@ export const ANIMAL_NAME_EN: Record<string, string> = {
   keci: 'Goat',
 };
 
+export const TOOL_NAME_EN: Record<string, string> = {
+  balta: 'Axe',
+  kazma: 'Pickaxe',
+};
+
 // Dile göre ad: İngilizcede karşılığı yoksa Türkçe ad (ya da kimlik) görünür.
 const byLang = (en: Record<string, string>) => (lang: Lang, k: string, tr: string | undefined) =>
   (lang === 'en' ? en[k] : undefined) ?? tr ?? k;
@@ -217,6 +222,7 @@ export const decorNameL = byLang(DECOR_NAME_EN);
 export const buildingNameL = byLang(BUILDING_NAME_EN);
 export const treeNameL = byLang(TREE_NAME_EN);
 export const animalNameL = byLang(ANIMAL_NAME_EN);
+export const toolNameL = byLang(TOOL_NAME_EN);
 
 // Küçük harf (cümle içinde): Türkçede İ/ı kuralıyla.
 export const lowerL = (lang: Lang, s: string) => (lang === 'en' ? s.toLowerCase() : s.toLocaleLowerCase('tr-TR'));

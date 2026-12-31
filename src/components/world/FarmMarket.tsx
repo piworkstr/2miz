@@ -40,9 +40,10 @@ import {
   type Listing,
 } from '../../lib/market';
 import { ART, stockArt } from '../../lib/farmArt';
+import { lowerL, productNameL, toolNameL } from '../../lib/farmEn';
+import { localeOf, useL, useLang } from '../../lib/i18n';
 
 type Who = { coupleId: string; uid: string; name: string; partnerName: string };
-const label = (key: string, n: number) => `${n} ${PRODUCT_NAME[key] ?? key}`;
 
 // Çiftliğin kendi renkleri: krem zemin, ahşap çerçeve.
 const INK = '#4A2E1C';
@@ -90,11 +91,12 @@ function Icon({ k, size }: { k: string; size: number }) {
   );
 }
 function Coins({ n, size = 14, color = GOLD }: { n: number | string; size?: number; color?: string }) {
+  const { lang } = useLang();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
       <Image source={ART.coin.src} style={{ width: size + 2, height: size + 2 }} resizeMode="contain" />
       <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_700Bold', fontSize: size, color }}>
-        {typeof n === 'number' ? n.toLocaleString('tr-TR') : n}
+        {typeof n === 'number' ? n.toLocaleString(localeOf(lang)) : n}
       </Text>
     </View>
   );
@@ -207,8 +209,11 @@ const pillText = (text: string, main?: boolean) => (
   </Text>
 );
 function Stepper({ n, onChange, min, max }: { n: number; onChange: (n: number) => void; min: number; max: number }) {
+  const l = useL();
   const btn = (icon: 'remove' | 'add', d: number) => (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={icon === 'add' ? l('Bir artır', 'Increase') : l('Bir azalt', 'Decrease')}
       onPress={() => onChange(Math.min(max, Math.max(min, n + d)))}
       onLongPress={() => onChange(Math.min(max, Math.max(min, n + d * 10)))}
       hitSlop={6}
@@ -254,6 +259,12 @@ const row = {
 export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClose: () => void; farm: Farm; who: Who }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { lang } = useLang();
+  const l = useL();
+  // Adlar yalnız ekranda çevrilir; kayıtlar ve ilanlar Türkçe kimlikle kalır.
+  const pname = (key: string) => productNameL(lang, key, PRODUCT_NAME[key]);
+  const tname = (key: ToolId) => toolNameL(lang, key, TOOLS[key].name);
+  const label = (key: string, n: number) => `${n} ${pname(key)}`;
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<'hepsi' | 'tezgah' | 'alet' | 'tuccar' | 'ciftlik'>('hepsi');
   const [tab, setTab] = useState<'al' | 'sat'>('al');
@@ -289,8 +300,10 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
       if (s.sold || s.back)
         setMsg(
           [
-            s.sold ? `${s.sold} ilanın satıldı: +${s.coins} altın 🧺` : '',
-            s.back ? `${s.back} ilanın süresi doldu, ürünler depoya döndü` : '',
+            s.sold ? l(`${s.sold} ilanın satıldı: +${s.coins} altın 🧺`, `${s.sold} listing(s) sold: +${s.coins} gold 🧺`) : '',
+            s.back
+              ? l(`${s.back} ilanın süresi doldu, ürünler depoya döndü`, `${s.back} listing(s) expired, goods are back in storage`)
+              : '',
           ]
             .filter(Boolean)
             .join(' · '),
@@ -298,7 +311,9 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
       setList(await loadMarket(who.coupleId));
     } catch {
       setList((l) => l ?? []);
-      setError('Pazar yüklenemedi; bağlantıyı kontrol edip tekrar dene.');
+      setError(
+        l('Pazar yüklenemedi; bağlantıyı kontrol edip tekrar dene.', 'Couldn’t load the market; check your connection and try again.'),
+      );
     }
   }
   useEffect(() => {
@@ -325,7 +340,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
         setSell(null);
       }
     } catch {
-      setError('Olmadı; bağlantıyı kontrol edip tekrar dene.');
+      setError(l('Olmadı; bağlantıyı kontrol edip tekrar dene.', 'That didn’t work; check your connection and try again.'));
     }
     await refresh();
     setBusy(null);
@@ -368,8 +383,8 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
     </Pressable>
   );
   // Arama: ürün adında geçenler kalır (Türkçe büyük/küçük harf duyarsız).
-  const qq = q.trim().toLocaleLowerCase('tr-TR');
-  const hit = (name: string) => !qq || name.toLocaleLowerCase('tr-TR').includes(qq);
+  const qq = lowerL(lang, q.trim());
+  const hit = (name: string) => !qq || lowerL(lang, name).includes(qq);
   const show = (c: typeof cat) => cat === 'hepsi' || cat === c;
   const catBtn = (id: typeof cat, text: string) => (
     <Pressable
@@ -401,7 +416,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
         key={k}
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={name ?? PRODUCT_NAME[k] ?? k}
+        accessibilityLabel={name ?? pname(k)}
         accessibilityState={{ selected: on }}
         style={({ pressed }) => ({ width: w, alignItems: 'center', transform: [{ scale: pressed ? 0.96 : on ? 1.04 : 1 }] })}
       >
@@ -431,7 +446,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
           numberOfLines={1}
           style={{ fontFamily: on ? 'DMSans_700Bold' : 'DMSans_500Medium', fontSize: 12.5, color: INK, marginTop: 3, maxWidth: w }}
         >
-          {name ?? PRODUCT_NAME[k] ?? k}
+          {name ?? pname(k)}
         </Text>
       </Pressable>
     );
@@ -454,14 +469,14 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: PAD, paddingTop: 12, paddingBottom: 10 }}>
           {ART.pazar && <Image source={ART.pazar.src} style={{ width: 56, height: 52 }} resizeMode="contain" />}
           <View style={{ flex: 1 }}>
-            <GText size={22}>Çiftçi Pazarı</GText>
+            <GText size={22}>{l('Çiftçi Pazarı', 'Farmers’ Market')}</GText>
             {!!farm.name && (
               <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}>
                 {farm.name}
               </Text>
             )}
           </View>
-          <StatPill art="coin" text={farm.coins.toLocaleString('tr-TR')} size={14} />
+          <StatPill art="coin" text={farm.coins.toLocaleString(localeOf(lang))} size={14} />
           <SoftClose onPress={onClose} />
         </View>
         <View style={{ height: 1, backgroundColor: G.linen }} />
@@ -472,8 +487,8 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
           automaticallyAdjustKeyboardInsets
         >
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {tabBtn('al', 'Satın al')}
-            {tabBtn('sat', `Tezgâhım ${mine.length}/${MARKET_MAX}`)}
+            {tabBtn('al', l('Satın al', 'Buy'))}
+            {tabBtn('sat', l(`Tezgâhım ${mine.length}/${MARKET_MAX}`, `My stall ${mine.length}/${MARKET_MAX}`))}
           </View>
           {!!error && (
             <Text maxFontSizeMultiplier={1.2} style={{ color: '#B93A55', fontFamily: 'DMSans_700Bold', fontSize: 13 }}>
@@ -500,7 +515,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                 <TextInput
                   value={q}
                   onChangeText={setQ}
-                  placeholder="Ürün ara…"
+                  placeholder={l('Ürün ara…', 'Search goods…')}
                   placeholderTextColor="#A8926E"
                   returnKeyType="search"
                   autoCorrect={false}
@@ -508,28 +523,30 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   style={{ flex: 1, fontFamily: 'DMSans_500Medium', fontSize: 15, color: INK, paddingVertical: 0 }}
                 />
                 {!!q && (
-                  <Pressable onPress={() => setQ('')} hitSlop={12} accessibilityLabel="Aramayı temizle">
+                  <Pressable onPress={() => setQ('')} hitSlop={12} accessibilityLabel={l('Aramayı temizle', 'Clear search')}>
                     <Ionicons name="close-circle" size={18} color="#A8926E" />
                   </Pressable>
                 )}
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-                {catBtn('hepsi', 'Hepsi')}
-                {catBtn('tezgah', 'Tezgâh')}
-                {catBtn('alet', 'Aletler')}
-                {catBtn('tuccar', 'Tüccar')}
-                {catBtn('ciftlik', 'Çiftlikler')}
+                {catBtn('hepsi', l('Hepsi', 'All'))}
+                {catBtn('tezgah', l('Tezgâh', 'Stall'))}
+                {catBtn('alet', l('Aletler', 'Tools'))}
+                {catBtn('tuccar', l('Tüccar', 'Trader'))}
+                {catBtn('ciftlik', l('Çiftlikler', 'Farms'))}
               </ScrollView>
             </>
           )}
 
           {tab === 'al' ? (
             <>
-              {show('tezgah') && <Heading title="Tezgâh" sub="her zaman açık · 2 kat fiyat" />}
+              {show('tezgah') && (
+                <Heading title={l('Tezgâh', 'Stall')} sub={l('her zaman açık · 2 kat fiyat', 'always open · double price')} />
+              )}
               {show('tezgah') &&
                 shelves(
                   goods
-                    .filter((g) => hit(PRODUCT_NAME[g.key] ?? g.key))
+                    .filter((g) => hit(pname(g.key)))
                     .map((g, k) =>
                       tile(
                         g.key,
@@ -548,15 +565,22 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                 )}
               {show('tezgah') && !buy && (
                 <Note>
-                  Ürüne dokun, adedi seç (artıya basılı tutunca onar onar artar).
-                  {nextGood ? ` Sıradaki ürün ${nextGood.lvl}. seviyede açılır.` : ''}
+                  {l(
+                    'Ürüne dokun, adedi seç (artıya basılı tutunca onar onar artar).',
+                    'Tap an item and pick a quantity (hold plus to add ten at a time).',
+                  )}
+                  {nextGood
+                    ? l(` Sıradaki ürün ${nextGood.lvl}. seviyede açılır.`, ` The next item unlocks at level ${nextGood.lvl}.`)
+                    : ''}
                 </Note>
               )}
 
-              {show('alet') && <Heading title="Aletler" sub="yabani araziyi temizlemek için" />}
+              {show('alet') && (
+                <Heading title={l('Aletler', 'Tools')} sub={l('yabani araziyi temizlemek için', 'for clearing wild land')} />
+              )}
               {show('alet') &&
                 shelves(
-                  TOOLS_ON.filter((k) => hit(TOOLS[k].name)).map((k, n) =>
+                  TOOLS_ON.filter((k) => hit(tname(k))).map((k, n) =>
                     tile(
                       k,
                       cell4,
@@ -566,7 +590,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                         setBuy(null);
                         setTool(tool?.key === k ? null : { key: k, n: 1 });
                       },
-                      `${TOOLS[k].name} · ${toolsOf(farm)[k]}`,
+                      `${tname(k)} · ${toolsOf(farm)[k]}`,
                       n,
                     ),
                   ),
@@ -575,20 +599,26 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
 
               {show('tuccar') && (
                 <Heading
-                  title="Gezgin tüccar"
-                  sub={`Bugüne özel 3 teklif · ${Math.max(1, 24 - new Date().getHours())} saat sonra yenilenir · her teklif günde bir kez`}
+                  title={l('Gezgin tüccar', 'Travelling trader')}
+                  sub={l(
+                    `Bugüne özel 3 teklif · ${Math.max(1, 24 - new Date().getHours())} saat sonra yenilenir · her teklif günde bir kez`,
+                    `3 offers for today · new ones in ${Math.max(1, 24 - new Date().getHours())} h · each offer once a day`,
+                  )}
                 />
               )}
               {show('tuccar') &&
                 (() => {
-                  const shownOffers = offers.filter((o) => hit(PRODUCT_NAME[o.key] ?? o.key));
+                  const shownOffers = offers.filter((o) => hit(pname(o.key)));
                   if (!shownOffers.length)
                     return (
                       <EmptyState
                         compact
                         art="pazar"
-                        title="Bu adla teklif yok"
-                        text="Tüccarın bugünkü teklifleri arasında aradığın ürün yok."
+                        title={l('Bu adla teklif yok', 'No offer by that name')}
+                        text={l(
+                          'Tüccarın bugünkü teklifleri arasında aradığın ürün yok.',
+                          'What you’re looking for isn’t among today’s offers.',
+                        )}
                       />
                     );
                   return shownOffers.map((o) => {
@@ -623,7 +653,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                         <View style={{ flex: 1, gap: 3 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                             <GText size={16} lines={1} style={{ flexShrink: 1 }}>
-                              {PRODUCT_NAME[o.key] ?? o.key}
+                              {pname(o.key)}
                             </GText>
                             {!done && (
                               <View
@@ -640,7 +670,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                                   maxFontSizeMultiplier={1.0}
                                   style={{ fontFamily: 'DMSans_700Bold', fontSize: 12, color: off ? '#fff' : '#4A3312' }}
                                 >
-                                  {off ? `%${off} ucuz` : 'Tezgâhta yok'}
+                                  {off ? l(`%${off} ucuz`, `${off}% off`) : l('Tezgâhta yok', 'Not at the stall')}
                                 </Text>
                               </View>
                             )}
@@ -651,8 +681,11 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                             style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, lineHeight: 16, color: MUTED }}
                           >
                             {done
-                              ? 'Bugün alındı · yarın yeni teklifler gelir'
-                              : `${o.n} adet · tanesi ${Math.round(o.cost / o.n)} altın · depoda ${farm.stock[o.key] ?? 0} var`}
+                              ? l('Bugün alındı · yarın yeni teklifler gelir', 'Bought today · new offers tomorrow')
+                              : l(
+                                  `${o.n} adet · tanesi ${Math.round(o.cost / o.n)} altın · depoda ${farm.stock[o.key] ?? 0} var`,
+                                  `${o.n} pcs · ${Math.round(o.cost / o.n)} gold each · ${farm.stock[o.key] ?? 0} in storage`,
+                                )}
                           </Text>
                         </View>
                         {!done && (
@@ -664,11 +697,11 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                               run(
                                 o.id,
                                 () => act({ a: 'trader', i: 0, key: o.key, n: o.n, cost: o.cost, offer: o.id, day: today }),
-                                `${label(o.key, o.n)} depona eklendi.`,
+                                l(`${label(o.key, o.n)} depona eklendi.`, `${label(o.key, o.n)} added to your storage.`),
                               )
                             }
                           >
-                            <Coins n={`Al · ${o.cost}`} size={14} color="#fff" />
+                            <Coins n={`${l('Al', 'Buy')} · ${o.cost}`} size={14} color="#fff" />
                           </Pill>
                         )}
                       </View>
@@ -676,34 +709,48 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   });
                 })()}
 
-              {show('ciftlik') && <Heading title="Çiftliklerden ilanlar" sub="başka çiftlerin tezgâha koydukları" />}
+              {show('ciftlik') && (
+                <Heading
+                  title={l('Çiftliklerden ilanlar', 'Listings from farms')}
+                  sub={l('başka çiftlerin tezgâha koydukları', 'what other couples put on their stalls')}
+                />
+              )}
               {!show('ciftlik') ? null : list === null ? (
-                <Note>Pazar yükleniyor…</Note>
-              ) : list.filter((l) => hit(PRODUCT_NAME[l.key] ?? l.key)).length ? (
+                <Note>{l('Pazar yükleniyor…', 'Loading the market…')}</Note>
+              ) : list.filter((it) => hit(pname(it.key))).length ? (
                 list
-                  .filter((l) => hit(PRODUCT_NAME[l.key] ?? l.key))
-                  .map((l) => (
-                    <View key={l.id} style={{ ...row, padding: 8 }}>
-                      <Icon k={l.key} size={46} />
+                  .filter((it) => hit(pname(it.key)))
+                  .map((it) => (
+                    <View key={it.id} style={{ ...row, padding: 8 }}>
+                      <Icon k={it.key} size={46} />
                       <View style={{ flex: 1 }}>
                         <GText size={15} lines={1}>
-                          {label(l.key, l.n)}
+                          {label(it.key, it.n)}
                         </GText>
                         <Text
                           maxFontSizeMultiplier={1.1}
                           numberOfLines={1}
                           style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
                         >
-                          {`${l.farm} · seviye ${l.lvl} · tanesi ${Math.round(l.price / l.n)}`}
+                          {l(
+                            `${it.farm} · seviye ${it.lvl} · tanesi ${Math.round(it.price / it.n)}`,
+                            `${it.farm} · level ${it.lvl} · ${Math.round(it.price / it.n)} each`,
+                          )}
                         </Text>
                       </View>
                       <Pill
                         main
-                        busy={busy === l.id}
-                        dim={farm.coins < l.price}
-                        onPress={() => run(l.id, () => buyListing(who, l), `${label(l.key, l.n)} depona eklendi.`)}
+                        busy={busy === it.id}
+                        dim={farm.coins < it.price}
+                        onPress={() =>
+                          run(
+                            it.id,
+                            () => buyListing(who, it),
+                            l(`${label(it.key, it.n)} depona eklendi.`, `${label(it.key, it.n)} added to your storage.`),
+                          )
+                        }
                       >
-                        <Coins n={`Al · ${l.price}`} size={14} color="#fff" />
+                        <Coins n={`${l('Al', 'Buy')} · ${it.price}`} size={14} color="#fff" />
                       </Pill>
                     </View>
                   ))
@@ -711,25 +758,31 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                 <EmptyState
                   compact
                   art="sepet"
-                  title={qq ? 'Bu adla ilan yok' : 'Şu an ilan yok'}
-                  text="İlk ilanı sen koy: fazla ürününü tezgâha çıkar, başka çiftler alsın."
-                  action="İlan koy"
+                  title={qq ? l('Bu adla ilan yok', 'No listing by that name') : l('Şu an ilan yok', 'No listings right now')}
+                  text={l(
+                    'İlk ilanı sen koy: fazla ürününü tezgâha çıkar, başka çiftler alsın.',
+                    'Be the first: put your extra goods on the stall for other couples to buy.',
+                  )}
+                  action={l('İlan koy', 'List something')}
                   onAction={() => setTab('sat')}
                 />
               )}
 
               {show('ciftlik') &&
                 (() => {
-                  if (neighbors === null) return <Note>Çiftlikler yükleniyor…</Note>;
+                  if (neighbors === null) return <Note>{l('Çiftlikler yükleniyor…', 'Loading farms…')}</Note>;
                   if (!neighbors.length)
                     return (
                       <>
-                        <Heading title="Çiftlikler" />
+                        <Heading title={l('Çiftlikler', 'Farms')} />
                         <EmptyState
                           compact
                           art="barn"
-                          title="Henüz gezilecek çiftlik yok"
-                          text="Çiftliğine ad veren çiftler burada görünür. Senin çiftliğin de adını koyunca başkalarına açılır."
+                          title={l('Henüz gezilecek çiftlik yok', 'No farms to visit yet')}
+                          text={l(
+                            'Çiftliğine ad veren çiftler burada görünür. Senin çiftliğin de adını koyunca başkalarına açılır.',
+                            'Couples who name their farm show up here. Yours opens to others once you name it too.',
+                          )}
                         />
                       </>
                     );
@@ -743,14 +796,17 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   const cardW = Math.floor((Math.min(width, 520) - PAD * 2 - GAP) / 2);
                   return (
                     <>
-                      <Heading title="Önerilen çiftlikler" sub="seviyesi size en yakın olanlar" />
+                      <Heading
+                        title={l('Önerilen çiftlikler', 'Suggested farms')}
+                        sub={l('seviyesi size en yakın olanlar', 'closest to your level')}
+                      />
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
                         {near.map((n) => (
                           <Pressable
                             key={n.id}
                             onPress={() => visit(n.id)}
                             accessibilityRole="button"
-                            accessibilityLabel={`${n.name}, seviye ${n.lvl}, ziyaret et`}
+                            accessibilityLabel={l(`${n.name}, seviye ${n.lvl}, ziyaret et`, `${n.name}, level ${n.lvl}, visit`)}
                             style={({ pressed }) => ({
                               width: cardW,
                               borderRadius: 16,
@@ -776,7 +832,12 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                               }}
                             >
                               <Icon k="house" size={58} />
-                              <StatPill star text={`Seviye ${n.lvl}`} size={12} style={{ position: 'absolute', left: 6, top: 6 }} />
+                              <StatPill
+                                star
+                                text={l(`Seviye ${n.lvl}`, `Level ${n.lvl}`)}
+                                size={12}
+                                style={{ position: 'absolute', left: 6, top: 6 }}
+                              />
                             </View>
                             <GText size={15} lines={1}>
                               {n.name}
@@ -786,7 +847,7 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                               numberOfLines={1}
                               style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
                             >
-                              {n.dog ? `köpeği ${n.dog}` : 'komşu çiftlik'}
+                              {n.dog ? l(`köpeği ${n.dog}`, `dog: ${n.dog}`) : l('komşu çiftlik', 'neighbour farm')}
                             </Text>
                             <View
                               style={{
@@ -803,15 +864,21 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                                 maxFontSizeMultiplier={1.1}
                                 style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 13.5, color: '#FCF8EA' }}
                               >
-                                Ziyaret et
+                                {l('Ziyaret et', 'Visit')}
                               </Text>
                             </View>
                           </Pressable>
                         ))}
                       </View>
-                      {rest.length > 0 && <Heading title="Son hareketli çiftlikler" />}
+                      {rest.length > 0 && <Heading title={l('Son hareketli çiftlikler', 'Recently active farms')} />}
                       {rest.map((n) => (
-                        <Pressable key={n.id} onPress={() => visit(n.id)} style={{ ...row, padding: 8 }}>
+                        <Pressable
+                          key={n.id}
+                          onPress={() => visit(n.id)}
+                          accessibilityRole="button"
+                          accessibilityLabel={l(`${n.name}, seviye ${n.lvl}, ziyaret et`, `${n.name}, level ${n.lvl}, visit`)}
+                          style={{ ...row, padding: 8 }}
+                        >
                           <Icon k="barn" size={42} />
                           <View style={{ flex: 1 }}>
                             <GText size={15} lines={1}>
@@ -822,14 +889,14 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                               numberOfLines={1}
                               style={{ fontFamily: 'DMSans_500Medium', fontSize: 12.5, color: MUTED }}
                             >
-                              {`seviye ${n.lvl}${n.dog ? ` · köpeği ${n.dog}` : ''}`}
+                              {l(`seviye ${n.lvl}${n.dog ? ` · köpeği ${n.dog}` : ''}`, `level ${n.lvl}${n.dog ? ` · dog: ${n.dog}` : ''}`)}
                             </Text>
                           </View>
                           <Text
                             maxFontSizeMultiplier={1.1}
                             style={{ fontFamily: 'DMSans_600SemiBold', fontSize: 13.5, color: G.oliveDark }}
                           >
-                            Ziyaret et ›
+                            {l('Ziyaret et ›', 'Visit ›')}
                           </Text>
                         </Pressable>
                       ))}
@@ -840,12 +907,15 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
           ) : !farm.name ? (
             <>
               <Note>
-                Pazarda gerçek adınız görünmez; ilanlarınız çiftlik adıyla çıkar. Önce çiftliğinize bir ad verin (sonra değiştirilebilir).
+                {l(
+                  'Pazarda gerçek adınız görünmez; ilanlarınız çiftlik adıyla çıkar. Önce çiftliğinize bir ad verin (sonra değiştirilebilir).',
+                  'Your real names never show at the market; listings appear under your farm’s name. Name your farm first (you can change it later).',
+                )}
               </Note>
               <TextInput
                 value={name}
                 onChangeText={setName}
-                placeholder="Papatya Çiftliği"
+                placeholder={l('Papatya Çiftliği', 'Daisy Farm')}
                 placeholderTextColor="#B9A27E"
                 maxLength={22}
                 style={{
@@ -863,47 +933,68 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
               <Pill
                 main
                 busy={busy === 'name'}
-                onPress={() => run('name', () => act({ a: 'rename', i: 0, name }), 'Çiftlik adı kaydedildi.')}
+                onPress={() => run('name', () => act({ a: 'rename', i: 0, name }), l('Çiftlik adı kaydedildi.', 'Farm name saved.'))}
               >
-                {pillText('Adı kaydet', true)}
+                {pillText(l('Adı kaydet', 'Save name'), true)}
               </Pill>
             </>
           ) : (
             <>
-              <Heading title="İlanlarım" sub={`${MARKET_HOURS} saat açık kalır`} />
+              <Heading title={l('İlanlarım', 'My listings')} sub={l(`${MARKET_HOURS} saat açık kalır`, `stays up for ${MARKET_HOURS} h`)} />
               {mine.length === 0 && (
                 <EmptyState
                   compact
                   art="sepet"
-                  title="Tezgâhın boş"
-                  text="Aşağıdaki raftan bir ürün seç, adedini ve fiyatını belirle. Satılmazsa depoya geri döner."
+                  title={l('Tezgâhın boş', 'Your stall is empty')}
+                  text={l(
+                    'Aşağıdaki raftan bir ürün seç, adedini ve fiyatını belirle. Satılmazsa depoya geri döner.',
+                    'Pick an item from the shelf below and set the quantity and price. If it doesn’t sell, it goes back to storage.',
+                  )}
                 />
               )}
-              {mine.map((l) => (
-                <View key={l.id} style={row}>
-                  <Icon k={l.key} size={44} />
+              {mine.map((it) => (
+                <View key={it.id} style={row}>
+                  <Icon k={it.key} size={44} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
-                      {label(l.key, l.n)}
+                      {label(it.key, it.n)}
                     </Text>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Coins n={l.price} size={12} />
+                      <Coins n={it.price} size={12} />
                       <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}>
-                        · {Math.max(1, Math.round((l.expMs - Date.now()) / 3600000))} saat kaldı
+                        ·{' '}
+                        {l(
+                          `${Math.max(1, Math.round((it.expMs - Date.now()) / 3600000))} saat kaldı`,
+                          `${Math.max(1, Math.round((it.expMs - Date.now()) / 3600000))} h left`,
+                        )}
                       </Text>
                     </View>
                   </View>
-                  <Pill busy={busy === l.id} onPress={() => run(l.id, () => takeBack(who, l.id), 'İlan geri çekildi, ürün depoda.')}>
-                    {pillText('Geri çek')}
+                  <Pill
+                    busy={busy === it.id}
+                    onPress={() =>
+                      run(
+                        it.id,
+                        () => takeBack(who, it.id),
+                        l('İlan geri çekildi, ürün depoda.', 'Listing withdrawn, goods are in storage.'),
+                      )
+                    }
+                  >
+                    {pillText(l('Geri çek', 'Withdraw'))}
                   </Pill>
                 </View>
               ))}
 
               {mine.length >= MARKET_MAX ? (
-                <Note>Tezgâh dolu. Yeni ilan için birinin satılmasını bekle ya da birini geri çek.</Note>
+                <Note>
+                  {l(
+                    'Tezgâh dolu. Yeni ilan için birinin satılmasını bekle ya da birini geri çek.',
+                    'Stall full. Wait for one to sell or withdraw one to list something new.',
+                  )}
+                </Note>
               ) : stock.length ? (
                 <>
-                  <Heading title="Depodan ilana koy" />
+                  <Heading title={l('Depodan ilana koy', 'List from storage')} />
                   {shelves(
                     stock.map(([k, n], idx) =>
                       tile(
@@ -923,8 +1014,11 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                 <EmptyState
                   compact
                   art="barn"
-                  title="Depoda satacak ürün yok"
-                  text="Hasat et ya da atölyede bir şeyler üret; sonra buradan ilana koyarsın."
+                  title={l('Depoda satacak ürün yok', 'Nothing in storage to sell')}
+                  text={l(
+                    'Hasat et ya da atölyede bir şeyler üret; sonra buradan ilana koyarsın.',
+                    'Harvest or make something in a workshop, then list it from here.',
+                  )}
                 />
               )}
             </>
@@ -1004,10 +1098,13 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
               </Animated.View>
               <View style={{ flex: 1 }}>
                 <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
-                  {PRODUCT_NAME[buy.key] ?? buy.key}
+                  {pname(buy.key)}
                 </Text>
                 <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}>
-                  depoda {farm.stock[buy.key] ?? 0} · tanesi {stallPrice(buy.key)}
+                  {l(
+                    `depoda ${farm.stock[buy.key] ?? 0} · tanesi ${stallPrice(buy.key)}`,
+                    `${farm.stock[buy.key] ?? 0} in storage · ${stallPrice(buy.key)} each`,
+                  )}
                 </Text>
               </View>
               <Stepper
@@ -1024,10 +1121,14 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                 busy={busy === 'stall'}
                 dim={farm.coins < stallPrice(buy.key, buy.n)}
                 onPress={() =>
-                  run('stall', () => act({ a: 'stall', i: 0, key: buy.key, n: buy.n }), `${label(buy.key, buy.n)} depona eklendi.`)
+                  run(
+                    'stall',
+                    () => act({ a: 'stall', i: 0, key: buy.key, n: buy.n }),
+                    l(`${label(buy.key, buy.n)} depona eklendi.`, `${label(buy.key, buy.n)} added to your storage.`),
+                  )
                 }
               >
-                <Coins n={`Al · ${stallPrice(buy.key, buy.n)}`} size={14} color="#fff" />
+                <Coins n={`${l('Al', 'Buy')} · ${stallPrice(buy.key, buy.n)}`} size={14} color="#fff" />
               </Pill>
             </View>
           )}
@@ -1036,10 +1137,12 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
               <Icon k={tool.key} size={44} />
               <View style={{ flex: 1 }}>
                 <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
-                  {TOOLS[tool.key].name}
+                  {tname(tool.key)}
                 </Text>
                 <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}>
-                  {tool.key === 'balta' ? 'yabani ağaç ve çalıları keser' : 'kaya ve taşları kırar'}
+                  {tool.key === 'balta'
+                    ? l('yabani ağaç ve çalıları keser', 'cuts wild trees and bushes')
+                    : l('kaya ve taşları kırar', 'breaks rocks and stones')}
                 </Text>
               </View>
               <Stepper n={tool.n} min={1} max={TOOL_MAX} onChange={(n) => setTool({ key: tool.key, n })} />
@@ -1051,11 +1154,11 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   run(
                     'tool',
                     () => act({ a: 'tool', i: 0, key: tool.key, n: tool.n }),
-                    `${tool.n} ${TOOLS[tool.key].name.toLocaleLowerCase('tr-TR')} alındı.`,
+                    l(`${tool.n} ${lowerL(lang, tname(tool.key))} alındı.`, `Bought ${tool.n} × ${lowerL(lang, tname(tool.key))}.`),
                   )
                 }
               >
-                <Coins n={`Al · ${TOOLS[tool.key].cost * tool.n}`} size={14} color="#fff" />
+                <Coins n={`${l('Al', 'Buy')} · ${TOOLS[tool.key].cost * tool.n}`} size={14} color="#fff" />
               </Pill>
             </View>
           )}
@@ -1079,19 +1182,24 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                     <Icon k={sell.key} size={44} />
                     <View style={{ flex: 1 }}>
                       <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_700Bold', fontSize: 15, color: INK }}>
-                        {PRODUCT_NAME[sell.key]}
+                        {pname(sell.key)}
                       </Text>
                       <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: 'DMSans_500Medium', fontSize: 12, color: MUTED }}>
-                        depoda {farm.stock[sell.key] ?? 0} · sistem fiyatı {PRICE[sell.key]}
+                        {l(
+                          `depoda ${farm.stock[sell.key] ?? 0} · sistem fiyatı ${PRICE[sell.key]}`,
+                          `${farm.stock[sell.key] ?? 0} in storage · base price ${PRICE[sell.key]}`,
+                        )}
                       </Text>
                     </View>
                   </View>
-                  {line('Adet', <Stepper n={sell.n} min={1} max={have} onChange={(n) => setSell({ ...sell, n })} />)}
+                  {line(l('Adet', 'Quantity'), <Stepper n={sell.n} min={1} max={have} onChange={(n) => setSell({ ...sell, n })} />)}
                   {line(
-                    `Tanesi (${lo}-${hi})`,
+                    l(`Tanesi (${lo}-${hi})`, `Price each (${lo}-${hi})`),
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Pressable
                         onPress={() => setSell({ ...sell, unit: Math.max(lo, sell.unit - step) })}
+                        accessibilityRole="button"
+                        accessibilityLabel={l('Fiyatı düşür', 'Lower price')}
                         hitSlop={6}
                         style={{
                           width: 34,
@@ -1112,6 +1220,8 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                       </Text>
                       <Pressable
                         onPress={() => setSell({ ...sell, unit: Math.min(hi, sell.unit + step) })}
+                        accessibilityRole="button"
+                        accessibilityLabel={l('Fiyatı artır', 'Raise price')}
                         hitSlop={6}
                         style={{
                           width: 34,
@@ -1129,9 +1239,11 @@ export function FarmMarket({ open, onClose, farm, who }: { open: boolean; onClos
                   <Pill
                     main
                     busy={busy === 'new'}
-                    onPress={() => run('new', () => createListing(who, sell.key, sell.n, sell.unit), 'İlan tezgâhta.')}
+                    onPress={() =>
+                      run('new', () => createListing(who, sell.key, sell.n, sell.unit), l('İlan tezgâhta.', 'Listed on your stall.'))
+                    }
                   >
-                    <Coins n={`İlana koy · ${sell.n * sell.unit}`} size={14} color="#fff" />
+                    <Coins n={`${l('İlana koy', 'List')} · ${sell.n * sell.unit}`} size={14} color="#fff" />
                   </Pill>
                 </View>
               );
